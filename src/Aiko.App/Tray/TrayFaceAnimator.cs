@@ -6,16 +6,16 @@ using Microsoft.Win32;
 namespace Aiko.App;
 
 /// Plays the frames between the rings and a face on the tray icon (D-211). The timer runs only
-/// through a transition, a few hundred milliseconds; while a face stays or the rings are back it is
+/// through the fade, MotionScreen; while a face stays or the rings are back it is
 /// stopped.
 sealed class TrayFaceAnimator
 {
     private readonly DispatcherTimer _timer;
-    private readonly Queue<(IconFrame Frame, TimeSpan Wait)> _frames = new();
+    private Queue<IconFrame> _frames = new();
 
     public TrayFaceAnimator(Dispatcher dispatcher)
     {
-        _timer = new DispatcherTimer(DispatcherPriority.Render, dispatcher);
+        _timer = new DispatcherTimer(DispatcherPriority.Render, dispatcher) { Interval = Motion.Screen.TimeSpan / TrayFaceMotion.Pictures };
         _timer.Tick += (_, _) => Step();
     }
 
@@ -29,71 +29,29 @@ sealed class TrayFaceAnimator
 
     public void Show(ImageSource face)
     {
-        var shown = Frame.ShowsFace;
         Face = face;
-        Play(TrayFaceMotion.ToFace(shown));
+        Play(IconFrame.WholeFace);
     }
 
     public void Hide()
     {
-        if (Face is null)
+        if (Face is not null)
         {
-            return;
+            Play(IconFrame.Rings);
         }
-
-        Play(TrayFaceMotion.ToRings(Frame.ShowsFace));
     }
 
-    private void Play(IReadOnlyList<FacePhase> phases)
+    /// With animations off in Windows only the end of the way is drawn, at once.
+    private void Play(IconFrame to)
     {
         _timer.Stop();
-        _frames.Clear();
-
-        if (!Motion.IsOn)
-        {
-            // Animations are off in Windows: the end of the way, at once.
-            Frame = TrayFaceMotion.At(phases[^1], 1);
-            Finish();
-            return;
-        }
-
-        // A frame with neither the rings nor the face, at the joint of two steps, would be an icon
-        // with no pixel at all. Windows draws such an icon as a black square, on the taskbar button
-        // between the face and the rings. It is left out, and the frame before it stays that long.
-        var frames = new List<(IconFrame Frame, TimeSpan Wait)>();
-        foreach (var phase in phases)
-        {
-            var wait = TrayFaceMotion.Duration(phase) / TrayFaceMotion.FramesPerStep;
-            foreach (var frame in TrayFaceMotion.Frames(phase))
-            {
-                if (IsBlank(frame) && frames.Count > 0)
-                {
-                    frames[^1] = (frames[^1].Frame, frames[^1].Wait + wait);
-                }
-                else if (!IsBlank(frame))
-                {
-                    frames.Add((frame, wait));
-                }
-            }
-        }
-
-        foreach (var frame in frames)
-        {
-            _frames.Enqueue(frame);
-        }
-
+        _frames = new Queue<IconFrame>(Motion.IsOn ? TrayFaceMotion.Frames(Frame, to) : [to]);
         Step();
     }
 
     private void Step()
     {
-        if (!_frames.TryDequeue(out var next))
-        {
-            _timer.Stop();
-            return;
-        }
-
-        Frame = next.Frame;
+        Frame = _frames.Dequeue();
         if (_frames.Count == 0)
         {
             _timer.Stop();
@@ -101,13 +59,9 @@ sealed class TrayFaceAnimator
             return;
         }
 
-        _timer.Interval = next.Wait;
         _timer.Start();
         Changed?.Invoke();
     }
-
-    /// Nothing to draw: the rings are gone and the face is not there yet, or has gone.
-    internal static bool IsBlank(IconFrame frame) => frame.RingOpacity <= 0 && frame.FaceOpacity <= 0;
 
     private void Finish()
     {

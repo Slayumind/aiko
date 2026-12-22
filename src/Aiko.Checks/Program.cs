@@ -314,10 +314,10 @@ static class Program
             return;
         }
 
-        // Drags an island to the bottom edge from code and holds it there, to look at the glass.
-        if (args is ["--try-glass", ..])
+        // Drags an island to the bottom edge from code and holds it there, to look at the slot.
+        if (args is ["--try-landing", ..])
         {
-            Environment.Exit(IslandCheck.TryGlass());
+            Environment.Exit(IslandCheck.TryLanding());
             return;
         }
 
@@ -328,10 +328,10 @@ static class Program
             return;
         }
 
-        // Shows the landing strip at the top of the screen for a moment, without touching the mouse.
-        if (args is ["--try-strip", ..])
+        // Shows the slot of the landing at the bottom of the screen for a moment, without touching the mouse.
+        if (args is ["--try-slot", ..])
         {
-            Environment.Exit(IslandCheck.ShowStrip());
+            Environment.Exit(IslandCheck.ShowSlot());
             return;
         }
 
@@ -581,6 +581,13 @@ static class Program
             return;
         }
 
+        // The moves of the island in their first frame: --try-island-moves out.png
+        if (args is ["--try-island-moves", var islandMovesPath])
+        {
+            IslandSheet.WriteMoves(islandMovesPath);
+            return;
+        }
+
         if (args is ["--snapshot-island", var islandPath, ..])
         {
             var edge = args.Length > 2 && Enum.TryParse<ScreenEdge>(args[2], true, out var asked)
@@ -605,7 +612,7 @@ static class Program
 
             if (args is [.., "face"])
             {
-                panel.SetFace(TrayFaceMotion.At(FacePhase.FaceIn, 1), FaceDrawing.For(AikoFace.Done, FaceGround.Dark, 18));
+                panel.SetFace(IconFrame.WholeFace, FaceDrawing.For(AikoFace.Done, FaceGround.Dark, 18));
                 panel.MarkForMeasure();
             }
 

@@ -4,7 +4,7 @@
 public enum IconRows {
     /// The ring goes to the environment the person chose, when it has numbers, and to the first
     /// one that has them otherwise. The dot is the first other environment with numbers. With
-    /// nothing reported yet both are empty, and the icon draws the dashed ring.
+    /// nothing reported yet both are empty, and the icon draws the thin ring.
     public static func choose(_ cards: [CardState], ringEnvironment: String?) -> (ring: CardRow?, dot: CardRow?) {
         let withData = cards.filter(\.hasData)
         guard !withData.isEmpty else { return (nil, nil) }

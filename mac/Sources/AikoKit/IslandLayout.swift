@@ -46,25 +46,6 @@ public struct Edges: Sendable, Equatable {
     public var along: Double { top + bottom }
 }
 
-/// The four corner radii, clockwise from the top left.
-public struct Corners: Sendable, Equatable {
-    public let topLeft: Double
-    public let topRight: Double
-    public let bottomRight: Double
-    public let bottomLeft: Double
-
-    public init(topLeft: Double, topRight: Double, bottomRight: Double, bottomLeft: Double) {
-        self.topLeft = topLeft
-        self.topRight = topRight
-        self.bottomRight = bottomRight
-        self.bottomLeft = bottomLeft
-    }
-
-    public static func all(_ cut: Double) -> Corners {
-        Corners(topLeft: cut, topRight: cut, bottomRight: cut, bottomLeft: cut)
-    }
-}
-
 /// One environment on the island: the letter of its name, its ring, and the percentage; the letter and
 /// the percentage slide out beside the ring when the island opens.
 public struct IslandRingSpot: Sendable, Equatable {
@@ -101,13 +82,11 @@ public struct IslandMarkSpot: Sendable, Equatable {
     }
 }
 
-/// Everything the island is, as numbers: how big it is, where its line and its corners are, and
-/// where every ring, every percentage and the face sit inside it.
+/// Everything the island is, as numbers: how big it is, where its line is, and where every ring, every percentage and the face sit inside it.
 public struct IslandFrame: Sendable, Equatable {
     public let size: Extent
     public let border: Edges
     public let padding: Edges
-    public let corners: Corners
 
     /// The room the rings live in, between the padding. It closes in on the face while a face is
     /// showing, so the face keeps the same room on every side (D-211).
@@ -138,8 +117,6 @@ public enum IslandLayout {
     /// Between two rings, along the edge.
     public static let ringGap = 8.0
 
-    /// How far a free corner is cut at 45 degrees (D-448), as CutSize in IslandPanel.xaml.cs.
-    public static let cut = 8.0
     public static let line = 1.0
 
     /// The room inside the island, the line included: 22 across and 16 along, so two rings make a 66
@@ -159,7 +136,7 @@ public enum IslandLayout {
     /// The gap between a ring and the letter before it or the percentage after it.
     public static let wordsGap = 6.0
 
-    /// Docked, the side against the screen has no corners and no line: the island reads as part of
+    /// Docked, the side against the screen has no line: the island reads as part of
     /// the edge. In hand it is a whole thing of its own.
     public static func border(_ edge: ScreenEdge, docked: Bool) -> Edges {
         guard docked else {
@@ -174,17 +151,30 @@ public enum IslandLayout {
         }
     }
 
-    public static func corners(_ edge: ScreenEdge, docked: Bool) -> Corners {
-        guard docked else {
-            return .all(cut)
+    /// The lines of the slot where the island would land: the corners of a large [ ], open at the
+    /// screen edge, as the docked island has no line there. A free side stands whole, and from it a
+    /// corner runs along each free side next to it. The twin of IslandSlot.Contour.
+    public static func slot(_ edge: ScreenEdge, _ size: Extent, corner: Double) -> [Box] {
+        let free = border(edge, docked: true)
+        let sides: [(line: Double, x: Double, corner: Double)] = [
+            (free.left, 0, 0), (free.right, size.width - free.right, size.width - corner),
+        ]
+        var lines: [Box] = []
+        for (side, x, from) in sides where side > 0 {
+            lines.append(Box(x, 0, side, size.height))
+            if free.top > 0 { lines.append(Box(from, 0, corner, free.top)) }
+            if free.bottom > 0 { lines.append(Box(from, size.height - free.bottom, corner, free.bottom)) }
         }
+        return lines
+    }
 
-        switch edge {
-        case .top: return Corners(topLeft: 0, topRight: 0, bottomRight: cut, bottomLeft: cut)
-        case .bottom: return Corners(topLeft: cut, topRight: cut, bottomRight: 0, bottomLeft: 0)
-        case .left: return Corners(topLeft: 0, topRight: cut, bottomRight: cut, bottomLeft: 0)
-        case .right: return Corners(topLeft: cut, topRight: 0, bottomRight: 0, bottomLeft: cut)
-        }
+    /// The place that answers a click on the mark of "waits": the sign and its number, with 4 points
+    /// to spare around them. Nil when nobody waits.
+    public static func waitingPlace(_ frame: IslandFrame, _ marks: [SessionMark]) -> Box? {
+        guard let index = marks.firstIndex(where: { $0.sign == .asksYou && $0.count > 0 }), index < frame.marks.count
+        else { return nil }
+        let spot = frame.marks[index]
+        return Box(spot.sign.x - 4, spot.sign.y - 4, spot.number.right - spot.sign.x + 8, spot.sign.height + 8)
     }
 
     /// The missing line goes into the padding, so the rings do not move by a pixel when the island
@@ -214,7 +204,7 @@ public enum IslandLayout {
     /// The island for these environments: one row at every edge, the same as along the top.
     ///
     /// - labels: the size of the percentage of each ring, as the font measures it. No labels at all
-    ///   means the island nobody has set up yet: one dashed ring and nothing else.
+    ///   means the island nobody has set up yet: one thin ring and nothing else.
     /// - letters: the size of the letter of each environment, in the same order.
     /// - unfold: 0 folded, 1 with the letters and the percentages fully out.
     /// - faceFit: 0 rings, 1 closed in around the face.
@@ -287,7 +277,6 @@ public enum IslandLayout {
             size: size,
             border: line,
             padding: pad,
-            corners: corners(edge, docked: docked),
             content: content,
             asked: asked,
             spots: spots,

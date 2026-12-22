@@ -86,7 +86,7 @@ final class MoodPlay {
         // arrive, and the two seconds count from when it is there.
         timer?.invalidate()
         timer = Timer.scheduledTimer(
-            withTimeInterval: TrayMood.showFor + TrayFaceMotion.arrival, repeats: false
+            withTimeInterval: TrayMood.showFor + Motion.screen, repeats: false
         ) { _ in
             MainActor.assumeIsolated { self.hide() }
         }

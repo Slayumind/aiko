@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Documents;
 using System.Windows.Media;
 using Aiko.App;
 using Aiko.Core;
@@ -28,11 +29,26 @@ static class IslandSheet
                 rows.Children.Add(Row(name, island, dark: column == 0));
             }
 
+            var slot = IslandSlot.Contour(ScreenEdge.Top);
+            (slot.Width, slot.Height) = (198, 34);
+            rows.Children.Add(Row("the slot of the landing", slot, dark: column == 0));
+
             Grid.SetColumn(rows, column);
             sheet.Children.Add(rows);
         }
 
         Snapshot.Write(sheet, path);
+    }
+
+    /// --try-island-moves: the first frame of each move that plays once on the island. A snapshot has
+    /// motion off, so this is a door of its own; with animations off in Windows both stand at rest.
+    public static void WriteMoves(string path)
+    {
+        var rows = new StackPanel { Background = new SolidColorBrush(Desktops[0]) };
+        rows.Children.Add(Row("at rest", Moved(_ => { }), dark: true));
+        rows.Children.Add(Row("it lands", Moved(island => island.Snap()), dark: true));
+        rows.Children.Add(Row("82 to 90", Moved(island => island.Glitch(["Work"])), dark: true));
+        Snapshot.Write(rows, path);
     }
 
     private static IEnumerable<(string Name, IslandPanel Island)> States()
@@ -59,9 +75,22 @@ static class IslandSheet
         yield return ("bottom edge", Island(two, ScreenEdge.Bottom, sessions: some));
         yield return ("in hand", Island(two, docked: false, sessions: some));
         var face = Island(two);
-        face.SetFace(TrayFaceMotion.At(FacePhase.FaceIn, 1), FaceDrawing.For(AikoFace.Done, FaceGround.Dark, 18));
+        face.SetFace(IconFrame.WholeFace, FaceDrawing.For(AikoFace.Done, FaceGround.Dark, 18));
         face.MarkForMeasure();
         yield return ("a face", face);
+    }
+
+    /// The island in the first frame of a move that plays once. The copies of a broken word are drawn
+    /// in the layer over the island, so it stands in one of its own here.
+    private static AdornerDecorator Moved(Action<IslandPanel> move)
+    {
+        var island = Island(At(42, 90), open: true);
+        var layer = new AdornerDecorator { Child = island };
+        layer.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        layer.Arrange(new Rect(layer.DesiredSize));
+        layer.UpdateLayout();
+        move(island);
+        return layer;
     }
 
     private static IReadOnlyList<CardState> At(int? first, int? second) =>
@@ -81,7 +110,7 @@ static class IslandSheet
         return island;
     }
 
-    private static UIElement Row(string name, IslandPanel island, bool dark)
+    private static UIElement Row(string name, FrameworkElement island, bool dark)
     {
         var words = new TextBlock
         {

@@ -40,19 +40,18 @@ static class IslandCheck
         return result;
     }
 
-    /// --try-strip: only shows the landing strip on the bottom edge for three seconds, over a sample to see through,
-    /// to look at the glass and at the taskbar cutting it. The mouse is left alone.
-    public static int ShowStrip()
+    /// --try-slot: only shows the slot of the landing on the bottom edge for three seconds, over a
+    /// sample to see through. The mouse is left alone.
+    public static int ShowSlot()
     {
         var application = AppLook.Install(new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown });
         var work = SystemParameters.WorkArea;
-        // Something to see through: over a black terminal any glass this clear is invisible.
         var sample = new System.Windows.Controls.StackPanel { Background = new LinearGradientBrush(Color.FromRgb(0x3B, 0x2A, 0x6B), Color.FromRgb(0x0E, 0x5A, 0x4F), 0) };
         for (var line = 0; line < 8; line++)
         {
             sample.Children.Add(new System.Windows.Controls.TextBlock
             {
-                Text = "PS C:\\projects\\aiko> claude --resume   ● Reading src/Aiko.App/Island/IslandGhost.cs",
+                Text = "PS C:\\projects\\aiko> claude --resume   ● Reading src/Aiko.App/Island/IslandSlot.cs",
                 Foreground = line % 3 == 0 ? Brushes.Orange : Brushes.White,
                 FontSize = 14,
                 Margin = new Thickness(12, 2, 0, 2),
@@ -75,20 +74,9 @@ static class IslandCheck
         };
         backdrop.Show();
 
-        // Over the bottom edge, where the part past the edge has to hide under the taskbar.
-        var frosted = new IslandGhost();
-        // After the sample is on the screen: the strip takes its picture when it is placed.
-        backdrop.UpdateLayout();
-        Thread.Sleep(300);
-        frosted.PlaceOn(new Box(work.X + (work.Width / 2) - 120, work.Bottom - 60, 240, 60), ScreenEdge.Bottom, new Box(work.X, work.Y, work.Width, work.Height));
-
-        // The strip sits just under the taskbar, and a window shown later lands above it, so the
-        // sample goes under the strip by hand.
-        Windows.Win32.PInvoke.SetWindowPos(
-            (Windows.Win32.Foundation.HWND)new System.Windows.Interop.WindowInteropHelper(backdrop).Handle,
-            (Windows.Win32.Foundation.HWND)new System.Windows.Interop.WindowInteropHelper(frosted).Handle,
-            0, 0, 0, 0,
-            Windows.Win32.UI.WindowsAndMessaging.SET_WINDOW_POS_FLAGS.SWP_NOMOVE | Windows.Win32.UI.WindowsAndMessaging.SET_WINDOW_POS_FLAGS.SWP_NOSIZE | Windows.Win32.UI.WindowsAndMessaging.SET_WINDOW_POS_FLAGS.SWP_NOACTIVATE);
+        // Shown after the sample, so it lies over it.
+        var slot = new IslandSlot();
+        slot.PlaceOn(new Box(work.X + (work.Width / 2) - 120, work.Bottom - 34, 240, 34), ScreenEdge.Bottom);
 
         var timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
         timer.Tick += (_, _) => application.Shutdown();
@@ -137,9 +125,9 @@ static class IslandCheck
         return 0;
     }
 
-    /// --try-glass: drags an island from code to the bottom edge over whatever is on the screen, holds
-    /// it there for two seconds with the glass strip showing, and lets go. The mouse is left alone.
-    public static int TryGlass()
+    /// --try-landing: drags an island from code to the bottom edge over whatever is on the screen, holds
+    /// it there for two seconds with the slot showing, and lets go. The mouse is left alone.
+    public static int TryLanding()
     {
         var application = AppLook.Install(new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown });
         var island = new IslandWindow();
@@ -160,8 +148,8 @@ static class IslandCheck
             var from = new Point(island.Left + (island.ActualWidth / 2), island.Top + (island.ActualHeight / 2));
             await Drag(island, from, new Point(end.X + 200, end.Y));
 
-            var strip = Application.Current.Windows.OfType<IslandGhost>().FirstOrDefault();
-            Log.Write($"--try-glass: strip on the second drag {(strip is null ? "missing" : $"at {strip.Left:0},{strip.Top:0} {strip.ActualWidth:0}x{strip.ActualHeight:0}, visible {strip.IsVisible}")}");
+            var slot = Application.Current.Windows.OfType<IslandSlot>().FirstOrDefault();
+            Log.Write($"--try-landing: slot on the second drag {(slot is null ? "missing" : $"at {slot.Left:0},{slot.Top:0} {slot.ActualWidth:0}x{slot.ActualHeight:0}, visible {slot.IsVisible}")}");
 
             await Task.Delay(2000);
             island.LetGo();
@@ -203,11 +191,11 @@ static class IslandCheck
             await Task.Delay(15);
             if (i == steps)
             {
-                halfway = Application.Current.Windows.OfType<IslandGhost>().Any(ghost => ghost.IsVisible);
+                halfway = Application.Current.Windows.OfType<IslandSlot>().Any(slot => slot.IsVisible);
             }
         }
 
-        // A moment with the island in hand, so a screenshot can catch the landing strip.
+        // A moment with the island in hand, so a screenshot can catch the slot.
         await Task.Delay(1500);
         var rowInHand = island.ActualWidth > island.ActualHeight;
         MouseInput.Up();
@@ -215,9 +203,9 @@ static class IslandCheck
 
         var landedLeft = Math.Abs(island.Left - work.X) < 1;
         var row = island.ActualWidth > island.ActualHeight;
-        var ghostGone = !Application.Current.Windows.OfType<IslandGhost>().Any();
+        var slotGone = !Application.Current.Windows.OfType<IslandSlot>().Any();
 
-        Log.Write($"--try-island: strip shown in hand={halfway}, row in hand={rowInHand}, landed on the left={landedLeft} at {island.Left:0},{island.Top:0}, rings in a row={row}, strip gone={ghostGone}, moved raised={moved()}");
-        return halfway && rowInHand && landedLeft && row && ghostGone && moved();
+        Log.Write($"--try-island: slot shown in hand={halfway}, row in hand={rowInHand}, landed on the left={landedLeft} at {island.Left:0},{island.Top:0}, rings in a row={row}, slot gone={slotGone}, moved raised={moved()}");
+        return halfway && rowInHand && landedLeft && row && slotGone && moved();
     }
 }

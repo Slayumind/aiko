@@ -57,7 +57,7 @@ public static class IslandPlacement
     }
 
     /// How far a new edge has to be closer than the current one before the island in hand switches
-    /// to it. Without it the landing strip flickers between two edges near a corner.
+    /// to it. Without it the slot flickers between two edges near a corner.
     public const double EdgeStickiness = 14;
 
     /// The edge nearest to the middle of an island in hand. The middle, not the sides: the

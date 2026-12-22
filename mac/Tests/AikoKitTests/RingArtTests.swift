@@ -35,7 +35,7 @@ struct RingArtTests {
     @Test(arguments: [
         ("Positive", RingArt.normal), ("Caution", RingArt.caution), ("Destructive", RingArt.critical),
         ("Muted", RingArt.muted), ("Ink", RingArt.ink), ("LimitNear", RingArt.limitNear),
-        ("Background", RingArt.plate),
+        ("Background", RingArt.plate), ("BarTrack", RingArt.noData),
     ])
     func theColoursAreTheTokens(name: String, colour: Rgba) throws {
         let file = SpecCases.repository().appendingPathComponent("tools/tokens.json")
@@ -45,11 +45,10 @@ struct RingArtTests {
     }
 
     @Test
-    func theTrackAndTheWaitingRingAreTheSameSeeThroughGrey() {
+    func theTrackIsASeeThroughGreyAndTheWaitingRingIsThin() {
         #expect(RingArt.track.red == 0x9A)
-        #expect(RingArt.noData.red == 0x9A)
         expectClose(0.4, RingArt.track.alpha, places: 2)
-        expectClose(0.549, RingArt.noData.alpha, places: 3)
+        #expect(RingArt.noDataPenShare == 0.5)
     }
 
     @Test
@@ -69,22 +68,6 @@ struct RingArtTests {
         #expect(RingArt.plateDotRadius == 1.7)
         expectClose(824, RingArt.plateShare * 1024, places: 6)
         #expect(RingArt.plateRingRadius + (RingArt.plateRingThickness / 2) < RingArt.grid / 2)
-    }
-
-    @Test
-    func fiveDashesAndFiveGapsCloseTheCircleExactly() {
-        let radius = RingArt.ringRadius
-        let pattern = RingArt.dashPattern(radius: radius)
-        let circumference = 2 * Double.pi * radius
-
-        expectClose(circumference, Double(RingArt.dashes) * (pattern.dash + pattern.gap), places: 9)
-    }
-
-    @Test
-    func theGapsAreWiderThanTheDashes() {
-        let pattern = RingArt.dashPattern(radius: RingArt.ringRadius)
-
-        #expect(pattern.gap > pattern.dash)
     }
 
     @Test(arguments: [(-5, 0.0), (0, 0.0), (42, 0.42), (100, 1.0), (140, 1.0)])

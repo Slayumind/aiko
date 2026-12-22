@@ -1,30 +1,26 @@
 import Foundation
 
-/// When the island opens by itself (D-161): for a moment, when a session limit crosses 70 % or 90 %
-/// on the way up. The numbers on the island are then in front of the person without a hover.
+/// When the island opens by itself (D-161): for a moment, when a session limit reaches its next step
+/// on the way up. The steps are the ones that colour the ring (D-613), so the island opens when the
+/// colour changes. The numbers are then in front of the person without a hover.
 public enum IslandReveal {
     public static let showFor: TimeInterval = 2
 
-    /// True when a ring went from normal to caution, or from normal or caution to critical, between
-    /// two sets of numbers. Going down after a reset is good news and says nothing. Numbers that were
-    /// not known before, on the first report or after they went stale, do not count as a crossing:
-    /// the island would otherwise open every time Claude Code starts talking again.
-    public static func toneRose(_ before: [CardState], _ after: [CardState]) -> Bool {
-        after.contains { card in
-            guard let previous = before.first(where: { $0.environment == card.environment }) else {
+    /// The environments whose limit reached a higher step between two sets of numbers. Going down
+    /// after a reset is good news and says nothing. Numbers that were not known before, on the first
+    /// report or after they went stale, do not count: the island would otherwise open every time
+    /// Claude Code starts talking again.
+    public static func risen(_ before: [CardState], _ after: [CardState]) -> [String] {
+        after.filter { card in
+            guard let was = step(before.first { $0.environment == card.environment }), let now = step(card) else {
                 return false
             }
-            let was = rank(previous.iconRow?.tone)
-            return was > 0 && rank(card.iconRow?.tone) > was
-        }
+            return now > was
+        }.map(\.environment)
     }
 
-    private static func rank(_ tone: LimitTone?) -> Int {
-        switch tone {
-        case .normal: return 1
-        case .caution: return 2
-        case .critical: return 3
-        default: return 0
-        }
+    private static func step(_ card: CardState?) -> LimitStep? {
+        guard let row = card?.iconRow, row.tone != .unknown else { return nil }
+        return BranchChips.tone(row.percent)
     }
 }

@@ -70,7 +70,7 @@ public enum IslandPlacement {
     }
 
     /// How far a new edge has to be closer than the current one before the island in hand switches
-    /// to it. Without it the landing strip flickers between two edges near a corner.
+    /// to it. Without it the slot flickers between two edges near a corner.
     public static let edgeStickiness = 14.0
 
     /// The edge nearest to the middle of an island in hand. The middle, not the sides: the
@@ -118,17 +118,6 @@ public enum IslandPlacement {
         case .bottom: return Box(spreadX(along, width, work), work.bottom - height, width, height)
         case .left: return Box(work.x, spreadY(along, height, work), width, height)
         case .right: return Box(work.right - width, spreadY(along, height, work), width, height)
-        }
-    }
-
-    /// The landing strip reaches past the screen edge by its own corner radius, so the two corners
-    /// on that side fall outside the screen and the edge reads flat (D-186).
-    public static func pastTheEdge(_ box: Box, _ edge: ScreenEdge, by radius: Double) -> Box {
-        switch edge {
-        case .top: return Box(box.x, box.y - radius, box.width, box.height + radius)
-        case .bottom: return Box(box.x, box.y, box.width, box.height + radius)
-        case .left: return Box(box.x - radius, box.y, box.width + radius, box.height)
-        case .right: return Box(box.x, box.y, box.width + radius, box.height)
         }
     }
 

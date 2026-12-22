@@ -25,7 +25,6 @@ final class IslandView: NSView {
 
     /// What the face is doing right now, if anything.
     var iconFrame = IconFrame.rings
-    var faceFit = 0.0
     var face: FacePicture?
 
     var onPress: ((NSPoint) -> Void)?
@@ -70,7 +69,7 @@ final class IslandView: NSView {
             edge: edge,
             docked: docked,
             unfold: unfold,
-            faceFit: faceFit,
+            faceFit: iconFrame.face,
             sessions: marks().map { Self.number($0.count).size })
     }
 
@@ -84,46 +83,73 @@ final class IslandView: NSView {
     /// Whether a point of the window is on the mark of "waits", with 4 points to spare around it as
     /// on Windows: a click there opens the session that waits.
     func onWaitingMark(_ point: NSPoint) -> Bool {
-        guard sessions.waiting > 0, let mark = islandFrame().marks.first else { return false }
+        guard let wide = IslandLayout.waitingPlace(islandFrame(), marks()) else { return false }
         let local = convert(point, from: nil)
-        let box = mark.sign
-        let wide = Box(box.x - 4, box.y - 4, mark.number.right - box.x + 8, box.height + 8)
         return local.x >= wide.x && local.x <= wide.right && local.y >= wide.y && local.y <= wide.bottom
     }
 
     // ---- Drawing ----
 
-    /// How much of the island, in points from its top edge, is not drawn. While the island lands at
-    /// the top of the screen its overshoot would show above the menu bar, and macOS does not let a
-    /// window go under the bar (RESEARCH, 2026-09-18), so that part is cut away instead.
-    var cutFromTheTop: Double = 0
+    /// The one-time moves of Keyline on the island (Spice.cs on Windows): the body lands with a snap,
+    /// and a percentage that reached a step of its limit breaks once.
+    private let spice = Tween()
+    private var snapFrame: Int?
+    private var glitching: (environments: [String], frame: Int?)?
+
+    /// The island landed on its edge.
+    func snap() {
+        let count = Int(Theme.snapFrames)
+        spice.stop()
+        glitching = nil
+        spice.run(Motion.screen, nil) { [weak self] share in
+            self?.snapFrame = SpiceFrames.frame(share, of: count)
+            self?.needsDisplay = true
+        }
+    }
+
+    /// The percentages of these environments break once.
+    func glitch(_ environments: [String]) {
+        guard !environments.isEmpty else { return }
+        let count = Int(Theme.glitchFrames)
+        spice.stop()
+        snapFrame = nil
+        spice.run(Motion.screen, nil) { [weak self] share in
+            self?.glitching = (environments, SpiceFrames.frame(share, of: count))
+            self?.needsDisplay = true
+        }
+    }
+
+    /// Ends a move that still plays, before the island is taken in hand or put away.
+    func endSpice() {
+        spice.stop()
+        snapFrame = nil
+        glitching = nil
+        needsDisplay = true
+    }
 
     override func draw(_ dirtyRect: NSRect) {
         let frame = islandFrame()
         let body = NSRect(origin: .zero, size: bounds.size)
 
-        // This view is flipped, so y grows downwards: cutting from the top starts the clip lower.
-        let shown = cutFromTheTop > 0
-            ? NSRect(x: 0, y: cutFromTheTop, width: body.width, height: max(0, body.height - cutFromTheTop))
-            : body
-        NSBezierPath(rect: shown).setClip()
-        Theme.nsBackground.setFill()
-        NSBezierPath.cutCorners(body, frame.corners).fill()
+        // While it lands the whole island is shifted, on a plate of Ink.
+        let shifted = SpiceFrames.isShifted(snapFrame, of: Int(Theme.snapFrames))
+        if shifted {
+            let move = NSAffineTransform()
+            move.translateX(by: -Theme.shift, yBy: 0)
+            move.concat()
+        }
+
+        (shifted ? Theme.nsInk : Theme.nsBackground).setFill()
+        body.fill()
 
         // No shadow and no room around it, unlike the card: the island is pressed against the edge
-        // of the screen. The line on the docked side is pushed off the view, so that side reads
-        // flat and the rings still do not move (IslandLayout.padding).
+        // of the screen, and has no line on that side.
         let line = frame.border
-        let left: CGFloat = line.left > 0 ? 0.5 : -1
-        let top: CGFloat = line.top > 0 ? 0.5 : -1
-        let right: CGFloat = line.right > 0 ? 0.5 : -1
-        let bottom: CGFloat = line.bottom > 0 ? 0.5 : -1
-        let inside = NSRect(
-            x: left, y: top, width: body.width - left - right, height: body.height - top - bottom)
-        let edging = NSBezierPath.cutCorners(inside, frame.corners)
-        edging.lineWidth = IslandLayout.line
-        Theme.nsHairline.setStroke()
-        edging.stroke()
+        Theme.nsHairline.setFill()
+        NSRect(x: 0, y: 0, width: line.left, height: body.height).fill()
+        NSRect(x: body.width - line.right, y: 0, width: line.right, height: body.height).fill()
+        NSRect(x: 0, y: 0, width: body.width, height: line.top).fill()
+        NSRect(x: 0, y: body.height - line.bottom, width: body.width, height: line.bottom).fill()
 
         drawRings(frame)
         drawMarks(frame)
@@ -142,25 +168,13 @@ final class IslandView: NSView {
     }
 
     private func drawRings(_ frame: IslandFrame) {
-        guard iconFrame.ringOpacity > 0, iconFrame.ringScale > 0 else { return }
-
-        NSGraphicsContext.saveGraphicsState()
-        defer { NSGraphicsContext.restoreGraphicsState() }
-
-        // The rings and their percentages shrink away together, from the middle of the island.
-        let scale = NSAffineTransform()
-        scale.translateX(by: frame.content.centreX, yBy: frame.content.centreY)
-        scale.scaleX(by: iconFrame.ringScale, yBy: iconFrame.ringScale)
-        scale.translateX(by: -frame.content.centreX, yBy: -frame.content.centreY)
-        scale.concat()
+        guard iconFrame.ringOpacity > 0 else { return }
 
         let alpha = CGFloat(iconFrame.ringOpacity)
         let ring = RingArt.islandRing(IslandLayout.ringSize)
 
         for (index, spot) in frame.spots.enumerated() {
             let row = index < cards.count ? cards[index].iconRow : nil
-            // While the rings come back they draw their arcs again from nothing.
-            let percent = row.map { Int((Double($0.percent) * iconFrame.ringSweep).rounded()) }
             let centre = NSPoint(x: spot.ring.centreX, y: spot.ring.centreY)
 
             upwards(around: centre.y) {
@@ -168,10 +182,9 @@ final class IslandView: NSView {
                     centre: centre,
                     radius: ring.radius,
                     thickness: ring.thickness,
-                    percent: percent,
+                    percent: row?.percent,
                     tone: row?.tone ?? .unknown,
-                    alpha: alpha,
-                    full: row?.percent)
+                    alpha: alpha)
             }
 
             drawWords(spot, index, alpha)
@@ -184,7 +197,33 @@ final class IslandView: NSView {
         let opacity = CGFloat(IslandLayout.wordsOpacity(unfold)) * alpha
         guard opacity > 0 else { return }
         draw(letter(of: cards[index]), at: spot.letter, in: spot.letterClip, opacity)
-        draw(words(for: cards[index]), at: spot.words, in: spot.clip, opacity)
+
+        let text = words(for: cards[index])
+        if let glitching, let frame = glitching.frame, glitching.environments.contains(cards[index].environment) {
+            drawBroken(text, SpiceFrames.glitch[min(frame, SpiceFrames.glitch.count - 1)], spot, opacity)
+        } else {
+            draw(text, at: spot.words, in: spot.clip, opacity)
+        }
+    }
+
+    /// One frame of a percentage that breaks: a band of the word, moved, with a copy of Pulse on one
+    /// side and of Positive on the other (Spice.Glitch on Windows).
+    private func drawBroken(_ words: Words, _ move: SpiceFrames.Broken, _ spot: IslandRingSpot, _ opacity: CGFloat) {
+        let band = Box(
+            spot.clip.x, spot.words.y + (spot.words.height * move.from),
+            spot.clip.width, spot.words.height * (move.to - move.from))
+        let small = Double(Theme.shiftSmall)
+
+        func copy(_ words: Words, _ offset: Double) {
+            let x = spot.words.x + (offset * small).rounded()
+            draw(words, at: Box(x, spot.words.y, spot.words.width, spot.words.height), in: band, opacity)
+        }
+
+        copy(words, move.word)
+        copy(Words(words.text, Theme.nsPulse), move.word + move.copies)
+        if move.both {
+            copy(Words(words.text, Theme.nsPositive), move.word - move.copies)
+        }
     }
 
     /// The words keep their own size and are cut off, so they slide into view instead of being
@@ -198,16 +237,10 @@ final class IslandView: NSView {
     }
 
     private func drawFace(_ frame: IslandFrame) {
-        guard let face, iconFrame.faceOpacity > 0 else { return }
+        guard let face, iconFrame.showsFace else { return }
 
-        let scale = iconFrame.faceScale
-        let box = NSRect(
-            x: frame.face.centreX - (frame.face.width * scale / 2),
-            y: frame.face.centreY - (frame.face.height * scale / 2),
-            width: frame.face.width * scale,
-            height: frame.face.height * scale)
-
-        FacePaint.draw(face, in: box, alpha: CGFloat(iconFrame.faceOpacity))
+        let box = NSRect(x: frame.face.x, y: frame.face.y, width: frame.face.width, height: frame.face.height)
+        FacePaint.draw(face, in: box, alpha: CGFloat(iconFrame.face))
     }
 
     /// Draws something that counts y upwards into this view, which counts it downwards.
@@ -221,8 +254,9 @@ final class IslandView: NSView {
         NSGraphicsContext.restoreGraphicsState()
     }
 
+    /// No numbers yet: the place stays empty, and the tip says it in words.
     private func words(for card: CardState) -> Words {
-        Words(card.iconRow.map { "\($0.percent)%" } ?? "—")
+        Words(card.iconRow.map { "\($0.percent)%" } ?? "")
     }
 
     private func letter(of card: CardState) -> Words {
