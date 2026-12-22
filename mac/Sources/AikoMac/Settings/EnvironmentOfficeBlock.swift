@@ -46,6 +46,8 @@ struct EnvironmentOfficeBlock: View {
     private static let copiesShown = 4
 
     @State private var norm = ""
+    /// The field has the norm of the file. The page may be left before the block appears.
+    @State private var filled = false
     @State private var picked: OfficeBackup?
     @State private var typing = false
     @State private var allCopies = false
@@ -92,6 +94,7 @@ struct EnvironmentOfficeBlock: View {
         }
         .onAppear {
             norm = "\(store.office.dailyNorm)"
+            filled = true
             readBackups()
             otherOffices = Self.read(others)
         }
@@ -135,12 +138,14 @@ struct EnvironmentOfficeBlock: View {
     /// A number goes to the Office file, kept between 1 and the most; anything else puts the norm
     /// back as it was.
     private func commitNorm() {
-        // Read before it is there: the page may be left before the block appears.
-        guard !norm.isEmpty else { return }
+        guard filled else { return }
         normProblem = nil
         if let typed = Int(norm.trimmingCharacters(in: .whitespaces)), typed != store.office.dailyNorm {
             let result = store.change { OfficeDay.setDailyNorm($0, typed) }
-            if !result.done {
+            if result.done {
+                // The first change of a day makes its copy.
+                readBackups()
+            } else {
                 // The settings stand outside the scene of the Office, so the trouble is said here.
                 normProblem = OfficeLook.refusal(result) ?? store.trouble ?? Strings.officeBusy
             }
