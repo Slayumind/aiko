@@ -12,7 +12,10 @@ namespace Aiko.App;
 /// (D-157). It opens Claude Code, and Claude Code asks the person to sign in in the browser.
 static class ClaudeLauncher
 {
-    public static string? FindClaude() =>
+    /// Only Aiko.Checks sets it: the first run as a computer without Claude Code shows it.
+    internal static bool Missing { get; set; }
+
+    public static string? FindClaude() => Missing ? null :
         ClaudeInstall.Find(ThisComputer.Platform, FreshPath(), CommandFolder.Folder, ThisComputer.Home, SafeExists);
 
     /// The PATH a terminal opened right now would get.

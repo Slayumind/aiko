@@ -672,6 +672,13 @@ static class Program
             return;
         }
 
+        // Every step of the first run on a made up computer: --try-first-run-sheet <folder>
+        if (args is ["--try-first-run-sheet", var firstRunFolder])
+        {
+            FirstRunSheet.Write(firstRunFolder);
+            return;
+        }
+
         if (args is ["--snapshot-wizard", var wizardPath, ..])
         {
             // The first run as the terminal window shows it, one step at a time, at the item asked
