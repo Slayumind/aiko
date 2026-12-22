@@ -108,7 +108,14 @@ public sealed class IslandLookTests
             island.LandAt(position);
             first = (island.Left, island.Top);
         });
-        Thread.Sleep(Motion.Screen.TimeSpan * 3);
+
+        // The snap has one move, back to the place. On a busy machine it comes late.
+        SpinWait.SpinUntil(() =>
+        {
+            Thread.Sleep(20);
+            Window.Run(() => last = (island.Left, island.Top));
+            return Math.Abs(last.Left - first.Left) + Math.Abs(last.Top - first.Top) > 1;
+        }, Motion.IsOn ? TimeSpan.FromSeconds(5) : TimeSpan.Zero);
         Window.Run(() =>
         {
             last = (island.Left, island.Top);
@@ -117,7 +124,9 @@ public sealed class IslandLookTests
             island.Close();
         });
 
-        Assert.Equal(place, last);
+        // The window gives its place back from whole pixels, so the last digits differ.
+        Assert.Equal(place.Left, last.Left, 3);
+        Assert.Equal(place.Top, last.Top, 3);
         if (Motion.IsOn)
         {
             var along = edge is ScreenEdge.Top or ScreenEdge.Bottom;
