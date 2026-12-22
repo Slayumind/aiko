@@ -173,6 +173,7 @@ public partial class SettingsPanel : UserControl
         {
             VersionLine.Visibility = Visibility.Collapsed;
             IconsCredit.Visibility = Visibility.Collapsed;
+            PageScroll.SizeChanged += (_, _) => GiveRoom(_checklist);
         }
 
         PageScroll.Content = null;
@@ -566,13 +567,7 @@ public partial class SettingsPanel : UserControl
                 PageScroll.ScrollToTop();
             };
             checklist.LanguagePicked += answers => LanguagePicked?.Invoke(answers);
-        }
-
-        if (_firstRun)
-        {
-            void GiveRoom() => checklist.Room = PageScroll.ActualHeight - PageHost.Margin.Top - PageHost.Margin.Bottom;
-            PageScroll.SizeChanged += (_, _) => GiveRoom();
-            GiveRoom();
+            GiveRoom(checklist);
         }
 
         checklist.AnswerSaved += _editor.Reload;
@@ -590,6 +585,15 @@ public partial class SettingsPanel : UserControl
             ShowNoteOnFirstEnvironment(note);
         };
         return checklist;
+    }
+
+    /// The height the first run has for a page without scrolling.
+    private void GiveRoom(ChecklistPage? checklist)
+    {
+        if (checklist is not null)
+        {
+            checklist.Room = PageScroll.ActualHeight - PageHost.Margin.Top - PageHost.Margin.Bottom;
+        }
     }
 
     /// Everything Aiko set up goes, and the checklist opens from the start, here in the same window.

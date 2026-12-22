@@ -236,11 +236,8 @@ final class ChecklistModel: ObservableObject {
             greeting = item == .meetAiko
             turn += 1
         }
+        if item != opened { passFolders() }
         opened = item
-
-        if item == .projectFolders {
-            foldersVisited = true
-        }
 
         if item == .place {
             placeSeen = true
@@ -273,7 +270,11 @@ final class ChecklistModel: ObservableObject {
         open(opened == item ? nil : item)
     }
 
-    /// After an item gets its answer, the next open one unfolds by itself.
+    /// The person goes on from the folders: the step has its answer, even with no folder bound.
+    private func passFolders() {
+        if opened == .projectFolders { foldersVisited = true }
+    }
+
     func takeArrival() -> Bool {
         defer { arriving = false }
         return arriving
@@ -297,7 +298,9 @@ final class ChecklistModel: ObservableObject {
         changeFace()
     }
 
+    /// After an item gets its answer, the next open one unfolds by itself.
     func moveOn() {
+        passFolders()
         gatherFacts()
         fillCommandFields()
         open(WizardChecklist.nextToOpen(facts))

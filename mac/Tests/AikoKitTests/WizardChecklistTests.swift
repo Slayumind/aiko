@@ -68,15 +68,18 @@ struct WizardChecklistTests {
     }
 
     @Test
-    func projectFoldersAreOptionalAndDoneOnceLookedAt() {
+    func projectFoldersPassedWithNoneBoundArePutOffAndDoneOnceOneIsBound() {
         var visited = Self.twoAccountsFound
         visited.foldersVisited = true
         var bound = Self.twoAccountsFound
         bound.boundFolders = 2
 
         #expect(WizardChecklist.isOptional(.projectFolders))
-        #expect(WizardChecklist.stateOf(.projectFolders, visited) == .done)
+        #expect(WizardChecklist.stateOf(.projectFolders, Self.twoAccountsFound) == .open)
+        #expect(WizardChecklist.stateOf(.projectFolders, visited) == .skipped)
         #expect(WizardChecklist.stateOf(.projectFolders, bound) == .done)
+        visited.boundFolders = 1
+        #expect(WizardChecklist.stateOf(.projectFolders, visited) == .done)
     }
 
     @Test
