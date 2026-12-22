@@ -574,6 +574,13 @@ static class Program
             return;
         }
 
+        // Every state of the island in one picture: --snapshot-island-sheet out.png
+        if (args is ["--snapshot-island-sheet", var islandSheetPath])
+        {
+            IslandSheet.Write(islandSheetPath);
+            return;
+        }
+
         if (args is ["--snapshot-island", var islandPath, ..])
         {
             var edge = args.Length > 2 && Enum.TryParse<ScreenEdge>(args[2], true, out var asked)
