@@ -35,6 +35,10 @@ public partial class EnvironmentPage : UserControl, IKeyedPage, IHeadedPage
     /// asks about the environment.
     private string? _chosen;
 
+    /// The last bound folder has just left the list. A Del pressed once more was meant for a folder, so
+    /// it asks nothing until the person goes to another part of the page.
+    private bool _emptied;
+
     public EnvironmentPage(EnvironmentsEditor editor, string folder)
     {
         InitializeComponent();
@@ -63,6 +67,8 @@ public partial class EnvironmentPage : UserControl, IKeyedPage, IHeadedPage
 
         _editor.Changed += Fill;
         Fill();
+        PreviewMouseDown += (_, _) => LeaveList();
+        PreviewGotKeyboardFocus += (_, _) => LeaveList();
     }
 
     public PageKeys Keys { get; } = new();
@@ -183,12 +189,7 @@ public partial class EnvironmentPage : UserControl, IKeyedPage, IHeadedPage
             rows.Add(new EdgeRow(PageLines.ShortPath(office), aside: Strings.Office) { ToolTip = Strings.OfficeSettingsPinnedTip });
         }
 
-        var others = two
-            ? environment.ProjectFolders
-                .Where(f => environment.OfficeFolder is not { } office || !RealClaude.SameFolder(f, office))
-                .OrderBy(f => f, StringComparer.OrdinalIgnoreCase)
-                .ToList()
-            : [];
+        var others = two ? Others(environment) : [];
         if (!others.Any(IsChosen))
         {
             _chosen = null;
@@ -243,9 +244,33 @@ public partial class EnvironmentPage : UserControl, IKeyedPage, IHeadedPage
             return;
         }
 
-        _chosen = null;
+        // The next folder is chosen, or the one before the last: a Del pressed once more asks about a
+        // folder again and never about the whole environment.
+        var folders = Current is { } environment ? Others(environment) : [];
+        var at = folders.FindIndex(IsChosen);
+        folders.RemoveAll(IsChosen);
+        _chosen = folders.Count > 0 ? folders[Math.Clamp(at, 0, folders.Count - 1)] : null;
         _editor.Commit(EnvironmentEdits.Unbind(_editor.Current, folder), "unbound a folder");
+        _emptied = _chosen is null;
+        Fill();
     }
+
+    /// The person went to another part of the page after the last folder left: Del asks about the
+    /// environment again.
+    private void LeaveList()
+    {
+        if (_emptied && !_filling)
+        {
+            _emptied = false;
+            Fill();
+        }
+    }
+
+    /// The bound folders without the one of the Office, in the order of the list.
+    private static List<string> Others(AikoEnvironment environment) =>
+        [.. environment.ProjectFolders
+            .Where(f => environment.OfficeFolder is not { } office || !RealClaude.SameFolder(f, office))
+            .OrderBy(f => f, StringComparer.OrdinalIgnoreCase)];
 
     private void PickFolder()
     {
@@ -448,7 +473,7 @@ public partial class EnvironmentPage : UserControl, IKeyedPage, IHeadedPage
         EndBlock.Children.Clear();
         var note = new TextBlock { Text = removable ? Strings.RemoveEnvironmentWhat : Strings.KeepClaude, Style = SettingsStyles.Of("QuietHint") };
         EndBlock.Children.Add(removable
-            ? PageLines.Line(note, Keys.Pair(Unbinding(environment) ? SettingsKeys.RemoveEnvironment with { Tone = KeyTone.Closed } : SettingsKeys.RemoveEnvironment, _remove.Ask))
+            ? PageLines.Line(note, Keys.Pair(_emptied || Unbinding(environment) ? SettingsKeys.RemoveEnvironment with { Tone = KeyTone.Closed } : SettingsKeys.RemoveEnvironment, _remove.Ask))
             : note);
         _remove.SetWords(Strings.RemoveEnvironmentLine, environment.Command, environment.Name);
         (_remove.Parent as Panel)?.Children.Remove(_remove);

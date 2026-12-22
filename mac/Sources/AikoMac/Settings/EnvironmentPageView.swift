@@ -18,6 +18,9 @@ struct EnvironmentPageView: View {
     @State private var toTrash = false
     /// The bound folder Del unbinds. None until one is chosen, and then Del asks about the environment.
     @State private var picked: String?
+    /// The last bound folder has just left the list. A Del pressed once more was meant for a folder, so
+    /// it asks nothing until the person goes to something else.
+    @State private var emptied = false
     @State private var waiter: Waiter?
     @State private var signedIn = false
 
@@ -42,6 +45,11 @@ struct EnvironmentPageView: View {
                 removal(environment)
             }
         }
+        .onReceive(state.keys.wentOn) { if emptied { emptied = false } }
+        // The press of the mouse and not its release: the hold on the question ends with a release.
+        .simultaneousGesture(DragGesture(minimumDistance: 0).onChanged { press in
+            if emptied, press.translation == .zero { emptied = false }
+        })
         .onAppear(perform: fill)
         .onDisappear {
             // The typed name and command are applied by the state, which outlives this view: Esc
@@ -210,8 +218,12 @@ struct EnvironmentPageView: View {
             .padding(.top, Theme.space4)
 
             QuestionStrip(question: unbind, words: Strings.settingsUnbindAsk, names: [PageText.pathInText(chosen ?? ""), environment.name]) {
-                guard let chosen else { return }
-                picked = nil
+                guard let chosen, let at = bound.firstIndex(of: chosen) else { return }
+                // The next folder is chosen, or the one before the last: a Del pressed once more asks
+                // about a folder again and never about the whole environment.
+                let left = bound.filter { $0 != chosen }
+                picked = left.isEmpty ? nil : left[min(at, left.count - 1)]
+                emptied = left.isEmpty
                 state.editor.commit(EnvironmentEdits.unbind(state.environments, chosen), "unbound a folder")
             }
 
@@ -278,7 +290,7 @@ struct EnvironmentPageView: View {
             if EnvironmentEdits.canRemove(.macOS, state.environments, environment.name, Store.home) {
                 VStack(alignment: .leading, spacing: 0) {
                     // While a folder is chosen Del unbinds it, and the removal waits (D-567).
-                    let waits = chosen(of: others(environment)) != nil && state.environments.environments.count > 1
+                    let waits = emptied || (chosen(of: others(environment)) != nil && state.environments.environments.count > 1)
                     let pair = SettingsKeys.removeEnvironment
                     PageLine {
                         QuietHint(Strings.removeEnvironmentWhatMac)

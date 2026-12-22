@@ -24,6 +24,9 @@ final class MemoryBlockModel: ObservableObject {
     /// The category of the fact being typed in, or nil when the form is closed.
     @Published private(set) var adding: MemoryCategory?
 
+    /// What is typed in the form of a new fact: it stays when another category is picked.
+    @Published var draft = (text: "", meaning: "")
+
     /// A snapshot asks for the question before erasing.
     private(set) var erasingForCheck = false
 
@@ -86,7 +89,10 @@ final class MemoryBlockModel: ObservableObject {
     }
 
     func stopAdding() {
-        show { adding = nil }
+        show {
+            adding = nil
+            draft = ("", "")
+        }
     }
 
     func startEditing(_ fact: MemoryFact) {
@@ -109,6 +115,7 @@ final class MemoryBlockModel: ObservableObject {
 
         apply({ MemoryHand.add($0, category, text, meaning, Self.today()) }, then: {
             adding = nil
+            draft = ("", "")
             open.insert(OpenRow(longTerm: true, category: category))
         })
     }

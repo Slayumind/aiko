@@ -135,6 +135,84 @@ public sealed class EnvironmentPageTests : IDisposable
     });
 
     [Fact]
+    public void After_a_folder_is_unbound_its_neighbour_is_chosen() => OnPage(() => Bind("Work", "D:\\a", "D:\\b", "D:\\c"), page =>
+    {
+        Click(Folders(page)[1]);
+        Unbind(page);
+        Assert.Equal(["D:\\a", "D:\\c"], Folders(page).Select(row => row.Words));
+        Assert.True(Folders(page)[1].Chosen);
+        Assert.Equal([SettingsKeys.Unbind.Verb], Open(page, InputAction.Delete));
+
+        Unbind(page);
+        Assert.True(Assert.Single(Folders(page)).Chosen);
+        Assert.Equal([SettingsKeys.Unbind.Verb], Open(page, InputAction.Delete));
+    });
+
+    /// One Del too many after the last folder must not ask about the whole environment.
+    [Fact]
+    public void After_the_last_folder_Del_asks_nothing_until_the_person_leaves_the_list() => OnPage(() => Bind("Work", "D:\\a"), page =>
+    {
+        Click(Folders(page)[0]);
+        Folders(page)[0].Focus();
+        Unbind(page);
+        Assert.Empty(Folders(page));
+        Assert.Empty(Open(page, InputAction.Delete));
+
+        page.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left) { RoutedEvent = Mouse.PreviewMouseDownEvent });
+        Assert.Equal([SettingsKeys.RemoveEnvironment.Verb], Open(page, InputAction.Delete));
+    });
+
+    [Fact]
+    public void The_main_folder_of_Claude_has_no_removal() => Window.Run(() => In(new SettingsPanel(new SettingsPanel().EnvironmentPage(0)!), panel =>
+    {
+        var page = (EnvironmentPage)panel.PageHost.Content;
+        Assert.Equal("Garden", page.NameBox.Text);
+        Assert.Empty(Open(page, InputAction.Delete));
+        Assert.Contains(Window.All<TextBlock>(page.EndBlock), text => text.Text == Strings.KeepClaude);
+        Assert.False(page.Keys.KeyDown(new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(page)!, 0, Key.Delete)));
+        Assert.Null(page.Keys.Asking);
+    }));
+
+    [Fact]
+    public void A_norm_that_cannot_be_written_says_why_under_its_field() => OnPage(page =>
+    {
+        page.OfficeToggle.IsChecked = true;
+        page.NormBox.Text = "6";
+        Press(page.NormBox, Key.Enter);
+        Assert.Equal(Visibility.Collapsed, page.NormProblem.Visibility);
+
+        using (Locked(page))
+        {
+            page.NormBox.Text = "7";
+            Press(page.NormBox, Key.Enter);
+        }
+
+        Assert.Equal(Visibility.Visible, page.NormProblem.Visibility);
+        Assert.NotEmpty(page.NormProblem.Text);
+        Assert.Equal("6", page.NormBox.Text);
+    });
+
+    [Fact]
+    public void A_copy_comes_back_and_the_page_says_so_beside_the_copies() => OnPage(page =>
+    {
+        page.OfficeToggle.IsChecked = true;
+        page.NormBox.Text = "6";
+        Press(page.NormBox, Key.Enter);
+        page.NormBox.Text = "7";
+        Press(page.NormBox, Key.Enter);
+        var copy = page.CopyList.Children.OfType<EdgeRow>().First();
+        Assert.Empty(Open(page, InputAction.Restore));
+
+        Click(copy);
+        Assert.Equal([SettingsKeys.Restore(true).Verb], Open(page, InputAction.Restore));
+        page.Keys.KeyDown(new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(page)!, 0, Key.R));
+
+        Assert.Equal(Visibility.Visible, page.CopySaid.Visibility);
+        Assert.Equal(string.Format(Strings.OfficeSettingsRestored, copy.Words), page.CopySaid.Text);
+        Assert.All(page.CopyList.Children.OfType<EdgeRow>(), row => Assert.False(row.Chosen));
+    });
+
+    [Fact]
     public void A_row_reaches_both_edges_of_the_page_and_its_words_keep_the_column() => OnPage(() => Bind(), page =>
     {
         PointerDoor.Pump(TimeSpan.FromMilliseconds(50));
@@ -276,6 +354,20 @@ public sealed class EnvironmentPageTests : IDisposable
             .Where(row => row.IsVisible && row.Children.Count == 2 && row.Children[0] is TextBlock key && key.Text == InputMap.Key(action) && row.Children[1].Opacity == 1)
             .Select(row => ((TextBlock)row.Children[1]).Text)];
     }
+
+    /// The question about the chosen folder, held to its end.
+    private static void Unbind(EnvironmentPage page)
+    {
+        ((SettingsQuestion)page.UnbindHost.Content).Ask();
+        page.UpdateLayout();
+        page.Keys.Press();
+        PointerDoor.Pump(TimeSpan.FromMilliseconds(800));
+        page.Keys.Release();
+        page.UpdateLayout();
+    }
+
+    private FileStream Locked(EnvironmentPage page) =>
+        new(Path.Combine(Second().OfficeFolder!, OfficeFile.OfficeName), FileMode.Open, FileAccess.ReadWrite, FileShare.None);
 
     private static T Up<T>(DependencyObject from)
         where T : DependencyObject

@@ -49,34 +49,35 @@ struct PersonalityPageView: View {
     /// can do.
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 10) {
-                ChibiFace(size: 26, face: face)
-                Control.pageTitle(Strings.navPersonality)
+            HStack(spacing: Theme.space14) {
+                ChibiFace(size: 32, face: face)
+                PageHead(title: Strings.navPersonality)
             }
 
-            Control.sectionLabel(Strings.sectionWhereAikoIsOn).padding(.top, 18).padding(.bottom, 8)
+            Control.blockLabel(Strings.sectionWhereAikoIsOn)
             environments
-            Control.rowHint(Strings.aikoOnNote).padding(.top, 8)
+            QuietHint(Strings.aikoOnNote).padding(.top, Theme.space4)
 
-            Control.sectionLabel(Strings.sectionCharacter).padding(.top, 22).padding(.bottom, 8)
+            Control.blockLabel(Strings.sectionCharacter)
             // The same word in every language, with a plain gloss after it (D-421).
             BracketChoice(
                 words: [Strings.temperamentQuiet, Strings.temperamentNormal, Strings.temperamentBright, Strings.temperamentMusou],
                 chosen: Self.temperaments.firstIndex(of: state.persona.temperament)) { at in
                     if let at { pickTemperament(Self.temperaments[at]) }
                 }
-            Control.rowHint(temperamentAbout).padding(.top, 8)
+            QuietHint(temperamentAbout).padding(.top, Theme.space4)
 
-            Control.sectionLabel(Strings.sectionSampleReply).padding(.top, 22).padding(.bottom, 8)
-            sample
-            commitLine.padding(.top, 8)
+            sample.padding(.top, 28)
 
             // The memory itself: quotas, facts and what a person may do to them.
-            MemoryBlockView().padding(.top, 22)
+            MemoryBlockView()
 
-            Control.sectionLabel(Strings.format(Strings.sectionCanDo, SkillCatalog.all.count)).padding(.top, 22)
-            skills
-            Control.rowHint(Strings.skillsWhere).padding(.top, 10)
+            VStack(alignment: .leading, spacing: 0) {
+                Control.blockLabel(Strings.format(Strings.sectionCanDo, SkillCatalog.all.count))
+                skills
+            }
+            .opacity(aikoIsOnSomewhere ? 1 : Theme.offOpacity)
+            QuietHint(Strings.skillsWhere).padding(.top, Theme.space14)
         }
     }
 
@@ -85,35 +86,29 @@ struct PersonalityPageView: View {
     /// One switch per environment. It turns on all of Aiko there: her character, her skills and
     /// her memory are parts of one thing and are not switched apart (D-285).
     private var environments: some View {
-        RowsBox {
-            ForEach(Array(SettingsNav.ordered(state.environments, .macOS, Store.home).enumerated()),
-                    id: \.offset) { at, environment in
-                environmentRow(environment, first: at == 0)
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(Array(SettingsNav.ordered(state.environments, .macOS, Store.home).enumerated()), id: \.offset) { _, environment in
+                environmentRow(environment)
             }
         }
     }
 
-    private func environmentRow(_ environment: AikoEnvironment, first: Bool) -> some View {
+    private func environmentRow(_ environment: AikoEnvironment) -> some View {
         let name = environment.name
         let folder = environment.configDirectories.first ?? ""
-        let plan = state.plan(of: folder)
         let ownStyle = environment.persona ? ClaudeSettingsFile.userOutputStyle(folder) : nil
 
         return VStack(alignment: .leading, spacing: 0) {
-            Tick(isOn: environment.persona, title: name, size: Theme.textBody, chip: plan) { setPersona(name, !environment.persona) }
+            Tick(isOn: environment.persona, title: name, size: Theme.textBody, aside: state.plan(of: folder)) {
+                setPersona(name, !environment.persona)
+            }
 
             Reveal(isOpen: ownStyle != nil) {
-                Text(Strings.format(Strings.personaOwnStyle, ownStyle ?? ""))
-                    .font(Theme.mono(Theme.textSmall))
-                    .foregroundStyle(Theme.caution)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 4)
+                QuietHint(Strings.format(Strings.personaOwnStyle, ownStyle ?? ""), tone: Theme.caution)
                     .padding(.leading, Tick.indent)
             }
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 10)
-        .overlay(alignment: .top) { if !first { Control.hairline() } }
+        .padding(.vertical, Theme.space4)
     }
 
     private func setPersona(_ environment: String, _ on: Bool) {
@@ -161,54 +156,36 @@ struct PersonalityPageView: View {
         }
     }
 
+    /// Her own words are leaned and quieter than the work between them, as in the terminal.
     private var sample: some View {
         let answer = reply
 
-        return VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                Spacer(minLength: 40)
-                Text(Strings.sampleQuestion)
-                    .font(Theme.mono(Theme.textBody))
-                    .foregroundStyle(Theme.ink)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 7)
-                    .background(Theme.raised)
-                    .frame(maxWidth: 380, alignment: .trailing)
+        return TitledFrame {
+            Text(Strings.sectionSampleReply)
+                .font(Theme.mono(Theme.textSmall))
+                .foregroundStyle(Theme.quietText)
+        } content: {
+            VStack(alignment: .leading, spacing: 10) {
+                chat("> " + Strings.sampleQuestion)
+                if !answer.open.isEmpty { chat(answer.open, leaned: true) }
+                chat(answer.body, Theme.ink)
+                chat(answer.close, leaned: true)
+                (Text(Strings.sampleCommit + " ").foregroundColor(Theme.quietText) + Text(Self.sampleCommit).foregroundColor(Theme.muted))
+                    .font(Theme.mono(Theme.textSmall))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, Theme.space2)
             }
-
-            if !answer.open.isEmpty {
-                chat(answer.open, Theme.voiceInk)
-            }
-            chat(answer.body, Theme.ink)
-            chat(answer.close, Theme.voiceInk)
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 10)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.background)
-        .overlay(
-            Rectangle()
-                .strokeBorder(Theme.hairline, lineWidth: Theme.iconLine))
+        .fixedSize(horizontal: false, vertical: true)
     }
 
-    /// The colour comes in rather than being set here and overridden from outside: a Text that
-    /// already has a foreground style keeps it, and her own words would come out the same grey as
-    /// the work in the middle.
-    private func chat(_ text: String, _ colour: Color) -> some View {
+    private func chat(_ text: String, _ colour: Color = Theme.muted, leaned: Bool = false) -> some View {
         Text(text)
             .font(Theme.mono(Theme.textBody))
+            .italic(leaned)
             .foregroundStyle(colour)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private var commitLine: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Control.rowHint(Strings.sampleCommit)
-            Text(Self.sampleCommit)
-                .font(Theme.mono(Theme.textSmall))
-                .foregroundStyle(Theme.ink)
-        }
     }
 
     // ---- skills ----
@@ -218,23 +195,21 @@ struct PersonalityPageView: View {
     private var skills: some View {
         VStack(alignment: .leading, spacing: 0) {
             ForEach(Array(SkillCatalog.groups.enumerated()), id: \.offset) { _, group in
-                Control.sectionLabel(
-                    "\(group.domain == .projects ? Strings.skillDomainProjects : Strings.skillDomainGames)"
-                        + " · \(group.skills.count)")
-                    .padding(.top, 12)
-                    .padding(.bottom, 2)
+                Text("\(group.domain == .projects ? Strings.skillDomainProjects : Strings.skillDomainGames) · \(group.skills.count)")
+                    .font(Theme.mono(Theme.textBody))
+                    .foregroundStyle(Theme.muted)
+                    .padding(.top, Theme.space14)
+                    .padding(.bottom, Theme.space4)
 
-                // Plain lines, no frame: the call in ink, what it does under it.
                 ForEach(group.skills, id: \.self) { skill in
-                    VStack(alignment: .leading, spacing: 2) {
+                    NameLine {
                         Control.rowName(SkillCatalog.call(skill))
-                        Control.rowHint(Self.about[skill] ?? "")
+                        QuietHint(Self.about[skill] ?? "")
                     }
-                    .padding(.vertical, 5)
+                    .padding(.vertical, Theme.space4)
                 }
             }
         }
-        .opacity(aikoIsOnSomewhere ? 1 : Theme.offOpacity)
     }
 }
 

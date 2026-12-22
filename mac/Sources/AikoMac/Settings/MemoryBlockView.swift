@@ -12,32 +12,40 @@ struct MemoryBlockView: View {
     @StateObject private var model = MemoryBlockModel()
     @StateObject private var erase = SettingsQuestion(Strings.settingsKeyEraseMemory)
 
-    /// Facts and forms stand a step to the right of the category they belong to.
-    private static let indent: CGFloat = 14
+    /// How far the facts stand from the names of the categories.
+    private static let indent: CGFloat = 24
 
     var body: some View {
         let page = model.page
 
         VStack(alignment: .leading, spacing: 0) {
-            ForEach(page.shelves, id: \.longTerm) { shelf in
-                Control.sectionLabel(shelf.title).padding(.top, shelf.longTerm ? 0 : 18).padding(.bottom, 8)
-                sections(shelf)
-                Control.rowHint(shelf.note).padding(.top, 6)
+            if page.empty {
+                Control.blockLabel(page.longTerm.title)
+                QuietHint(Strings.memoryEmpty)
+            } else {
+                ForEach(page.shelves, id: \.longTerm) { shelf in
+                    Control.blockLabel(shelf.title)
+                    QuietHint(shelf.note).padding(.bottom, Theme.space4)
+                    sections(shelf)
+                }
             }
 
             if page.tooLong > 0 {
-                warning(Strings.format(Strings.memoryTooLongNote, MemoryRules.maxLength))
+                caution(Strings.format(Strings.memoryTooLongNote, MemoryRules.maxLength))
             }
             if page.setAside > 0 {
-                warning(Strings.format(Strings.memoryAsideNote, page.setAside))
+                caution(Strings.format(Strings.memoryAsideNote, page.setAside))
+            }
+            if let adding = model.adding {
+                addForm(page.longTerm, adding)
             }
             if let problem = model.problem {
-                warning(problem)
+                caution(problem)
             }
 
             foot(page)
-            Control.rowHint(Strings.aikoOnWhat).padding(.top, 6)
             QuestionStrip(question: erase, words: Strings.memoryEraseAsk, names: ["\(page.count)"]) { model.eraseAll() }
+            QuietHint(Strings.aikoOnWhat).padding(.top, Theme.space14)
         }
         .onAppear {
             // The model may have saved a fact since the page was built.
@@ -51,52 +59,26 @@ struct MemoryBlockView: View {
     // ---- the list ----
 
     private func sections(_ shelf: MemoryShelf) -> some View {
-        let adding = shelf.longTerm ? model.adding : nil
-        return VStack(alignment: .leading, spacing: 0) {
-            if let adding {
-                addForm(shelf, adding)
-            }
+        ForEach(shelf.sections, id: \.category) { section in
+            let canOpen = section.count > 0 || Self.hasNote(shelf, section)
+            let isOpen = canOpen && model.isOpen(shelf, section)
+            QuotaRow(
+                title: Self.title(section.category), count: section.count, quota: section.quota, isOpen: isOpen,
+                press: canOpen ? { model.toggle(shelf, section) } : nil)
 
-            ForEach(Array(shelf.sections.enumerated()), id: \.offset) { at, section in
-                quotaRow(shelf, section)
-                    .overlay(alignment: .top) {
-                        if at > 0 || adding != nil { Control.hairline() }
-                    }
-
-                if model.isOpen(shelf, section) {
-                    ForEach(section.facts, id: \.fact.id) { shown in
-                        indented {
-                            if shown.fact.id == model.editing {
-                                editForm(shown.fact)
-                            } else {
-                                factRow(shown)
-                            }
-                        }
-                    }
-
-                    if Self.hasNote(shelf, section) {
-                        indented {
-                            Control.rowHint(Strings.memoryYouNote)
-                                .padding(.vertical, 10)
-                                .padding(.trailing, 12)
-                        }
+            if isOpen {
+                if Self.hasNote(shelf, section) {
+                    QuietHint(Strings.memoryYouNote).padding(.leading, Self.indent)
+                }
+                ForEach(section.facts, id: \.fact.id) { shown in
+                    if shown.fact.id == model.editing {
+                        editForm(shown.fact).padding(.leading, Self.indent)
+                    } else {
+                        FactRow(shown: shown, model: model).padding(.leading, Self.indent)
                     }
                 }
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.background)
-        .overlay(
-            Rectangle()
-                .strokeBorder(Theme.hairline, lineWidth: Theme.iconLine))
-    }
-
-    /// A row under a category: the row and the line above it both start a step to the right.
-    private func indented<Row: View>(@ViewBuilder _ row: () -> Row) -> some View {
-        row()
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .overlay(alignment: .top) { Control.hairline() }
-            .padding(.leading, Self.indent)
     }
 
     /// The note about the name and how to address the person: their facts are pinned, so it stands
@@ -105,103 +87,14 @@ struct MemoryBlockView: View {
         shelf.longTerm && section.category == .you
     }
 
-    /// The name, a thin bar and the count. The whole row opens and closes its facts.
-    @ViewBuilder
-    private func quotaRow(_ shelf: MemoryShelf, _ section: MemoryPageSection) -> some View {
-        let title = Self.title(section.category)
-        let count = "\(section.count)/\(section.quota)"
-        let row = HStack(spacing: 0) {
-            Text(title)
-                .font(Theme.mono(Theme.textBody))
-                .foregroundStyle(Theme.ink)
-                .frame(maxWidth: .infinity, alignment: .leading)
-
-            // The quota as the bars of the window: a division a place, the filled ones bright.
-            TickBar(ticks: (0..<section.quota).map { $0 < section.count }, tone: Theme.muted, thickness: Theme.barThin)
-            .frame(width: 112, height: Theme.barThin)
-
-            Text(count)
-                .font(Theme.mono(Theme.textSmall))
-                .foregroundStyle(Lit(Theme.muted))
-                .frame(width: 48, alignment: .trailing)
-        }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 10)
-        .contentShape(Rectangle())
-
-        // An empty category has nothing to open. "You" opens anyway: its note lives inside.
-        if section.count > 0 || Self.hasNote(shelf, section) {
-            Button(action: { model.toggle(shelf, section) }) { row }
-                .buttonStyle(.plain)
-                .accessibilityLabel("\(title), \(count)")
-        } else {
-            row
-        }
-    }
-
-    private func factRow(_ shown: MemoryPageFact) -> some View {
-        let fact = shown.fact
-
-        return HStack(alignment: .top, spacing: 0) {
-            VStack(alignment: .leading, spacing: 0) {
-                Text(fact.text)
-                    .font(Theme.mono(Theme.textBody))
-                    .foregroundStyle(Theme.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-
-                if !fact.meaning.isEmpty {
-                    Control.rowHint(fact.meaning).padding(.top, 2)
-                }
-
-                if !fact.keys.isEmpty || !shown.marks.isEmpty {
-                    Flow(gap: 8) {
-                        ForEach(Array(fact.keys.enumerated()), id: \.offset) { _, key in
-                            Chip(text: key)
-                        }
-                        if !shown.marks.isEmpty { Control.rowHint(shown.marks) }
-                    }
-                    .padding(.top, 5)
-                }
-
-                // A word and a colour: never the colour alone (DESIGN.md).
-                if shown.tooLong {
-                    Text(Strings.format(Strings.memoryTooLong, shown.length, MemoryRules.maxLength))
-                        .font(Theme.mono(Theme.textSmall))
-                        .foregroundStyle(Theme.caution)
-                        .padding(.top, 4)
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.vertical, 10)
-            .padding(.trailing, 8)
-
-            HStack(spacing: 0) {
-                // A closed lock is a pinned fact, an open one another long-term one (D-278). A
-                // recent fact is saved instead (D-634).
-                if fact.longTerm {
-                    OfficeAction(
-                        icon: fact.pinned ? "lock" : "unlock", tip: fact.pinned ? Strings.memoryUnpin : Strings.memoryPin,
-                        tone: fact.pinned ? Theme.ink : Theme.muted, size: .row) { model.pin(fact) }
-                } else {
-                    OfficeAction(icon: "disk", tip: Strings.memorySave, size: .row) { model.save(fact) }
-                }
-                OfficeAction(icon: "pencil", tip: Strings.memoryEdit, size: .row) { model.startEditing(fact) }
-                OfficeAction(icon: "trash", tip: Strings.remove, size: .row) { model.remove(fact) }
-            }
-            .padding(.top, 7)
-            .padding(.trailing, 8)
-        }
-    }
-
     // ---- the two forms ----
 
     private func editForm(_ fact: MemoryFact) -> some View {
         MemoryForm(
-            editing: fact,
+            editing: fact, text: fact.text, meaning: fact.meaning,
             save: { text, meaning in model.edit(fact, text, meaning) },
             cancel: { model.stopEditing() })
-            .padding(.vertical, 10)
-            .padding(.trailing, 12)
+            .padding(.vertical, Theme.space8)
     }
 
     private func addForm(_ shelf: MemoryShelf, _ category: MemoryCategory) -> some View {
@@ -212,32 +105,27 @@ struct MemoryBlockView: View {
             BracketChoice(words: MemoryRules.categories.map(Self.tab), chosen: MemoryRules.categories.firstIndex(of: category)) { at in
                 if let at { model.pick(MemoryRules.categories[at]) }
             }
-                .padding(.bottom, 8)
+            .padding(.bottom, Theme.space8)
 
             MemoryForm(
-                editing: nil,
-                canSave: !full,
+                editing: nil, text: model.draft.text, meaning: model.draft.meaning,
+                canSave: !full, problem: full ? Strings.memoryFull : nil,
+                typed: { model.draft = ($0, $1) },
                 save: { text, meaning in model.add(text, meaning) },
                 cancel: { model.stopAdding() })
-
-            if full {
-                Control.rowHint(Strings.memoryFull).padding(.top, 6)
-            }
         }
-        .padding(.leading, 14)
-        .padding(.trailing, 12)
-        .padding(.vertical, 10)
+        .padding(.top, Theme.space14)
     }
 
     // ---- the foot ----
 
     private func foot(_ page: MemoryPage) -> some View {
-        let note = page.empty ? Strings.memoryEmpty
-            : model.adding != nil ? Strings.memoryAnyLanguageNote
+        let note = model.adding != nil ? Strings.memoryAnyLanguageNote
+            : page.empty ? ""
             : Strings.memoryEnglishNote
 
         return PageLine {
-            Control.rowHint(note)
+            QuietHint(note)
         } pairs: {
             // While a new fact is being typed the pair would open what is already open.
             if model.adding == nil {
@@ -250,21 +138,14 @@ struct MemoryBlockView: View {
                 PagePair(SettingsKeys.eraseMemory) { keys.ask(erase) }
             }
         }
-        .padding(.top, 8)
+        .padding(.top, Theme.space14)
     }
 
     // ---- small parts ----
 
-    /// A line that asks for attention: a bar on the left, and the words in full colour.
-    private func warning(_ text: String) -> some View {
-        Text(text)
-            .font(Theme.mono(Theme.textSmall))
-            .foregroundStyle(Theme.ink)
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.leading, 12)
-            .overlay(alignment: .leading) { Rectangle().fill(Theme.caution).frame(width: 2) }
-            .padding(.top, 10)
+    /// A line that asks for attention.
+    private func caution(_ text: String) -> some View {
+        QuietHint(text, tone: Theme.caution).padding(.top, Theme.space4)
     }
 
     private static func title(_ category: MemoryCategory) -> String {
@@ -286,6 +167,101 @@ struct MemoryBlockView: View {
     }
 }
 
+/// The sign of the fold, the name, a thin bar and the count. The whole row opens and closes its facts.
+/// A category with nothing in it has no sign and is no stop of the keyboard.
+private struct QuotaRow: View {
+    let title: String
+    let count: Int
+    let quota: Int
+    let isOpen: Bool
+    let press: (() -> Void)?
+
+    @State private var hovering = false
+    @FocusState private var focused: Bool
+
+    var body: some View {
+        HStack(spacing: 0) {
+            Text((isOpen ? "− " : press != nil ? "+ " : "  ") + title)
+                .foregroundStyle(isOpen || hovering ? Theme.ink : Theme.muted)
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+            // The quota as the bars of the window: a division a place, the filled ones bright.
+            TickBar(ticks: (0..<quota).map { $0 < count }, tone: Theme.ink, thickness: Theme.barThin)
+                .frame(width: 120, height: Theme.barThin)
+            Text("\(count)/\(quota)")
+                .foregroundStyle(Theme.quietText)
+                .frame(width: 56, alignment: .trailing)
+        }
+        .font(Theme.mono(Theme.textSmall))
+        .contentShape(Rectangle())
+        .onHoverFading { hovering = $0 && press != nil }
+        .onTapGesture { press?() }
+        .focusable(press != nil)
+        .focused($focused)
+        .focusEffectDisabled()
+        .onKeyPress(keys: [.space, .return], phases: .down) { _ in
+            guard let press else { return .ignored }
+            press()
+            return .handled
+        }
+        .focusRing(focused)
+        .padding(.vertical, Theme.space6)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(title), \(count)/\(quota)")
+        .accessibilityAddTraits(press == nil ? [] : .isButton)
+        .accessibilityAction(.default) { press?() }
+    }
+}
+
+/// A fact, and at its right what a person may do to it: words, seen while the mouse or the keyboard is
+/// on the fact.
+private struct FactRow: View {
+    let shown: MemoryPageFact
+    let model: MemoryBlockModel
+
+    @State private var hovering = false
+    /// The word the keyboard is on.
+    @State private var focused: String?
+
+    var body: some View {
+        let fact = shown.fact
+        PageLine {
+            VStack(alignment: .leading, spacing: 0) {
+                Control.rowHint(fact.text)
+                if !fact.meaning.isEmpty { QuietHint(fact.meaning) }
+                if !fact.keys.isEmpty { QuietHint(Strings.format(Strings.memoryKeys, fact.keys.joined(separator: ", "))) }
+                if !shown.marks.isEmpty { QuietHint(shown.marks) }
+
+                // A word and a colour: never the colour alone (DESIGN.md).
+                if shown.tooLong {
+                    QuietHint(Strings.format(Strings.memoryTooLong, shown.length, MemoryRules.maxLength), tone: Theme.caution)
+                        .padding(.top, Theme.space4)
+                }
+            }
+        } pairs: {
+            HStack(spacing: Theme.space14) {
+                if fact.longTerm {
+                    action(fact.pinned ? Strings.memoryUnpin : Strings.memoryPin) { model.pin(fact) }
+                } else {
+                    action(Strings.memorySave) { model.save(fact) }
+                }
+                action(Strings.memoryEdit) { model.startEditing(fact) }
+                action(Strings.remove) { model.remove(fact) }
+            }
+            .opacity(hovering || focused != nil ? 1 : 0)
+        }
+        .padding(.vertical, Theme.space6)
+        .contentShape(Rectangle())
+        .onHoverFading { hovering = $0 }
+    }
+
+    private func action(_ name: String, _ press: @escaping () -> Void) -> some View {
+        TextStop(words: name.lowercased(), tone: Theme.muted, lit: Theme.ink, onFocus: { on in
+            if on { focused = name } else if focused == name { focused = nil }
+        }, press: press)
+    }
+}
+
 /// Two fields, the count and the pairs «Enter save · Esc cancel», as every page of the settings
 /// (D-558), which answer in the fields too. Save is closed while there is no text or the count is over
 /// the limit, so the person never types into a refusal.
@@ -298,6 +274,9 @@ private struct MemoryForm: View {
     /// The fact being edited, or nil for a new one. Its keys count against the limit too.
     let editing: MemoryFact?
     var canSave = true
+    /// Why nothing can be saved, over the count.
+    let problem: String?
+    let typed: (String, String) -> Void
     let save: (String, String) -> Void
     let cancel: () -> Void
 
@@ -307,16 +286,22 @@ private struct MemoryForm: View {
 
     init(
         editing: MemoryFact?,
+        text: String,
+        meaning: String,
         canSave: Bool = true,
+        problem: String? = nil,
+        typed: @escaping (String, String) -> Void = { _, _ in },
         save: @escaping (String, String) -> Void,
         cancel: @escaping () -> Void
     ) {
         self.editing = editing
         self.canSave = canSave
+        self.problem = problem
+        self.typed = typed
         self.save = save
         self.cancel = cancel
-        _text = State(initialValue: editing?.text ?? "")
-        _meaning = State(initialValue: editing?.meaning ?? "")
+        _text = State(initialValue: text)
+        _meaning = State(initialValue: meaning)
     }
 
     private var length: Int { MemoryPage.lengthOf(text, meaning, editing) }
@@ -330,32 +315,32 @@ private struct MemoryForm: View {
             field($text, Strings.memoryFactPlaceholder, .text)
             field($meaning, Strings.memoryMeaningPlaceholder, .meaning).padding(.top, 6)
 
-            HStack(spacing: 12) {
-                Text(Strings.format(Strings.memoryCount, length, MemoryRules.maxLength))
-                    .font(Theme.mono(Theme.textSmall))
-                    .foregroundStyle(fits ? Theme.muted : Theme.caution)
-                Spacer(minLength: 0)
-                PagePairs {
-                    PagePair(SettingsKeys.saveFact(can: canSave && fits && hasText), inField: true) { save(text, meaning) }
-                    PagePair(KeyPairs.cancel, inField: true) { cancel() }
-                }
+            if let problem { QuietHint(problem, tone: Theme.caution).padding(.top, Theme.space4) }
+
+            PageLine {
+                QuietHint(Strings.format(Strings.memoryCount, length, MemoryRules.maxLength), tone: fits ? Theme.quietText : Theme.caution)
+            } pairs: {
+                PagePair(SettingsKeys.saveFact(can: canSave && fits && hasText), inField: true) { save(text, meaning) }
+                PagePair(KeyPairs.cancel, inField: true) { cancel() }
             }
-            .padding(.top, 8)
+            .padding(.top, Theme.space8)
         }
+        .onChange(of: text) { typed(text, meaning) }
+        .onChange(of: meaning) { typed(text, meaning) }
         .onAppear { focus = .text }
     }
 
     /// A field that grows with its text, with a grey line that says what goes into it while it
     /// is empty.
     private func field(_ value: Binding<String>, _ placeholder: String, _ which: Field) -> some View {
-        TextField("", text: value, prompt: Text(placeholder).foregroundStyle(Lit(Theme.muted)), axis: .vertical)
+        TextField("", text: value, prompt: Text(placeholder).foregroundStyle(Theme.quietText), axis: .vertical)
             .textFieldStyle(.plain)
-            .font(Theme.mono(Theme.textBody))
+            .font(Theme.mono(Theme.textSmall))
             .foregroundStyle(Theme.ink)
             .focused($focus, equals: which)
             .accessibilityLabel(placeholder)
             .padding(.horizontal, 8)
             .padding(.vertical, 5)
-            .hairlineFrame(focus == which ? Theme.muted : Theme.hairline)
+            .hairlineFrame(focus == which ? Theme.ink : Theme.hairline)
     }
 }

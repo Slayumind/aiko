@@ -755,6 +755,8 @@ public static class Strings
             ["MemoryLongNote"] = ("Aiko knows your rules of work and the pinned facts in every session. She recalls the rest when you bring up the topic.", "Правила работы и закреплённые факты Aiko знает в каждой сессии. Остальное вспоминает, когда ты называешь тему."),
             ["MemoryRecentNote"] = ("Aiko keeps a fact long-term once it has been useful on three different days. Say it as a rule, and she keeps it at once.", "Aiko запомнит факт надолго, если он понадобится ей трижды. Скажи его как правило, и она запомнит сразу."),
             ["MemorySave"] = ("Save", "Сохранить"),
+            ["MemoryPinned"] = ("pinned", "закреплён"),
+            ["MemoryKeys"] = ("recalled at: {0}", "вспоминает на слова: {0}"),
             ["MemoryInferred"] = ("Aiko's conclusion", "вывод Aiko"),
             ["MemoryUseful"] = ("useful on {0} of {1} days", "нужен был: {0} из {1}"),
             ["SectionCanDo"] = ("what she can do · skills · {0}", "что она умеет · навыки · {0}"),
@@ -3151,6 +3153,12 @@ public static class Strings
 
     /// Save
     public static string MemorySave => Get("MemorySave");
+
+    /// pinned
+    public static string MemoryPinned => Get("MemoryPinned");
+
+    /// recalled at: {0}
+    public static string MemoryKeys => Get("MemoryKeys");
 
     /// Aiko's conclusion
     public static string MemoryInferred => Get("MemoryInferred");

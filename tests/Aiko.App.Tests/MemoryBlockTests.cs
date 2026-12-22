@@ -1,6 +1,8 @@
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using Aiko.Core;
+using Aiko.Core.Series;
 
 namespace Aiko.App.Tests;
 
@@ -49,17 +51,62 @@ public sealed class MemoryBlockTests : IDisposable
         MemoryStore.Change(memory => new MemoryHandEdit(memory with { Facts = [new("F1", MemoryCategory.You, "Paints")] }, MemoryHandOutcome.Done));
         SettingsScene.MemoryState = "open";
         var block = Window.Laid(new MemoryBlock(new PageKeys()));
-        Assert.DoesNotContain(Window.All<ButtonBase>(block), found => Equals(found.ToolTip, Strings.MemoryPin));
+        Assert.DoesNotContain(Window.All<ButtonBase>(block), found => Name(found) == Strings.MemoryPin);
 
         Press(block, Strings.MemorySave, 0);
 
         Assert.True(Assert.Single(MemoryStore.Load().Facts).LongTerm);
-        Assert.Contains(Window.All<ButtonBase>(Window.Laid(block)), found => Equals(found.ToolTip, Strings.MemoryPin));
+        Assert.Contains(Window.All<ButtonBase>(Window.Laid(block)), found => Name(found) == Strings.MemoryPin);
     });
 
-    private static void Press(MemoryBlock block, string tip, int at)
+    [Fact]
+    public void A_fact_says_its_keys_and_that_it_is_pinned() => Window.Run(() =>
     {
-        var button = Window.All<ButtonBase>(block).Where(found => Equals(found.ToolTip, tip)).ElementAt(at);
+        MemoryStore.Change(memory => new MemoryHandEdit(memory with { Facts = [new("F1", MemoryCategory.You, "Paints") { Keys = ["Ink", "Paper"], LongTerm = true, Pinned = true }] }, MemoryHandOutcome.Done));
+        SettingsScene.MemoryState = "open";
+        var words = Window.All<TextBlock>(Window.Laid(new MemoryBlock(new PageKeys()))).Select(text => text.Text).ToList();
+
+        Assert.Contains(string.Format(Strings.MemoryKeys, "Ink, Paper"), words);
+        Assert.Contains(Strings.MemoryPinned, words);
+    });
+
+    [Fact]
+    public void The_actions_of_a_fact_are_stops_and_a_category_with_nothing_in_it_is_not() => Window.Run(() =>
+    {
+        MemoryStore.Change(memory => MemoryHand.Add(memory, MemoryCategory.Work, "Short answers first", "", Day));
+        SettingsScene.MemoryState = "open";
+        var stops = Window.All<ButtonBase>(Window.Laid(new MemoryBlock(new PageKeys()))).Where(stop => stop.Focusable).Select(Name).ToList();
+
+        Assert.Equal([$"{Strings.MemoryCategoryYou}, 0/13", $"{Strings.MemoryCategoryWork}, 1/19", Strings.MemoryPin, Strings.MemoryEdit, Strings.Remove], stops);
+    });
+
+    [Fact]
+    public void What_is_typed_stays_when_another_category_is_picked() => Window.Run(() =>
+    {
+        SettingsScene.MemoryState = "add";
+        var block = Window.Laid(new MemoryBlock(new PageKeys()));
+        Window.All<TextBox>(block).First().Text = "Likes tea";
+        Press(block, Strings.MemoryTabInterests, 0);
+
+        Assert.Equal("Likes tea", Window.All<TextBox>(Window.Laid(block)).First().Text);
+    });
+
+    [Fact]
+    public void An_empty_memory_shows_its_words_and_no_erase() => Window.Run(() =>
+    {
+        var block = Window.Laid(new MemoryBlock(new PageKeys()));
+        var words = Window.All<TextBlock>(block).Select(text => text.Text).ToList();
+
+        Assert.Contains(Strings.MemoryEmpty, words);
+        Assert.Contains(SettingsKeys.AddFact.Verb, words);
+        Assert.DoesNotContain(SettingsKeys.EraseMemory.Verb, words);
+    });
+
+    private static string Name(ButtonBase button) => AutomationProperties.GetName(button);
+
+    private static void Press(MemoryBlock block, string name, int at)
+    {
+        var button = Window.All<ButtonBase>(block).Where(found => Name(found) == name).ElementAt(at);
         button.RaiseEvent(new System.Windows.RoutedEventArgs(ButtonBase.ClickEvent));
     }
 }

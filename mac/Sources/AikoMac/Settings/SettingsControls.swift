@@ -74,7 +74,7 @@ extension View {
     }
 }
 
-/// A plan name or a count: mono on a faint plate.
+/// A short word on a faint plate.
 struct Chip: View {
     let text: String
 
@@ -124,8 +124,8 @@ struct Tick: View {
     let title: String
     var under: String?
     var size: CGFloat = Theme.textSmall
-    /// A short word beside the name, such as the plan of an environment.
-    var chip = ""
+    /// A quiet word after the name, such as the plan of an environment.
+    var aside = ""
     let press: () -> Void
 
     @State private var hovering = false
@@ -142,12 +142,9 @@ struct Tick: View {
                 .font(Theme.mono(size))
                 .frame(width: Self.indent, alignment: .leading)
             VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 8) {
-                    Text(title)
-                        .font(Theme.mono(size))
-                        .foregroundStyle(hovering ? Theme.ink : Theme.muted)
-                    if !chip.isEmpty { Chip(text: chip) }
-                }
+                (Text(title).foregroundColor(hovering ? Theme.ink : Theme.muted)
+                    + Text(aside.isEmpty ? "" : " · " + aside).foregroundColor(Theme.quietText))
+                    .font(Theme.mono(size))
                 if let under {
                     Text(under)
                         .font(Theme.mono(Theme.textSmall))
@@ -168,9 +165,9 @@ struct Tick: View {
             return .handled
         }
         .focusRing(focused)
-        // VoiceOver hears one tick: its name with the chip, on or off, and what it does.
+        // VoiceOver hears one tick: its name with the quiet word, on or off, and what it does.
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(chip.isEmpty ? title : title + ", " + chip)
+        .accessibilityLabel(aside.isEmpty ? title : title + ", " + aside)
         .accessibilityValue(isOn ? "1" : "0")
         .accessibilityHint(under ?? "")
         .accessibilityAddTraits(.isToggle)
@@ -449,17 +446,6 @@ struct Reveal<Content: View>: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .animation(Motion.curve(Motion.standard, Motion.screen), value: isOpen)
-    }
-}
-
-/// Rows of settings in one hairline frame, split by hairlines.
-struct RowsBox<Content: View>: View {
-    @ViewBuilder let content: () -> Content
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) { content() }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .hairlineFrame()
     }
 }
 
