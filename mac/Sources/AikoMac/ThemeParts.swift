@@ -34,7 +34,6 @@ struct PathMark: View {
             .frame(width: box.width, height: box.height)
     }
 
-    static let plus = "M5,0 L5,10 M0,5 L10,5"
     static let chevron = "M0,0 L4,4 L8,0"
     static let saved = "M0,4 L3,7 L9,1"
 }

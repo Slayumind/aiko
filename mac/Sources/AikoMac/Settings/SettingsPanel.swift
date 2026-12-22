@@ -13,6 +13,8 @@ struct SettingsPanelView: View {
     /// The width of the menu: the list of sessions, so the edge between them does not move.
     let menuWidth: CGFloat
 
+    @State private var width: CGFloat = 1000
+
     var body: some View {
         HStack(spacing: 0) {
             Group {
@@ -28,17 +30,22 @@ struct SettingsPanelView: View {
         }
         .background(Theme.background)
         .environmentObject(state.keys)
+        .environment(\.settingsWidth, width)
+        .onGeometryChange(for: CGFloat.self, of: \.size.width) { width = $0 }
     }
 }
 
-/// The page in its column: the blocks are 620 wide, a wider one makes lines too long to read (D-391).
+/// The page in its column: the blocks are 668 wide, a wider one makes lines too long to read (D-391).
 private struct SettingsPageColumn: View {
     @ObservedObject var state: SettingsState
 
     private static let width: CGFloat = 668
 
     private static let top: CGFloat = 18
-    private static let bottom: CGFloat = 24
+
+    /// The first run keeps the margins its steps were measured with.
+    private var side: CGFloat { state.firstRun ? 24 : Theme.pageGutter }
+    private var bottom: CGFloat { state.firstRun ? 24 : 40 }
 
     @State private var room = CGFloat.infinity
 
@@ -56,16 +63,16 @@ private struct SettingsPageColumn: View {
                             .transition(.opacity)
                     }
                         .id(Self.pageTop)
-                        .padding(.horizontal, 24)
+                        .padding(.horizontal, side)
                         .padding(.top, Self.top)
-                        .padding(.bottom, Self.bottom)
-                        .frame(maxWidth: Self.width, alignment: .leading)
+                        .padding(.bottom, bottom)
+                        .frame(maxWidth: state.firstRun ? Self.width : Self.width + 2 * side, alignment: .leading)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     Color.clear.frame(height: 1).id(Self.pageEnd)
                 }
                 .scrollIndicators(.automatic)
                 .environment(\.pageRoom, room)
-                .onGeometryChange(for: CGFloat.self, of: \.size.height) { room = $0 - Self.top - Self.bottom }
+                .onGeometryChange(for: CGFloat.self, of: \.size.height) { room = $0 - Self.top - bottom }
                 .onChange(of: state.page) { scroller.scrollTo(Self.pageTop, anchor: .top) }
                 .onReceive(state.keys.toShow) { part in
                     // After the part is on the page with its height.
@@ -84,10 +91,6 @@ private struct SettingsPageColumn: View {
                     }
                 }
             }
-
-            SavedMark(shown: state.saved && !state.firstRun)
-                .padding(.top, 23)
-                .padding(.trailing, 24)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
@@ -128,7 +131,7 @@ struct SettingsPageView: View {
     }
 }
 
-/// The menu: General, the environments with the checklist row or the dashed slot for a second
+/// The menu: General, the environments with the checklist row or the open slot for a second
 /// one, then Window, Personality and Privacy; the groups apart by room alone (D-404), and the
 /// version at the bottom.
 struct SettingsNavView: View {
@@ -144,22 +147,23 @@ struct SettingsNavView: View {
 
             Text("Aiko \(AppVersion.withCommit())")
                 .font(Theme.mono(Theme.textTiny))
-                .foregroundStyle(Lit(Theme.muted))
+                .foregroundStyle(Lit(Theme.quietText))
                 .lineLimit(1)
-                .padding(.leading, 18)
+                .padding(.leading, Theme.pageGutter)
                 .padding(.top, 8)
 
             // The credit the icon licence asks for (D-504). A click opens the Uicons page.
             Text(Strings.iconsCredit)
                 .font(Theme.mono(Theme.textTiny))
-                .foregroundStyle(Lit(Theme.muted))
+                .foregroundStyle(Lit(Theme.quietText))
                 .lineLimit(1)
-                .padding(.leading, 18)
+                .padding(.leading, Theme.pageGutter)
                 .padding(.top, 2)
                 .contentShape(Rectangle())
                 .onTapGesture {
                     if let url = URL(string: "https://www.flaticon.com/uicons") { NSWorkspace.shared.open(url) }
                 }
+                .modifier(HoverLight())
         }
         .padding(.top, 12)
         .padding(.bottom, 10)
@@ -174,7 +178,8 @@ struct SettingsNavView: View {
 
         case .addSecondEnvironment:
             AddSecondSlot { state.openChecklist(at: .secondEnvironment) }
-                .padding(.top, 4)
+                .padding(.horizontal, Theme.pageGutter)
+                .padding(.vertical, Theme.space6)
 
         case .gap:
             Color.clear.frame(height: 14)
@@ -207,15 +212,14 @@ private struct NavItemView: View {
                     .truncationMode(.tail)
             }
         }
-        .padding(.horizontal, 18)
-        .padding(.vertical, 7)
+        .padding(.horizontal, Theme.pageGutter)
+        .padding(.vertical, Theme.space6)
         .frame(maxWidth: .infinity, alignment: .leading)
         .lit(hovering && !chosen)
         .background(chosen ? Theme.raised : .clear)
         .contentShape(Rectangle())
         .onHoverFading { hovering = $0 }
         .onTapGesture(perform: pick)
-        .padding(.bottom, 2)
     }
 }
 
@@ -290,30 +294,24 @@ private struct ChecklistStepRow: View {
     }
 }
 
-/// The empty place of environment 2, drawn with a dashed edge.
+/// The empty place of environment 2: an open contour with the words for what goes in.
 private struct AddSecondSlot: View {
     let press: () -> Void
 
     @State private var hovering = false
 
     var body: some View {
-        HStack(spacing: 8) {
-            PathMark(data: PathMark.plus, box: CGSize(width: 10, height: 10), lineWidth: Theme.iconLine)
-            Text(Strings.addSecondEnvironment)
-                .font(Theme.mono(Theme.textSmall))
-                .foregroundStyle(hovering ? Theme.ink : Theme.muted)
-                .lineLimit(1)
-                .truncationMode(.tail)
-        }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 8)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .lit(hovering)
-        .overlay(
-            Rectangle()
-                .strokeBorder(Theme.hairline, style: StrokeStyle(lineWidth: Theme.iconLine, dash: [4, 3])))
-        .contentShape(Rectangle())
-        .onHoverFading { hovering = $0 }
-        .onTapGesture(perform: press)
+        Text("+ " + Strings.addSecondEnvironment)
+            .font(Theme.mono(Theme.textSmall))
+            .foregroundStyle(hovering ? Theme.muted : Theme.quietText)
+            .lineLimit(1)
+            .truncationMode(.tail)
+            .padding(.horizontal, Theme.space12)
+            .padding(.vertical, Theme.space8)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .overlay(SlotFrame().stroke(hovering ? Theme.muted : Theme.hairline, lineWidth: Theme.ruleLine))
+            .contentShape(Rectangle())
+            .onHoverFading { hovering = $0 }
+            .onTapGesture(perform: press)
     }
 }

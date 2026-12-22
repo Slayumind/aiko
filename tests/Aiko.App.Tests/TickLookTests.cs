@@ -79,7 +79,8 @@ public sealed class TickLookTests
             var button = (ButtonBase)Activator.CreateInstance(pair.style!.TargetType)!;
             button.Style = pair.style;
             Window.Laid(button);
-            Assert.True(ReferenceEquals(ring, button.FocusVisualStyle), $"{pair.key} draws the focus of Windows");
+            Assert.True(ReferenceEquals(ring, button.FocusVisualStyle) || ReferenceEquals(Widgets.FocusInside, button.FocusVisualStyle),
+                $"{pair.key} draws the focus of Windows");
         });
     });
 

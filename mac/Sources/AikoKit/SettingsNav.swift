@@ -61,7 +61,7 @@ public struct SettingsNavItem: Sendable, Equatable {
 public enum SettingsNavEntry: Sendable, Equatable {
     case item(SettingsNavItem)
 
-    /// The empty place of environment 2, drawn with a dashed edge.
+    /// The empty place of environment 2, an open slot.
     case addSecondEnvironment
 
     /// The room between two groups of the menu: no label and no line (D-404).

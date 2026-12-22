@@ -34,6 +34,7 @@ sealed class KeysLine : DockPanel
 
     private readonly WholeRow _pairs = new() { VerticalAlignment = VerticalAlignment.Center };
     private readonly Border _end = new() { VerticalAlignment = VerticalAlignment.Center };
+    private readonly Border _said = new() { VerticalAlignment = VerticalAlignment.Center };
     private IReadOnlyList<KeyAction> _shown = [];
 
     /// The pairs the screen asked for, and those of a panel over it that stand in their place.
@@ -51,6 +52,8 @@ sealed class KeysLine : DockPanel
         Children.Add(rule);
         var gutter = Tokens.Get<double>("PageGutter");
         var row = new DockPanel { LastChildFill = true };
+        SetDock(_said, Dock.Right);
+        row.Children.Add(_said);
         SetDock(_end, Dock.Right);
         row.Children.Add(_end);
         row.Children.Add(_pairs);
@@ -63,6 +66,14 @@ sealed class KeysLine : DockPanel
     {
         _asked = actions;
         Draw(_over ?? actions);
+    }
+
+    /// A word the screen says at the right end of the line for a moment, such as «Saved» (.kl-said).
+    /// It stays when the pairs change.
+    public UIElement? Said
+    {
+        get => _said.Child;
+        set => _said.Child = value;
     }
 
     /// A panel over the screen takes the line while it is open: its pairs stand alone, and the pairs

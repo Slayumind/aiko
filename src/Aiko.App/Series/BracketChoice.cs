@@ -35,6 +35,18 @@ sealed class BracketChoice : WrapPanel
 
     public IReadOnlyList<string> Words { get; set; }
 
+    /// Each word is a stop of the keyboard, and Space or Enter picks it: a choice on a page of
+    /// settings, where Tab walks from block to block. A screen of the Office has keys of its own.
+    public bool TakesKeyboard
+    {
+        get;
+        init
+        {
+            field = value;
+            Show(Chosen);
+        }
+    }
+
     public int Chosen { get; private set; }
 
     /// A word other than the chosen one was clicked: its place in Words; -1 when a choice that
@@ -74,6 +86,11 @@ sealed class BracketChoice : WrapPanel
     private FrameworkElement Word(int at, bool chosen)
     {
         var text = Option(Words[at], chosen, _size);
+        if (TakesKeyboard)
+        {
+            return Stop(at, chosen, text);
+        }
+
         if (chosen && !_clears)
         {
             return text;
@@ -89,5 +106,34 @@ sealed class BracketChoice : WrapPanel
             Picked?.Invoke(picked);
         };
         return back;
+    }
+
+    /// The word as a button. The words are drawn anew after a pick, so the keyboard goes to the new
+    /// word in the same place.
+    private Button Stop(int at, bool chosen, TextBlock text)
+    {
+        var button = new Button { Content = text, Template = Widgets.Bare(), Cursor = chosen ? Cursors.Arrow : Cursors.Hand, FocusVisualStyle = Widgets.FocusRing() };
+        System.Windows.Automation.AutomationProperties.SetName(button, Words[at]);
+        if (chosen)
+        {
+            return button;
+        }
+
+        var light = Hover.Light();
+        Hover.Brighten(text, light);
+        button.MouseEnter += (_, _) => Hover.Fade(light, on: true);
+        button.MouseLeave += (_, _) => Hover.Fade(light, on: false);
+        button.Click += (_, _) =>
+        {
+            var hadKeyboard = button.IsKeyboardFocused;
+            Show(at);
+            if (hadKeyboard)
+            {
+                Children[at].Focus();
+            }
+
+            Picked?.Invoke(at);
+        };
+        return button;
     }
 }

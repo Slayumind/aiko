@@ -178,6 +178,8 @@ final class SettingsState: ObservableObject {
     @Published var app = Store.settings()
     @Published var persona = Store.persona()
     @Published var saved = false
+    /// Grows with every change that was saved: the word lands anew for each of them.
+    @Published private(set) var changes = 0
 
     /// The checklist keeps its answers while the person looks at other pages, until Finish or
     /// until the window closes.
@@ -429,6 +431,7 @@ final class SettingsState: ObservableObject {
 
     func showSaved() {
         saved = true
+        changes += 1
         savedUntil?.cancel()
         savedUntil = Task { [weak self] in
             try? await Task.sleep(nanoseconds: 1_600_000_000)

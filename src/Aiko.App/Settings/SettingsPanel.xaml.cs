@@ -23,6 +23,7 @@ public partial class SettingsPanel : UserControl
     private readonly EnvironmentsEditor _editor = new();
     private readonly Dictionary<string, string> _plans = new(StringComparer.OrdinalIgnoreCase);
     private readonly KeysLine _keysLine = new();
+    private readonly SavedMark _saved = new();
     private string _page;
 
     /// The keys of the page open now, when it has any (D-558).
@@ -57,6 +58,7 @@ public partial class SettingsPanel : UserControl
 
         VersionLine.Text = $"Aiko {AppVersion.WithCommit()}";
         IconsCredit.Text = Strings.IconsCredit;
+        Widgets.FadeOnHover(IconsCredit);
 
         _editor.Changed += OnEnvironmentsChanged;
         _page = page ?? EnvironmentPage(0) ?? ChecklistPageKey;
@@ -147,9 +149,16 @@ public partial class SettingsPanel : UserControl
 
     // ---- the frame ----
 
-    /// The width of the page column in the window with its margins: a column wider than this makes
-    /// lines too long to read (D-391); the blocks of a page are 620 wide (D-558).
+    /// The width of the blocks of a page: a wider column makes lines too long to read (D-391).
     private const double PageWidth = 668;
+
+    /// The menu, and the same in a window too narrow for it: the page keeps a width that reads.
+    private const double NavWidth = 250;
+    private const double NarrowNavWidth = 200;
+    private const double NarrowWindow = 820;
+
+    /// The first run keeps the margins its steps were measured with.
+    private static readonly Thickness FirstRunMargin = new(24, 18, 24, 24);
 
     /// The first run in the terminal window (D-394): the checklist alone, one step at a time in a
     /// column in the middle, with no menu. Finish hands the window over to the terminal.
@@ -173,12 +182,17 @@ public partial class SettingsPanel : UserControl
         {
             VersionLine.Visibility = Visibility.Collapsed;
             IconsCredit.Visibility = Visibility.Collapsed;
+            PageHost.Margin = FirstRunMargin;
             PageScroll.SizeChanged += (_, _) => GiveRoom(_checklist);
+        }
+        else
+        {
+            SizeChanged += (_, e) => NavColumn.Width = new GridLength(e.NewSize.Width <= NarrowWindow ? NarrowNavWidth : NavWidth);
         }
 
         PageScroll.Content = null;
         var column = new Grid();
-        column.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star), MaxWidth = PageWidth });
+        column.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star), MaxWidth = _firstRun ? PageWidth : PageWidth + PageHost.Margin.Left + PageHost.Margin.Right });
         column.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         column.Children.Add(PageHost);
         PageScroll.Content = column;
@@ -192,6 +206,7 @@ public partial class SettingsPanel : UserControl
         Grid.SetRow(_keysLine, 1);
         Grid.SetColumnSpan(_keysLine, 2);
         Body.Children.Add(_keysLine);
+        _keysLine.Said = _saved;
     }
 
     /// A key went down in the window: the page takes its own keys, and Enter and Esc while it asks.
@@ -405,7 +420,6 @@ public partial class SettingsPanel : UserControl
             GroupName = "SettingsNav",
             IsChecked = key == _page,
             Content = content,
-            Margin = new Thickness(0, 0, 0, 2),
         };
         item.Checked += (_, _) =>
         {
@@ -418,38 +432,14 @@ public partial class SettingsPanel : UserControl
         return item;
     }
 
-    /// The empty place of environment 2: a frame of Hairline around a plus and the words.
+    /// The empty place of environment 2: an open contour with the words for what goes in.
     private Button AddSecondSlot()
     {
-        var face = new Grid();
-        face.Children.Add(new PixelBorder
-        {
-            BorderBrush = Tokens.Brush("Hairline"),
-            BorderThickness = new Thickness(Tokens.Get<double>("IconLine")),
-        });
-
-        var words = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(10, 8, 10, 8) };
-        var plus = Glyph.Draw("plus", GlyphSize.Small, "Muted");
-        plus.Margin = new Thickness(0, 0, 8, 0);
-        words.Children.Add(plus);
-        words.Children.Add(new TextBlock
-        {
-            Text = Strings.AddSecondEnvironment,
-            Style = (Style)FindResource("RowHint"),
-            TextWrapping = TextWrapping.NoWrap,
-            TextTrimming = TextTrimming.CharacterEllipsis,
-        });
-        face.Children.Add(words);
-
         var slot = new Button
         {
-            Style = (Style)FindResource("GhostButton"),
-            Height = double.NaN,
-            Padding = new Thickness(0),
-            HorizontalAlignment = HorizontalAlignment.Stretch,
-            HorizontalContentAlignment = HorizontalAlignment.Stretch,
-            Margin = new Thickness(0, 4, 0, 0),
-            Content = face,
+            Style = (Style)FindResource("Slot"),
+            Margin = new Thickness(20, 6, 20, 6),
+            Content = new TextBlock { Text = "+ " + Strings.AddSecondEnvironment, TextTrimming = TextTrimming.CharacterEllipsis },
         };
         slot.Click += (_, _) => OpenChecklist(ChecklistItem.SecondEnvironment);
         return slot;
@@ -493,7 +483,10 @@ public partial class SettingsPanel : UserControl
         PageHost.Content = page;
         PageScroll.ScrollToTop();
         UseKeys((page as IKeyedPage)?.Keys);
-
+        if (animate && page is IHeadedPage headed)
+        {
+            Spice.Type(headed.Head);
+        }
     }
 
     private FrameworkElement? MakePage(string key)
@@ -647,14 +640,14 @@ public partial class SettingsPanel : UserControl
 
     private void OnEnvironmentsChanged()
     {
-        Saved.Show();
+        _saved.Show();
         BuildNav();
         SettingsChanged?.Invoke();
     }
 
     private void OnGeneralSaved()
     {
-        Saved.Show();
+        _saved.Show();
         SettingsChanged?.Invoke();
     }
 

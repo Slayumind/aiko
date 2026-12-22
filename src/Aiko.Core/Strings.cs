@@ -527,7 +527,7 @@ public static class Strings
             ["VoiceCloudWhat"] = ("gpt-transcribe. Better with terms, billed to your key.", "gpt-transcribe. Точнее на терминах, платишь по своему ключу."),
             ["VoiceHonest"] = ("This data goes there: the recording of your voice and the names of the folders, branches and files of the sessions where you dictate.", "Туда отправляются данные: запись голоса и имена папок, веток и файлов сессий, в которых ты диктуешь."),
             ["VoiceMicPurpose"] = ("Aiko turns the microphone on only while you dictate. Speech is turned into text locally with Whisper. If you chose OpenAI in the settings, this data goes there: the recording of your voice and the names of the folders, branches and files of the sessions where you dictate.", "Aiko включает микрофон, только пока ты диктуешь. Речь распознаётся локально с помощью Whisper. Если в настройках выбран OpenAI, туда отправляются данные: запись голоса и имена папок, веток и файлов сессий, в которых ты диктуешь."),
-            ["VoiceKeyLabel"] = ("Key", "Ключ"),
+            ["VoiceKeyLabel"] = ("key", "ключ"),
             ["VoiceKeyBad"] = ("This does not look like an OpenAI key: it starts with sk-.", "Это не похоже на ключ OpenAI: он начинается с sk-."),
             ["VoiceKeyNotSaved"] = ("Windows did not save the key.", "Windows не сохранила ключ."),
             ["VoiceKeyWhere"] = ("Kept in Windows Credential Manager. Removing Aiko erases it.", "Хранится в Диспетчере учётных данных Windows. Удаление Aiko его сотрёт."),
@@ -2468,7 +2468,7 @@ public static class Strings
     /// Aiko turns the microphone on only while you dictate. Speech is turned into text locally w...
     public static string VoiceMicPurpose => Get("VoiceMicPurpose");
 
-    /// Key
+    /// key
     public static string VoiceKeyLabel => Get("VoiceKeyLabel");
 
     /// This does not look like an OpenAI key: it starts with sk-.

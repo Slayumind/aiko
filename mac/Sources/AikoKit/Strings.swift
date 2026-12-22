@@ -538,7 +538,7 @@ public enum Strings {
         "VoiceCloudWhat": ("gpt-transcribe. Better with terms, billed to your key.", "gpt-transcribe. Точнее на терминах, платишь по своему ключу."),
         "VoiceHonest": ("This data goes there: the recording of your voice and the names of the folders, branches and files of the sessions where you dictate.", "Туда отправляются данные: запись голоса и имена папок, веток и файлов сессий, в которых ты диктуешь."),
         "VoiceMicPurpose": ("Aiko turns the microphone on only while you dictate. Speech is turned into text locally with Whisper. If you chose OpenAI in the settings, this data goes there: the recording of your voice and the names of the folders, branches and files of the sessions where you dictate.", "Aiko включает микрофон, только пока ты диктуешь. Речь распознаётся локально с помощью Whisper. Если в настройках выбран OpenAI, туда отправляются данные: запись голоса и имена папок, веток и файлов сессий, в которых ты диктуешь."),
-        "VoiceKeyLabel": ("Key", "Ключ"),
+        "VoiceKeyLabel": ("key", "ключ"),
         "VoiceKeyBad": ("This does not look like an OpenAI key: it starts with sk-.", "Это не похоже на ключ OpenAI: он начинается с sk-."),
         "VoiceKeyNotSaved": ("The Keychain did not save the key.", "Связка ключей не сохранила ключ."),
         "VoiceKeyWhere": ("Kept in the macOS Keychain. Removing Aiko erases it.", "Хранится в Связке ключей macOS. Удаление Aiko его сотрёт."),
@@ -2476,7 +2476,7 @@ public enum Strings {
     /// Aiko turns the microphone on only while you dictate. Speech is turned into text locally w...
     public static var voiceMicPurpose: String { Strings.get("VoiceMicPurpose") }
 
-    /// Key
+    /// key
     public static var voiceKeyLabel: String { Strings.get("VoiceKeyLabel") }
 
     /// This does not look like an OpenAI key: it starts with sk-.

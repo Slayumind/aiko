@@ -11,6 +11,12 @@ public interface IKeyedPage
     PageKeys Keys { get; }
 }
 
+/// A settings page with a head of the set: it is set letter by letter when the page opens.
+interface IHeadedPage
+{
+    Head Head { get; }
+}
+
 /// The keys of one settings page (D-558). A button of the page is a pair «key action» at the right
 /// of its block: a click on the pair or its key while the page is open does the action. A red pair
 /// opens a question under its block, a red strip; while it is open the keys line of the settings
@@ -253,20 +259,14 @@ static class PageLines
     public const double PairGap = 20;
 
     /// A line of a page: the words on the left, the pairs on the right, at the top of the words.
-    public static DockPanel Line(UIElement left, params FrameworkElement[] pairs)
+    public static PairLine Line(UIElement left, params FrameworkElement[] pairs)
     {
-        var line = new DockPanel { LastChildFill = true, Margin = new Thickness(0, 4, 0, 4) };
-        var right = Pairs(pairs);
-        DockPanel.SetDock(right, Dock.Right);
-        line.Children.Add(right);
         if (left is FrameworkElement words)
         {
-            words.Margin = new Thickness(0, 0, 16, 0);
             words.VerticalAlignment = VerticalAlignment.Top;
         }
 
-        line.Children.Add(left);
-        return line;
+        return new PairLine { Margin = new Thickness(0, 4, 0, 4), Children = { left, Pairs(pairs) } };
     }
 
     /// Pairs side by side, 20 apart.
@@ -295,8 +295,7 @@ static class PageLines
     public static TextBlock Under(string words) => new()
     {
         Text = words,
-        Style = SettingsStyles.Of("RowHint"),
-        Foreground = Tokens.Brush("QuietText"),
+        Style = SettingsStyles.Of("QuietHint"),
         Margin = new Thickness(0, 2, 0, 0),
     };
 }

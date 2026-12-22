@@ -445,7 +445,7 @@ sealed class MemoryBlock : StackPanel
     // ---- the foot ----
 
     /// The note on the left; on the right «A add a fact», «O open file» and the red «Del erase».
-    private DockPanel Foot(MemoryPage page)
+    private PairLine Foot(MemoryPage page)
     {
         var note = page.Empty ? Strings.MemoryEmpty
             : _adding is not null ? Strings.MemoryAnyLanguageNote

@@ -473,13 +473,10 @@ public class DesignSystemTests
     public void Every_choice_is_a_text_tick()
     {
         var controls = File.ReadAllText(Path.Combine(App, "Theme", "Controls.xaml"));
-        foreach (var style in new[] { "Tick", "Dot" })
-        {
-            var body = Regex.Match(controls, $@"<Style x:Key=""{style}"".*?\n  </Style>", RegexOptions.Singleline).Value;
-            Assert.Matches("""Text="\[" /><Run x:Name="Sign" Text=" " Foreground="\{StaticResource Positive\}" /><Run Text="\]" />""", body);
-            Assert.Contains(@"TargetName=""Sign"" Property=""Text"" Value=""x""", body);
-            Assert.DoesNotContain("PixelBorder", body);
-        }
+        var body = Regex.Match(controls, @"<Style x:Key=""Tick"".*?\n  </Style>", RegexOptions.Singleline).Value;
+        Assert.Matches("""Text="\[" /><Run x:Name="Sign" Text=" " Foreground="\{StaticResource Positive\}" /><Run Text="\]" />""", body);
+        Assert.Contains(@"TargetName=""Sign"" Property=""Text"" Value=""x""", body);
+        Assert.DoesNotContain("PixelBorder", body);
     }
 
     /// What a person pressed, moved or saved lands with a spice of Keyline or a soft curve: nothing in

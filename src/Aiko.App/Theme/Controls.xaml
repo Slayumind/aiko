@@ -1,6 +1,6 @@
 <!--
-  The few controls Aiko needs, in the shape the site uses: a switch, a segmented choice, a quiet
-  button and a card you pick. Kept here so the settings window and the first run wizard cannot
+  The few controls Aiko needs, in the shape the site uses: a switch, a yes or no, a field, a slot
+  and a card you pick. Kept here so the settings window and the first run wizard cannot
   drift apart.
   A style of a button names the focus of the application: the button of Windows brings its own dotted
   frame, and the one of AppLook does not reach over it.
@@ -22,6 +22,12 @@
     <Setter Property="FontSize" Value="{StaticResource TextTiny}" />
     <Setter Property="Foreground" Value="{StaticResource QuietText}" />
     <Setter Property="Margin" Value="0,16,0,6" />
+  </Style>
+
+  <!-- The caption over a block of a settings page, with the room that parts two blocks. -->
+  <Style x:Key="BlockLabel" TargetType="TextBlock" BasedOn="{StaticResource SectionLabel}">
+    <Setter Property="FontSize" Value="{StaticResource TextSmall}" />
+    <Setter Property="Margin" Value="0,28,0,8" />
   </Style>
 
   <Style x:Key="PageTitle" TargetType="TextBlock">
@@ -60,6 +66,11 @@
     <Setter Property="FontSize" Value="{StaticResource TextSmall}" />
     <Setter Property="Foreground" Value="{StaticResource Muted}" />
     <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+
+  <!-- A line that explains, quieter than what it explains. -->
+  <Style x:Key="QuietHint" TargetType="TextBlock" BasedOn="{StaticResource RowHint}">
+    <Setter Property="Foreground" Value="{StaticResource QuietText}" />
   </Style>
 
   <!-- Both values stand in a row and the chosen one is in brackets: Off [On] (D-438). The brackets
@@ -130,32 +141,57 @@
        and not read. -->
   <Style x:Key="PlaceCard" TargetType="RadioButton">
     <Setter Property="FocusVisualStyle" Value="{DynamicResource {x:Static SystemParameters.FocusVisualStyleKey}}" />
+    <Setter Property="AutomationProperties.Name" Value="{Binding Tag, RelativeSource={RelativeSource Self}}" />
     <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Width" Value="170" />
+    <Setter Property="FontFamily" Value="{StaticResource Mono}" />
+    <Setter Property="FontSize" Value="{StaticResource TextBody}" />
+    <Setter Property="Foreground" Value="{StaticResource QuietText}" />
+    <Setter Property="BorderBrush" Value="{StaticResource Hairline}" />
     <Setter Property="local:Hover.Template" Value="True" />
-    <Setter Property="local:Motion.Press" Value="True" />
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="RadioButton">
-          <Grid>
-            <local:PixelBorder x:Name="Back" Background="Transparent"
-                    BorderBrush="{StaticResource Hairline}" BorderThickness="1" />
-            <ContentPresenter x:Name="Content" Margin="11" />
-          </Grid>
+          <StackPanel Background="Transparent">
+            <local:PixelBorder Height="58" BorderThickness="1">
+              <local:PixelBorder.BorderBrush>
+                <MultiBinding Converter="{x:Static local:Hover.Following}">
+                  <Binding Path="BorderBrush" RelativeSource="{RelativeSource TemplatedParent}" />
+                  <Binding Path="(local:Hover.Light).Opacity" RelativeSource="{RelativeSource TemplatedParent}" />
+                </MultiBinding>
+              </local:PixelBorder.BorderBrush>
+              <ContentPresenter />
+            </local:PixelBorder>
+            <TextBlock Margin="0,6,0,0">
+              <TextBlock.Foreground>
+                <MultiBinding Converter="{x:Static local:Hover.Following}">
+                  <Binding Path="Foreground" RelativeSource="{RelativeSource TemplatedParent}" />
+                  <Binding Path="(local:Hover.Light).Opacity" RelativeSource="{RelativeSource TemplatedParent}" />
+                </MultiBinding>
+              </TextBlock.Foreground>
+              <Run x:Name="Open" /><Run Text="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}, Mode=OneWay}" /><Run x:Name="Close" /></TextBlock>
+          </StackPanel>
           <ControlTemplate.Triggers>
             <Trigger Property="IsChecked" Value="True">
-              <Setter TargetName="Back" Property="Background" Value="{StaticResource Raised}" />
-              <Setter TargetName="Back" Property="BorderBrush" Value="{StaticResource Hairline}" />
+              <Setter TargetName="Open" Property="Text" Value="[" />
+              <Setter TargetName="Close" Property="Text" Value="]" />
             </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
       </Setter.Value>
     </Setter>
+    <Style.Triggers>
+      <Trigger Property="IsChecked" Value="True">
+        <Setter Property="Foreground" Value="{StaticResource Ink}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Ink}" />
+      </Trigger>
+    </Style.Triggers>
   </Style>
 
   <!-- The one field with a frame. Its line grows one step brighter under the mouse over MotionHover, and
        is Ink while the keyboard is in it. The template of Windows would draw its own blue line there.
        Widgets.Field gives it to the fields made in code. -->
-  <ControlTemplate x:Key="FieldTemplate" TargetType="TextBox">
+  <ControlTemplate x:Key="FieldTemplate" TargetType="Control">
     <local:PixelBorder x:Name="Line" Background="{TemplateBinding Background}" BorderThickness="{TemplateBinding BorderThickness}">
       <local:PixelBorder.BorderBrush>
         <MultiBinding Converter="{x:Static local:Hover.Following}">
@@ -174,6 +210,20 @@
   </ControlTemplate>
 
   <Style x:Key="NameBox" TargetType="TextBox">
+    <Setter Property="FontFamily" Value="{StaticResource Mono}" />
+    <Setter Property="FontSize" Value="{StaticResource TextSmall}" />
+    <Setter Property="Foreground" Value="{StaticResource Ink}" />
+    <Setter Property="CaretBrush" Value="{StaticResource Ink}" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="{StaticResource Hairline}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Padding" Value="8,5" />
+    <Setter Property="local:Hover.Template" Value="True" />
+    <Setter Property="Template" Value="{StaticResource FieldTemplate}" />
+  </Style>
+
+  <!-- The same field for a word nobody may read, such as a key. -->
+  <Style x:Key="SecretBox" TargetType="PasswordBox">
     <Setter Property="FontFamily" Value="{StaticResource Mono}" />
     <Setter Property="FontSize" Value="{StaticResource TextSmall}" />
     <Setter Property="Foreground" Value="{StaticResource Ink}" />
@@ -205,47 +255,6 @@
         </ControlTemplate>
       </Setter.Value>
     </Setter>
-  </Style>
-
-  <!--
-    The small buttons of the settings window. One template for all of them: a thin line in the
-    button's BorderBrush and no fill. Under the mouse the words and the line grow one step brighter
-    (Hover.Template, D-540). A ghost button has no line.
-  -->
-  <ControlTemplate x:Key="FlatButtonTemplate" TargetType="Button">
-    <Grid>
-      <local:PixelBorder x:Name="Line" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-              BorderThickness="{TemplateBinding BorderThickness}" />
-      <ContentPresenter x:Name="Content" Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center" />
-    </Grid>
-    <ControlTemplate.Triggers>
-      <Trigger Property="IsEnabled" Value="False">
-        <Setter Property="Opacity" Value="{StaticResource OffOpacity}" />
-      </Trigger>
-    </ControlTemplate.Triggers>
-  </ControlTemplate>
-
-  <Style x:Key="SmallButton" TargetType="Button">
-    <Setter Property="FocusVisualStyle" Value="{DynamicResource {x:Static SystemParameters.FocusVisualStyleKey}}" />
-    <Setter Property="Height" Value="28" />
-    <Setter Property="Padding" Value="10,0" />
-    <Setter Property="Cursor" Value="Hand" />
-    <Setter Property="HorizontalAlignment" Value="Left" />
-    <Setter Property="FontFamily" Value="{StaticResource Mono}" />
-    <Setter Property="FontSize" Value="{StaticResource TextSmall}" />
-    <Setter Property="Foreground" Value="{StaticResource Ink}" />
-    <Setter Property="Background" Value="Transparent" />
-    <Setter Property="BorderBrush" Value="{StaticResource Hairline}" />
-    <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="local:Motion.Press" Value="True" />
-    <Setter Property="local:Hover.Template" Value="True" />
-    <Setter Property="Template" Value="{StaticResource FlatButtonTemplate}" />
-  </Style>
-
-  <!-- A ghost button is muted and grows to Ink under the mouse, as every hover does (D-540). -->
-  <Style x:Key="GhostButton" TargetType="Button" BasedOn="{StaticResource SmallButton}">
-    <Setter Property="BorderThickness" Value="0" />
-    <Setter Property="Foreground" Value="{StaticResource Muted}" />
   </Style>
 
   <!-- The one yes or no (Keyline): the sign, the name beside it, and under the name what it does
@@ -311,34 +320,36 @@
     </Setter>
   </Style>
 
-  <!-- One of a few choices, the pair of Tick, and drawn as text the same way (D-493): [x] in green
-       for the chosen one, [ ] in quiet grey for the others. -->
-  <Style x:Key="Dot" TargetType="RadioButton">
+  <!-- A yes or no that is a line of a settings page. -->
+  <Style x:Key="PageTick" TargetType="CheckBox" BasedOn="{StaticResource Tick}">
+    <Setter Property="FontSize" Value="{StaticResource TextBody}" />
+    <Setter Property="Margin" Value="0,4" />
+  </Style>
+
+  <!-- An empty slot (Keyline): the open contour and the word for what goes in. -->
+  <Style x:Key="Slot" TargetType="Button">
     <Setter Property="FocusVisualStyle" Value="{DynamicResource {x:Static SystemParameters.FocusVisualStyleKey}}" />
     <Setter Property="Cursor" Value="Hand" />
-    <Setter Property="Foreground" Value="{StaticResource Ink}" />
     <Setter Property="FontFamily" Value="{StaticResource Mono}" />
     <Setter Property="FontSize" Value="{StaticResource TextSmall}" />
+    <Setter Property="Foreground" Value="{StaticResource QuietText}" />
+    <Setter Property="BorderBrush" Value="{StaticResource Hairline}" />
+    <Setter Property="Padding" Value="12,8" />
+    <Setter Property="local:Hover.Template" Value="True" />
     <Setter Property="Template">
       <Setter.Value>
-        <ControlTemplate TargetType="RadioButton">
+        <ControlTemplate TargetType="Button">
           <Grid Background="Transparent">
-            <Grid.ColumnDefinitions>
-              <ColumnDefinition Width="Auto" />
-              <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
-            <!-- 22 wide, so the words start 30 in: the lines under a choice stand there too. -->
-            <TextBlock Foreground="{StaticResource QuietText}" Margin="0,0,8,0" Width="22" VerticalAlignment="Top"><Run Text="[" /><Run x:Name="Sign" Text=" " Foreground="{StaticResource Positive}" /><Run Text="]" /></TextBlock>
-            <ContentPresenter Grid.Column="1" VerticalAlignment="Top" />
+            <local:SlotFrame>
+              <local:SlotFrame.Line>
+                <MultiBinding Converter="{x:Static local:Hover.Following}">
+                  <Binding Path="BorderBrush" RelativeSource="{RelativeSource TemplatedParent}" />
+                  <Binding Path="(local:Hover.Light).Opacity" RelativeSource="{RelativeSource TemplatedParent}" />
+                </MultiBinding>
+              </local:SlotFrame.Line>
+            </local:SlotFrame>
+            <ContentPresenter x:Name="Content" Margin="{TemplateBinding Padding}" />
           </Grid>
-          <ControlTemplate.Triggers>
-            <Trigger Property="IsChecked" Value="True">
-              <Setter TargetName="Sign" Property="Text" Value="x" />
-            </Trigger>
-            <Trigger Property="IsEnabled" Value="False">
-              <Setter Property="Opacity" Value="{StaticResource OffOpacity}" />
-            </Trigger>
-          </ControlTemplate.Triggers>
         </ControlTemplate>
       </Setter.Value>
     </Setter>
@@ -362,9 +373,10 @@
     <Setter Property="VerticalAlignment" Value="Center" />
   </Style>
 
-  <!-- One item of a side menu: the chosen one sits on a lighter plate. -->
+  <!-- One item of a side menu: the chosen one sits on a lighter plate from edge to edge. The focus of
+       the keyboard stands inside the row: around it the edge of the menu would cut its sides. -->
   <Style x:Key="NavItem" TargetType="RadioButton">
-    <Setter Property="FocusVisualStyle" Value="{DynamicResource {x:Static SystemParameters.FocusVisualStyleKey}}" />
+    <Setter Property="FocusVisualStyle" Value="{x:Static local:Widgets.FocusInside}" />
     <Setter Property="Cursor" Value="Hand" />
     <Setter Property="local:Hover.Template" Value="True" />
     <Setter Property="FontFamily" Value="{StaticResource Mono}" />
@@ -377,7 +389,7 @@
         <ControlTemplate TargetType="RadioButton">
           <Grid>
             <Border x:Name="Back" Background="Transparent" />
-            <ContentPresenter x:Name="Content" Margin="18,7" />
+            <ContentPresenter x:Name="Content" Margin="20,6" />
           </Grid>
           <ControlTemplate.Triggers>
             <Trigger Property="IsChecked" Value="True">
