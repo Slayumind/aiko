@@ -122,13 +122,16 @@ static class DocumentParts
             ink.BeginAnimation(SolidColorBrush.ColorProperty, Motion.To(((SolidColorBrush)Tokens.Brush(to)).Color, Motion.Or0(Motion.Hover)));
     }
 
-    /// The pair of a property: the key quiet in its column, the value beside it.
+    /// The pair of a property: the key quiet in its column, the value beside it. The words of a value
+    /// take the line height of the key, so both stand on one base line.
     public static FrameworkElement Property(string key, UIElement value)
     {
         var grid = new Grid();
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(KeyColumn + KeyGap) });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         grid.Children.Add(Line(key, "QuietText"));
+        value.SetValue(TextBlock.LineHeightProperty, Tokens.Get<double>("TextSmall") * LineFactor);
+        value.SetValue(TextBlock.LineStackingStrategyProperty, LineStackingStrategy.BlockLineHeight);
         Grid.SetColumn(value, 1);
         grid.Children.Add(value);
         return grid;
@@ -139,8 +142,9 @@ static class DocumentParts
     {
         var icon = OfficeLook.DeckIcon(deck, GlyphSize.Small);
         icon.Width = icon.Height = 14;
-        icon.Margin = new Thickness(0, 0, 6, 0);
         var words = Line(name, "Muted");
+        // In the middle of the first line of the name, on a whole pixel.
+        icon.Margin = new Thickness(0, Math.Round((words.LineHeight - icon.Height) / 2), 6, 0);
         words.TextWrapping = TextWrapping.Wrap;
         icon.VerticalAlignment = VerticalAlignment.Top;
         // A dock and not a stack: in a narrow panel the name wraps under itself instead of being cut.
