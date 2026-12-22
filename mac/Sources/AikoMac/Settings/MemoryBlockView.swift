@@ -11,6 +11,7 @@ struct MemoryBlockView: View {
     @EnvironmentObject private var keys: PageKeys
     @StateObject private var model = MemoryBlockModel()
     @StateObject private var erase = SettingsQuestion(Strings.settingsKeyEraseMemory)
+    @StateObject private var remove = SettingsQuestion(Strings.settingsKeyRemoveFact)
 
     /// How far the facts stand from the names of the categories.
     private static let indent: CGFloat = 24
@@ -47,6 +48,9 @@ struct MemoryBlockView: View {
             QuestionStrip(question: erase, words: Strings.memoryEraseAsk, names: ["\(page.count)"]) { model.eraseAll() }
             QuietHint(Strings.aikoOnWhat).padding(.top, Theme.space14)
         }
+        .onChange(of: remove.isOpen) { _, open in
+            if !open { model.keepAsked() }
+        }
         .onAppear {
             // The model may have saved a fact since the page was built.
             model.reload()
@@ -64,7 +68,9 @@ struct MemoryBlockView: View {
             let isOpen = canOpen && model.isOpen(shelf, section)
             QuotaRow(
                 title: Self.title(section.category), count: section.count, quota: section.quota, isOpen: isOpen,
-                press: canOpen ? { model.toggle(shelf, section) } : nil)
+                press: canOpen ? { model.toggle(shelf, section) } : nil,
+                takesKeys: model.focusRow == MemoryBlockModel.OpenRow(longTerm: shelf.longTerm, category: section.category),
+                tookKeys: { model.focusRow = nil })
 
             if isOpen {
                 if Self.hasNote(shelf, section) {
@@ -73,8 +79,16 @@ struct MemoryBlockView: View {
                 ForEach(section.facts, id: \.fact.id) { shown in
                     if shown.fact.id == model.editing {
                         editForm(shown.fact).padding(.leading, Self.indent)
+                    } else if shown.fact.id == model.removing {
+                        // The question stands in the place of the fact.
+                        QuestionStrip(question: remove, words: Strings.memoryRemoveAsk, names: [shown.fact.text]) { model.removeAsked() }
+                            .padding(.leading, Self.indent)
                     } else {
-                        FactRow(shown: shown, model: model).padding(.leading, Self.indent)
+                        FactRow(shown: shown, model: model, takesKeys: model.focusFact == shown.fact.id) {
+                            model.askRemove(shown.fact)
+                            keys.ask(remove)
+                        }
+                        .padding(.leading, Self.indent)
                     }
                 }
             }
@@ -175,6 +189,9 @@ private struct QuotaRow: View {
     let quota: Int
     let isOpen: Bool
     let press: (() -> Void)?
+    /// The keyboard comes here after a fact was removed.
+    var takesKeys = false
+    var tookKeys: () -> Void = {}
 
     @State private var hovering = false
     @FocusState private var focused: Bool
@@ -199,6 +216,11 @@ private struct QuotaRow: View {
         .focusable(press != nil)
         .focused($focused)
         .focusEffectDisabled()
+        .onChange(of: takesKeys, initial: true) { _, takes in
+            guard takes else { return }
+            focused = true
+            DispatchQueue.main.async(execute: tookKeys)
+        }
         .onKeyPress(keys: [.space, .return], phases: .down) { _ in
             guard let press else { return .ignored }
             press()
@@ -218,6 +240,9 @@ private struct QuotaRow: View {
 private struct FactRow: View {
     let shown: MemoryPageFact
     let model: MemoryBlockModel
+    /// The keyboard comes to the word «remove» after a question.
+    let takesKeys: Bool
+    let askRemove: () -> Void
 
     @State private var hovering = false
     /// The word the keyboard is on.
@@ -246,7 +271,7 @@ private struct FactRow: View {
                     action(Strings.memorySave) { model.save(fact) }
                 }
                 action(Strings.memoryEdit) { model.startEditing(fact) }
-                action(Strings.remove) { model.remove(fact) }
+                action(Strings.remove, takesKeys: takesKeys, askRemove)
             }
             .opacity(hovering || focused != nil ? 1 : 0)
         }
@@ -255,8 +280,8 @@ private struct FactRow: View {
         .onHoverFading { hovering = $0 }
     }
 
-    private func action(_ name: String, _ press: @escaping () -> Void) -> some View {
-        TextStop(words: name.lowercased(), tone: Theme.muted, lit: Theme.ink, onFocus: { on in
+    private func action(_ name: String, takesKeys: Bool = false, _ press: @escaping () -> Void) -> some View {
+        TextStop(words: name.lowercased(), tone: Theme.muted, lit: Theme.ink, takesKeys: takesKeys, tookKeys: { model.focusFact = nil }, onFocus: { on in
             if on { focused = name } else if focused == name { focused = nil }
         }, press: press)
     }

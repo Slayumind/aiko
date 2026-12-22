@@ -33,6 +33,9 @@ sealed partial class TerminalPanel
 
     private readonly DrawGate _mainGate = new();
 
+    /// The strip of the question before the agents stop, whose answers the keys line shows.
+    private HoldStrip? _askStrip;
+
     private void ShowMain(TerminalView view)
     {
         // A terminal draws in a window of its own, over anything WPF puts on top of it. So a question
@@ -273,20 +276,16 @@ sealed partial class TerminalPanel
     }
 
     /// Before every session stops: the red strip of every step that ends work, with what stops in
-    /// it, and «Space hold stop · Esc keep» under it (D-561, D-609). It stands where the terminal is,
-    /// over a quieter page.
+    /// it (D-561, D-609). It stands where the terminal is, over a quieter page; its answers are in the
+    /// keys line, as those of every question.
     private UIElement Ask(AskView ask)
     {
         var strip = new HoldStrip(ask.Body) { Caption = ask.Title };
         strip.Confirmed += () => AskAnswered?.Invoke(true);
         var pairs = MainKeys.Stop(new StopQuestion(ask.Title, ask.Body, ask.Stop, ask.Keep));
-        var row = MainPairs(
-        [
-            new KeyAction(pairs[0], strip.Press, strip.Release),
-            new KeyAction(pairs[1], () => AskAnswered?.Invoke(false)),
-        ]);
-        row.Margin = new Thickness(0, 12, 0, 0);
-        row.HorizontalAlignment = HorizontalAlignment.Right;
+        _askStrip = strip;
+        _mainPairs.Add(new KeyAction(pairs[0], strip.Press, strip.Release));
+        _mainPairs.Add(new KeyAction(pairs[1], () => AskAnswered?.Invoke(false)));
 
         var column = new StackPanel
         {
@@ -296,7 +295,6 @@ sealed partial class TerminalPanel
             Margin = new Thickness(20, 28, 20, 0),
         };
         column.Children.Add(strip);
-        column.Children.Add(row);
 
         // What is under the strip is still there, only quieter.
         var cover = new Grid { Background = Tokens.Brush("Scrim") };

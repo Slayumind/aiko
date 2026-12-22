@@ -297,6 +297,7 @@ sealed partial class TerminalPanel
         // A closed session can be found again: one second is enough (D-561).
         _closeFill = new HoldFill();
         _closeFill.Confirmed += () => Close(id);
+        OpenQuestion.Take(_closeFill);
         ShowList(view);
         ShowKeys(view);
         Dispatcher.BeginInvoke(() => Keyboard.Focus(_sessionKeys), System.Windows.Threading.DispatcherPriority.Input);
@@ -311,8 +312,7 @@ sealed partial class TerminalPanel
         }
 
         _closeFill?.Release();
-        _closing = null;
-        _closeFill = null;
+        EndQuestion();
         if (_view is { } view)
         {
             ShowList(view);
@@ -327,9 +327,19 @@ sealed partial class TerminalPanel
 
     private void Close(string id)
     {
+        EndQuestion();
+        RowClosed?.Invoke(id);
+    }
+
+    private void EndQuestion()
+    {
+        if (_closeFill is { } fill)
+        {
+            OpenQuestion.Leave(fill);
+        }
+
         _closing = null;
         _closeFill = null;
-        RowClosed?.Invoke(id);
     }
 
     /// While a row asks, Space down starts the hold and Space up ends it; Esc takes the question
@@ -362,11 +372,40 @@ sealed partial class TerminalPanel
         }
     }
 
-    /// The keys went back to the terminal while a row asked: the question goes, as Space would now
-    /// reach the program.
+    /// The keys of the window go to the question of a row while it waits. False when no row asks.
+    public bool FocusQuestion()
+    {
+        if (_closing is null || _closeFill is not { IsVisible: true })
+        {
+            return false;
+        }
+
+        Keyboard.Focus(_sessionKeys);
+        return true;
+    }
+
+    /// The keys left while a row asks. The question stays until it is answered: the keys come back to
+    /// it from another part of the window, and wait with it while another program is in front. A row
+    /// that is out of sight asks nobody, so its question goes.
     private void QuestionLostKeys()
     {
-        if (_closing is not null && _closeFill is { Hold.Holding: false })
+        if (_closing is null)
+        {
+            return;
+        }
+
+        var window = System.Windows.Window.GetWindow(this);
+        if (OpenQuestion.Holds(window))
+        {
+            Dispatcher.BeginInvoke(() =>
+            {
+                if (window is { IsActive: true } && OpenQuestion.Holds(window))
+                {
+                    FocusQuestion();
+                }
+            }, System.Windows.Threading.DispatcherPriority.Input);
+        }
+        else if (_closeFill is { Hold.Holding: false })
         {
             DropQuestion(focusBack: false);
         }

@@ -252,8 +252,9 @@ abstract class OfficeView
     protected IReadOnlyList<KeyAction>? PageKeys(OfficeDocumentPage? page) => page switch
     {
         null => null,
+        { Deleting: true } => page.KeyActions,
         OfficeReleasePage when Selected is { Kind: WorkKind.Release } => Scene.WithColumn([.. page.KeyActions.Take(1), new KeyAction(new Aiko.Core.Series.KeyPair(Aiko.Core.Series.InputMap.Key(Aiko.Core.Series.InputAction.Open), Aiko.Core.Strings.KeysWhole), OpenWhole), .. page.KeyActions.Skip(1)]),
-        _ => Scene.WithColumn(page.KeyActions),
+        _ => Scene.KeysOf(page),
     };
 
     /// Enter on a selected release: it opens whole in the main zone (D-595).
@@ -484,6 +485,9 @@ sealed class OfficeScene : Border, IDocumentHost
     }
 
     private string? _notice;
+
+    /// The keys line of a page: the pair of the column first, and only the answers while it asks.
+    public IReadOnlyList<KeyAction> KeysOf(OfficeDocumentPage page) => page.Deleting ? page.KeyActions : WithColumn(page.KeyActions);
 
     /// A keys line made elsewhere, as the one of a card in the panel, with the pair of the column first.
     public IReadOnlyList<KeyAction> WithColumn(IReadOnlyList<KeyAction> actions) =>

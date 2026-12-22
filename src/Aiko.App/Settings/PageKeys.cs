@@ -216,6 +216,7 @@ public sealed class SettingsQuestion : ContentControl
     {
         Opening?.Invoke();
         Visibility = Visibility.Visible;
+        _strip.Ask();
     }
 
     internal void Close()

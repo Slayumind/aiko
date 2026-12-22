@@ -35,6 +35,17 @@ sealed partial class TerminalPanel
     /// The pairs of the keys line for what the list is busy with now.
     private void ShowKeys(TerminalView view)
     {
+        // The question before the agents stop stands in place of the page: only its answers.
+        if (view.Ask is not null)
+        {
+            if (_keysGate.Changed(_askStrip))
+            {
+                _sessionKeys.Show([.. _mainPairs]);
+            }
+
+            return;
+        }
+
         // The question of the guard comes first: the agent stands until it is answered (D-594).
         var mode = Guarding && view.Main == MainView.Terminal ? ListMode.Guarding
             : _closing is not null ? ListMode.Closing

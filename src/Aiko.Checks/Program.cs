@@ -33,8 +33,8 @@ static class Program
 
         // The states a snapshot of the settings asks for (SettingsScene): AIKO_TRY_UPDATE=UpToDate,
         // Available, Downloading, Ready, CheckFailed, DownloadFailed or CannotInstall;
-        // AIKO_TRY_MEMORY_FILE=<path> draws the memory from that file; AIKO_TRY_MEMORY=open, edit, add
-        // or erase.
+        // AIKO_TRY_MEMORY_FILE=<path> draws the memory from that file; AIKO_TRY_MEMORY=open, edit, add,
+        // remove or erase.
         SettingsScene.Update = Enum.TryParse<UpdateStage>(Environment.GetEnvironmentVariable("AIKO_TRY_UPDATE"), out var stage) ? stage : null;
         SettingsScene.MemoryFile = Environment.GetEnvironmentVariable("AIKO_TRY_MEMORY_FILE");
         SettingsScene.MemoryState = Environment.GetEnvironmentVariable("AIKO_TRY_MEMORY");

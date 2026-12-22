@@ -111,6 +111,11 @@ extension TerminalHost {
             office.showKeys()
             return
         }
+        // The question before the agents stop stands in place of the page: only its answers.
+        if case .ask = state.stage {
+            state.keys = state.mainActions
+            return
+        }
         let session = model.session(sessions)
         let hasSession = session != nil && state.stage == .none
         // The question of the guard comes first: the agent stands until it is answered (D-594).
@@ -213,8 +218,8 @@ extension TerminalHost {
         showKeys()
     }
 
-    /// While a row asks, Space down starts the hold; Esc takes the question back. Any other key
-    /// means the person goes on working: the question goes and the key keeps its way.
+    /// While a row asks, Space down starts the hold; Esc takes the question back. The other keys wait
+    /// for the answer (questionKey).
     func closingKey(_ event: NSEvent) -> Bool {
         guard state.closing != nil, office == nil, settings == nil, paletteCover == nil else { return false }
         switch KeyNames.of(event) {
@@ -225,7 +230,6 @@ extension TerminalHost {
             dropQuestion()
             return true
         default:
-            dropQuestion()
             return false
         }
     }

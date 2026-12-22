@@ -62,6 +62,9 @@ struct TextStop: View {
     let words: String
     var tone = Theme.quietText
     var lit = Theme.muted
+    /// The keyboard comes here now, as after a question that stood in its place.
+    var takesKeys = false
+    var tookKeys: () -> Void = {}
     /// The keyboard came to it or left it.
     var onFocus: (Bool) -> Void = { _ in }
     let press: () -> Void
@@ -85,6 +88,11 @@ struct TextStop: View {
             }
             .focusRing(focused)
             .onChange(of: focused) { _, now in onFocus(now) }
+            .onChange(of: takesKeys, initial: true) { _, takes in
+                guard takes else { return }
+                focused = true
+                DispatchQueue.main.async(execute: tookKeys)
+            }
             .accessibilityAddTraits(.isButton)
             .accessibilityAction(.default, press)
     }

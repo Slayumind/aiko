@@ -138,6 +138,8 @@ sealed partial class TerminalHost
 
             // The question of the guard answers to Y and N wherever the keyboard is (D-594).
             _keys.QuestionKey = (key, control) => _panel.GuardKey(key, control) || _panel.HooksKey(key, control);
+            _keys.Asks = () => OpenQuestion.Holds(_window);
+            _keys.StopKey = StopVoice;
             _keys.TerminalTab = shift =>
             {
                 // Tab takes the grey hint of Claude Code, Shift+Tab changes its mode.
@@ -544,6 +546,12 @@ sealed partial class TerminalHost
         }
 
         if (SettingsOpen)
+        {
+            return;
+        }
+
+        // A row that asks «close?» keeps the keys until it is answered.
+        if (_panel.FocusQuestion())
         {
             return;
         }

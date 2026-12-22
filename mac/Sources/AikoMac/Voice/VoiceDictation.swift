@@ -52,6 +52,9 @@ final class VoiceDictation {
         show()
     }
 
+    /// Whether a dictation goes on now.
+    var listens: Bool { state.recording }
+
     /// The settings changed: voice input was turned on or off, or the engine changed.
     func use(_ settings: AppSettings) {
         self.settings = settings

@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using System.Windows;
 using Aiko.Checks;
 
@@ -26,6 +27,28 @@ static class Window
         thread.Start();
         return ready.Task.Result;
     }
+
+    /// A test that moves the keys: its window must not come over the program in front, and the keys of
+    /// WPF need only the focus of their own thread.
+    public static void Behind(Action test)
+    {
+        LockSetForegroundWindow(Lock);
+        try
+        {
+            test();
+        }
+        finally
+        {
+            LockSetForegroundWindow(Unlock);
+        }
+    }
+
+    private const uint Lock = 1;
+    private const uint Unlock = 2;
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool LockSetForegroundWindow(uint code);
 
     /// Gives the element a place, so its children exist and have sizes.
     public static T Laid<T>(T element, double width = 620)

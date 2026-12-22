@@ -47,7 +47,11 @@ sealed partial class HoldStrip : ContentControl
         }
 
         _fill = fill;
-        _fill.Confirmed += () => Confirmed?.Invoke();
+        _fill.Confirmed += () =>
+        {
+            OpenQuestion.Leave(this);
+            Confirmed?.Invoke();
+        };
         _caption = Widgets.Text(Strings.HoldStripCaption, "TextSmall", ready ? "Positive" : "Destructive", FontWeights.Normal);
         _text = Widgets.Text("", "TextSmall", "Muted", FontWeights.Normal);
         _text.TextWrapping = TextWrapping.Wrap;
@@ -63,7 +67,28 @@ sealed partial class HoldStrip : ContentControl
             Content = _body,
             Padding = new Thickness(14, 8, 14, 10),
         };
-        Focusable = false;
+        IsTabStop = false;
+        FocusVisualStyle = null;
+        Focusable = !ready;
+        if (!ready)
+        {
+            // The green strip only shows a hold that runs already; the red one asks and waits.
+            IsVisibleChanged += (_, _) => Ask();
+        }
+    }
+
+    /// The question holds the window while it is in sight (OpenQuestion). A strip that stayed after its
+    /// answer is asked again with this.
+    public void Ask()
+    {
+        if (IsVisible)
+        {
+            OpenQuestion.Take(this);
+        }
+        else
+        {
+            OpenQuestion.Leave(this);
+        }
     }
 
     /// The words in the gap of the top line, «Удалить навсегда» unless a question names its own

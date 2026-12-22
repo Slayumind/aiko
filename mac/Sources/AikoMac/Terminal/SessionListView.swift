@@ -213,6 +213,8 @@ private struct SessionRowView: View {
         .frame(height: 26)
         .lit(hovered && !asking)
         .background { if asking { HoldFill(hold: state.closeHold) } }
+        // The row holds the window while it asks; under the settings it is out of sight.
+        .background { if asking { AnswerSpot(asks: state.openedSettings == nil, answers: false) } }
         .background(asking ? Theme.dangerAsk : chosen ? Theme.raised : Color.clear)
         .contentShape(Rectangle())
         .onHoverFading { hovered = $0 }

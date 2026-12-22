@@ -17,8 +17,11 @@ static class TerminalTabCheck
     private const int KeyDown = 0x0100;
     private const int Tab = 0x09;
     private const int Left = 0x25;
+    private const int StopKey = 0x78;
     private const int Down = 0x28;
     private const int LetterY = 0x59;
+    private const int LeftButtonDown = 0x0201;
+    private const int LeftButtonUp = 0x0202;
 
     public static int Run(string reportPath)
     {
@@ -97,6 +100,33 @@ static class TerminalTabCheck
             }
 
             Check($"with no question Y is offered and stays the program's ({string.Join(",", asked)})", asked.Count == 2);
+
+            // A question before a delete keeps the terminal out too: no key is typed into the program,
+            // and a press does not give it the keys (OpenQuestion).
+            var asks = true;
+            keys.Asks = () => asks;
+            var clicks = 0;
+            keys.ClickedInside += () => clicks++;
+            arrows.Clear();
+            PostMessage(child, KeyDown, Left, IntPtr.Zero);
+            PostMessage(child, KeyDown, Tab, IntPtr.Zero);
+            PostMessage(child, LeftButtonDown, 0, IntPtr.Zero);
+            PostMessage(child, LeftButtonUp, 0, IntPtr.Zero);
+            await Task.Delay(500);
+            Check("an open question keeps keys and presses from the terminal", arrows.Count == 0 && sent.Count == 1 && clicks == 0);
+
+            // The key that stops a dictation in progress is asked before the question holds the rest. It
+            // goes to the window: the real one is held with Ctrl, which a posted message cannot say.
+            var stops = 0;
+            keys.StopKey = (key, _) => key == System.Windows.Input.Key.F9 && ++stops > 0;
+            PostMessage(new WindowInteropHelper(window).Handle, KeyDown, StopKey, IntPtr.Zero);
+            PostMessage(child, KeyDown, Tab, IntPtr.Zero);
+            await Task.Delay(500);
+            Check("the key that stops a dictation still works", stops == 1 && sent.Count == 1);
+            asks = false;
+            PostMessage(child, KeyDown, Tab, IntPtr.Zero);
+            await Task.Delay(500);
+            Check("answered, it gives them back", sent.Count == 2);
 
             terminal.Close();
             window.Close();

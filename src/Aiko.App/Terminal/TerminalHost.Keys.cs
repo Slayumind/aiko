@@ -113,6 +113,18 @@ sealed partial class TerminalHost
         return true;
     }
 
+    /// A dictation that goes on is stopped with its key also while a question is open; a new one waits.
+    private bool StopVoice(System.Windows.Input.Key key, System.Windows.Input.ModifierKeys modifiers)
+    {
+        if (!_voice.Listens || InputKeys.NameOf(key, modifiers) != Aiko.Core.Series.InputMap.Key(Aiko.Core.Series.InputAction.Dictate))
+        {
+            return false;
+        }
+
+        _panel.Editor.PressVoice();
+        return true;
+    }
+
     /// One search for the key, its pair and the button of the title bar (D-574): in the Office it
     /// looks through everything, from a session it starts on the conversations. The button once
     /// opened the search of everything while its key opened the conversations.
