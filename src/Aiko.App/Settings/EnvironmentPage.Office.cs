@@ -127,12 +127,13 @@ public partial class EnvironmentPage
             && office.Change(o => OfficeDay.SetDailyNorm(o, norm)) is { Done: false } result)
         {
             // The settings stand outside the scene of the Office, so the trouble with the files is
-            // said here, before FillOffice makes a new store that no longer knows it.
+            // said here. The block is not filled again: a new store could not read the files either,
+            // and the field would show a norm nobody set.
             refused = OfficeLook.Refusal(result) ?? office.Trouble ?? Strings.OfficeBusy;
         }
 
         NormBox.Text = office.Office.DailyNorm.ToString(CultureInfo.InvariantCulture);
-        if (Current is { } environment)
+        if (refused is null && Current is { } environment)
         {
             FillOffice(environment, _editor.Current);
         }
@@ -219,6 +220,7 @@ public partial class EnvironmentPage
         if (restored)
         {
             _picked = null;
+            Say(NormProblem, null);
         }
 
         Fill();

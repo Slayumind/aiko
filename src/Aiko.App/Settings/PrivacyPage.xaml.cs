@@ -6,7 +6,7 @@ using Aiko.Core.Series;
 
 namespace Aiko.App;
 
-public partial class PrivacyPage : UserControl, IKeyedPage
+public partial class PrivacyPage : UserControl, IKeyedPage, IHeadedPage
 {
     private const string PrivacyDoc = "https://github.com/Slayumind/aiko/blob/main/PRIVACY.md";
 
@@ -18,10 +18,14 @@ public partial class PrivacyPage : UserControl, IKeyedPage
     public PrivacyPage()
     {
         InitializeComponent();
+        DocPair.Content = Keys.Pair(SettingsKeys.OpenPrivacy, OpenPrivacyDoc);
+        ShowReset(done: false);
         Fill();
     }
 
     public PageKeys Keys { get; } = new();
+
+    Head IHeadedPage.Head => Heading;
 
     /// Raised after a change was saved, so the navigation can redraw its line under the item.
     public event Action? Saved;
@@ -46,9 +50,7 @@ public partial class PrivacyPage : UserControl, IKeyedPage
 
         Ledger.Opacity = on ? 1.0 : Tokens.Get<double>("OffOpacity");
         NothingSent.Visibility = on ? Visibility.Collapsed : Visibility.Visible;
-        Pairs.Content = PageLines.Pairs(
-            Keys.Pair(SettingsKeys.ResetId(on), ResetId),
-            Keys.Pair(SettingsKeys.OpenPrivacy, OpenPrivacyDoc));
+        ResetPair.Content = Keys.Pair(SettingsKeys.ResetId(on), ResetId);
     }
 
     /// The change goes to what the file holds now, not to the copy the page read when it opened:
@@ -72,14 +74,21 @@ public partial class PrivacyPage : UserControl, IKeyedPage
     private void OnStatsChanged(object sender, RoutedEventArgs e)
     {
         ShowLedger();
-        ResetLine.Visibility = Visibility.Collapsed;
+        ShowReset(done: false);
         Save(settings => settings with { SendStats = SendStats.IsChecked == true, PrivacyAsked = true });
     }
 
     private void ResetId()
     {
         UpdateRun.ForgetIdentity();
-        ResetLine.Visibility = Visibility.Visible;
+        ShowReset(done: true);
+    }
+
+    /// What the reset does, or that it is done.
+    private void ShowReset(bool done)
+    {
+        ResetLine.Text = done ? Strings.ResetInstallIdDone : Strings.ResetInstallIdWhat;
+        ResetLine.Foreground = Tokens.Brush(done ? "Positive" : "QuietText");
     }
 
     private void OpenPrivacyDoc() =>

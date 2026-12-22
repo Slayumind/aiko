@@ -5090,6 +5090,20 @@
     ]
   ],
   [
+    "MemoryPinned",
+    [
+      "pinned",
+      "закреплён"
+    ]
+  ],
+  [
+    "MemoryKeys",
+    [
+      "recalled at: {0}",
+      "вспоминает на слова: {0}"
+    ]
+  ],
+  [
     "MemoryInferred",
     [
       "Aiko's conclusion",

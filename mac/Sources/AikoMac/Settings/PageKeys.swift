@@ -24,6 +24,9 @@ final class PageKeys: ObservableObject {
     /// checklist.
     let toShow = PassthroughSubject<AnyHashable, Never>()
 
+    /// The person pressed a key other than Del: they went on to something else.
+    let wentOn = PassthroughSubject<Void, Never>()
+
     /// The pairs on the page now, in the order they came.
     private var bound: [PageKeyBinding] = []
 
@@ -71,6 +74,7 @@ final class PageKeys: ObservableObject {
     /// field somebody types in; the pairs of a form answer there too.
     func keyDown(_ event: NSEvent, typing: Bool) -> Bool {
         let name = KeyNames.of(event)
+        if !event.isARepeat, name != InputMap.key(.delete) { wentOn.send() }
         if let asking {
             if name == InputMap.key(.hold) {
                 if !event.isARepeat { asking.hold.press() }

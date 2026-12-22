@@ -1,5 +1,5 @@
+using System.Windows.Automation;
 using System.Windows.Controls;
-using System.Windows.Input;
 using Aiko.Core;
 
 namespace Aiko.App.Tests;
@@ -26,10 +26,10 @@ public sealed class PersonalityFaceTests : IDisposable
         Assert.NotEqual(before, face.Face);
     });
 
-    /// A click on the word of the choice, as the mouse gives it.
+    /// A click on the word of the choice, as the mouse or the keyboard gives it.
     private static void Pick(PersonalityPage page, string word)
     {
-        var text = Window.All<TextBlock>(page).First(text => text.Text.Contains(word, StringComparison.Ordinal));
-        ((Border)text.Parent).RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left) { RoutedEvent = System.Windows.UIElement.MouseLeftButtonUpEvent });
+        var stop = Window.All<Button>(page).First(button => AutomationProperties.GetName(button) == word);
+        stop.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
     }
 }

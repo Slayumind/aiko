@@ -157,6 +157,7 @@ struct EnvironmentOfficeBlock: View {
         Self.cardCounts.removeAll()
         if restored {
             picked = nil
+            normProblem = nil
         }
         readBackups()
         said = restored ? (Strings.format(Strings.officeSettingsRestored, words), true) : (Strings.officeBusy, false)

@@ -73,12 +73,6 @@
     <Setter Property="Foreground" Value="{StaticResource QuietText}" />
   </Style>
 
-  <!-- Rows of settings in one frame, with a hairline between them: "Where Aiko is on", the notices. -->
-  <Style x:Key="Rows" TargetType="Border">
-    <Setter Property="BorderBrush" Value="{StaticResource Hairline}" />
-    <Setter Property="BorderThickness" Value="1" />
-  </Style>
-
   <!-- The box around a warning. -->
   <Style x:Key="CautionBox" TargetType="Border">
     <Setter Property="Background" Value="{StaticResource CautionZone}" />

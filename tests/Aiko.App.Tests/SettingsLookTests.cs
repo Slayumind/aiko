@@ -32,12 +32,20 @@ public sealed class SettingsLookTests : IDisposable
     [Theory]
     [InlineData(SettingsPanel.GeneralPageKey)]
     [InlineData(SettingsPanel.TerminalPageKey)]
-    public void A_page_opens_with_a_large_head_of_the_set(string page) => InPanel(page, panel =>
+    [InlineData(SettingsPanel.PersonalityPageKey)]
+    [InlineData(SettingsPanel.PrivacyPageKey)]
+    public void A_page_opens_with_a_large_head_of_the_set(string page)
     {
-        var head = Assert.Single(Window.All<Head>(Page(panel)));
-        Assert.False(head.Small);
-        Assert.Equal(20, head.TranslatePoint(default, Scroll(panel)).X, 0.5);
-    });
+        SettingsStore.SaveEnvironments(new EnvironmentSettings([new AikoEnvironment("Garden", [System.IO.Path.Combine(_home.Root, ".claude")])]));
+        InPanel(page, panel =>
+        {
+            var head = Assert.Single(Window.All<Head>(Page(panel)));
+            Assert.False(head.Small);
+            Assert.Equal(page, panel.CurrentPage);
+            var face = page == SettingsPanel.PersonalityPageKey ? 32 + 14 : 0;
+            Assert.Equal(20 + face, head.TranslatePoint(default, Scroll(panel)).X, 0.5);
+        });
+    }
 
     [Fact]
     public void Saved_lands_at_the_right_of_the_keys_line_and_leaves_no_room_when_it_is_gone() => InPanel(SettingsPanel.GeneralPageKey, panel =>
