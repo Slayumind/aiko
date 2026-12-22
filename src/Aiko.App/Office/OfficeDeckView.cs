@@ -217,37 +217,38 @@ sealed partial class OfficeDeckView : OfficeView
     }
 
     /// «[icon] Aiko  продукт · 85 карточек · Harness for two 14 из 28» and «[день] месяц» at the right
-    /// (D-595). The release of this month selects it, as a click on its row does.
-    private FrameworkElement Head()
+    /// (D-595). The release of this month selects it, as a click on its row does. A long name is cut
+    /// first; the words, the release and the scale keep their letters.
+    private StageTop Head()
     {
-        var head = new DockPanel { Margin = OfficeParts.Head };
-        var scale = new BracketChoice([Strings.DeckScaleDay, Strings.DeckScaleMonth], (int)_scale) { Margin = new Thickness(14, 0, 0, 0) };
-        scale.Picked += index => Rescale((DeckScale)index);
-        DockPanel.SetDock(scale, Dock.Right);
-        head.Children.Add(scale);
-        var icon = _look.DeckIcon(Deck);
-        DockPanel.SetDock(icon, Dock.Left);
-        head.Children.Add(icon);
-        var name = Widgets.Text(_board?.Deck.Name ?? Deck, "TextBody", "Ink", FontWeights.Medium);
-        DockPanel.SetDock(name, Dock.Left);
+        var name = Name();
+        var words = PlanLook.Body(_board is { } board ? (board.Area ? Strings.DecksArea : Strings.DecksProduct) + " · " + OfficeLook.Cards(board.Total) : "", "QuietText");
+        var head = new StageTop { Cut = name, Grow = words, Margin = OfficeParts.Head };
         head.Children.Add(name);
-        if (_board is { } board)
+        head.Children.Add(words);
+        if (_board?.Releases.FirstOrDefault() is { } now && OfficeReleases.ColumnOf(now, OfficeStore.Today) == RoadmapColumn.ThisMonth)
         {
-            // The release of this month keeps its name; the words before it give way first.
-            if (board.Releases.FirstOrDefault() is { } now && OfficeReleases.ColumnOf(now, OfficeStore.Today) == RoadmapColumn.ThisMonth)
-            {
-                var release = NowRelease(now);
-                DockPanel.SetDock(release, Dock.Right);
-                head.Children.Add(release);
-            }
-
-            var words = PlanLook.Body((board.Area ? Strings.DecksArea : Strings.DecksProduct) + " · " + OfficeLook.Cards(board.Total), "QuietText");
-            words.Margin = new Thickness(14, 0, 0, 0);
-            words.TextTrimming = TextTrimming.CharacterEllipsis;
-            head.Children.Add(words);
+            head.Children.Add(NowRelease(now));
         }
 
+        var scale = new BracketChoice([Strings.DeckScaleDay, Strings.DeckScaleMonth], (int)_scale);
+        scale.Picked += index => Rescale((DeckScale)index);
+        head.Children.Add(scale);
         return head;
+    }
+
+    /// The icon and the name of the deck as one part of the head.
+    private Grid Name()
+    {
+        var part = new Grid { ColumnDefinitions = { new ColumnDefinition { Width = GridLength.Auto }, new ColumnDefinition() } };
+        var name = PlanLook.Lined(Widgets.Text(_board?.Deck.Name ?? Deck, "TextBody", "Ink", FontWeights.Medium));
+        name.TextTrimming = TextTrimming.CharacterEllipsis;
+        Grid.SetColumn(name, 1);
+
+        // The name comes first: the head reads the baseline of the part from its first text.
+        part.Children.Add(name);
+        part.Children.Add(_look.DeckIcon(Deck));
+        return part;
     }
 
     /// «Harness for two 14 из 28»: the release of this month in the head, apart from the words before it
@@ -258,6 +259,7 @@ sealed partial class OfficeDeckView : OfficeView
         var text = PlanLook.Body("", "QuietText");
         text.Inlines.Add(new System.Windows.Documents.Run(BracketChoice.Bracketed(release.Name, selected)) { Foreground = Tokens.Brush(BracketChoice.Tone(selected)) });
         text.Inlines.Add(new System.Windows.Documents.Run(" " + ProgressWords.Of(release.Criteria, c => c.Done)) { Foreground = Tokens.Brush("QuietText") });
+        text.TextTrimming = TextTrimming.CharacterEllipsis;
         var holder = new Border { Background = Brushes.Transparent, Cursor = Cursors.Hand, Child = text };
         Hover.On(holder);
         PlanLook.OnClick(holder, () => Select(DeckPick.OfRelease(release.Number)));
@@ -415,6 +417,11 @@ sealed partial class OfficeDeckView : OfficeView
         }
 
         head.Cursor = Cursors.Hand;
+        if (!DeckSelection.Selected(_pick, group))
+        {
+            Widgets.FadeOnHover(head, head.Children.OfType<TextBlock>().Last(), "Muted");
+        }
+
         head.PreviewMouseLeftButtonDown += (_, e) =>
         {
             if (e.ClickCount == 2)

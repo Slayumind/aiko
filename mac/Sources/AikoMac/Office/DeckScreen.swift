@@ -201,27 +201,29 @@ struct DeckScreenView: View {
     }
 
     /// «[icon] Aiko  продукт · 85 карточек · Harness for two 14 из 28» and «[день] месяц» at the right
-    /// (D-595). The release of this month selects it, as a click on its row does, and keeps its name;
-    /// the words before it give way first.
+    /// (D-595). The release of this month selects it, as a click on its row does. A long name is cut
+    /// first; the words, the release and the scale keep their letters (StageTop).
     private var head: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 0) {
-            DeckIcon(deck: scene.deck(screen.deck))
-            Text(screen.board?.deck.name ?? screen.deck)
-                .font(Theme.mono(Theme.textBody, weight: .medium)).foregroundStyle(Theme.ink).lineLimit(1)
-                .padding(.leading, 8)
-                .layoutPriority(2)
+        StageTop {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                DeckIcon(deck: scene.deck(screen.deck))
+                Text(screen.board?.deck.name ?? screen.deck)
+                    .font(Theme.mono(Theme.textBody, weight: .medium)).foregroundStyle(Theme.ink)
+                    .lineLimit(1).truncationMode(.tail)
+            }
+            .stageTop(.cut)
             if let board = screen.board {
                 SmallText((board.area ? Strings.decksArea : Strings.decksProduct) + " · " + OfficeLook.cards(board.total),
                           Theme.quietText, size: Theme.textBody, cut: true)
-                    .padding(.leading, 14)
-                if let now = screen.now { nowRelease(now).layoutPriority(1) }
+                    .stageTop(.grow)
+                if let now = screen.now { nowRelease(now) }
             }
-            Spacer(minLength: 14)
             BracketChoice(words: [Strings.deckScaleDay, Strings.deckScaleMonth], chosen: screen.scale == .day ? 0 : 1) { at in
                 screen.rescale(at == 1 ? .month : .day)
             }
             .fixedSize()
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(PlanLook.head)
         .emptyClick { screen.select(nil) }
     }

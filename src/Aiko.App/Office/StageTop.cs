@@ -9,7 +9,9 @@ namespace Aiko.App;
 /// on one line while they fit. A part that does not fit goes to a new line, and the words take what
 /// is left of their line, so the choices stand at the right edge. Parts stand Space14 apart, lines
 /// Space4, and the parts of a line stand on one baseline: the last line of the head and of the
-/// words (.kx-headline, align-items: last baseline).
+/// words (.kx-headline, align-items: last baseline). A name that a person wrote can be any length:
+/// as Cut it gives way first, down to CutFloor, then the quiet words leave, and only then a part
+/// goes to a new line. The words are whole or not there: a count cut in the middle is another count.
 ///
 ///     var top = new StageTop { Grow = words };
 ///     top.Children.Add(head); top.Children.Add(words); top.Children.Add(choice);
@@ -22,20 +24,39 @@ sealed class StageTop : Panel
     /// The part that takes the rest of its line.
     public FrameworkElement? Grow { get; init; }
 
+    /// The part that is cut before the others lose their place, such as the name of a deck.
+    public FrameworkElement? Cut { get; init; }
+
+    /// The least width of the cut part: an icon and the first letters of a name.
+    internal const double CutFloor = 96;
+
+    /// Widths that add up to the line exactly may miss it by the fractions of a double.
+    private const double Slack = 0.01;
+
     private readonly List<List<(UIElement Part, double Width)>> _lines = [];
 
     protected override Size MeasureOverride(Size available)
     {
         var width = double.IsInfinity(available.Width) ? double.MaxValue : available.Width;
         _lines.Clear();
+        foreach (UIElement part in InternalChildren)
+        {
+            part.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        }
+
+        var (cut, words) = Give(width);
         var line = new List<(UIElement, double)>();
         var used = 0.0;
         foreach (UIElement part in InternalChildren)
         {
-            part.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-            var wide = Math.Min(part.DesiredSize.Width, width);
+            var wide = ReferenceEquals(part, Cut) ? cut : ReferenceEquals(part, Grow) ? Math.Min(words, width) : Math.Min(part.DesiredSize.Width, width);
+            if (wide == 0 && ReferenceEquals(part, Grow))
+            {
+                continue;
+            }
+
             var at = line.Count == 0 ? 0 : used + Across;
-            if (line.Count > 0 && at + wide > width)
+            if (line.Count > 0 && at + wide > width + Slack)
             {
                 _lines.Add(line);
                 line = [];
@@ -57,6 +78,13 @@ sealed class StageTop : Panel
         foreach (var parts in _lines)
         {
             var taken = parts.Sum(p => p.Width) + (Across * (parts.Count - 1));
+            // A name takes the room of a line with no quiet words: no word is cut beside an empty place.
+            var own = parts.FindIndex(p => ReferenceEquals(p.Part, Cut));
+            if (own >= 0 && !double.IsInfinity(available.Width) && !parts.Exists(p => ReferenceEquals(p.Part, Grow)))
+            {
+                parts[own] = (parts[own].Part, parts[own].Width + Math.Max(0, width - taken));
+            }
+
             for (var at = 0; at < parts.Count; at++)
             {
                 if (ReferenceEquals(parts[at].Part, Grow) && !double.IsInfinity(available.Width))
@@ -74,8 +102,30 @@ sealed class StageTop : Panel
         return new Size(Math.Min(widest, width), height);
     }
 
+    /// The widths of the cut part and of the quiet words that leave the others their place on the line.
+    private (double Cut, double Words) Give(double width)
+    {
+        var words = Grow?.DesiredSize.Width ?? 0;
+        if (Cut is null)
+        {
+            return (0, words);
+        }
+
+        // A whole number up: a name must not lose a letter to the rounding of the layout.
+        var natural = Math.Ceiling(Cut.DesiredSize.Width);
+        var others = InternalChildren.Cast<UIElement>().Where(part => !ReferenceEquals(part, Cut) && !ReferenceEquals(part, Grow)).Sum(part => part.DesiredSize.Width + Across);
+        double Room(double taken) => Math.Min(natural, Math.Max(CutFloor, width - others - taken));
+        var cut = Room(words + Across);
+        return cut + Across + words + others <= width + Slack ? (cut, words) : (Room(0), 0);
+    }
+
     protected override Size ArrangeOverride(Size final)
     {
+        if (Grow is not null && !_lines.Any(line => line.Any(p => ReferenceEquals(p.Part, Grow))))
+        {
+            Grow.Arrange(new Rect());
+        }
+
         var top = 0.0;
         foreach (var parts in _lines)
         {
@@ -106,7 +156,9 @@ sealed class StageTop : Panel
     {
         Head head => head.BelowBaseline,
         TextBlock text => Below(text),
-        Panel { Children.Count: > 0 } panel when panel.Children[0] is TextBlock first => Below(first),
+        // A word that hears the mouse stands in a holder of its own.
+        Border { Child: { } held } => Below(held),
+        Panel { Children.Count: > 0 } panel => Below(panel.Children[0]),
         _ => 0,
     };
 

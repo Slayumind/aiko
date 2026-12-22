@@ -303,6 +303,8 @@ sealed class OfficePlanView : OfficeView
         top.Margin = new Thickness(0, 0, 0, Tokens.Get<double>("Space10"));
 
         PlanLook.OnClick(top, () => Select(PlanPick.OfColumn(column.Index)));
+        // The horizon is ink already: its count and the quiet line over it say that the head hears a click.
+        Hover.On(top);
 
         var bar = new FlatBar { Height = FlatBar.Thick, Margin = new Thickness(0, 0, 0, 20), Background = Tokens.Brush("Background") };
         bar.Show(FlatBar.From(column.Bar, deck => Brush(deck), block => PlanSelection.Lit(_pick, column, block, board.Scale)));
