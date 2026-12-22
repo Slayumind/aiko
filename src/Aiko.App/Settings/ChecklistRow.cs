@@ -3,7 +3,6 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Markup;
 using System.Windows.Media;
-using System.Windows.Media.Animation;
 using System.Windows.Shapes;
 using Aiko.Core;
 
@@ -18,34 +17,28 @@ sealed class ChecklistRow : UserControl
     private readonly FrameworkElement _hover = Hover.Light();
     /// The sign of the item in the column of marks (AIKO-664): «[x]», «[ ]», «[-]», none when locked.
     private readonly ContentControl _mark = new() { Width = SignMark.ColumnWidth, Focusable = false };
-    private readonly ScaleTransform _markScale = new(1, 1);
     private readonly TextBlock _title = new();
     private readonly TextBlock _status = new();
+
+    /// The first run: the name of the step as the head of the page.
+    private readonly Head _head = new() { Small = true, Visibility = Visibility.Collapsed };
 
     /// The first run: which step this is and whether it can be skipped (D-616), under its name.
     private readonly TextBlock _note = Widgets.Text("", "TextSmall", "QuietText", FontWeights.Normal);
     private readonly RotateTransform _chevronTurn = new();
-    private PixelMark? _chevron;
+    private readonly Grid _header = new() { MinHeight = 22 };
 
     /// One step at a time (D-391, AIKO-664) the item is the page: its name is the head of the block,
     /// with no frame, sign, status or chevron; the list of steps beside it carries the signs.
     public void ShowAsStep()
     {
-        if (_chevron is not null)
-        {
-            _chevron.Visibility = Visibility.Collapsed;
-        }
-
         _asStep = true;
+        _header.Visibility = Visibility.Collapsed;
+        _head.Visibility = Visibility.Visible;
         _frame.Cursor = Cursors.Arrow;
         _frame.BorderThickness = new Thickness(0);
         _frame.Margin = new Thickness(0);
         _pad.Padding = new Thickness(0);
-        _mark.Visibility = Visibility.Collapsed;
-        _status.Visibility = Visibility.Collapsed;
-        _title.Margin = new Thickness(0);
-        _title.FontSize = Tokens.Get<double>("TextTitle");
-        _title.FontWeight = FontWeights.Medium;
         _note.Text = Aiko.Core.Series.ChecklistKeys.StepNote(Item);
         _note.Visibility = Visibility.Visible;
         _body.Margin = new Thickness(0, 10, 0, 2);
@@ -73,8 +66,15 @@ sealed class ChecklistRow : UserControl
     public string Title
     {
         get => _title.Text;
-        set => _title.Text = value;
+        set
+        {
+            _title.Text = value;
+            _head.Text = value;
+        }
     }
+
+    /// The head of the step is set letter by letter: another step came to the page.
+    public void TypeHead() => Spice.Type(_head);
 
     public string Status
     {
@@ -108,12 +108,10 @@ sealed class ChecklistRow : UserControl
 
             DrawMark();
 
-            // The tick lands with a small spring, only when it is earned while the window is open.
-            if (!wasDone && value is ItemState.Done && IsLoaded && Motion.IsOn)
+            // The tick lands with a snap, only when it is earned while the window is open.
+            if (!wasDone && value is ItemState.Done && IsLoaded && _mark.Content is TextBlock tick)
             {
-                var land = new DoubleAnimation(0.6, 1, Motion.Screen) { EasingFunction = Motion.Spring };
-                _markScale.BeginAnimation(ScaleTransform.ScaleXProperty, land);
-                _markScale.BeginAnimation(ScaleTransform.ScaleYProperty, land);
+                Spice.Snap(tick);
             }
 
             Opacity = value is ItemState.Locked ? Tokens.Get<double>("OffOpacity") : 1;
@@ -135,16 +133,14 @@ sealed class ChecklistRow : UserControl
         _status.Foreground = Tokens.Brush("Muted");
         _status.VerticalAlignment = VerticalAlignment.Center;
 
-        var chevron = _chevron = Marks.Chevron();
+        var chevron = Marks.Chevron();
         chevron.Margin = new Thickness(10, 0, 0, 0);
         chevron.RenderTransformOrigin = new Point(0.5, 0.5);
         chevron.RenderTransform = _chevronTurn;
 
-        _mark.RenderTransformOrigin = new Point(0.5, 0.5);
-        _mark.RenderTransform = _markScale;
         _mark.VerticalAlignment = VerticalAlignment.Center;
 
-        var header = new Grid { MinHeight = 22 };
+        var header = _header;
         header.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         header.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         header.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
@@ -169,6 +165,7 @@ sealed class ChecklistRow : UserControl
 
         var stack = new StackPanel();
         stack.Children.Add(header);
+        stack.Children.Add(_head);
         _note.Visibility = Visibility.Collapsed;
         _note.Margin = new Thickness(0, 4, 0, 0);
         stack.Children.Add(_note);

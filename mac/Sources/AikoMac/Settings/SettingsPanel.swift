@@ -37,6 +37,11 @@ private struct SettingsPageColumn: View {
 
     private static let width: CGFloat = 668
 
+    private static let top: CGFloat = 18
+    private static let bottom: CGFloat = 24
+
+    @State private var room = CGFloat.infinity
+
     private static let pageTop = "page top"
     private static let pageEnd = "page end"
 
@@ -52,13 +57,15 @@ private struct SettingsPageColumn: View {
                     }
                         .id(Self.pageTop)
                         .padding(.horizontal, 24)
-                        .padding(.top, 18)
-                        .padding(.bottom, 24)
+                        .padding(.top, Self.top)
+                        .padding(.bottom, Self.bottom)
                         .frame(maxWidth: Self.width, alignment: .leading)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     Color.clear.frame(height: 1).id(Self.pageEnd)
                 }
                 .scrollIndicators(.automatic)
+                .environment(\.pageRoom, room)
+                .onGeometryChange(for: CGFloat.self, of: \.size.height) { room = $0 - Self.top - Self.bottom }
                 .onChange(of: state.page) { scroller.scrollTo(Self.pageTop, anchor: .top) }
                 .onReceive(state.keys.toShow) { part in
                     // After the part is on the page with its height.
@@ -251,8 +258,8 @@ private struct ChecklistStepRow: View {
     var body: some View {
         HStack(alignment: .top, spacing: 6) {
             Group {
-                if let sign = ChecklistKeys.signOf(state) {
-                    SignMark(sign: sign)
+                if ChecklistKeys.signOf(state) != nil {
+                    ItemSign(state: state)
                 } else {
                     Color.clear.frame(width: SignMark.columnWidth, height: 1)
                 }

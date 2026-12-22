@@ -130,9 +130,6 @@ sealed partial class TerminalPanel
     /// The keys come to the window, where MainKey reads them.
     public void FocusPage() => Keyboard.Focus(_sessionKeys);
 
-    /// The mass of the empty screen is as tall as on its mockup.
-    private const double EmptyMassHeight = 200;
-
     /// An environment with no open session (D-557, Keyline): a mass with the name of the environment
     /// in its hole, then one quiet line of what to do and where the closed ones are. No buttons: the
     /// keys line has the keys.
@@ -144,16 +141,7 @@ sealed partial class TerminalPanel
             Narrowest = true,
         };
         var space = Tokens.Get<double>("Space16");
-        var mass = new Mass
-        {
-            Height = EmptyMassHeight,
-            Child = new Hole
-            {
-                Child = head,
-                Margin = new Thickness(space),
-                Padding = new Thickness(Tokens.Get<double>("HoleInset"), Tokens.Get<double>("Space10"), Tokens.Get<double>("HoleInset"), Tokens.Get<double>("HoleInsetShort")),
-            },
-        };
+        var mass = Mass.With(head);
         var body = Text(Strings.TerminalEmptyBody, "TextSmall", "Muted", FontWeights.Normal);
         body.TextWrapping = TextWrapping.Wrap;
         body.Margin = new Thickness(0, space, 0, 0);
