@@ -10,8 +10,10 @@ import Foundation
 public enum TrayText {
     public static let room = 127
 
+    /// sessions: who waits for the person is said first, so a long line is never cut there. The icon says
+    /// it with a number and a colour alone. Agents that work are no news.
     public static func tooltip(
-        _ cards: [CardState], newerVersion: String? = nil, timeZone: TimeZone = .current
+        _ cards: [CardState], sessions: SessionCounts = .none, newerVersion: String? = nil, timeZone: TimeZone = .current
     ) -> String {
         var parts: [String] = []
 
@@ -22,6 +24,11 @@ public enum TrayText {
 
         if parts.isEmpty {
             parts.append("Aiko")
+        }
+
+        let waiting = waitingWords(sessions)
+        if !waiting.isEmpty {
+            parts.insert(waiting, at: 0)
         }
 
         if !cards.isEmpty && cards.allSatisfy({ $0.freshness == .none }) {
@@ -37,5 +44,11 @@ public enum TrayText {
 
         let text = parts.joined(separator: " · ")
         return text.count <= room ? text : String(text.prefix(room))
+    }
+
+    /// Who waits for the person, in words; empty when nobody does. The menu of the Dock icon says it too.
+    public static func waitingWords(_ sessions: SessionCounts) -> String {
+        BranchChips.row(SessionCounts(
+            working: 0, waiting: sessions.waiting, done: sessions.done, stopped: sessions.stopped, firstWaiting: nil))
     }
 }

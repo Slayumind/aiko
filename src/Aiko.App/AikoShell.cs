@@ -45,7 +45,7 @@ sealed class AikoShell : IDisposable
         _tray = new TrayIcon(
             application.Dispatcher,
             _numbers.IconRows,
-            () => TrayText.Tooltip(_numbers.Cards(), _updates?.NewerVersion));
+            () => TrayText.Tooltip(_numbers.Cards(), _sessions, _updates?.NewerVersion));
         _tray.Clicked += OnIconClicked;
         _tray.MenuRequested += OnMenuRequested;
         _island = new IslandHost(application.Dispatcher);
@@ -363,12 +363,17 @@ sealed class AikoShell : IDisposable
         _terminal?.Button.Update();
     }
 
-    /// The counts of the sessions on the island and the tray (D-409).
+    /// The counts of the sessions on the island and the tray (D-409), as a number and in the words of
+    /// the tooltip.
     private void ShowSessions(SessionCounts counts)
     {
+        _sessions = counts;
         _island.ShowSessions(counts);
         _tray.ShowBadge(counts.Badge);
+        _tray.Update();
     }
+
+    private SessionCounts _sessions = SessionCounts.None;
 
     /// The sound of the sign a session came to (D-584). A check changes nothing for the person, so
     /// it plays none.

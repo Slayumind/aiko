@@ -3,6 +3,7 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using Aiko.Core;
+using Aiko.Core.Terminal;
 
 namespace Aiko.App.Tests;
 
@@ -87,6 +88,20 @@ public sealed class IslandLookTests
         Assert.Equal(bottom && right, Line(93, 39));
         Assert.False(Line(50, 0) || Line(50, 39), "the middle of a long side is open");
         Assert.Equal(ground, Pixel(picture, 50, 20).A);
+    });
+
+    /// The marks are signs and numbers; the tip says them in words, also when they change alone.
+    [Fact]
+    public void The_tip_of_the_island_says_who_waits() => Window.Run(() =>
+    {
+        var panel = new IslandPanel();
+        panel.Show([], ScreenEdge.Top);
+        Assert.Equal("Aiko", panel.ToolTip);
+
+        var sessions = new SessionCounts(Working: 1, Waiting: 2, Done: 0, Stopped: 0, FirstWaiting: "a");
+        panel.ShowSessions(sessions);
+        Assert.Equal(TrayText.Tooltip([], sessions), panel.ToolTip);
+        Assert.NotEqual("Aiko", panel.ToolTip);
     });
 
     /// The snap of a landing moves the window along its edge and leaves it exactly in its place. The

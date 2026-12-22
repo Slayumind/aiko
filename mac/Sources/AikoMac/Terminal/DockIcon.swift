@@ -3,8 +3,9 @@ import AppKit
 
 /// The picture of Aiko in the Dock while her window is open: the rings of the menu bar icon on the
 /// plate of the app icon (D-617), and the face in their place at the same moments. With the window
-/// closed the Dock has the icon file again. The number of waiting sessions is the badge of the
-/// system, which TerminalHost sets (D-426).
+/// closed the Dock has the icon file again. The number of waiting sessions is a flat square in the
+/// corner, in the colour of the most important state: the badge of macOS is always red, and red means
+/// danger here.
 ///
 /// The twin of TaskbarButton.cs on Windows. macOS takes the picture as it is, so there is nothing
 /// here about pins, app ids or icons that live on after they were replaced.
@@ -26,6 +27,13 @@ final class DockIcon {
     /// a time.
     var faces: FacePlay?
 
+    /// Who waits for the person (D-409).
+    var badge = SessionBadge.none {
+        didSet {
+            if isShown, badge != oldValue { give() }
+        }
+    }
+
     private(set) var isShown = false
     private var lastRows: (ring: CardRow?, dot: CardRow?) = (nil, nil)
     private var given: Look?
@@ -43,6 +51,7 @@ final class DockIcon {
         let dotTone: LimitTone?
         let frame: IconFrame
         let face: FacePicture?
+        let badge: SessionBadge
     }
 
     func show() {
@@ -77,11 +86,11 @@ final class DockIcon {
         let (ring, dot) = lastRows
         let look = Look(
             ringPercent: ring?.percent, ringTone: ring?.tone, dotPercent: dot?.percent, dotTone: dot?.tone,
-            frame: faces?.frame ?? .rings, face: faces?.picture)
+            frame: faces?.frame ?? .rings, face: faces?.picture, badge: badge)
         guard look != given else { return }
         given = look
         picturesForCheck += 1
         NSApp.applicationIconImage = StatusIcon.image(
-            size: Self.size, ring: ring, dot: dot, frame: look.frame, face: look.face, plate: true)
+            size: Self.size, ring: ring, dot: dot, frame: look.frame, face: look.face, badge: badge, plate: true)
     }
 }

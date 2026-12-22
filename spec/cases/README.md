@@ -45,7 +45,7 @@ stamp, not a table (D-255).
 | `branch-chips/` | the chips of the left column of the window: the face of the Agents chip, one sign and the number of all who wait, the row of the tip, the limit in three steps from 50 %, 75 % and 90 % (D-608), what stays on a narrow chip and the words of the title bar (`BranchChips`, D-595) |
 | `card-links/` | the links in the words of a card: the cards, decisions and files they name, the cards that name this one, and the decisions of a log (`CardLinks`, `DecisionLog`, D-644) |
 | `board-step/` | ↑ and ↓ on the Plan, a deck and the dashboard: the neighbour row in the order a person reads the board (`BoardStep`, D-585) |
-| `card-words/` | the words of the limits in both languages: the name of a window, the percent, the word of a tone, the reset, the pace and how fresh the numbers are (`CardText`) |
+| `card-words/` | the words of the limits in both languages: the name of a window, the percent, the word of a tone, the reset, the pace and how fresh the numbers are (`CardText`), and who waits for the person in the tip of the icon (`TrayText`) |
 | `count-query/` | the query of the daily version check: the version only with counting off, six fields with it on (`CountQuery`) |
 | `deck-folder/` | where a session of a deck starts and which deck a folder belongs to: the first folder of the deck or the Office folder, the deepest folder wins (`OfficeRefs.SessionFolder`, `OfficeRefs.DeckOfFolder`) |
 | `claude-md-exclude/` | the line in `claudeMdExcludes` that keeps the CLAUDE.md of environment 1 out of a second environment, and how the list is patched (`ClaudeMdExclude`, `SettingsJsonPatch`) |
