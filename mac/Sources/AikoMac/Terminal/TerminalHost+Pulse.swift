@@ -1,6 +1,5 @@
 import AikoKit
 import AppKit
-import UserNotifications
 
 /// What the sessions do (D-352, D-360, D-364, D-409): the title Claude Code sets, its last hook
 /// event and what the person typed make the mark and the second line of a row; the counts go to
@@ -155,7 +154,6 @@ extension TerminalHost {
         let counts = SessionCounts.of(Set(terminals.keys).union(liveForCheck.keys).compactMap { id in counted(id).map { (id: id, activity: $0) } })
         if counts != sessionCounts {
             sessionCounts = counts
-            showDockBadge(counts.badge)
             onSessionsChanged?(counts)
         }
 
@@ -181,18 +179,6 @@ extension TerminalHost {
             return .idle
         }
         return activity
-    }
-
-    /// The number on the icon in the Dock while the window is open, as on the button of the taskbar
-    /// (D-425). macOS shows it only for an app allowed to badge its icon, so the first sign asks
-    /// (D-426); the colour is the one of the system, the number is of all who wait (D-584).
-    private func showDockBadge(_ badge: SessionBadge) {
-        let label = badge.kind == .none ? nil : badge.text
-        if label != nil && !changingNothing && !askedToBadge {
-            askedToBadge = true
-            UNUserNotificationCenter.current().requestAuthorization(options: [.badge]) { _, _ in }
-        }
-        NSApp.dockTile.badgeLabel = label
     }
 
     /// A click on the mark of "waits" on the island: the window comes forward on its session.

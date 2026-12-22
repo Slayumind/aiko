@@ -5,7 +5,7 @@ import AppKit
 /// a face comes and goes, and the window closes. It says how many pictures the Dock was given.
 ///
 /// `--try-dock near` holds one look for a snapshot, AIKO_TRY_SECONDS long: plain, near, close, full,
-/// none, one or face. AIKO_TRY_SESSIONS does not reach the Dock, so `badge` puts a number there.
+/// none, one, face or badge, the number of two sessions that wait.
 @MainActor
 enum DockCheck {
     static func run(_ shell: AikoShell, _ look: String?) {
@@ -16,7 +16,7 @@ enum DockCheck {
 
         if let look {
             if look == "face" { shell.showFaceForCheck(.working) }
-            if look == "badge" { NSApp.dockTile.badgeLabel = "2" }
+            if look == "badge" { dock.badge = SessionBadge(kind: .waiting, count: 2) }
             let seconds = Double(ProcessInfo.processInfo.environment["AIKO_TRY_SECONDS"] ?? "") ?? 8
             Log.write("self test: the Dock icon holds \(look) for \(seconds) s")
             after(seconds) { NSApp.terminate(nil) }
@@ -31,11 +31,13 @@ enum DockCheck {
             dock.rows = { rows("near") }
             dock.update()
             check("a new number gives a new picture", dock.picturesForCheck == 2, "\(dock.picturesForCheck)")
+            dock.badge = SessionBadge(kind: .waiting, count: 2)
+            check("sessions that wait give a new picture", dock.picturesForCheck == 3, "\(dock.picturesForCheck)")
             shell.showFaceForCheck(.working)
         }
 
         after(2) {
-            let given = dock.picturesForCheck - 2
+            let given = dock.picturesForCheck - 3
             check("the face came in a few pictures", (4...14).contains(given), "\(given)")
             shell.showFaceForCheck(nil)
         }

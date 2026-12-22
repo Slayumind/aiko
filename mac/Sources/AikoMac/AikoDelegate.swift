@@ -50,6 +50,8 @@ final class AikoDelegate: NSObject, NSApplicationDelegate {
         return nil
     }
 
+    func applicationDockMenu(_ sender: NSApplication) -> NSMenu? { shell.dockMenu() }
+
     /// With programs running in the window Aiko asks first and quits only after a yes (D-351).
     /// The end of the Mac session does not wait for that answer, as the end of a Windows session
     /// does not: log out, restart and shut down quit at once.

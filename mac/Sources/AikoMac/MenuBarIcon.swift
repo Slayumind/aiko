@@ -52,14 +52,17 @@ final class MenuBarIcon: NSResponder {
 
     /// New numbers: the picture and the tooltip are both made again.
     func update() {
-        guard let button = statusItem?.button else { return }
+        guard statusItem != nil else { return }
 
         lastRows = rows()
         redraw()
+        updateTooltip()
+    }
 
-        // The numbers go in the tooltip as well as in the ring: a screen reader has nothing else
-        // to read, and the ring says nothing to one.
-        button.toolTip = tooltip()
+    /// The numbers go in the tooltip as well as in the picture: a screen reader has nothing else to
+    /// read, and the picture says nothing to one.
+    func updateTooltip() {
+        statusItem?.button?.toolTip = tooltip()
     }
 
     /// One frame of a face transition: only the picture changes, not the tooltip.
@@ -75,8 +78,7 @@ final class MenuBarIcon: NSResponder {
             badge: badge)
     }
 
-    /// The sign of the sessions in the corner of the icon (D-409): how many wait, stopped, or a dot
-    /// for a finished turn.
+    /// The sign of the sessions (D-409): how many wait for the person. It takes the whole icon.
     var badge = SessionBadge.none {
         didSet {
             if badge != oldValue { redraw() }

@@ -27,20 +27,19 @@ struct StageView: View {
         }
     }
 
-    /// An environment with no open session: two lines in place of the terminal, what to do and
-    /// where the closed ones are (D-557). No buttons and no pictures: the keys line has the keys.
+    /// An environment with no open session (D-557, Keyline): a mass with the name of the environment
+    /// in its hole, then one quiet line of what to do and where the closed ones are. No buttons: the
+    /// keys line has the keys.
     private func noSessions(_ environment: String) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(Strings.format(Strings.terminalEmptyTitle, environment))
-                .font(Theme.mono(Theme.textBody, weight: .medium))
-                .foregroundStyle(Theme.ink)
+        VStack(alignment: .leading, spacing: Theme.space16) {
+            Mass(head: Head(
+                text: Strings.format(Strings.terminalEmptyTitle, environment), narrowest: true, windowWidth: state.windowWidth))
             Text(Strings.terminalEmptyBody)
                 .font(Theme.mono(Theme.textSmall))
-                .foregroundStyle(Theme.quietText)
+                .foregroundStyle(Theme.muted)
+                .fixedSize(horizontal: false, vertical: true)
         }
-        .fixedSize(horizontal: false, vertical: true)
-        .padding(.horizontal, Theme.pageGutter)
-        .padding(.vertical, 14)
+        .padding(Theme.space16)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(Theme.background)
     }

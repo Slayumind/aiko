@@ -261,15 +261,10 @@ private struct ChecklistStepRow: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 6) {
-            Group {
-                if ChecklistKeys.signOf(state) != nil {
-                    ItemSign(state: state)
-                } else {
-                    Color.clear.frame(width: SignMark.columnWidth, height: 1)
-                }
-            }
-            .padding(.leading, -4)
-            .padding(.top, 1)
+            ItemSign(state: state)
+                .frame(minWidth: SignMark.columnWidth, minHeight: 1)
+                .padding(.leading, -4)
+                .padding(.top, 1)
             VStack(alignment: .leading, spacing: 1) {
                 Text(title)
                     .font(Theme.mono(Theme.textBody))

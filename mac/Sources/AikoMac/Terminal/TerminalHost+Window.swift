@@ -230,6 +230,7 @@ extension TerminalHost {
     /// itself, and Cmd+B opens it for a while (D-595).
     func followWidth() {
         guard let width = window?.contentView?.bounds.width, width > 0 else { return }
+        if state.windowWidth != width / zoom { state.windowWidth = width / zoom }
         let nowNarrow = WindowPlace.isNarrow(Double(width / zoom))
         if nowNarrow != narrow {
             narrow = nowNarrow
