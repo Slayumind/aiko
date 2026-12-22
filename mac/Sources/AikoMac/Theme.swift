@@ -11,19 +11,19 @@ enum Theme {
     /// AppKit gets plain sRGB numbers, never a colour turned over from SwiftUI.
     private enum Swatch {
         // BEGIN tools/tokens.py: do not edit by hand (colours)
-        /// The greys have a plum tint, so a page reads as one dark mass. Every colour of words has a contrast of 4.5 or more on both grounds, Background and Raised.
-        static let background = Rgba(0x0C, 0x08, 0x10)
-        static let raised = Rgba(0x26, 0x20, 0x2B)
-        static let muted = Rgba(0xB3, 0xAC, 0xBB)
-        static let ink = Rgba(0xFA, 0xF7, 0xF8)
+        /// The ground is black and the greys have no tint, so the only colours on a page are the ones that mean something. Every colour of words has a contrast of 4.5 or more on both grounds, Background and Raised.
+        static let background = Rgba(0x00, 0x00, 0x00)
+        static let raised = Rgba(0x1D, 0x1D, 0x1D)
+        static let muted = Rgba(0xAA, 0xAA, 0xAA)
+        static let ink = Rgba(0xF1, 0xF1, 0xF1)
         /// Mint: works, done, performed. The only green of the system.
         static let positive = Rgba(0x4F, 0xF4, 0xAC)
         static let caution = Rgba(0xFE, 0x9A, 0x00)
         static let destructive = Rgba(0xFF, 0x64, 0x67)
-        static let quietText = Rgba(0x95, 0x8D, 0x9F)
-        static let barTrack = Rgba(0x4B, 0x44, 0x4F)
+        static let quietText = Rgba(0x8C, 0x8C, 0x8C)
+        static let barTrack = Rgba(0x43, 0x43, 0x43)
         /// The faint line between the rows of a table, such as the register of decks, and between the columns of an Office screen.
-        static let rowLine = Rgba(0xFF, 0xFF, 0xFF, alpha: 0x12 / 255.0)
+        static let rowLine = Rgba(0xFF, 0xFF, 0xFF, alpha: 0x15 / 255.0)
         /// Delete and close of the series: the red pair under the mouse, the row that asks "close?", and the fill that grows from the left while Space is held. The ship of a release is held too, in green: a decision, not a danger.
         static let destructiveLight = Rgba(0xFF, 0x8A, 0x8C)
         static let dangerAsk = Rgba(0xFF, 0x64, 0x67, alpha: 0x1F / 255.0)
@@ -35,12 +35,12 @@ enum Theme {
         static let cautionZone = Rgba(0xFE, 0x9A, 0x00, alpha: 0x0D / 255.0)
         static let cautionZoneLine = Rgba(0xFE, 0x9A, 0x00, alpha: 0x38 / 255.0)
         /// What lies under a panel that floats over the window: still there, only quieter.
-        static let scrim = Rgba(0x0C, 0x08, 0x10, alpha: 0x99 / 255.0)
+        static let scrim = Rgba(0x00, 0x00, 0x00, alpha: 0x99 / 255.0)
         /// Hairlines are white at low opacity, not a grey of their own: they have to sit on both the card and the raised surface without becoming a line of their own colour.
-        static let hairline = Rgba(0xFF, 0xFF, 0xFF, alpha: 0x38 / 255.0)
+        static let hairline = Rgba(0xFF, 0xFF, 0xFF, alpha: 0x3C / 255.0)
         /// The crimson of the system itself. It is a mass and nothing else: never a mark beside a head, never a colour of words and never a state. It is always a filled block; danger is a line, a frame and a word. Words on it stand in a hole of OnPulse.
         static let pulse = Rgba(0xFD, 0x2A, 0x62)
-        static let onPulse = Rgba(0x0C, 0x08, 0x10)
+        static let onPulse = Rgba(0x00, 0x00, 0x00)
         /// Data colours: decks, bars of a unit, marks of a chart. One family with the crimson and the mint: each hue stands at the lightness where it is most vivid. They name a group, never a state.
         static let dataCoral = Rgba(0xFD, 0x6A, 0x25)
         static let dataAcid = Rgba(0xD1, 0xE2, 0x24)

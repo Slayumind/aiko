@@ -15,7 +15,7 @@ SPEC.loader.exec_module(plates)
 
 BACKGROUND = plates.token("Background")
 RAISED = plates.token("Raised")
-INK = (0xFA, 0xF7, 0xF8)
+INK = plates.token("Ink")
 
 
 def picture(folder, name, width, height, rects):
@@ -59,7 +59,7 @@ class CheckPlatesTest(unittest.TestCase):
         self.assertEqual(1, plates.main([good, empty]))
 
     def test_the_raised_colour_comes_from_the_tokens(self):
-        self.assertEqual((0x26, 0x20, 0x2B), RAISED)
+        self.assertEqual((0x1D, 0x1D, 0x1D), RAISED)
 
 
 if __name__ == "__main__":
