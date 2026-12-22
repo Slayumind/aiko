@@ -41,15 +41,6 @@ public class SettingsSeriesTests
     }
 
     [Fact]
-    public void Every_roll_waits_the_seconds_of_the_cases()
-    {
-        foreach (var row in Cases.GetProperty("wait").EnumerateArray())
-        {
-            Assert.True(FaceShuffle.Wait(row[0].GetDouble()).TotalSeconds == row[1].GetDouble(), row.GetRawText());
-        }
-    }
-
-    [Fact]
     public void The_keys_line_closes_the_settings_or_answers_the_question()
     {
         var closed = Assert.Single(SettingsKeys.Line(null));

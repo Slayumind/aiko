@@ -38,6 +38,12 @@ public partial class ChecklistPage : UserControl, IKeyedPage
     private static string FirstFolder => Path.Combine(Home, ClaudeConfigFolder.DefaultFolderName);
 
     private readonly List<ChecklistRow> _rows;
+
+    /// The chibi of «Meet Aiko»: it answers the person and is still otherwise (D-656).
+    private readonly ChibiFace _meetFace = new(44);
+
+    /// The crimson mass of the last page, the only one of the first run.
+    private readonly Mass _allSet = Mass.With(new Head { Text = Strings.ChecklistAllSet, Small = true });
     private readonly List<string> _projectFolders = [];
     private readonly List<(PowerShellProfiles.Found Profile, ProfileFunction Function, ToggleButtonHolder Toggle)> _functions = [];
     private readonly Dictionary<int, CommandField> _commandFields = [];
@@ -88,9 +94,11 @@ public partial class ChecklistPage : UserControl, IKeyedPage
         {
             SummaryTitle.Text = Strings.ChecklistFirst;
             ShowLanguage();
+            DonePage.SizeChanged += (_, _) => FitMass();
         }
 
-        MeetFace.Source = FaceDrawing.For(AikoFace.Fresh, FaceGround.Dark, MeetFace.Width);
+        MeetFace.Content = _meetFace;
+        AllSetHost.Content = _allSet;
         NewName.Text = "";
 
         GatherFacts();
@@ -271,6 +279,7 @@ public partial class ChecklistPage : UserControl, IKeyedPage
     private void ShowSteps()
     {
         var ready = WizardChecklist.CanFinish(Facts());
+        DoneView.AtOnce = _steps;
         DoneView.IsOpen = ready && (!_steps || _opened is null);
         if (!_steps)
         {
@@ -297,12 +306,12 @@ public partial class ChecklistPage : UserControl, IKeyedPage
     private PixelBorder StartAction()
     {
         var pair = ChecklistKeys.Start(_officeWanted == true);
-        var key = Widgets.Text(pair.Key, "TextTitle", "Positive", FontWeights.Medium);
+        var key = Widgets.Text(pair.Key, "TextTitle", "Muted", FontWeights.Medium);
         var verb = Widgets.Text(pair.Verb, "TextTitle", "Ink", FontWeights.Medium);
         key.Margin = new Thickness(0, 0, KeysLine.KeyGap * 2, 0);
         var action = new PixelBorder
         {
-            BorderBrush = Tokens.Brush("Positive"),
+            BorderBrush = Tokens.Brush("Ink"),
             BorderThickness = new Thickness(1),
             Background = Tokens.Brush("Background"),
             Padding = new Thickness(20, 12, 20, 12),
@@ -479,36 +488,95 @@ public partial class ChecklistPage : UserControl, IKeyedPage
         }
 
         // A wait belongs to the item it was started on: another item stops it.
-        if (item != _opened)
+        var another = item != _opened;
+        if (another)
         {
             Wait(null);
-        }
-
-        if (item != _opened)
-        {
             _copyWord = Strings.InstallCopy;
         }
 
+        var passedFolders = another && PassFolders();
         _opened = item;
         foreach (var row in _rows)
         {
             row.IsOpen = row.Item == item;
         }
 
-        if (item == ChecklistItem.ProjectFolders)
+        var seesPlace = item == ChecklistItem.Place && !_placeSeen;
+        _placeSeen |= seesPlace;
+        if (passedFolders || seesPlace)
         {
-            _foldersVisited = true;
-        }
-
-        if (item == ChecklistItem.Place && !_placeSeen)
-        {
-            _placeSeen = true;
             Refresh();
         }
 
         ShowSteps();
+        if (another && IsLoaded)
+        {
+            Arrive(item);
+        }
 
         WaitForInstall();
+    }
+
+    /// The person goes on from the folders: the step has its answer, even with no folder bound.
+    private bool PassFolders()
+    {
+        if (_opened != ChecklistItem.ProjectFolders || _foldersVisited)
+        {
+            return false;
+        }
+
+        _foldersVisited = true;
+        return true;
+    }
+
+    /// Another step came by the hand of the person: its head is typed, the mass of the last page opens
+    /// from its edge, and Aiko looks up. A page made anew, as in another language, is not a new step.
+    private void Arrive(ChecklistItem? item)
+    {
+        if (item == ChecklistItem.MeetAiko)
+        {
+            _meetFace.Change();
+        }
+
+        if (!_steps)
+        {
+            return;
+        }
+
+        if (item is null)
+        {
+            // The mass opens by its width, so it needs its place first.
+            UpdateLayout();
+            Spice.Cut(_allSet);
+            return;
+        }
+
+        _rows.First(row => row.Item == item).TypeHead();
+    }
+
+    /// The height the window has for the page; the window sets it.
+    internal double Room
+    {
+        get => _room;
+        set
+        {
+            _room = value;
+            FitMass();
+        }
+    }
+
+    private double _room = double.PositiveInfinity;
+
+    /// The mass has its full height when the whole last page fits with it. In a lower window it is only
+    /// as high as its words, and the one action of the page stays in sight.
+    private void FitMass()
+    {
+        if (_allSet.ActualHeight > 0)
+        {
+            var rest = DonePage.ActualHeight - _allSet.ActualHeight;
+            _allSet.Height = rest + Mass.FullHeight <= _room ? Mass.FullHeight : double.NaN;
+        }
     }
 
     /// While the install item is open and Claude Code is not found, the page looks for it.
@@ -552,6 +620,7 @@ public partial class ChecklistPage : UserControl, IKeyedPage
 
     private void MoveOn()
     {
+        PassFolders();
         GatherFacts();
         Refresh();
         Open(WizardChecklist.NextToOpen(Facts()));
@@ -987,6 +1056,7 @@ public partial class ChecklistPage : UserControl, IKeyedPage
     {
         _personaWanted = true;
         _personaSecond = _meetWhere.Visibility == Visibility.Visible && _meetWhere.Chosen == 1;
+        _meetFace.Change();
         Answered();
     }
 
@@ -1246,7 +1316,11 @@ public partial class ChecklistPage : UserControl, IKeyedPage
                 Refresh();
             }
         };
-        _meetWhere.Picked += _ => Refresh();
+        _meetWhere.Picked += _ =>
+        {
+            Refresh();
+            _meetFace.Change();
+        };
     }
 
     /// The answers of an item as they stand now, the main one on Enter (D-616): the keys line of the

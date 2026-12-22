@@ -32,6 +32,6 @@ public enum WindowSignals {
 }
 
 /// The step of a limit (D-608, D-613): none, near (yellow), close (orange), reached (red).
-public enum LimitStep: Sendable, Equatable {
+public enum LimitStep: Sendable, Comparable {
     case plain, near, close, reached
 }

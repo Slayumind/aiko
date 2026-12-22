@@ -70,7 +70,7 @@ public enum IslandPlacement {
     }
 
     /// How far a new edge has to be closer than the current one before the island in hand switches
-    /// to it. Without it the landing strip flickers between two edges near a corner.
+    /// to it. Without it the slot flickers between two edges near a corner.
     public static let edgeStickiness = 14.0
 
     /// The edge nearest to the middle of an island in hand. The middle, not the sides: the
@@ -121,15 +121,15 @@ public enum IslandPlacement {
         }
     }
 
-    /// The landing strip reaches past the screen edge by its own corner radius, so the two corners
-    /// on that side fall outside the screen and the edge reads flat (D-186).
-    public static func pastTheEdge(_ box: Box, _ edge: ScreenEdge, by radius: Double) -> Box {
-        switch edge {
-        case .top: return Box(box.x, box.y - radius, box.width, box.height + radius)
-        case .bottom: return Box(box.x, box.y, box.width, box.height + radius)
-        case .left: return Box(box.x - radius, box.y, box.width + radius, box.height)
-        case .right: return Box(box.x, box.y, box.width + radius, box.height)
-        }
+    /// Where a landing island stands while the snap shifts it: along its edge, so it never leaves the
+    /// edge, and away from the near end of the screen, so no part of it is cut. With no shift it is
+    /// exactly in its place.
+    public static func shifted(_ place: Box, _ edge: ScreenEdge, _ work: Box, by shift: Double) -> Box {
+        func from(_ at: Double, _ start: Double) -> Double { at - shift >= start ? at - shift : at + shift }
+
+        return isHorizontal(edge)
+            ? Box(from(place.x, work.x), place.y, place.width, place.height)
+            : Box(place.x, from(place.y, work.y), place.width, place.height)
     }
 
     /// Whether the edge runs along the top or the bottom of the screen.

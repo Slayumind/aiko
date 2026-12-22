@@ -29,13 +29,17 @@ static class IconSheet
             ("100 full", Row(100, LimitTone.Critical), Row(12, LimitTone.Normal)),
         ];
 
-        // Two sizes, because Windows asks for a bigger icon on a scaled screen, and two grounds,
-        // because the taskbar can be dark or light.
+        // The sizes Windows asks for at 100, 125, 150 and 200 %, and two grounds, because the taskbar
+        // can be dark or light.
         (int Size, Color Ground)[] rows =
         [
             (16, Dark),
+            (20, Dark),
+            (24, Dark),
             (32, Dark),
             (16, Light),
+            (20, Light),
+            (24, Light),
             (32, Light),
         ];
 
@@ -55,7 +59,7 @@ static class IconSheet
                 {
                     var (_, ring, dot) = states[column];
                     var image = Decode(RingIcon.RenderPng(size, ring, dot));
-                    var drawn = size * (size == 16 ? 6 : 3);
+                    var drawn = size * (96 / size);
                     context.DrawImage(image, new Rect(
                         column * Cell + (Cell - drawn) / 2.0,
                         row * Cell + (Cell - drawn) / 2.0,
@@ -75,7 +79,7 @@ static class IconSheet
     }
 
     /// Every face as the tray draws it, on both taskbars, and one whole transition frame by frame:
-    /// rings out, face in, face out, rings back. Started with --snapshot-icon out.png faces.
+    /// the face comes over the rings, and the rings come back. Started with --snapshot-icon out.png faces.
     public static void WriteFaces(string path)
     {
         const int timelineCell = 72;
@@ -90,7 +94,7 @@ static class IconSheet
             (32, Light, FaceGround.Light),
         ];
 
-        var timeline = Enum.GetValues<FacePhase>().SelectMany(TrayFaceMotion.Frames).ToList();
+        var timeline = TrayFaceMotion.Frames(IconFrame.Rings, IconFrame.WholeFace).Concat(TrayFaceMotion.Frames(IconFrame.WholeFace, IconFrame.Rings)).ToList();
         var width = Math.Max(faces.Length * Cell, timeline.Count * timelineCell);
         var height = (rows.Length * Cell) + timelineCell;
 
@@ -106,7 +110,7 @@ static class IconSheet
                 var column = 0;
                 foreach (var face in faces)
                 {
-                    var png = RingIcon.RenderPng(size, ring, dot, TrayFaceMotion.At(FacePhase.FaceIn, 1), FaceDrawing.For(face, faceGround, size));
+                    var png = RingIcon.RenderPng(size, ring, dot, IconFrame.WholeFace, FaceDrawing.For(face, faceGround, size));
                     Place(context, png, size, column++ * Cell, row * Cell, Cell);
                 }
             }
@@ -169,7 +173,7 @@ static class IconSheet
                 }
 
                 var face = FaceDrawing.For(AikoFace.Done, faceGround, size);
-                Place(context, RingIcon.RenderPng(size, ring, dot, TrayFaceMotion.At(FacePhase.FaceIn, 1), face, badges[1]), size, badges.Length * Cell, row * Cell, Cell);
+                Place(context, RingIcon.RenderPng(size, ring, dot, IconFrame.WholeFace, face, badges[1]), size, badges.Length * Cell, row * Cell, Cell);
             }
 
             // The taskbar button: a 32 pixel picture shown at 24, the 16 pixel overlay on its upper

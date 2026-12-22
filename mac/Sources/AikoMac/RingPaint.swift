@@ -8,11 +8,11 @@ import AppKit
 /// Everything it draws is in y upwards points, so an island view that counts downwards turns the
 /// page over first.
 enum RingPaint {
-    /// percent is nil when nothing has been reported yet, and then the ring is dashed: a different
+    /// percent is nil when nothing has been reported yet, and then the ring is thin: a different
     /// state, not zero per cent. onDark is false for the menu bar, which may be light.
     static func draw(
         centre: NSPoint, radius: CGFloat, thickness: CGFloat, percent: Int?, tone: LimitTone,
-        alpha: CGFloat = 1, onDark: Bool = true, full: Int? = nil
+        alpha: CGFloat = 1, onDark: Bool = true
     ) {
         guard let percent else {
             waiting(centre, radius, thickness, alpha)
@@ -20,7 +20,7 @@ enum RingPaint {
         }
 
         track(centre, radius, thickness, alpha)
-        arc(centre, radius, thickness, percent, RingArt.limitColour(for: tone, percent: full ?? percent, onDark: onDark), alpha)
+        arc(centre, radius, thickness, percent, RingArt.limitColour(for: tone, percent: percent, onDark: onDark), alpha)
     }
 
     static func track(_ centre: NSPoint, _ radius: CGFloat, _ thickness: CGFloat, _ alpha: CGFloat) {
@@ -31,11 +31,8 @@ enum RingPaint {
     }
 
     static func waiting(_ centre: NSPoint, _ radius: CGFloat, _ thickness: CGFloat, _ alpha: CGFloat) {
-        let pattern = RingArt.dashPattern(radius: radius)
         let path = circle(centre, radius)
-        path.lineWidth = thickness
-        path.lineCapStyle = .butt
-        path.setLineDash([pattern.dash, pattern.gap], count: 2, phase: 0)
+        path.lineWidth = thickness * RingArt.noDataPenShare
         colour(RingArt.noData, alpha).setStroke()
         path.stroke()
     }
@@ -64,7 +61,8 @@ enum RingPaint {
         }
 
         path.lineWidth = thickness
-        path.lineCapStyle = .round
+        // The ends are flat, so the arc covers its share and no more.
+        path.lineCapStyle = .butt
         colour(limit, alpha).setStroke()
         path.stroke()
     }

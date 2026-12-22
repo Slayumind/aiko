@@ -144,6 +144,9 @@ enum Theme {
     /// The crimson of Keyline: a mass, and the copy of a broken word. Never a colour of words.
     static let pulse = colour(Swatch.pulse)
 
+    /// The ground of the words on a mass.
+    static let onPulse = colour(Swatch.onPulse)
+
     /// The colour of a limit in the window. The ring of the menu bar icon keeps its own colours.
     static func tone(_ tone: LimitTone) -> Color {
         switch tone {
@@ -180,6 +183,9 @@ enum Theme {
     static var nsHairline: NSColor { nsColour(Swatch.hairline) }
     static var nsDestructive: NSColor { nsColour(Swatch.destructive) }
     static var nsCaution: NSColor { nsColour(Swatch.caution) }
+    static var nsScrim: NSColor { nsColour(Swatch.scrim) }
+    static var nsPulse: NSColor { nsColour(Swatch.pulse) }
+    static var nsPositive: NSColor { nsColour(Swatch.positive) }
 
     // ---- Sizes ----
 
@@ -239,6 +245,8 @@ enum Theme {
     static let keysKeyGap: CGFloat = 6
     /// The room between two words of a choice in brackets.
     static let wordGap: CGFloat = 8
+    /// A slot is an open contour, the corners of a large [ ]: how far each corner runs along the top and the bottom, and in a small slot.
+    static let slotCorner: CGFloat = 8
     static let headWeight: CGFloat = 600
     /// The room between the letters of a head, as a share of its size. A platform that cannot space letters leaves it out.
     static let headTracking: Double = -0.02

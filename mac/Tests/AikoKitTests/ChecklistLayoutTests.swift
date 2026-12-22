@@ -43,6 +43,7 @@ struct ChecklistLayoutTests {
         let words = ChecklistWords()
 
         #expect(ChecklistLayout.status(.commands, .skipped, words) == Strings.stateLater)
+        #expect(ChecklistLayout.status(.projectFolders, .skipped, words) == Strings.stateLater)
         #expect(ChecklistLayout.status(.privacy, .skipped, words) == Strings.statsStateOff)
     }
 

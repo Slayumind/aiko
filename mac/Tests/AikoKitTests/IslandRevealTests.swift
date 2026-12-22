@@ -23,22 +23,25 @@ struct IslandRevealTests {
         (76, 80, false),
         (91, 20, false),
         (40, 60, false),
+        (74, 75, true),
+        (95, 100, true),
+        (65, 71, false),
     ])
-    func theIslandOpensWhenASessionCrossesAThresholdUpwards(before: Int, after: Int, opens: Bool) {
-        #expect(IslandReveal.toneRose([card("Work", before)], [card("Work", after)]) == opens)
+    func theIslandOpensWhenALimitReachesItsNextStep(before: Int, after: Int, opens: Bool) {
+        #expect(IslandReveal.risen([card("Work", before)], [card("Work", after)]) == (opens ? ["Work"] : []))
     }
 
     @Test
     func theFirstNumbersAndNumbersAfterASilenceDoNotOpenIt() {
-        #expect(!IslandReveal.toneRose([], [card("Work", 92)]))
-        #expect(!IslandReveal.toneRose([card("Work", 50, stale: true)], [card("Work", 92)]))
+        #expect(IslandReveal.risen([], [card("Work", 92)]).isEmpty)
+        #expect(IslandReveal.risen([card("Work", 50, stale: true)], [card("Work", 92)]).isEmpty)
     }
 
     @Test
-    func eitherEnvironmentCrossingIsEnough() {
+    func onlyTheEnvironmentThatReachedAStepIsNamed() {
         let before = [card("Aiko", 30), card("Work", 65)]
         let after = [card("Aiko", 31), card("Work", 78)]
 
-        #expect(IslandReveal.toneRose(before, after))
+        #expect(IslandReveal.risen(before, after) == ["Work"])
     }
 }

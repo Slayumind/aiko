@@ -15,10 +15,10 @@ enum IslandCheck {
         switch what {
         case "island", "unfold":
             unfold(shell.islandForCheck())
-        case "drag", "glass":
+        case "drag":
             drag(shell.islandForCheck())
-        case "strip":
-            strip(shell.islandForCheck())
+        case "slot":
+            slot(shell.islandForCheck())
         case "face":
             face(shell, shell.islandForCheck())
         case "face-icon":
@@ -36,10 +36,10 @@ enum IslandCheck {
         }
     }
 
-    /// Holds the landing strip on screen so a person, or a screenshot from another computer, can
-    /// look at the glass. The twin of --try-strip on Windows. AIKO_TRY_SECONDS sets how long, and
+    /// Holds the slot of the landing on screen so a person, or a screenshot from another computer, can
+    /// look at it. The twin of --try-slot on Windows. AIKO_TRY_SECONDS sets how long, and
     /// AIKO_TRY_EDGE which edge: top, bottom, left, right.
-    private static func strip(_ island: IslandWindow) {
+    private static func slot(_ island: IslandWindow) {
         let seconds = Double(ProcessInfo.processInfo.environment["AIKO_TRY_SECONDS"] ?? "") ?? 3
         let edge: ScreenEdge = switch ProcessInfo.processInfo.environment["AIKO_TRY_EDGE"] {
         case "bottom": .bottom
@@ -48,16 +48,16 @@ enum IslandCheck {
         default: .top
         }
 
-        // The island is put away while the strip is held: the two sit in the same place, and the
-        // point of this door is to look at the glass.
+        // The island is put away while the slot is held: the two sit in the same place, and the
+        // point of this door is to look at the slot.
         island.hide(true)
-        island.showStripForCheck(on: edge)
-        Log.write("self test: strip held on the \(edge) edge for \(seconds) s")
+        island.showSlotForCheck(on: edge)
+        Log.write("self test: slot held on the \(edge) edge for \(seconds) s")
 
         after(seconds) {
-            island.hideStripForCheck()
+            island.hideSlotForCheck()
             island.hide(false)
-            Log.write("self test: strip gone")
+            Log.write("self test: slot gone")
             quit(after: 0.3)
         }
     }
@@ -84,7 +84,7 @@ enum IslandCheck {
     }
 
     /// The island is taken from the top of the screen to the left edge, the way a person would
-    /// drag it, and what it does on the way is written down: the shape in hand, the landing strip,
+    /// drag it, and what it does on the way is written down: the shape in hand, the slot,
     /// and where it ends up.
     private static func drag(_ island: IslandWindow) {
         let from = Screens.point(NSPoint(x: island.frame.midX, y: island.frame.midY))
@@ -104,10 +104,10 @@ enum IslandCheck {
         }
 
         after(0.6) {
-            let strip = island.landingStrip
+            let slot = island.landingSlot
             Log.write("self test: in hand \(size(island)) at \(place(island)), "
                 + "column already in hand: \(island.frame.height > island.frame.width), "
-                + "strip \(strip.map { "\(Int($0.width))x\(Int($0.height)) at \(Int($0.minX)),\(Int($0.minY))" } ?? "missing")")
+                + "slot \(slot.map { "\(Int($0.width))x\(Int($0.height)) at \(Int($0.minX)),\(Int($0.minY))" } ?? "missing")")
             island.letGo()
         }
 
@@ -116,7 +116,7 @@ enum IslandCheck {
             Log.write("self test: landed \(size(island)) at \(place(island)) on the \(island.edge) edge, "
                 + "left edge of the work area: \(Int(work.x)), island left: \(Int(landed.x)), "
                 + "rings in a column: \(island.frame.height > island.frame.width), "
-                + "strip gone: \(island.landingStrip == nil)")
+                + "slot gone: \(island.landingSlot == nil)")
             quit(after: 0.2)
         }
     }

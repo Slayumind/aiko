@@ -15,7 +15,7 @@ public static class TrayText
     public static string Tooltip(IReadOnlyList<CardState> cards, string? newerVersion = null, TimeZoneInfo? zone = null)
     {
         var parts = cards
-            .Select(card => card.IconRow is { } row ? $"{card.Environment} {row.Percent}%" : $"{card.Environment} —")
+            .Select(card => card.IconRow is { } row ? $"{card.Environment} {row.Percent}%" : $"{card.Environment}: {Strings.CardNoDataYet}")
             .ToList();
 
         if (parts.Count == 0)

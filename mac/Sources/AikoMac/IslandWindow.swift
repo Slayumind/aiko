@@ -80,7 +80,7 @@ final class IslandWindow {
     }
 
     func update(_ cards: [CardState]) {
-        let crossed = IslandReveal.toneRose(self.cards, cards)
+        let risen = IslandReveal.risen(self.cards, cards)
         self.cards = cards
 
         // New numbers while the island is in hand change the rings, never where it is.
@@ -92,8 +92,8 @@ final class IslandWindow {
         view.show(cards, edge: position.edge)
         fit()
 
-        if crossed {
-            reveal()
+        if !risen.isEmpty {
+            reveal(risen)
         }
     }
 
@@ -101,8 +101,9 @@ final class IslandWindow {
         revealEnds?.invalidate()
         unfolding.stop()
         landing.stop()
-        strip?.close()
-        strip = nil
+        view.endSpice()
+        slot?.close()
+        slot = nil
         panel.orderOut(nil)
         panel.close()
     }
@@ -119,26 +120,26 @@ final class IslandWindow {
     var isVisible: Bool { panel.isVisible }
     var frame: NSRect { panel.frame }
 
-    /// Where the landing strip is, for the self test. Nil when the island is not in hand.
-    var landingStrip: NSRect? { strip.map(\.frame) }
+    /// Where the slot of the landing is, for the self test. Nil when the island is not in hand.
+    var landingSlot: NSRect? { slot.map(\.frame) }
     var edge: ScreenEdge { drag?.isDragging == true ? handEdge : position.edge }
 
-    /// Shows the landing strip on an edge and leaves it there, so a person or a screenshot can
-    /// look at the glass. Only the self test calls these two.
-    func showStripForCheck(on edge: ScreenEdge) {
+    /// Shows the slot of the landing on an edge and leaves it there, so a person or a screenshot can
+    /// look at it. Only the self test calls these two.
+    func showSlotForCheck(on edge: ScreenEdge) {
         let size = view.wanted
         let work = Screens.work(under: Screens.box(panel.frame))
         let landing = IslandPlacement.place(
             IslandPosition(edge, position.along), Double(size.width), Double(size.height), work)
 
-        let pane = IslandStrip()
-        pane.place(on: landing, edge: edge)
-        strip = pane
+        let shown = IslandSlot()
+        shown.place(on: landing, edge: edge)
+        slot = shown
     }
 
-    func hideStripForCheck() {
-        strip?.close()
-        strip = nil
+    func hideSlotForCheck() {
+        slot?.close()
+        slot = nil
     }
 
     /// Whether the pointer, in screen points, is on the island. The card is at home over the island
@@ -152,7 +153,8 @@ final class IslandWindow {
     private func fit(log: Bool = false) {
         let size = view.wanted
         let work = workArea()
-        let placed = IslandPlacement.place(position, size.width, size.height, work)
+        let placed = IslandPlacement.shifted(
+            IslandPlacement.place(position, size.width, size.height, work), position.edge, work, by: shift)
 
         panel.setFrame(Screens.rect(placed), display: true)
         view.frame = NSRect(origin: .zero, size: size)
@@ -207,11 +209,25 @@ final class IslandWindow {
             guard let self else { return }
             self.view.unfold = from + ((to - from) * share)
             self.fit()
+        } done: { [weak self] in
+            self?.glitchRisen()
         }
     }
 
-    /// Opens the island for a moment without a hover, so numbers that just crossed a line are seen.
-    private func reveal() {
+    /// The environments whose percentage breaks once the island is open and the words can be seen.
+    private var risen: [String] = []
+
+    private func glitchRisen() {
+        if isUnfolded {
+            view.glitch(risen)
+        }
+        risen = []
+    }
+
+    /// Opens the island for a moment without a hover, so numbers that just reached a step of their
+    /// limit are seen.
+    private func reveal(_ risen: [String]) {
+        self.risen = risen
         revealing = true
         revealEnds?.invalidate()
         revealEnds = Timer.scheduledTimer(withTimeInterval: IslandReveal.showFor, repeats: false) { _ in
@@ -224,6 +240,9 @@ final class IslandWindow {
         }
 
         unfold(true)
+        if !unfolding.isRunning {
+            glitchRisen()
+        }
     }
 
     // ---- The mouse ----
@@ -242,7 +261,7 @@ final class IslandWindow {
         }
     }
 
-    // ---- In hand: the island follows the pointer and the strip shows where it will land ----
+    // ---- In hand: the island follows the pointer and a slot shows where it will land ----
 
     private var drag: IslandDrag?
     /// How many sessions wait, ended a turn, stopped and work: marks after the rings.
@@ -254,13 +273,13 @@ final class IslandWindow {
     }
 
     private var handEdge = ScreenEdge.top
-    private var strip: IslandStrip?
-    private let landing = Tween()
+    private var slot: IslandSlot?
 
     /// The island taken in hand at this point of the screen. The mouse calls it, and so does the
     /// self test, which drags the island from code without touching the person's mouse.
     func press(at cursor: Point) {
-        landing.stop()
+        endLanding()
+        view.endSpice()
         drag = IslandDrag(pressedAt: cursor, island: Screens.box(panel.frame))
     }
 
@@ -292,7 +311,7 @@ final class IslandWindow {
 
         let wouldLand = IslandPlacement.dropAt(
             edge, island.centreX, island.centreY, island.width, island.height, work)
-        strip?.place(
+        slot?.place(
             on: IslandPlacement.place(wouldLand, island.width, island.height, work), edge: edge)
     }
 
@@ -301,8 +320,8 @@ final class IslandWindow {
         guard let held = drag else { return }
 
         drag = nil
-        strip?.close()
-        strip = nil
+        slot?.close()
+        slot = nil
 
         // A press that moved nothing is a click, and it opens the terminal window (D-399, D-425); on
         // the mark of "waits" it opens the session that waits.
@@ -319,8 +338,35 @@ final class IslandWindow {
         let work = Screens.work(under: island)
         position = IslandPlacement.dropAt(
             handEdge, island.centreX, island.centreY, island.width, island.height, work)
-        land(from: island, work: work)
+        view.show(cards, edge: position.edge)
+        fit(log: true)
+        snap()
         onMoved?(position)
+    }
+
+    private let landing = Tween()
+
+    /// How far the island stands from its place while it lands; 0 at rest.
+    private var shift = 0.0
+
+    /// The island lands with a snap: in whole frames, shifted and then in its place. The window itself
+    /// moves, so nothing on it is cut and its rings and numbers stay as they are.
+    private func snap() {
+        let count = Int(Theme.snapFrames)
+        landing.run(Motion.screen, nil) { [weak self] share in
+            guard let self else { return }
+            let away = SpiceFrames.isShifted(SpiceFrames.frame(share, of: count), of: count) ? Double(Theme.shift) : 0
+            guard away != self.shift else { return }
+            self.shift = away
+            self.fit()
+        }
+    }
+
+    private func endLanding() {
+        landing.stop()
+        guard shift != 0 else { return }
+        shift = 0
+        fit()
     }
 
     private func startDrag() {
@@ -329,59 +375,21 @@ final class IslandWindow {
         unfold(false, animate: false)
         handEdge = position.edge
 
-        // In hand the island is a whole thing of its own: every corner rounded and a line all round.
+        // In hand the island is a whole thing of its own: a line all round.
         view.show(cards, edge: handEdge, docked: false)
-        strip = IslandStrip()
+        slot = IslandSlot()
 
-        // Both panes sit at the same level now, so the island is ordered over the glass once the
-        // strip appears: in hand it is the thing the person is holding.
+        // Both windows sit at the same level, so the island is ordered over the slot once it
+        // appears: in hand it is the thing the person is holding.
         panel.orderFrontRegardless()
-    }
-
-    /// The island flattens against its edge and settles into place with a small overshoot, the same
-    /// spring as everything else Aiko moves (D-161).
-    private func land(from: Box, work: Box) {
-        view.show(cards, edge: position.edge)
-        let size = view.wanted
-        let target = IslandPlacement.place(position, size.width, size.height, work)
-        view.frame = NSRect(origin: .zero, size: size)
-
-        // At the bottom edge the overshoot of the spring goes under the Dock, the way it goes under
-        // the taskbar on Windows. At the top there is nothing to go under: macOS pushes a window out
-        // of the menu bar's strip instead of drawing it below, so the island keeps its level and the
-        // view clips whatever would show above the bar.
-        panel.level = position.edge == .bottom ? WindowOrder.underTheDock : WindowOrder.onTop
-        let clipsUnderTheMenuBar = position.edge == .top
-
-        landing.run(Motion.screen, Motion.spring) { [weak self] share in
-            guard let self else { return }
-            let step = Box(
-                from.x + ((target.x - from.x) * share),
-                from.y + ((target.y - from.y) * share),
-                size.width,
-                size.height)
-
-            self.panel.setFrame(Screens.rect(step), display: true)
-
-            // The overshoot at the top would show above the menu bar, so the part of the island that
-            // reaches into the bar is simply not drawn: it reads as going under it.
-            self.view.cutFromTheTop = clipsUnderTheMenuBar ? max(0, work.y - step.y) : 0
-            self.view.needsDisplay = true
-        } done: { [weak self] in
-            guard let self else { return }
-            self.panel.level = WindowOrder.onTop
-            self.view.cutFromTheTop = 0
-            self.fit(log: true)
-        }
     }
 
     // ---- The face (D-211) ----
 
     /// One moment of the way to a face and back. The island changes size with it, so the window
-    /// follows for the length of the step.
-    func face(_ frame: IconFrame, fit faceFit: Double, picture: FacePicture?) {
+    /// follows for the length of the fade.
+    func face(_ frame: IconFrame, picture: FacePicture?) {
         view.iconFrame = frame
-        view.faceFit = faceFit
         view.face = picture
 
         if drag?.isDragging == true {

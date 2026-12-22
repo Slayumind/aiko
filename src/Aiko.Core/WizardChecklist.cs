@@ -39,6 +39,7 @@ public sealed record WizardFacts
     public bool SecondSkipped { get; init; }
     public bool? AccessGranted { get; init; }
     public bool? CommandsWanted { get; init; }
+    /// The person went on from the step of the folders. With none bound it is put off.
     public bool FoldersVisited { get; init; }
     public int BoundFolders { get; init; }
 
@@ -89,7 +90,8 @@ public static class WizardChecklist
 
         // Bindings choose between two environments, so they wait for the second one.
         ChecklistItem.ProjectFolders => !facts.SecondSignedIn ? ItemState.Locked
-            : facts.FoldersVisited || facts.BoundFolders > 0 ? ItemState.Done
+            : facts.BoundFolders > 0 ? ItemState.Done
+            : facts.FoldersVisited ? ItemState.Skipped
             : ItemState.Open,
 
         // The persona goes into an environment, so it waits for the first one.

@@ -40,14 +40,6 @@ struct SettingsSeriesTests {
     }
 
     @Test
-    func everyRollWaitsTheSecondsOfTheCases() {
-        for row in Self.cases["wait"]?.arrayValue ?? [] {
-            let parts = row.arrayValue ?? []
-            #expect(FaceShuffle.wait(roll: parts[0].doubleValue ?? 0) == parts[1].doubleValue, "\(row.toJsonString(escaping: .relaxed))")
-        }
-    }
-
-    @Test
     func theKeysLineClosesTheSettingsOrAnswersTheQuestion() {
         let closed = SettingsKeys.line(asking: nil)
         #expect(closed.count == 1)

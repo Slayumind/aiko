@@ -86,21 +86,17 @@ static class RingIcon
 
         if (now.RingOpacity > 0)
         {
-            context.PushTransform(new ScaleTransform(now.RingScale, now.RingScale, centre.X, centre.Y));
             context.PushOpacity(now.RingOpacity);
-            DrawRings(context, centre, scale, ring, dot, now.RingSweep, plate);
-            context.Pop();
+            DrawRings(context, centre, scale, ring, dot, plate);
             context.Pop();
         }
 
         if (face is not null && now.ShowsFace)
         {
-            context.PushTransform(new ScaleTransform(now.FaceScale, now.FaceScale, centre.X, centre.Y));
-            context.PushOpacity(now.FaceOpacity);
+            context.PushOpacity(now.Face);
             // On the plate the face takes the whole place of the rings, inside its edge.
             var inset = plate ? size * PlateInset : 0;
             context.DrawImage(face, new Rect(inset, inset, size - (2 * inset), size - (2 * inset)));
-            context.Pop();
             context.Pop();
         }
 
@@ -120,15 +116,13 @@ static class RingIcon
     private static void DrawPlate(DrawingContext context, int size) =>
         context.DrawRoundedRectangle(Tokens.Brush("Background"), null, new Rect(0, 0, size, size), size * 0.19, size * 0.19);
 
-    private static void DrawRings(DrawingContext context, Point centre, double scale, CardRow? ring, CardRow? dot, double sweep, bool plate)
+    private static void DrawRings(DrawingContext context, Point centre, double scale, CardRow? ring, CardRow? dot, bool plate)
     {
         var radius = (plate ? 5.5 : 5.8) * scale;
         var thickness = (plate ? 2.4 : 2.2) * scale;
         var point = (plate ? 1.7 : 1.6) * scale;
 
-        // The arc grows back from zero when the rings return.
-        int? percent = ring?.Percent is { } value ? (int)Math.Round(value * sweep) : null;
-        RingDrawing.Draw(context, centre, radius, thickness, percent, ring?.Tone ?? LimitTone.Unknown, onDark: plate, full: ring?.Percent);
+        RingDrawing.Draw(context, centre, radius, thickness, ring?.Percent, ring?.Tone ?? LimitTone.Unknown, onDark: plate);
 
         if (ring is not null && dot is { } second)
         {

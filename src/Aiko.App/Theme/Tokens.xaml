@@ -164,6 +164,9 @@
   <!-- The room between two words of a choice in brackets. -->
   <sys:Double x:Key="WordGap">8</sys:Double>
 
+  <!-- A slot is an open contour, the corners of a large [ ]: how far each corner runs along the top and the bottom, and in a small slot. -->
+  <sys:Double x:Key="SlotCorner">8</sys:Double>
+
   <!-- The voice of the heads: what a person finds before reading the rows. One head for a zone of a screen. A product with a voice of its own sets the typeface and the case. -->
   <sys:Double x:Key="HeadWeight">600</sys:Double>
 
@@ -230,10 +233,6 @@
   <Color x:Key="LimitLineNearColor">#8CF2CA1B</Color>
   <Color x:Key="LimitLineCloseColor">#BFFE9A00</Color>
   <Color x:Key="LimitLineEndColor">#BFFF6467</Color>
-
-  <!-- The tone of the glass of the landing strip over its blurred picture. -->
-  <Color x:Key="GlassTintColor">#0D171717</Color>
-  <SolidColorBrush x:Key="GlassTint" Color="{StaticResource GlassTintColor}" />
 
   <!-- The voice of the personality: its sample in the settings and its lines in the terminal, in the green of the statuses. -->
   <Color x:Key="VoiceInkColor">#FF4FF4AC</Color>

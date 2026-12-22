@@ -70,11 +70,13 @@ public class WizardChecklistTests
     }
 
     [Fact]
-    public void Project_folders_are_optional_and_done_once_looked_at()
+    public void Project_folders_passed_with_none_bound_are_put_off_and_done_once_one_is_bound()
     {
         Assert.True(WizardChecklist.IsOptional(ChecklistItem.ProjectFolders));
-        Assert.Equal(ItemState.Done, WizardChecklist.StateOf(ChecklistItem.ProjectFolders, TwoAccountsFound with { FoldersVisited = true }));
+        Assert.Equal(ItemState.Open, WizardChecklist.StateOf(ChecklistItem.ProjectFolders, TwoAccountsFound));
+        Assert.Equal(ItemState.Skipped, WizardChecklist.StateOf(ChecklistItem.ProjectFolders, TwoAccountsFound with { FoldersVisited = true }));
         Assert.Equal(ItemState.Done, WizardChecklist.StateOf(ChecklistItem.ProjectFolders, TwoAccountsFound with { BoundFolders = 2 }));
+        Assert.Equal(ItemState.Done, WizardChecklist.StateOf(ChecklistItem.ProjectFolders, TwoAccountsFound with { FoldersVisited = true, BoundFolders = 1 }));
     }
 
     [Fact]

@@ -1,90 +1,53 @@
-using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Media.Animation;
-using System.Windows.Threading;
 using Aiko.Core;
 using Aiko.Core.Series;
 
 namespace Aiko.App;
 
-/// The chibi of Aiko at the title of the Personality page (D-558): every two to three seconds it
-/// fades to another face, picked by FaceShuffle. The timer runs only while the face is in sight
-/// and its window is not minimized: Aiko stays invisible to the system otherwise. With motion
-/// turned off in Windows the face stays still.
+/// The chibi of Aiko (D-558, D-656). It is still until something about her changes: then the page calls
+/// Change, and the face fades to another one, picked by FaceShuffle. No timer. With motion turned off
+/// in Windows the new face comes at once.
 sealed class ChibiFace : Image
 {
-    private readonly DispatcherTimer _timer = new(DispatcherPriority.Background);
     private readonly Random _random = new();
-    private Window? _window;
-    private AikoFace _face = AikoFace.Fresh;
 
     public ChibiFace(double size)
     {
         Width = size;
         Height = size;
-        Source = FaceDrawing.For(_face, FaceGround.Dark, size);
-        _timer.Tick += (_, _) => Change();
-        IsVisibleChanged += (_, _) => Follow();
-        Loaded += (_, _) => Watch(Window.GetWindow(this));
-        Unloaded += (_, _) => Watch(null);
+        Show(AikoFace.Fresh);
     }
 
-    /// The face shown now.
-    public AikoFace Face => _face;
+    /// The face shown now, or the one that fades in.
+    public AikoFace Face { get; private set; }
 
-    private void Watch(Window? window)
+    /// The face fades out, the next one comes, and it fades in. Called again on the way, it goes on to
+    /// one more face from where it is.
+    public void Change()
     {
-        if (_window is not null)
+        var next = FaceShuffle.Next(Face, _random.NextDouble());
+        Face = next;
+        if (!Motion.IsOn)
         {
-            _window.StateChanged -= OnWindowState;
-        }
-
-        _window = window;
-        if (_window is not null)
-        {
-            _window.StateChanged += OnWindowState;
-        }
-
-        Follow();
-    }
-
-    private void OnWindowState(object? sender, EventArgs e) => Follow();
-
-    /// Runs the timer while the face can be seen, and stops it otherwise.
-    private void Follow()
-    {
-        var seen = IsVisible && IsLoaded && Motion.IsOn && _window?.WindowState != WindowState.Minimized;
-        if (!seen)
-        {
-            _timer.Stop();
+            Show(next);
             return;
         }
 
-        if (!_timer.IsEnabled)
-        {
-            Wait();
-        }
-    }
-
-    private void Wait()
-    {
-        _timer.Interval = FaceShuffle.Wait(_random.NextDouble());
-        _timer.Start();
-    }
-
-    /// The face fades out, the next one comes, and it fades in.
-    private void Change()
-    {
-        _timer.Stop();
-        var next = FaceShuffle.Next(_face, _random.NextDouble());
-        var fadeOut = Motion.To(0, Motion.Or0(FaceShuffle.Fade), Motion.Standard);
+        var fadeOut = Motion.To(0, FaceShuffle.Fade, Motion.Standard);
         fadeOut.Completed += (_, _) =>
         {
-            _face = next;
-            Source = FaceDrawing.For(next, FaceGround.Dark, Width);
-            BeginAnimation(OpacityProperty, Motion.To(1, Motion.Or0(FaceShuffle.Fade), Motion.Standard));
-            Follow();
+            if (Face == next)
+            {
+                Show(next);
+                BeginAnimation(OpacityProperty, Motion.To(1, FaceShuffle.Fade, Motion.Standard));
+            }
         };
         BeginAnimation(OpacityProperty, fadeOut);
+    }
+
+    private void Show(AikoFace face)
+    {
+        Face = face;
+        Source = FaceDrawing.For(face, FaceGround.Dark, Width);
     }
 }

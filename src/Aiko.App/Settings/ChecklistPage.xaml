@@ -140,8 +140,21 @@
             <TextBlock Style="{StaticResource RowHint}" Text="{x:Static core:Strings.WizardAccessExplain}" />
             <ContentControl x:Name="AccessPairs" Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Top" Focusable="False" />
           </Grid>
-          <TextBlock Text="{x:Static core:Strings.WizardTheLine}" Style="{StaticResource SectionLabel}" Margin="0,12,0,6" />
-          <TextBox x:Name="LinePreview" Style="{StaticResource CodeBlock}" />
+          <!-- The name of the line stands in the gap of its frame, so the text inside has no frame of its own. -->
+          <local:TitledFrame Margin="0,12,0,0">
+            <local:TitledFrame.Title>
+              <TextBlock Text="{x:Static core:Strings.WizardTheLine}" Style="{StaticResource SectionLabel}" Margin="0" />
+            </local:TitledFrame.Title>
+            <local:TitledFrame.Content>
+              <TextBox x:Name="LinePreview" Style="{StaticResource CodeBlock}">
+                <TextBox.Template>
+                  <ControlTemplate TargetType="TextBox">
+                    <ScrollViewer x:Name="PART_ContentHost" />
+                  </ControlTemplate>
+                </TextBox.Template>
+              </TextBox>
+            </local:TitledFrame.Content>
+          </local:TitledFrame>
           <TextBlock Text="{x:Static core:Strings.WizardTheFiles}" Style="{StaticResource SectionLabel}" />
           <ItemsControl x:Name="FilesToChange">
             <ItemsControl.ItemTemplate>
@@ -215,7 +228,7 @@
               <ColumnDefinition Width="Auto" />
               <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
-            <Image x:Name="MeetFace" Width="44" Height="44" Margin="0,0,12,0" VerticalAlignment="Top" />
+            <ContentControl x:Name="MeetFace" Focusable="False" Margin="0,0,12,0" VerticalAlignment="Top" />
             <StackPanel Grid.Column="1">
               <Grid>
             <Grid.ColumnDefinitions>
@@ -341,8 +354,8 @@
       <StackPanel x:Name="DonePage" Margin="0,14,0,0">
         <!-- The first run ends on one clear action in the middle of the page (D-616). -->
         <StackPanel x:Name="AllSet" Visibility="Collapsed">
-          <TextBlock Text="{x:Static core:Strings.ChecklistAllSet}" Style="{StaticResource PageTitle}" FontSize="{StaticResource TextTitle}" />
-          <ContentControl x:Name="StartHost" Focusable="False" HorizontalAlignment="Left" Margin="0,18,0,22" />
+          <ContentControl x:Name="AllSetHost" Focusable="False" />
+          <ContentControl x:Name="StartHost" Focusable="False" HorizontalAlignment="Left" Margin="0,20,0,20" />
         </StackPanel>
         <Grid>
             <Grid.ColumnDefinitions>

@@ -97,6 +97,15 @@ public class CardWordsTests
     }
 
     [Fact]
+    public void The_tooltip_says_in_words_that_there_are_no_numbers()
+    {
+        using var _ = Speak(StringLanguage.English);
+        var silent = CardState.From(LimitSnapshot.NoData("Work"), DateTimeOffset.UnixEpoch);
+
+        Assert.Equal("Personal 42% · Work: no data yet", TrayText.Tooltip([Card("Personal", 42), silent], zone: TimeZoneInfo.Utc));
+    }
+
+    [Fact]
     public void A_long_tooltip_is_cut_where_Windows_cuts_it()
     {
         using var _ = Speak(StringLanguage.English);

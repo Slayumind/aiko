@@ -79,7 +79,7 @@ final class IslandHost {
 
     /// One step of the way to a face and back, drawn on the island.
     func draw(_ faces: FacePlay) {
-        window?.face(faces.frame, fit: faces.fit, picture: faces.picture)
+        window?.face(faces.frame, picture: faces.picture)
     }
 
     func holds(_ point: NSPoint) -> Bool {

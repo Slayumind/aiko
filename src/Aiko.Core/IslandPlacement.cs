@@ -57,7 +57,7 @@ public static class IslandPlacement
     }
 
     /// How far a new edge has to be closer than the current one before the island in hand switches
-    /// to it. Without it the landing strip flickers between two edges near a corner.
+    /// to it. Without it the slot flickers between two edges near a corner.
     public const double EdgeStickiness = 14;
 
     /// The edge nearest to the middle of an island in hand. The middle, not the sides: the
@@ -98,6 +98,18 @@ public static class IslandPlacement
             ScreenEdge.Left => new Box(work.X, SpreadY(along, height, work), width, height),
             _ => new Box(work.Right - width, SpreadY(along, height, work), width, height),
         };
+    }
+
+    /// Where a landing island stands while the snap shifts it: along its edge, so it never leaves the
+    /// edge, and away from the near end of the screen, so no part of it is cut. With no shift it is
+    /// exactly in its place.
+    public static Box Shifted(Box place, ScreenEdge edge, Box work, double shift)
+    {
+        double From(double at, double start) => at - shift >= start ? at - shift : at + shift;
+
+        return IsHorizontal(edge)
+            ? place with { X = From(place.X, work.X) }
+            : place with { Y = From(place.Y, work.Y) };
     }
 
     /// Whether the edge runs along the top or the bottom of the screen.
