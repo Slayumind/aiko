@@ -261,7 +261,7 @@ AikoKit decided, and it answers the mouse.
 | ShellNumbers.cs | ShellNumbers.swift | the cards, the card model and the rows of the icon; Windows also brings in direct mode |
 | StartupChores.cs | StartupChores.swift | what is put right at every start; Windows also repairs status lines and clears old activity files |
 | Aiko.Checks/ShellCheck.cs (`--try-shell`) | the self tests in AikoShell.swift, IslandCheck.swift, SettingsCheck.swift | checks that drive the real shell without writing anything. One difference is left: on a machine that is not set up, the Mac self test still opens the checklist by itself, and the Windows check opens no page |
-| RingIcon.cs | StatusIcon.swift | draws the ring and the dot into an `NSImage` |
+| RingIcon.cs | StatusIcon.swift | draws the ring and the dot into an `NSImage`; on a light taskbar the tray icon of Windows has a dark square under it, the menu bar icon has none yet |
 | Theme/Tokens.xaml | Theme.swift | the tokens of the new look (D-435) and the one font, Geist Mono, as SwiftUI and AppKit values from one set of numbers |
 | Theme/Rule.cs, FloatingPanel.cs, TitledFrame.cs, LimitBar.cs, PixelMark.cs | ThemeParts.swift | the shared parts of the new look: the rule, the floating panel, the frame with a caption in its line and the hand-made marks. The bar of a limit is drawn on Windows alone; the Mac has the flat bars of the series |
 | Theme/Mass.cs | Mass.swift | the crimson mass with a head in a hole: the last page of the first run and the empty screen of the terminal |

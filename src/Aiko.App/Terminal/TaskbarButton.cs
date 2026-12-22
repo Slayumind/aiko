@@ -176,7 +176,7 @@ sealed class TaskbarButton
             _lastRows = _rows();
         }
 
-        var picture = RingIcon.RenderPng(Pixels(Size), _lastRows.Ring, _lastRows.Dot, _faces.Frame, _faces.Face, plate: true);
+        var picture = RingIcon.RenderPng(Pixels(Size), _lastRows.Ring, _lastRows.Dot, _faces.Frame, _faces.Face, plate: IconPlate.Button);
         if (picture.AsSpan().SequenceEqual(_picture))
         {
             return;
@@ -190,7 +190,7 @@ sealed class TaskbarButton
 
         _picture = picture;
         DrawPin();
-        var small = RingIcon.RenderPng(Pixels(SmallSize), _lastRows.Ring, _lastRows.Dot, _faces.Frame, _faces.Face, plate: true);
+        var small = RingIcon.RenderPng(Pixels(SmallSize), _lastRows.Ring, _lastRows.Dot, _faces.Frame, _faces.Face, plate: IconPlate.Button);
         var icons = (Big: RingIcon.FromPng(picture, Pixels(Size)), Small: RingIcon.FromPng(small, Pixels(SmallSize)));
         GivenForCheck?.Invoke(picture, (IntPtr)icons.Big, (IntPtr)icons.Small);
         SendMessage(handle, SetIcon, BigIcon, icons.Big);
@@ -203,7 +203,7 @@ sealed class TaskbarButton
     {
         if (_pin == PinPicture.Live)
         {
-            _painter.Show(RingIcon.RenderPng(PinPainter.Size, _lastRows.Ring, _lastRows.Dot, _faces.Frame, _faces.Face, plate: true));
+            _painter.Show(RingIcon.RenderPng(PinPainter.Size, _lastRows.Ring, _lastRows.Dot, _faces.Frame, _faces.Face, plate: IconPlate.Button));
         }
     }
 

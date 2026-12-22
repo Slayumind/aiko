@@ -34,7 +34,7 @@ public sealed class TrayCountTests
         Assert.Equal(0, pixels[0, 0].A);
     });
 
-    private static Color[,] Pixels(byte[] png, int size)
+    internal static Color[,] Pixels(byte[] png, int size)
     {
         using var stream = new MemoryStream(png);
         var frame = new FormatConvertedBitmap(BitmapFrame.Create(stream), PixelFormats.Bgra32, null, 0);

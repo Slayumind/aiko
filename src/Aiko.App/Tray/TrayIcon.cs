@@ -30,6 +30,8 @@ sealed class TrayIcon : IDisposable
 
     private readonly Func<(CardRow? Ring, CardRow? Dot)> _rows;
     private readonly Func<string> _tooltip;
+    private readonly Func<bool> _isTaskbarLight;
+    private readonly Action<NOTIFY_ICON_MESSAGE, NOTIFYICONDATAW> _tell;
     private readonly TrayFaceAnimator _faceAnimator;
     private readonly uint _taskbarCreatedMessage;
 
@@ -41,10 +43,25 @@ sealed class TrayIcon : IDisposable
     private HwndSource? _source;
     private HICON _icon;
     private uint _iconDpi;
+    private bool _iconOnLight;
     private int _iconSize;
 
     public TrayIcon(Dispatcher dispatcher, Func<(CardRow? Ring, CardRow? Dot)> rows, Func<string> tooltip)
+        : this(dispatcher, rows, tooltip, () => TaskbarTheme.Ground() == FaceGround.Light, (message, data) => PInvoke.Shell_NotifyIcon(message, in data))
     {
+    }
+
+    /// The taskbar and its answer come from outside, so a test can change the theme with no icon in
+    /// the tray of the person.
+    internal TrayIcon(
+        Dispatcher dispatcher,
+        Func<(CardRow? Ring, CardRow? Dot)> rows,
+        Func<string> tooltip,
+        Func<bool> isTaskbarLight,
+        Action<NOTIFY_ICON_MESSAGE, NOTIFYICONDATAW> tell)
+    {
+        _isTaskbarLight = isTaskbarLight;
+        _tell = tell;
         _rows = rows;
         _tooltip = tooltip;
         _taskbarCreatedMessage = PInvoke.RegisterWindowMessage("TaskbarCreated");
@@ -83,10 +100,10 @@ sealed class TrayIcon : IDisposable
         data.uCallbackMessage = CallbackMessage;
         data.hIcon = _icon;
         WriteTooltip(ref data);
-        PInvoke.Shell_NotifyIcon(NOTIFY_ICON_MESSAGE.NIM_ADD, in data);
+        _tell(NOTIFY_ICON_MESSAGE.NIM_ADD, data);
 
         data.Anonymous.uVersion = PInvoke.NOTIFYICON_VERSION_4;
-        PInvoke.Shell_NotifyIcon(NOTIFY_ICON_MESSAGE.NIM_SETVERSION, in data);
+        _tell(NOTIFY_ICON_MESSAGE.NIM_SETVERSION, data);
 
         IsShown = true;
     }
@@ -99,7 +116,7 @@ sealed class TrayIcon : IDisposable
         }
 
         var data = NewData();
-        PInvoke.Shell_NotifyIcon(NOTIFY_ICON_MESSAGE.NIM_DELETE, in data);
+        _tell(NOTIFY_ICON_MESSAGE.NIM_DELETE, data);
         IsShown = false;
     }
 
@@ -114,7 +131,7 @@ sealed class TrayIcon : IDisposable
 
         var dpi = TaskbarDpi();
         var rows = _rows();
-        if (dpi == _iconDpi && rows == _lastRows && _tooltip() == _lastTooltip)
+        if (!IsGroundNew(dpi) && rows == _lastRows && _tooltip() == _lastTooltip)
         {
             return;
         }
@@ -125,7 +142,7 @@ sealed class TrayIcon : IDisposable
         data.uFlags = NOTIFY_ICON_DATA_FLAGS.NIF_ICON | NOTIFY_ICON_DATA_FLAGS.NIF_TIP;
         data.hIcon = _icon;
         WriteTooltip(ref data);
-        PInvoke.Shell_NotifyIcon(NOTIFY_ICON_MESSAGE.NIM_MODIFY, in data);
+        _tell(NOTIFY_ICON_MESSAGE.NIM_MODIFY, data);
 
         if (!old.IsNull)
         {
@@ -155,7 +172,8 @@ sealed class TrayIcon : IDisposable
 
         if (face is { } shown)
         {
-            _faceAnimator.Show(FaceDrawing.For(shown, TaskbarTheme.Ground(), _iconSize));
+            // Dark on both taskbars: a light one has the plate under the icon.
+            _faceAnimator.Show(FaceDrawing.For(shown, FaceGround.Dark, _iconSize));
         }
         else
         {
@@ -214,7 +232,7 @@ sealed class TrayIcon : IDisposable
         var data = NewData();
         data.uFlags = NOTIFY_ICON_DATA_FLAGS.NIF_ICON;
         data.hIcon = _icon;
-        PInvoke.Shell_NotifyIcon(NOTIFY_ICON_MESSAGE.NIM_MODIFY, in data);
+        _tell(NOTIFY_ICON_MESSAGE.NIM_MODIFY, data);
 
         if (!old.IsNull)
         {
@@ -238,15 +256,19 @@ sealed class TrayIcon : IDisposable
         var old = _icon;
         _iconSize = PInvoke.GetSystemMetricsForDpi(SYSTEM_METRICS_INDEX.SM_CXSMICON, dpi);
         _iconDpi = dpi;
+        _iconOnLight = _isTaskbarLight();
 
         if (!sameRows)
         {
             _lastRows = _rows();
         }
 
-        _icon = RingIcon.Render(_iconSize, _lastRows.Ring, _lastRows.Dot, _faceAnimator.Frame, _faceAnimator.Face, _badge);
+        _icon = RingIcon.Render(_iconSize, _lastRows.Ring, _lastRows.Dot, _faceAnimator.Frame, _faceAnimator.Face, _badge, RingIcon.TrayPlate(_iconOnLight));
         return old;
     }
+
+    /// Another scale or another theme of Windows since the icon was drawn.
+    private bool IsGroundNew(uint dpi) => dpi != _iconDpi || _isTaskbarLight() != _iconOnLight;
 
     private static uint TaskbarDpi()
     {
@@ -282,8 +304,9 @@ sealed class TrayIcon : IDisposable
         }
         else if (message is PInvoke.WM_DPICHANGED or PInvoke.WM_DISPLAYCHANGE or PInvoke.WM_SETTINGCHANGE)
         {
-            // WM_DPICHANGED never arrives at a hidden window, so the other two carry the news.
-            if (TaskbarDpi() != _iconDpi)
+            // WM_DPICHANGED never arrives at a hidden window, so the other two carry the news. A new
+            // theme of Windows comes as WM_SETTINGCHANGE.
+            if (IsGroundNew(TaskbarDpi()))
             {
                 Update();
             }

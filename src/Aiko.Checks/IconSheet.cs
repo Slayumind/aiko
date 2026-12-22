@@ -58,7 +58,7 @@ static class IconSheet
                 for (var column = 0; column < states.Length; column++)
                 {
                     var (_, ring, dot) = states[column];
-                    var image = Decode(RingIcon.RenderPng(size, ring, dot));
+                    var image = Decode(RingIcon.RenderPng(size, ring, dot, plate: RingIcon.TrayPlate(ground == Light)));
                     var drawn = size * (96 / size);
                     context.DrawImage(image, new Rect(
                         column * Cell + (Cell - drawn) / 2.0,
@@ -86,12 +86,12 @@ static class IconSheet
         var ring = Row(42, LimitTone.Normal);
         var dot = Row(82, LimitTone.Caution);
         var faces = Enum.GetValues<AikoFace>();
-        (int Size, Color Ground, FaceGround Face)[] rows =
+        (int Size, Color Ground)[] rows =
         [
-            (16, Dark, FaceGround.Dark),
-            (32, Dark, FaceGround.Dark),
-            (16, Light, FaceGround.Light),
-            (32, Light, FaceGround.Light),
+            (16, Dark),
+            (32, Dark),
+            (16, Light),
+            (32, Light),
         ];
 
         var timeline = TrayFaceMotion.Frames(IconFrame.Rings, IconFrame.WholeFace).Concat(TrayFaceMotion.Frames(IconFrame.WholeFace, IconFrame.Rings)).ToList();
@@ -104,13 +104,13 @@ static class IconSheet
         {
             for (var row = 0; row < rows.Length; row++)
             {
-                var (size, ground, faceGround) = rows[row];
+                var (size, ground) = rows[row];
                 context.DrawRectangle(new SolidColorBrush(ground), null, new Rect(0, row * Cell, width, Cell));
 
                 var column = 0;
                 foreach (var face in faces)
                 {
-                    var png = RingIcon.RenderPng(size, ring, dot, IconFrame.WholeFace, FaceDrawing.For(face, faceGround, size));
+                    var png = RingIcon.RenderPng(size, ring, dot, IconFrame.WholeFace, FaceDrawing.For(face, FaceGround.Dark, size), plate: RingIcon.TrayPlate(ground == Light));
                     Place(context, png, size, column++ * Cell, row * Cell, Cell);
                 }
             }
@@ -146,14 +146,14 @@ static class IconSheet
             SessionBadge.None,
             .. new[] { BadgeKind.Stopped, BadgeKind.Waiting, BadgeKind.Done }.SelectMany(kind => new[] { 1, 3, 9, 12 }.Select(count => new SessionBadge(kind, count))),
         ];
-        (int Size, Color Ground, FaceGround Face)[] rows =
+        (int Size, Color Ground)[] rows =
         [
-            (16, Dark, FaceGround.Dark),
-            (20, Dark, FaceGround.Dark),
-            (24, Dark, FaceGround.Dark),
-            (32, Dark, FaceGround.Dark),
-            (16, Light, FaceGround.Light),
-            (32, Light, FaceGround.Light),
+            (16, Dark),
+            (20, Dark),
+            (24, Dark),
+            (32, Dark),
+            (16, Light),
+            (32, Light),
         ];
 
         // Each badge on the rings, then the first one over a face.
@@ -165,15 +165,15 @@ static class IconSheet
         {
             for (var row = 0; row < rows.Length; row++)
             {
-                var (size, ground, faceGround) = rows[row];
+                var (size, ground) = rows[row];
                 context.DrawRectangle(new SolidColorBrush(ground), null, new Rect(0, row * Cell, columns * Cell, Cell));
                 for (var column = 0; column < badges.Length; column++)
                 {
-                    Place(context, RingIcon.RenderPng(size, ring, dot, badge: badges[column]), size, column * Cell, row * Cell, Cell);
+                    Place(context, RingIcon.RenderPng(size, ring, dot, badge: badges[column], plate: RingIcon.TrayPlate(ground == Light)), size, column * Cell, row * Cell, Cell);
                 }
 
-                var face = FaceDrawing.For(AikoFace.Done, faceGround, size);
-                Place(context, RingIcon.RenderPng(size, ring, dot, IconFrame.WholeFace, face, badges[1]), size, badges.Length * Cell, row * Cell, Cell);
+                var face = FaceDrawing.For(AikoFace.Done, FaceGround.Dark, size);
+                Place(context, RingIcon.RenderPng(size, ring, dot, IconFrame.WholeFace, face, badges[1], RingIcon.TrayPlate(ground == Light)), size, badges.Length * Cell, row * Cell, Cell);
             }
 
             // The taskbar button: a 32 pixel picture shown at 24, the 16 pixel overlay on its upper
@@ -188,7 +188,7 @@ static class IconSheet
                     const double button = 24 * 3;
                     var left = (column * Cell) + ((Cell - button) / 2);
                     var y = top + ((Cell - button) / 2);
-                    context.DrawImage(Decode(RingIcon.RenderPng(32, ring, dot)), new Rect(left, y, button, button));
+                    context.DrawImage(Decode(RingIcon.RenderPng(32, ring, dot, plate: IconPlate.Button)), new Rect(left, y, button, button));
                     if (BadgeDrawing.Render(16, badges[column]) is { } overlay)
                     {
                         context.DrawImage(overlay, new Rect(left + button - 30, y - 18, 48, 48));
