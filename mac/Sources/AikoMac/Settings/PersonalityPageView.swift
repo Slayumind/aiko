@@ -10,6 +10,9 @@ import SwiftUI
 struct PersonalityPageView: View {
     @ObservedObject var state: SettingsState
 
+    /// Her face at the title: another one when the person changes her temperament.
+    @State private var face = AikoFace.fresh
+
     /// A commit Aiko would write for the sample fix. It is English in every language, like any
     /// commit.
     private static let sampleCommit = "Round reset countdown to the nearest minute"
@@ -47,7 +50,7 @@ struct PersonalityPageView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 10) {
-                ChibiFace(size: 26)
+                ChibiFace(size: 26, face: face)
                 Control.pageTitle(Strings.navPersonality)
             }
 
@@ -137,6 +140,7 @@ struct PersonalityPageView: View {
         var next = state.persona
         next.temperament = temperament
         state.savePersona(next)
+        face = FaceShuffle.next(face, roll: .random(in: 0..<1))
 
         // The persona text changed, so installed plugins take it for the next session.
         PluginSync.personaChanged()

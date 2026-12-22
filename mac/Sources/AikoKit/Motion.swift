@@ -23,7 +23,6 @@ public enum Motion {
     public static let popShift = 6.0
 
     public static let standard = CubicBezier.standard
-    public static let spring = CubicBezier.spring
 
     /// Zero when the system is asked to show fewer animations, so the window lands at its end
     /// state at once instead of being animated faster.

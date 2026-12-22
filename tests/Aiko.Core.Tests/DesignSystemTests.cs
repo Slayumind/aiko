@@ -482,6 +482,11 @@ public class DesignSystemTests
         }
     }
 
+    /// What a person pressed, moved or saved lands with a spice of Keyline or a soft curve: nothing in
+    /// the window goes past its place and comes back.
+    [Fact]
+    public void Nothing_in_the_window_springs() => NoneMatch(@"\bSpring\b", Sources("*.cs"));
+
     /// Two screens built in parallel each added the deck colours, and the merge kept both copies. The
     /// build does not see it; the window fails when it loads the tokens. A second copy also counts
     /// as a use in the test above, so a token added twice and used nowhere would pass it.

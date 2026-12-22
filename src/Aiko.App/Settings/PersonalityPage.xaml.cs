@@ -41,6 +41,7 @@ public partial class PersonalityPage : UserControl, IKeyedPage
     private readonly EnvironmentsEditor _editor;
 
     private readonly List<EnvironmentRow> _environmentRows = [];
+    private readonly ChibiFace _face = new(26);
 
     private PersonaSettings _persona = SettingsStore.LoadPersona();
 
@@ -52,7 +53,7 @@ public partial class PersonalityPage : UserControl, IKeyedPage
         InitializeComponent();
         _editor = editor;
         SampleCommitLine.Text = SampleCommit;
-        FaceHost.Content = new ChibiFace(26);
+        FaceHost.Content = _face;
         MemoryHost.Content = new MemoryBlock(Keys);
 
         // The same word in every language, with a plain gloss after it (D-421).
@@ -220,6 +221,7 @@ public partial class PersonalityPage : UserControl, IKeyedPage
     {
         SavePersona(_persona with { Temperament = temperament });
         ShowTemperament();
+        _face.Change();
 
         // The persona text changed, so installed plugins take it for the next session.
         PluginSync.PersonaChanged();
