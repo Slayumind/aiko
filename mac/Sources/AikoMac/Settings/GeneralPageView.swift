@@ -480,7 +480,7 @@ struct GeneralPageView: View {
             Group {
                 if memoryToKeep {
                     Tick(isOn: keepMemory, title: Strings.deleteKeepMemory, under: keepMemory
-                        ? Strings.format(Strings.deleteMemoryStays, PageText.pathInText(MemoryStore.path))
+                        ? Strings.format(Strings.deleteMemoryStays, MemoryStore.path)
                         : Strings.deleteMemoryGoes) { keepMemory.toggle() }
                 }
                 if !offices.isEmpty {
