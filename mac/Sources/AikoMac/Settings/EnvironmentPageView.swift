@@ -217,7 +217,7 @@ struct EnvironmentPageView: View {
             }
             .padding(.top, Theme.space4)
 
-            QuestionStrip(question: unbind, words: Strings.settingsUnbindAsk, names: [PageText.pathInText(chosen ?? ""), environment.name]) {
+            QuestionStrip(question: unbind, words: Strings.settingsUnbindAsk, names: [chosen ?? "", environment.name]) {
                 guard let chosen, let at = bound.firstIndex(of: chosen) else { return }
                 // The next folder is chosen, or the one before the last: a Del pressed once more asks
                 // about a folder again and never about the whole environment.

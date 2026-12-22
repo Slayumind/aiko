@@ -371,15 +371,16 @@ struct DeckScreenView: View {
                 .id(key)
             }
         } face: { id in
-            if let row = screen.months.flatMap(\.rows).first(where: { $0.release.number == id }) { release(row) }
+            if let row = screen.months.flatMap(\.rows).first(where: { $0.release.number == id }) { release(row, inAir: true) }
         }
     }
 
     /// One release: its name, «критерии 14 из 28 · карточки 34 из 44» and the bar of its criteria; a
     /// shipped one «[x] name» and the day it shipped. It is a row as the others are: the selected one
-    /// stands on the plate of Raised, the others go under the veil of the light (D-609, D-628).
-    private func release(_ row: DeckMonthRow) -> some View {
-        let selected = screen.pick == .ofRelease(row.release.number)
+    /// stands on the plate of Raised, the others go under the veil of the light (D-609, D-628). In the
+    /// air it is bright and on the plate, as a card is.
+    private func release(_ row: DeckMonthRow, inAir: Bool = false) -> some View {
+        let selected = inAir || screen.pick == .ofRelease(row.release.number)
         return PlanRowView(
             sign: row.shipped ? .done : nil, title: row.release.name, done: false,
             lit: screen.pick == nil || selected, selected: selected, under: AnyView(underRelease(row)))
