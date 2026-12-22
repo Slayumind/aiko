@@ -121,9 +121,9 @@ public partial class EnvironmentPage : UserControl, IKeyedPage
         SignInPair.Content = Keys.Pair(SettingsKeys.SignIn(signedIn), SignIn);
 
         DirectToggle.IsChecked = environment.DirectMode;
-        DirectWhat.Text = account.Plan is ClaudePlan.Team or ClaudePlan.Enterprise
+        Ticks.SetWhat(DirectToggle, account.Plan is ClaudePlan.Team or ClaudePlan.Enterprise
             ? Strings.DirectModeWhat + " " + Strings.DirectModeAsk
-            : Strings.DirectModeWhat;
+            : Strings.DirectModeWhat);
 
         // A field somebody is typing in keeps what they typed.
         if (!NameBox.IsKeyboardFocusWithin)
@@ -142,7 +142,7 @@ public partial class EnvironmentPage : UserControl, IKeyedPage
         FillOffice(environment, settings);
         NeedCommandsPanel.IsOpen = two && !CommandFolder.IsSetUp;
         FolderPairs.Content = two ? FolderKeys(environment) : null;
-        DefaultRow.Visibility = two ? Visibility.Visible : Visibility.Collapsed;
+        DefaultToggle.Visibility = two ? Visibility.Visible : Visibility.Collapsed;
         DefaultToggle.IsChecked = isDefault;
         OneEnvironmentNote.Text = string.Format(Strings.FoldersOneEnvironment, environment.Name);
         OneEnvironmentNote.Visibility = two ? Visibility.Collapsed : Visibility.Visible;

@@ -6,12 +6,12 @@ using Aiko.Checks;
 
 namespace Aiko.App.Tests;
 
-/// A field with a frame: its line grows brighter while the keyboard is in it (Keyline, «Forms»), and
-/// the blue line of the Windows template never shows, under the mouse or with the keyboard.
+/// A field with a frame: its line grows one step brighter under the mouse and is Ink while the keyboard
+/// is in it (Keyline, «Forms»), so the two never look alike, and the blue line of the Windows template never shows, under the mouse or with the keyboard.
 public sealed class FieldLookTests
 {
     [Fact]
-    public void The_line_of_a_field_is_grey_and_brighter_with_the_keyboard() => Window.Run(() =>
+    public void The_line_of_a_field_is_a_step_brighter_under_the_mouse_and_ink_with_the_keyboard() => Window.Run(() =>
     {
         var field = new TextBox { Text = "Garden" };
         Widgets.Field(field);
@@ -19,9 +19,10 @@ public sealed class FieldLookTests
 
         Assert.Equal(Tokens.Colour("HairlineColor"), Line(field));
         PointerDoor.Enter(field);
-        Assert.Equal(Tokens.Colour("HairlineColor"), Line(field));
-        Assert.True(PointerDoor.Focus(field));
+        PointerDoor.Pump(Motion.Hover.TimeSpan + TimeSpan.FromMilliseconds(100));
         Assert.Equal(Tokens.Colour("MutedColor"), Line(field));
+        Assert.True(PointerDoor.Focus(field));
+        Assert.Equal(Tokens.Colour("InkColor"), Line(field));
     });
 
     [Fact]

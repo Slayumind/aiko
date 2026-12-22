@@ -140,22 +140,20 @@ public partial class EnvironmentPage
 
     /// «Офис в этой среде» and what turning it off does (D-601): the Office of this environment
     /// leaves the window and the sessions, its folder stays and comes back with the switch.
-    private StackPanel OfficeSwitch(AikoEnvironment environment)
+    private CheckBox OfficeSwitch(AikoEnvironment environment)
     {
-        var toggle = new ToggleButton { Style = (Style)FindResource("Switch"), VerticalAlignment = VerticalAlignment.Center, IsChecked = environment.OfficeFolder is not null };
+        var folder = environment.OfficeFolder ?? environment.OfficeParked ?? OfficeFolders.Default(ThisComputer.Platform, Home, environment);
+        var toggle = new CheckBox
+        {
+            Style = (Style)FindResource("Tick"),
+            Content = Strings.OfficeSettingsSwitch,
+            IsChecked = environment.OfficeFolder is not null,
+            Margin = new Thickness(0, 0, 0, 14),
+        };
+        Ticks.SetWhat(toggle, string.Format(Strings.OfficeSettingsSwitchHint, PageLines.PathInText(folder)));
         toggle.Checked += (_, _) => TurnOffice(environment.Name, on: true);
         toggle.Unchecked += (_, _) => TurnOffice(environment.Name, on: false);
-        var row = new DockPanel { Height = 28 };
-        DockPanel.SetDock(toggle, Dock.Right);
-        row.Children.Add(toggle);
-        row.Children.Add(RowName(Strings.OfficeSettingsSwitch));
-        var folder = environment.OfficeFolder ?? environment.OfficeParked ?? OfficeFolders.Default(ThisComputer.Platform, Home, environment);
-        var hint = Hint(string.Format(Strings.OfficeSettingsSwitchHint, PageLines.PathInText(folder)));
-        hint.Margin = new Thickness(0, 5, 0, 14);
-        var block = new StackPanel();
-        block.Children.Add(row);
-        block.Children.Add(hint);
-        return block;
+        return toggle;
     }
 
     private void TurnOffice(string environment, bool on)

@@ -128,8 +128,9 @@ struct PickCard<Content: View>: View {
     }
 }
 
-/// A choice drawn as text (D-493): «[x]» in green when it is on, «[ ]» quiet when it is not, then the
-/// words, which wrap, and a quiet line under them that says what the choice does now. The twin of the
+/// The one yes or no of the window (Keyline): «[x]» or «[ ]», then the words, which wrap, and a quiet
+/// line under them that says what the choice does. The brackets are quiet, the sign is Positive. The
+/// whole row hears the click, and the words grow one step brighter under the mouse. The twin of the
 /// Tick and Dot styles in Controls.xaml.
 struct Tick: View {
     let isOn: Bool
@@ -137,21 +138,30 @@ struct Tick: View {
     var under: String?
     var underTone = Theme.quietText
     var medium = false
+    var size: CGFloat = Theme.textSmall
+    /// A short word beside the name, such as the plan of an environment.
+    var chip = ""
     let press: () -> Void
+
+    @State private var hovering = false
 
     /// How far the words stand from the left: «[x]» and the room after it.
     static let indent: CGFloat = 30
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 0) {
-            Text(isOn ? "[x]" : "[ ]")
-                .font(Theme.mono(Theme.textSmall))
-                .foregroundStyle(isOn ? Theme.positive : Theme.quietText)
+            (Text("[").foregroundColor(Theme.quietText)
+                + Text(isOn ? "x" : " ").foregroundColor(Theme.positive)
+                + Text("]").foregroundColor(Theme.quietText))
+                .font(Theme.mono(size))
                 .frame(width: Self.indent, alignment: .leading)
             VStack(alignment: .leading, spacing: medium ? 4 : 2) {
-                Text(title)
-                    .font(Theme.mono(Theme.textSmall, weight: medium ? .medium : .regular))
-                    .foregroundStyle(Theme.ink)
+                HStack(spacing: 8) {
+                    Text(title)
+                        .font(Theme.mono(size, weight: medium ? .medium : .regular))
+                        .foregroundStyle(hovering ? Theme.ink : Theme.muted)
+                    if !chip.isEmpty { Chip(text: chip) }
+                }
                 if let under {
                     Text(under)
                         .font(Theme.mono(Theme.textSmall))
@@ -162,6 +172,7 @@ struct Tick: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .contentShape(Rectangle())
+        .onHoverFading { hovering = $0 }
         .onTapGesture(perform: press)
     }
 }
@@ -181,22 +192,20 @@ struct QuietHint: View {
     }
 }
 
-/// A name and its switch on one line.
+/// A setting that is on or off, with the quiet line that says what it does.
 struct SwitchRow: View {
     let title: String
     let isOn: Bool
+    var under: String?
+    var size: CGFloat = Theme.textSmall
     let set: (Bool) -> Void
 
     var body: some View {
-        HStack(spacing: 0) {
-            Control.rowName(title).fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 12)
-            AikoSwitch(isOn: isOn, set: set)
-        }
+        Tick(isOn: isOn, title: title, under: under, size: size) { set(!isOn) }
     }
 }
 
-/// A one line field in a hairline frame; the frame turns grey while it has the keyboard.
+/// A one line field in a hairline frame: one step brighter under the mouse, Ink with the keyboard.
 struct NameField: View {
     @Binding var text: String
     var size: CGFloat = Theme.textSmall
@@ -204,6 +213,7 @@ struct NameField: View {
     var onCommit: () -> Void = {}
 
     @FocusState private var focused: Bool
+    @State private var hovering = false
 
     var body: some View {
         TextField(placeholder, text: $text)
@@ -215,7 +225,8 @@ struct NameField: View {
             .onChange(of: focused) { _, now in if !now { onCommit() } }
             .padding(.horizontal, 8)
             .padding(.vertical, 5)
-            .hairlineFrame(focused ? Theme.muted : Theme.hairline)
+            .hairlineFrame(focused ? Theme.ink : hovering ? Theme.muted : Theme.hairline)
+            .onHoverFading { hovering = $0 }
     }
 }
 

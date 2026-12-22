@@ -33,14 +33,12 @@ struct PrivacyPageView: View {
 
             Control.sectionLabel(Strings.sectionConnection).padding(.top, 18).padding(.bottom, 8)
 
-            SwitchRow(title: Strings.checkUpdatesToggle, isOn: state.app.checkUpdates) { on in
+            SwitchRow(title: Strings.checkUpdatesToggle, isOn: state.app.checkUpdates, under: Strings.checkUpdatesWhat) { on in
                 state.change { $0.checkUpdates = on }
             }
-            Control.rowHint(Strings.checkUpdatesWhat).padding(.top, 6).padding(.trailing, 56)
 
-            SwitchRow(title: Strings.sendStatsToggle, isOn: state.app.sendStats, set: onStats)
+            SwitchRow(title: Strings.sendStatsToggle, isOn: state.app.sendStats, under: Strings.sendStatsWhat, set: onStats)
                 .padding(.top, 14)
-            Control.rowHint(Strings.sendStatsWhat).padding(.top, 6).padding(.trailing, 56)
 
             Control.sectionLabel(Strings.sectionWhatIsSent).padding(.top, 22).padding(.bottom, 8)
             PrivacyLedger(muted: !state.app.sendStats)
@@ -98,7 +96,7 @@ struct PrivacyLedger: View {
                 HStack(alignment: .top, spacing: 0) {
                     Text(field.key)
                         .font(Theme.mono(Theme.textTiny))
-                        .foregroundStyle(Theme.positive)
+                        .foregroundStyle(Theme.ink)
                         .frame(width: 42, alignment: .leading)
 
                     if small {

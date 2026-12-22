@@ -20,30 +20,13 @@
 
     <TextBlock Text="{x:Static core:Strings.SectionConnection}" Style="{StaticResource SectionLabel}" Margin="0,18,0,8" />
 
-    <Grid>
-      <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="*" />
-        <ColumnDefinition Width="Auto" />
-      </Grid.ColumnDefinitions>
-      <TextBlock Text="{x:Static core:Strings.CheckUpdatesToggle}" Style="{StaticResource RowName}" Margin="0,0,12,0" />
-      <ToggleButton x:Name="CheckUpdates" Grid.Column="1" Style="{StaticResource Switch}"
-                    Checked="OnUpdatesChanged" Unchecked="OnUpdatesChanged" />
-    </Grid>
-    <TextBlock Text="{x:Static core:Strings.CheckUpdatesWhat}" Style="{StaticResource RowHint}"
-               TextWrapping="Wrap" Margin="0,6,56,0" />
+    <CheckBox x:Name="CheckUpdates" Style="{StaticResource Tick}" Content="{x:Static core:Strings.CheckUpdatesToggle}"
+              local:Ticks.What="{x:Static core:Strings.CheckUpdatesWhat}"
+              Checked="OnUpdatesChanged" Unchecked="OnUpdatesChanged" />
 
-    <Grid Margin="0,14,0,0">
-      <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="*" />
-        <ColumnDefinition Width="Auto" />
-      </Grid.ColumnDefinitions>
-      <TextBlock Text="{x:Static core:Strings.SendStatsToggle}" Style="{StaticResource RowName}"
-                 TextWrapping="Wrap" Margin="0,0,12,0" />
-      <ToggleButton x:Name="SendStats" Grid.Column="1" Style="{StaticResource Switch}"
-                    Checked="OnStatsChanged" Unchecked="OnStatsChanged" />
-    </Grid>
-    <TextBlock Text="{x:Static core:Strings.SendStatsWhat}" Style="{StaticResource RowHint}"
-               TextWrapping="Wrap" Margin="0,6,56,0" />
+    <CheckBox x:Name="SendStats" Style="{StaticResource Tick}" Content="{x:Static core:Strings.SendStatsToggle}"
+              local:Ticks.What="{x:Static core:Strings.SendStatsWhat}" Margin="0,14,0,0"
+              Checked="OnStatsChanged" Unchecked="OnStatsChanged" />
 
     <TextBlock Text="{x:Static core:Strings.SectionWhatIsSent}" Style="{StaticResource SectionLabel}" Margin="0,22,0,8" />
 

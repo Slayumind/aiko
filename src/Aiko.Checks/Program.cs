@@ -684,7 +684,9 @@ static class Program
         {
             // The page to draw: --snapshot-settings out.png general | personality | terminal | privacy |
             // terminal-openai | env1 | env2 [tall]
-            // "tall" draws the whole page, not only the part that fits the window.
+            // "tall" draws the whole page, not only the part that fits the window. The look of the
+            // application comes first: without it the focus is the dotted frame of Windows.
+            _ = AppLook.Install(new Application());
             var page = args.Length > 2 ? args[2] : null;
             if (page == "terminal-openai")
             {

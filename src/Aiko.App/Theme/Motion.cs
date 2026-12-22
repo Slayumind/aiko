@@ -101,8 +101,8 @@ static class Motion
         // Pressed at once; the pointer leaving undoes the look and coming back restores it, as long
         // as the button is still held (react-aria usePress).
         element.PreviewMouseLeftButtonDown += (_, _) => ScaleTo(scale, PressedScale, Press, Standard);
-        element.PreviewMouseLeftButtonUp += (_, _) => ScaleTo(scale, 1, Screen, Spring);
-        element.MouseLeave += (_, _) => ScaleTo(scale, 1, Screen, Spring);
+        element.PreviewMouseLeftButtonUp += (_, _) => ScaleTo(scale, 1, Screen, Standard);
+        element.MouseLeave += (_, _) => ScaleTo(scale, 1, Screen, Standard);
         element.MouseEnter += (_, e) =>
         {
             if (e.LeftButton == System.Windows.Input.MouseButtonState.Pressed && element.IsMouseCaptureWithin)

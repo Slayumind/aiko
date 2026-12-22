@@ -97,23 +97,13 @@ struct PersonalityPageView: View {
         let ownStyle = environment.persona ? ClaudeSettingsFile.userOutputStyle(folder) : nil
 
         return VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 8) {
-                Text(name)
-                    .font(Theme.mono(Theme.textBody))
-                    .foregroundStyle(Theme.ink)
-                    .lineLimit(1)
-                if !plan.isEmpty { Chip(text: plan) }
-                Spacer(minLength: 12)
-
-                // A screen reader hears the environment, because the switch itself has no word
-                // on it.
-                AikoSwitch(isOn: environment.persona) { setPersona(name, $0) }
-                    .accessibilityElement()
-                    .accessibilityLabel(name)
-                    .accessibilityValue(environment.persona ? "1" : "0")
-                    .accessibilityAddTraits(.isToggle)
-                    .accessibilityAction { setPersona(name, !environment.persona) }
-            }
+            // A screen reader hears the environment, because the name shares its place with the plan.
+            Tick(isOn: environment.persona, title: name, size: Theme.textBody, chip: plan) { setPersona(name, !environment.persona) }
+                .accessibilityElement()
+                .accessibilityLabel(name)
+                .accessibilityValue(environment.persona ? "1" : "0")
+                .accessibilityAddTraits(.isToggle)
+                .accessibilityAction { setPersona(name, !environment.persona) }
 
             Reveal(isOpen: ownStyle != nil) {
                 Text(Strings.format(Strings.personaOwnStyle, ownStyle ?? ""))
@@ -121,6 +111,7 @@ struct PersonalityPageView: View {
                     .foregroundStyle(Theme.caution)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 4)
+                    .padding(.leading, Tick.indent)
             }
         }
         .padding(.horizontal, 12)

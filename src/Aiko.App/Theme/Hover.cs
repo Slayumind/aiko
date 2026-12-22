@@ -148,6 +148,10 @@ internal static class Hover
 
     public static void SetLight(DependencyObject element, FrameworkElement? value) => element.SetValue(LightProperty, value);
 
+    /// For a template that names no part: a brush of the control and the level of its light make the
+    /// colour of the part, one step brighter under the mouse. A trigger of the template still wins.
+    public static IMultiValueConverter Following { get; } = new FollowBlend();
+
     /// The two values of a switch, Off [On] (D-438): bound to IsChecked and to the level of the light.
     public static IMultiValueConverter OffSide { get; } = new SwitchSide(on: false);
 
@@ -193,24 +197,24 @@ internal static class Hover
         if (control.Template?.FindName("Content", control) is FrameworkElement content
             && !BindingOperations.IsDataBound(content, TextElement.ForegroundProperty))
         {
-            content.SetBinding(TextElement.ForegroundProperty, Following(control, Control.ForegroundProperty, light));
+            content.SetBinding(TextElement.ForegroundProperty, FollowingOf(control, Control.ForegroundProperty, light));
         }
 
         if (control.Template?.FindName("Line", control) is Border line
             && !BindingOperations.IsDataBound(line, Border.BorderBrushProperty))
         {
-            line.SetBinding(Border.BorderBrushProperty, Following(control, Control.BorderBrushProperty, light));
+            line.SetBinding(Border.BorderBrushProperty, FollowingOf(control, Control.BorderBrushProperty, light));
         }
     }
 
-    private static MultiBinding Following(Control control, DependencyProperty property, FrameworkElement light) => new()
+    private static MultiBinding FollowingOf(Control control, DependencyProperty property, FrameworkElement light) => new()
     {
         Bindings =
         {
             new Binding(property.Name) { Source = control },
             new Binding(nameof(UIElement.Opacity)) { Source = light },
         },
-        Converter = new FollowBlend(),
+        Converter = Following,
     };
 
     /// The control's own brush, one step brighter at the level of the light.

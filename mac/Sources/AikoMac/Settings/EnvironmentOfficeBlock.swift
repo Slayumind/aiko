@@ -37,14 +37,14 @@ struct OfficeOfEnvironment: View {
             // One quiet section label, as «bound folders» beside it (D-519); the switch, the norm and
             // the copies are rows under it, in the rhythm of that column.
             Control.sectionLabel(Strings.officeSettingsSection).padding(.bottom, 6)
-            SwitchRow(title: Strings.officeSettingsSwitch, isOn: folder != nil) { on in
+            SwitchRow(
+                title: Strings.officeSettingsSwitch, isOn: folder != nil,
+                under: Strings.format(Strings.officeSettingsSwitchHint, PageText.pathInText(shownFolder))
+            ) { on in
                 state.editor.commit(
                     OfficeConsent.turn(state.environments, environment.name, on, .macOS, Store.home), "office \(on ? "on" : "off")")
             }
-            .frame(minHeight: 28)
-            QuietHint(Strings.format(Strings.officeSettingsSwitchHint, PageText.pathInText(shownFolder)))
-                .padding(.top, 5)
-                .padding(.bottom, 14)
+            .padding(.bottom, 14)
             if let folder {
                 EnvironmentOfficeBlock(state: state, environment: environment, folder: folder).id(folder)
             }
