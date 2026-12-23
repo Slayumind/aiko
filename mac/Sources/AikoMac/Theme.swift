@@ -276,8 +276,6 @@ enum Theme {
     static let stepQuarter: Double = 0.47
     static let stepHalf: Double = 0.65
     static let stepMost: Double = 0.82
-    /// The gap between two groups of one bar, such as two decks.
-    static let groupGap: CGFloat = 6
     /// What stays visible of the things that are not chosen while something else is.
     static let shadeShare: Double = 0.2
     /// Three times and no other, in milliseconds: a press, a change of the screen, a hover.
