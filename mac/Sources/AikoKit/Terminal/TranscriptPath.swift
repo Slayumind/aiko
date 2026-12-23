@@ -34,10 +34,6 @@ public enum TranscriptPath {
         sessionId + ".jsonl"
     }
 
-    public static func projectsFolder(_ platform: PlatformConventions, _ configDirectory: String) -> String {
-        platform.join(configDirectory, projectsFolderName)
-    }
-
     /// The file of a conversation, when the name of its folder was not cut.
     public static func forSession(
         _ platform: PlatformConventions, configDirectory: String, workingDirectory: String, sessionId: String

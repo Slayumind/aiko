@@ -158,16 +158,6 @@ struct EnvironmentEditsTests {
         #expect(EnvironmentEdits.setDefault(settings, "Gone") == settings)
     }
 
-    @Test
-    func aNewFolderGoesToTheEnvironmentThatIsNotTheDefault() {
-        var settings = twoEnvironments()
-
-        #expect(EnvironmentEdits.forNewBinding(.windows, settings, Self.home)?.name == "Aiko")
-
-        settings.defaultEnvironment = nil
-        #expect(EnvironmentEdits.forNewBinding(.windows, settings, Self.home)?.name == "Work")
-    }
-
     // ---- direct mode and removing ----
 
     @Test

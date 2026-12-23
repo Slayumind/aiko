@@ -55,8 +55,6 @@ sealed class ColumnDrag
 
     public bool Dragging => _drag is not null;
 
-    public Canvas Layer => _layer;
-
     /// The screen is drawn anew: the old columns and rows are forgotten.
     public void Clear()
     {

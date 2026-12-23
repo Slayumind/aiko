@@ -8,10 +8,6 @@ import Foundation
 /// screen and hover, are tokens of the window (Motion+AppKit.swift, D-609); here are the curves and
 /// the waits.
 public enum Motion {
-    /// A card that opens when the pointer rests on something waits as long as a tip, so it does
-    /// not jump out while the pointer only passes by (D-541).
-    public static let tipDelay = 0.800
-
     /// One frame of a hold that fills (D-589), about 60 a second.
     public static let holdFrame = 0.016
 

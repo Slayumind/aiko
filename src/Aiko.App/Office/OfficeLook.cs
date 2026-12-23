@@ -58,15 +58,6 @@ static class OfficeLook
         return new InlineUIContainer(check) { BaselineAlignment = BaselineAlignment.Center };
     }
 
-    /// The blocker mark (D-486): the road barrier and a word, in the colour of waiting.
-    public static FrameworkElement BlockerMark(string word)
-    {
-        var row = new StackPanel { Orientation = Orientation.Horizontal };
-        row.Children.Add(Barrier());
-        row.Children.Add(Mono(word, "Caution"));
-        return row;
-    }
-
     /// The road barrier of a blocker in the colour of waiting, 4 before what follows it.
     public static GlyphMark Barrier()
     {

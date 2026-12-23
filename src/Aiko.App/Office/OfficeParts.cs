@@ -54,9 +54,6 @@ static class OfficeParts
     /// of 12" over the checklist. The style SectionLabel of the settings is the same.
     public static TextBlock SectionLabel(string text) => new() { Text = text, Style = StyleOf("SectionLabel"), Margin = new Thickness(0) };
 
-    /// The gap between a section label and its list.
-    public const double LabelGap = 14;
-
     /// What an empty column or page says, in one width (D-518): "Empty." in a column.
     /// The inset of a side panel of the Office and of a document (the tokens PanelSide, PanelTop).
     public static Thickness PanelInset => new(Tokens.Get<double>("PanelSide"), Tokens.Get<double>("PanelTop"), Tokens.Get<double>("PanelSide"), Tokens.Get<double>("PanelTop"));
