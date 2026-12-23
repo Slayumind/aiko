@@ -199,9 +199,6 @@
   <sys:Double x:Key="StepHalf">0.65</sys:Double>
   <sys:Double x:Key="StepMost">0.82</sys:Double>
 
-  <!-- The gap between two groups of one bar, such as two decks. -->
-  <sys:Double x:Key="GroupGap">6</sys:Double>
-
   <!-- What stays visible of the things that are not chosen while something else is. -->
   <sys:Double x:Key="ShadeShare">0.2</sys:Double>
 
