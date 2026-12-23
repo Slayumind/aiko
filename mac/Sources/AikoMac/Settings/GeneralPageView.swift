@@ -81,11 +81,12 @@ struct GeneralPageView: View {
             }
 
             Control.blockLabel(Strings.sectionLanguage)
-            DropDown(
-                items: [Strings.languageSystem, Strings.languageRussian, Strings.languageEnglish],
-                index: Self.languages.firstIndex(of: state.app.language) ?? 0,
-                pick: pickLanguage)
-                .frame(width: 220)
+            BracketChoice(
+                words: [Strings.languageSystem, Strings.languageRussian, Strings.languageEnglish],
+                chosen: Self.languages.firstIndex(of: state.app.language)
+            ) { at in
+                if let at { pickLanguage(at) }
+            }
 
             Control.blockLabel(Strings.sectionAccess)
             PageLine {

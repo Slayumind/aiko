@@ -346,7 +346,7 @@
   </Style>
 
   <!--
-    A right-click menu looks like the list of a drop-down (DropDown): the dark ground, one line,
+    A right-click menu looks like every floating list (FloatingList): the dark ground, one line,
     padding 4 and the shadow of a card, rows of 30. The margin keeps room for the
     shadow inside the popup. Both styles have no key, so they reach every menu of a window that
     merges this file, the menu of a text field too.

@@ -63,7 +63,6 @@ public partial class GeneralPage : UserControl, IKeyedPage, IHeadedPage
         Fill();
         ShowUpdate(UpdateInstall.ReadyVersion is not null ? UpdateStage.Ready : KnownNewer() ? UpdateStage.Available : UpdateStage.NotAsked);
         TryUpdateStage();
-        LanguageChoiceDrop.Picked += OnLanguagePicked;
         Unloaded += (_, _) => _closing.Cancel();
     }
 
@@ -107,8 +106,7 @@ public partial class GeneralPage : UserControl, IKeyedPage, IHeadedPage
         StartupOnly.IsOpen = RunAtStartup.IsChecked == true;
         TerminalAtStartup.IsChecked = _settings.OpenTerminalAtStartup;
 
-        LanguageChoiceDrop.Items = [Strings.LanguageSystem, "Русский", "English"];
-        LanguageChoiceDrop.SelectedIndex = Array.IndexOf(Languages, _settings.Language);
+        ShowLanguage();
 
         ShowAccess();
 
@@ -160,6 +158,18 @@ public partial class GeneralPage : UserControl, IKeyedPage, IHeadedPage
         }
 
         Save(settings => settings with { OpenTerminalAtStartup = TerminalAtStartup.IsChecked == true });
+    }
+
+    /// The language as words in brackets, as in the first run.
+    private void ShowLanguage()
+    {
+        var choice = new BracketChoice(
+            [Strings.LanguageSystem, Strings.LanguageRussian, Strings.LanguageEnglish], Array.IndexOf(Languages, _settings.Language))
+        {
+            TakesKeyboard = true,
+        };
+        choice.Picked += OnLanguagePicked;
+        LanguageHost.Content = choice;
     }
 
     private void OnLanguagePicked(int index)

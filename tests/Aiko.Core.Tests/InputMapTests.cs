@@ -185,9 +185,6 @@ public partial class InputMapTests
 
             // Keys passed on to the program in the terminal, by the table of the core (EditorKeys).
             "TerminalEditor.Keys.cs",
-
-            // The keys of a Windows drop-down list: F4, Home, End, the pages.
-            "DropDown.cs",
         ];
         var app = Path.Combine(SpecCases.Repository(), "src", "Aiko.App");
         var found = SourceGuard.Files(app)
