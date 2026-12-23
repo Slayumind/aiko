@@ -402,7 +402,6 @@ sealed class OfficeDashboardView : OfficeView
             {
                 // A division is as wide as its height, so the bar lays every part on its own whole pixels.
                 var parts = day.Parts.Select(part => (Part: part, Height: DashHeights.Part(zone, part.Weight / most, screen))).ToList();
-                bar.Step = gap;
                 bar.Height = parts.Sum(p => p.Height) + (gap * (parts.Count - 1));
                 bar.Show([.. parts.Select(p => new FlatDivision(
                     p.Part.Deck is { } code ? Brush(code) : Tokens.Brush("Muted"),
@@ -432,7 +431,6 @@ sealed class OfficeDashboardView : OfficeView
             var division = DashHeights.Division(zone, most, _scale, screen, gap);
             foreach (var (bar, count) in bars)
             {
-                bar.Step = gap;
                 bar.Height = (count * division) + (gap * (count - 1));
             }
         });
@@ -479,7 +477,7 @@ sealed class OfficeDashboardView : OfficeView
                 Group: block.Group))
             .Reverse()
             .ToList();
-        var bar = new FlatBar { Orientation = Orientation.Vertical, Cursor = Cursors.Hand, Step = FlatBar.Gap };
+        var bar = new FlatBar { Orientation = Orientation.Vertical, Cursor = Cursors.Hand };
         bar.Show(divisions);
         _bars.Add(bar);
         if (_lit is not null)
