@@ -3,6 +3,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using System.Windows.Threading;
+using Aiko.Core.Office;
 using Aiko.Core.Series;
 
 namespace Aiko.App;
@@ -14,10 +15,9 @@ namespace Aiko.App;
 /// Free is a place of the norm that nobody took: a thin line of BarTrack across the middle.
 sealed record FlatDivision(Brush Brush, int Level, double Width = 1, bool Dim = false, string? Tip = null, object? Tag = null, string? Group = null, bool Free = false);
 
-/// A flat bar (D-550, D-551, Keyline): divisions as plain fills with BarGap between them, and
-/// GroupGap between two groups, such as two decks, so they read apart without colour too. No frame,
-/// no glow, no corners. A division is never filled in part: it shows its colour at the opacity of
-/// its step, StepOpen, StepQuarter, StepHalf, StepMost or whole. A free place of the norm is a thin
+/// A flat bar (D-550, D-551, Keyline): divisions as plain fills with one gap, BarGap, between every
+/// two of them, whether or not they are of one deck. No frame, no glow, no corners. A division is
+/// never filled in part: it shows its colour at the opacity of its step, StepOpen, StepQuarter, StepHalf, StepMost or whole. A free place of the norm is a thin
 /// line of BarTrack across the middle, and an empty bar is a line of BarTrack at its foot. Plan norm bars, criteria, checklists
 /// and dashboard columns draw with it; a column of the dashboard turns it on its side.
 ///
@@ -40,8 +40,6 @@ sealed class FlatBar : PixelElement
     /// How much of its colour a division shows at each step; the rest is the ground.
     private static readonly double[] StepShare =
         [Tokens.Get<double>("StepOpen"), Tokens.Get<double>("StepQuarter"), Tokens.Get<double>("StepHalf"), Tokens.Get<double>("StepMost"), 1.0];
-
-    private static readonly double GroupGap = Tokens.Get<double>("GroupGap");
 
     private IReadOnlyList<FlatDivision> _divisions = [];
 
@@ -98,21 +96,6 @@ sealed class FlatBar : PixelElement
         PreviewMouseDown += (_, _) => HideTip();
         Unloaded += (_, _) => HideTip();
     }
-
-    /// One gap between every two divisions, groups too: a column of the dashboard, where the colour
-    /// tells the decks apart (release Cyberlution). Null keeps BarGap inside a group and GroupGap
-    /// between groups.
-    public double? Step
-    {
-        get => _step;
-        set
-        {
-            _step = value;
-            InvalidateVisual();
-        }
-    }
-
-    private double? _step;
 
     /// The divisions run down from the top instead of from the left: a column of the dashboard.
     public Orientation Orientation { get; init; } = Orientation.Horizontal;
@@ -227,17 +210,19 @@ sealed class FlatBar : PixelElement
 
         var units = _divisions.Sum(division => division.Width);
         var scale = across ? grid.ScaleX : grid.ScaleY;
-        _tight = Tightness(length * scale, scale);
-        var gaps = Enumerable.Range(1, _divisions.Count - 1).Sum(GapBefore);
-        var room = Math.Max(0, length - gaps);
-        var from = 0.0;
+        var gap = GapFor(length * scale, _divisions.Count, scale);
+        var room = Math.Max(0, length - (gap * (_divisions.Count - 1)));
+        // The end the division would have with no pixels, and the start it has: the gap is counted from
+        // the pixel where the last division ended, so rounding changes a width and never a gap.
+        var end = 0.0;
+        var start = 0.0;
         var freeLine = PixelGrid.Line(EmptyLine, across ? grid.ScaleY : grid.ScaleX);
         for (var at = 0; at < _divisions.Count; at++)
         {
             var division = _divisions[at];
-            from += at == 0 ? 0 : GapBefore(at);
-            var size = units <= 0 ? 0 : room * division.Width / units;
-            var box = across ? new Rect(from, 0, size, thickness) : new Rect(0, from, thickness, size);
+            end += (at == 0 ? 0 : gap) + (units <= 0 ? 0 : room * division.Width / units);
+            var size = Math.Max(0, end - start);
+            var box = across ? new Rect(start, 0, size, thickness) : new Rect(0, start, thickness, size);
             var snapped = Snap(grid, box);
             _boxes.Add(snapped);
             var middle = (thickness - freeLine) / 2;
@@ -254,46 +239,20 @@ sealed class FlatBar : PixelElement
                 FillOnPixels(drawingContext, _veil, fill);
             }
 
-            from += size;
+            start = (across ? snapped.Right : snapped.Bottom) + gap;
         }
     }
 
-    /// How far the gaps give way so that every division keeps at least one pixel of the screen: 0 the
-    /// gaps of the tokens, 1 one pixel each, 2 none inside a group and one pixel between groups.
-    /// A division is always one item, so in a full column the gaps go first (Keyline).
-    private int _tight;
-    private double _pixel = 1;
-
-    private int Tightness(double pixels, double scale)
+    /// The one gap of the bar in layout units, always a whole number of pixels: a part of a pixel came
+    /// out as gaps of different widths at 125 and 175%. A division is always one item and keeps at
+    /// least one pixel, so in a full bar the gap gives way first: to one pixel, then to none (Keyline).
+    private static double GapFor(double pixels, int count, double scale)
     {
-        _pixel = 1 / scale;
-        var count = _divisions.Count;
-        var changes = Enumerable.Range(1, Math.Max(0, count - 1)).Count(at => Splits(at));
-        double Room(double inside, double between) => pixels - ((count - 1 - changes) * inside) - (changes * between);
-        if (Room(Math.Round((Step ?? Gap) * scale), Math.Round(GroupGap * scale)) >= count)
-        {
-            return 0;
-        }
-
-        return Room(1, 1) >= count ? 1 : 2;
+        var gap = DashHeights.Gap(Gap, scale);
+        var pixel = 1 / scale;
+        bool Fits(double size) => pixels - ((count - 1) * size * scale) >= count;
+        return Fits(gap) ? gap : Fits(pixel) ? pixel : 0;
     }
-
-    /// Whether one group of divisions ends before this one and another begins.
-    private bool Splits(int at)
-    {
-        var (before, after) = (_divisions[at - 1], _divisions[at]);
-        return Step is null && !before.Free && !after.Free && before.Group != after.Group;
-    }
-
-    /// The gap before a division: GroupGap where one group ends and another begins, BarGap inside a
-    /// group and next to a free place, Step everywhere when it is set; less when the bar is tight
-    /// (Tightness).
-    private double GapBefore(int at) => _tight switch
-    {
-        0 => Splits(at) ? GroupGap : Step ?? Gap,
-        1 => _pixel,
-        _ => Splits(at) ? _pixel : 0,
-    };
 
     /// The brush of a division at its step: its own colour at the opacity of the step, as the mockup
     /// lays it over the ground.
@@ -309,7 +268,7 @@ sealed class FlatBar : PixelElement
         return brush;
     }
 
-    /// Both edges of a box on whole pixels, so the gaps stay 2 px at every zoom.
+    /// Both edges of a box on whole pixels, so the gaps stay equal at every zoom.
     private static Rect Snap(PixelGrid grid, Rect box)
     {
         var left = grid.SnapX(box.Left);
