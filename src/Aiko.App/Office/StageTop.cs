@@ -27,6 +27,15 @@ sealed class StageTop : Panel
     /// The part that is cut once the quiet words have left, such as the name of a deck.
     public FrameworkElement? Cut { get; init; }
 
+    /// The part that stands twice as far from the one before it, as the second of two choices. At the start
+    /// of a line it stands at the edge, as any other part.
+    public FrameworkElement? Apart { get; init; }
+
+    private double Before(UIElement part) => ReferenceEquals(part, Apart) ? Across * 2 : Across;
+
+    /// The width of a line: its parts and the gaps between them.
+    private double Taken(List<(UIElement Part, double Width)> parts) => parts.Sum(p => p.Width) + parts.Skip(1).Sum(p => Before(p.Part));
+
     /// The least width of the cut part: an icon and the first letters of a name.
     internal const double CutFloor = 96;
 
@@ -55,7 +64,7 @@ sealed class StageTop : Panel
                 continue;
             }
 
-            var at = line.Count == 0 ? 0 : used + Across;
+            var at = line.Count == 0 ? 0 : used + Before(part);
             if (line.Count > 0 && at + wide > width + Slack)
             {
                 _lines.Add(line);
@@ -77,7 +86,7 @@ sealed class StageTop : Panel
         var widest = 0.0;
         foreach (var parts in _lines)
         {
-            var taken = parts.Sum(p => p.Width) + (Across * (parts.Count - 1));
+            var taken = Taken(parts);
             // A name takes the room of a line with no quiet words: no word is cut beside an empty place.
             var own = parts.FindIndex(p => ReferenceEquals(p.Part, Cut));
             if (own >= 0 && !double.IsInfinity(available.Width) && !parts.Exists(p => ReferenceEquals(p.Part, Grow)))
@@ -96,7 +105,7 @@ sealed class StageTop : Panel
             }
 
             height += (height > 0 ? Down : 0) + Tall(parts);
-            widest = Math.Max(widest, parts.Sum(p => p.Width) + (Across * (parts.Count - 1)));
+            widest = Math.Max(widest, Taken(parts));
         }
 
         return new Size(Math.Min(widest, width), height);
@@ -113,7 +122,7 @@ sealed class StageTop : Panel
 
         // A whole number up: a name must not lose a letter to the rounding of the layout.
         var natural = Math.Ceiling(Cut.DesiredSize.Width);
-        var others = InternalChildren.Cast<UIElement>().Where(part => !ReferenceEquals(part, Cut) && !ReferenceEquals(part, Grow)).Sum(part => part.DesiredSize.Width + Across);
+        var others = InternalChildren.Cast<UIElement>().Where(part => !ReferenceEquals(part, Cut) && !ReferenceEquals(part, Grow)).Sum(part => part.DesiredSize.Width + Before(part));
         return natural + Across + words + others <= width + Slack
             ? (natural, words)
             : (Math.Min(natural, Math.Max(CutFloor, width - others)), 0);
@@ -131,10 +140,11 @@ sealed class StageTop : Panel
         {
             var baseline = parts.Max(p => p.Part.DesiredSize.Height - Below(p.Part));
             var x = 0.0;
-            foreach (var (part, width) in parts)
+            foreach (var (at, (part, width)) in parts.Index())
             {
+                x += at > 0 ? Before(part) : 0;
                 part.Arrange(new Rect(x, top + baseline - (part.DesiredSize.Height - Below(part)), width, part.DesiredSize.Height));
-                x += width + Across;
+                x += width;
             }
 
             top += Tall(parts) + Down;
