@@ -16,7 +16,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   folder; your usual `.codex` is not touched.
 - **Codex works by the same plan and rules.** It gets the Office, the working agreement, the skills and
   Aiko's personality where it is on. The guard asks you before a `git push` from Codex too. Codex asks
-  you once to allow Aiko's hooks. The memory is not given to Codex.
+  you once to allow Aiko's hooks. With the personality
+  comes the memory, the same one Claude Code has.
 - **The signs of a session work for Codex.** You see when it works, waits for your answer, is done or has
   run out of its limit.
 - **The limits of Codex.** An environment shows one number, of the agent closer to its limit, with the

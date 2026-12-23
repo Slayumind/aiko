@@ -23,7 +23,8 @@ struct CodexSessionTests {
             sessionId: "s-1", started: started ?? (row["started"]?.boolValue ?? false),
             conversationId: word("conversation"), firstPrompt: word("prompt"),
             bridgePath: bridge ?? word("bridge"), account: word("account"),
-            office: office ?? (row["office"]?.boolValue ?? false), sandbox: row["sandbox"]?.boolValue ?? false)
+            office: office ?? (row["office"]?.boolValue ?? false), sandbox: row["sandbox"]?.boolValue ?? false,
+            persona: row["persona"]?.boolValue ?? false)
     }
 
     @Test

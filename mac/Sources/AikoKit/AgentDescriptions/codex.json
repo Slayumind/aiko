@@ -30,8 +30,8 @@
     { "when": "sandbox", "add": ["-c", "windows.sandbox=mxc"] },
     { "when": "aiko", "add": [
       "--no-daemon",
-      "-c", "hooks.SessionStart=[{hooks=[{type='command',command='''{bridge} agreement''',additionalContextLimit=5000},{type='command',command='''{bridge} --office-start {account}''',additionalContextLimit=5000}]}]",
-      "-c", "hooks.UserPromptSubmit=[{hooks=[{type='command',command='''{bridge} terminal-event codex'''}]}]",
+      "-c", "hooks.SessionStart=[{hooks=[{type='command',command='''{bridge} agreement''',additionalContextLimit=5000},{type='command',command='''{bridge} --office-start {account}''',additionalContextLimit=5000},{type='command',command='''{bridge} memory rules codex''',additionalContextLimit=7500},{type='command',command='''{bridge} memory facts codex''',additionalContextLimit=7500},{type='command',command='''{bridge} memory long codex''',additionalContextLimit=7500}]}]",
+      "-c", "hooks.UserPromptSubmit=[{hooks=[{type='command',command='''{bridge} terminal-event codex'''},{type='command',command='''{bridge} memory prompt codex''',additionalContextLimit=7500}]}]",
       "-c", "hooks.PreToolUse=[{matcher='^Bash$',hooks=[{type='command',command='''{bridge} guard codex''',timeout=1860}]},{hooks=[{type='command',command='''{bridge} terminal-event codex'''}]}]",
       "-c", "hooks.PermissionRequest=[{hooks=[{type='command',command='''{bridge} terminal-event codex'''}]}]",
       "-c", "hooks.Stop=[{hooks=[{type='command',command='''{bridge} terminal-event codex'''}]}]",
@@ -42,6 +42,11 @@
       "-c", "mcp_servers.office.args=['--office-serve','''{accountPath}''']",
       "-c", "mcp_servers.office.env_vars=['AIKO_TERMINAL_SESSION']",
       "-c", "mcp_servers.office.default_tools_approval_mode='approve'"
+    ] },
+    { "when": "memory", "add": [
+      "-c", "mcp_servers.aiko_memory.command='''{bridgePath}'''",
+      "-c", "mcp_servers.aiko_memory.args=['memory','serve']",
+      "-c", "mcp_servers.aiko_memory.default_tools_approval_mode='approve'"
     ] },
     { "when": "back", "add": ["resume", "{conversation}"] },
     { "when": "prompt", "add": ["--", "{prompt}"] }

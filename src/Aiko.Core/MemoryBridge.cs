@@ -55,6 +55,11 @@ public static class MemoryBridge
             }
             : null;
 
+    /// Whether a hook of the memory was given to an agent beside Claude Code: "memory facts codex". It
+    /// comes with every start of that agent, so the bridge asks AgentPersona.For whether the session gets
+    /// the memory. Then the switch of the persona does not change the hooks the person has reviewed.
+    public static bool IsForAgent(IReadOnlyList<string> args) => args.Count >= 3 && args[0] == Argument;
+
     public static string ArgumentFor(MemoryBridgeMode mode) => mode switch
     {
         MemoryBridgeMode.Rules => "rules",

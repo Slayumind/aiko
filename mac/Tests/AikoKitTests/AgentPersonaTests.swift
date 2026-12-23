@@ -56,10 +56,21 @@ struct AgentPersonaTests {
         let limits = start.components(separatedBy: "additionalContextLimit=").dropFirst()
             .compactMap { Int($0.prefix { $0.isNumber }) }
 
-        #expect(limits.count == 2)
+        #expect(limits.count == 5)
         let limit = try #require(limits.first)
         for temperament in Temperament.allCases {
             #expect(AgentPersona.hookText(true, temperament).utf8.count / 4 <= limit, "\(temperament)")
         }
+
+        // A letter of any language is at most three bytes, and a hook of the memory keeps to its own cut.
+        #expect(limits.dropFirst(2).allSatisfy { $0 >= MemoryBridge.hookLimit * 3 / 4 })
+    }
+
+    @Test
+    func onlyAHookThatNamesAnAgentAsksWhetherTheSessionGetsTheMemory() {
+        #expect(MemoryBridge.isForAgent(["memory", "facts", "codex"]))
+        #expect(!MemoryBridge.isForAgent(["memory", "facts"]))
+        #expect(!MemoryBridge.isForAgent(["guard", "facts", "codex"]))
+        #expect(MemoryBridge.modeFor(["memory", "facts", "codex"]) == .facts)
     }
 }

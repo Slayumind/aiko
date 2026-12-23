@@ -15,6 +15,7 @@ public enum ArgumentMoment
     Sandbox,
     Aiko,
     Office,
+    Memory,
     Hooks,
     Pictures,
     Planning,

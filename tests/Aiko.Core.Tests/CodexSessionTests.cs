@@ -27,7 +27,8 @@ public class CodexSessionTests
             BridgePath: Word("bridge"),
             Account: Word("account"),
             Office: row.GetProperty("office").GetBoolean(),
-            Sandbox: row.GetProperty("sandbox").GetBoolean());
+            Sandbox: row.GetProperty("sandbox").GetBoolean(),
+            Persona: row.TryGetProperty("persona", out var persona) && persona.GetBoolean());
     }
 
     [Fact]
