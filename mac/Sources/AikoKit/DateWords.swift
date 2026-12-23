@@ -22,6 +22,12 @@ public enum DateWords {
         String(self.month(month).prefix(3))
     }
 
+    /// The day and three letters of the month, for a narrow column: «23 ноя», "Nov 23".
+    public static func shortDay(_ day: DateOnly) -> String {
+        let month = shortMonth(day.month)
+        return russian ? "\(day.day) \(month)" : "\(month) \(day.day)"
+    }
+
     /// The time of day on the clock of the moment: «16:20», "4:20 PM".
     public static func time(_ at: OfficeMoment) -> String {
         OfficeCalendar.time(at, on: at, russian: russian)

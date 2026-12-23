@@ -647,7 +647,7 @@ sealed class ShellBlocksView : FrameworkElement
 
         var milliseconds = (block.EndedAt ?? block.StartedAt) - block.StartedAt;
         return milliseconds < 60_000
-            ? string.Format(CultureInfo.CurrentCulture, Strings.ShellSeconds, (milliseconds / 1000.0).ToString("0.0", CultureInfo.CurrentCulture))
+            ? string.Format(CultureInfo.CurrentCulture, Strings.ShellSeconds, (milliseconds / 1000.0).ToString("0.0", DateWords.Culture))
             : $"{milliseconds / 60_000}:{milliseconds / 1000 % 60:00}";
     }
 

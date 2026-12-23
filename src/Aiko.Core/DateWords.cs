@@ -36,6 +36,13 @@ public static class DateWords
         return name[..Math.Min(3, name.Length)];
     }
 
+    /// The day and three letters of the month, for a narrow column: «23 ноя», "Nov 23".
+    public static string ShortDay(DateOnly day)
+    {
+        var month = ShortMonth(day.Month);
+        return Strings.Language == StringLanguage.Russian ? $"{day.Day} {month}" : $"{month} {day.Day}";
+    }
+
     /// The time of day in the window's language: «16:20», "4:20 PM".
     public static string Time(DateTime at) => at.ToString("t", Culture);
 

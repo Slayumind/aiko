@@ -93,8 +93,8 @@ public static class SpendBoard
         }
 
         var millions = weight / 1_000_000;
-        return millions >= 10 ? string.Format(CultureInfo.CurrentCulture, Strings.SpendMillions, millions.ToString("N0", CultureInfo.CurrentCulture))
-            : millions >= 1 ? string.Format(CultureInfo.CurrentCulture, Strings.SpendMillions, millions.ToString("0.0", CultureInfo.CurrentCulture))
+        return millions >= 10 ? string.Format(CultureInfo.CurrentCulture, Strings.SpendMillions, millions.ToString("N0", DateWords.Culture))
+            : millions >= 1 ? string.Format(CultureInfo.CurrentCulture, Strings.SpendMillions, millions.ToString("0.0", DateWords.Culture))
             : string.Format(CultureInfo.CurrentCulture, Strings.SpendMillions, "<1");
     }
 
