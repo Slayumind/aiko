@@ -17,7 +17,7 @@ public sealed class SearchRowTests
     {
         var look = new SearchLook(new PlanLook([]));
         var item = new SearchItem(new SearchKey(SearchGroup.Cards, "Aiko", "760"), [new Aiko.Core.Terminal.TextPart(Long, false)], null, null, "AIKO", null, Horizon.Later, null, DateTimeOffset.Now);
-        var row = look.Row(item, "Garden Administration Overall", "на неделе", lit: true, selected: false);
+        var row = look.Row(item, "Garden Planning And Watering", "на неделе", lit: true, selected: false);
         var frame = new Border { Width = 600, Child = row };
         frame.Measure(new Size(600, double.PositiveInfinity));
         frame.Arrange(new Rect(0, 0, 600, frame.DesiredSize.Height));
@@ -37,14 +37,14 @@ public sealed class SearchRowTests
     public void In_a_narrow_row_the_deck_gives_way_before_the_title() => Window.Run(() =>
     {
         var look = new SearchLook(new PlanLook([]));
-        var item = new SearchItem(new SearchKey(SearchGroup.Releases, "Aiko", "12"), [new Aiko.Core.Terminal.TextPart("Better CJM for Burning Classes", false)], null, "6/6", "AIKO", null, null, null, null);
-        var row = look.Row(item, "Harbour Market Row", "декабрь", lit: true, selected: false);
+        var item = new SearchItem(new SearchKey(SearchGroup.Releases, "Aiko", "12"), [new Aiko.Core.Terminal.TextPart("Better Maps for Quiet Harbours", false)], null, "6/6", "AIKO", null, null, null, null);
+        var row = look.Row(item, "Paper Boat Racing", "декабрь", lit: true, selected: false);
         var frame = new Border { Width = 330, Child = row };
         frame.Measure(new Size(330, double.PositiveInfinity));
         frame.Arrange(new Rect(0, 0, 330, frame.DesiredSize.Height));
 
         var title = Window.All<TextBlock>(row).First(text => string.Concat(text.Inlines.OfType<System.Windows.Documents.Run>().Select(r => r.Text)).StartsWith("Better", StringComparison.Ordinal));
-        var deck = Window.All<TextBlock>(row).First(text => text.Text.StartsWith("Harbour", StringComparison.Ordinal));
+        var deck = Window.All<TextBlock>(row).First(text => text.Text.StartsWith("Paper", StringComparison.Ordinal));
         Assert.True(((FrameworkElement)title.Parent).ActualWidth >= 2 * ((FrameworkElement)deck.Parent).ActualWidth - 1, "the column of the title keeps twice the room of the deck");
     });
 
