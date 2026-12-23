@@ -29,8 +29,6 @@ sealed partial class TerminalPanel
 
     public void ClosePalette() => _palettePopup.IsOpen = false;
 
-    public bool PaletteOpen => _palettePopup.IsOpen;
-
     private readonly DrawGate _mainGate = new();
 
     /// The strip of the question before the agents stop, whose answers the keys line shows.
@@ -143,16 +141,21 @@ sealed partial class TerminalPanel
             Text = string.Format(CultureInfo.CurrentCulture, Strings.TerminalEmptyTitle, environment),
             Narrowest = true,
         };
+        return Page(Mass.With(head), Strings.TerminalEmptyBody);
+    }
+
+    /// A page in place of the terminal: a mass with its head, then one quiet text.
+    private static StackPanel Page(Mass mass, string body)
+    {
         var space = Tokens.Get<double>("Space16");
-        var mass = Mass.With(head);
-        var body = Text(Strings.TerminalEmptyBody, "TextSmall", "Muted", FontWeights.Normal);
-        body.TextWrapping = TextWrapping.Wrap;
-        body.Margin = new Thickness(0, space, 0, 0);
+        var text = Text(body, "TextSmall", "Muted", FontWeights.Normal);
+        text.TextWrapping = TextWrapping.Wrap;
+        text.Margin = new Thickness(0, space, 0, 0);
         return new StackPanel
         {
             Margin = new Thickness(space),
             VerticalAlignment = VerticalAlignment.Top,
-            Children = { mass, body },
+            Children = { mass, text },
         };
     }
 
@@ -248,31 +251,17 @@ sealed partial class TerminalPanel
 
         return false;
     }
-    private static UIElement Message(string? title, string body, UIElement? button)
+    /// Why a session has no terminal, as an empty environment says it: the head on a mass, which grows
+    /// with a long name of a folder, the reason and the pairs.
+    private static StackPanel Message(string title, string body, StackPanel pairs)
     {
-        var column = new StackPanel { MaxWidth = 520, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(40, 0, 40, 0) };
-        if (title is not null)
-        {
-            var head = Text(title, "TextBody", "Ink", FontWeights.Medium);
-            head.FontSize = Tokens.Get<double>("TextTitle");
-            head.TextWrapping = TextWrapping.Wrap;
-            head.Margin = new Thickness(0, 0, 0, 8);
-            column.Children.Add(head);
-        }
-
-        var text = Text(body, "TextBody", "Muted", FontWeights.Normal);
-        text.TextWrapping = TextWrapping.Wrap;
-        PlanLook.Lined(text);
-        column.Children.Add(text);
-
-        if (button is FrameworkElement element)
-        {
-            element.Margin = new Thickness(0, 14, 0, 0);
-            element.HorizontalAlignment = HorizontalAlignment.Left;
-            column.Children.Add(element);
-        }
-
-        return column;
+        var mass = Mass.With(new Head { Text = title });
+        mass.Height = double.NaN;
+        mass.MinHeight = Mass.FullHeight;
+        var page = Page(mass, body);
+        pairs.Margin = new Thickness(0, Tokens.Get<double>("Space16"), 0, 0);
+        page.Children.Add(pairs);
+        return page;
     }
 
     /// Before every session stops: the red strip of every step that ends work, with what stops in
