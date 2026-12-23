@@ -32,20 +32,30 @@ struct IslandLayoutTests {
         #expect(Self.two(.top).border == Edges(top: 0, right: 1, bottom: 1, left: 1))
     }
 
-    /// The slot is the corners of a large [ ]: the side at the screen is open, a free side is whole,
-    /// and a corner runs 8 along the side next to it.
+    /// The two corners at the screen are whole and the free ones are cut (D-448).
+    @Test
+    func theFreeCornersAreCut() {
+        let box = Box(0, 0, 100, 40)
+
+        #expect(IslandLayout.outline(box, IslandLayout.border(.top, docked: true), cut: 8) == [
+            Point(0, 0), Point(100, 0), Point(100, 32), Point(92, 40), Point(8, 40), Point(0, 32),
+        ])
+        #expect(IslandLayout.outline(box, IslandLayout.border(.left, docked: true), cut: 8) == [
+            Point(0, 0), Point(92, 0), Point(100, 8), Point(100, 32), Point(92, 40), Point(0, 40),
+        ])
+        #expect(IslandLayout.outline(box, IslandLayout.border(.top, docked: false), cut: 8).count == 8)
+    }
+
+    /// The side at the screen is open: the line of the slot shows at the free sides and their cuts.
     @Test
     func theSlotIsOpenAtTheScreen() {
         let size = Extent(100, 40)
+        let (left, right) = (Box(0, 0, 8, 40), Box(92, 0, 8, 40))
 
-        #expect(IslandLayout.slot(.top, size, corner: 8) == [
-            Box(0, 0, 1, 40), Box(0, 39, 8, 1), Box(99, 0, 1, 40), Box(92, 39, 8, 1),
-        ])
-        #expect(IslandLayout.slot(.bottom, size, corner: 8) == [
-            Box(0, 0, 1, 40), Box(0, 0, 8, 1), Box(99, 0, 1, 40), Box(92, 0, 8, 1),
-        ])
-        #expect(IslandLayout.slot(.left, size, corner: 8) == [Box(99, 0, 1, 40), Box(92, 0, 8, 1), Box(92, 39, 8, 1)])
-        #expect(IslandLayout.slot(.right, size, corner: 8) == [Box(0, 0, 1, 40), Box(0, 0, 8, 1), Box(0, 39, 8, 1)])
+        #expect(IslandLayout.slot(.top, size, cut: 8) == [left, right])
+        #expect(IslandLayout.slot(.bottom, size, cut: 8) == [left, right])
+        #expect(IslandLayout.slot(.left, size, cut: 8) == [right])
+        #expect(IslandLayout.slot(.right, size, cut: 8) == [left])
     }
 
     @Test(arguments: ScreenEdge.allCases)

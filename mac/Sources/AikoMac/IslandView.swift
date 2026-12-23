@@ -120,19 +120,14 @@ final class IslandView: NSView {
 
     override func draw(_ dirtyRect: NSRect) {
         let frame = islandFrame()
-        let body = NSRect(origin: .zero, size: bounds.size)
-
-        Theme.nsBackground.setFill()
-        body.fill()
 
         // No shadow and no room around it, unlike the card: the island is pressed against the edge
-        // of the screen, and has no line on that side.
-        let line = frame.border
+        // of the screen, and has no line and no cut corner on that side.
+        let shape = IslandPaint(size: Extent(bounds.width, bounds.height), line: frame.border)
+        Theme.nsBackground.setFill()
+        shape.inner.fill()
         Theme.nsHairline.setFill()
-        NSRect(x: 0, y: 0, width: line.left, height: body.height).fill()
-        NSRect(x: body.width - line.right, y: 0, width: line.right, height: body.height).fill()
-        NSRect(x: 0, y: 0, width: body.width, height: line.top).fill()
-        NSRect(x: 0, y: body.height - line.bottom, width: body.width, height: line.bottom).fill()
+        shape.ring.fill()
 
         drawRings(frame)
         drawMarks(frame)

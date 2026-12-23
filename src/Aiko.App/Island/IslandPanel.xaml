@@ -15,7 +15,7 @@
        above the page; the island is pressed against the edge of the screen and stays there. The
        room the shadow needs showed up as a gap and kept the island from touching the edge. -->
   <Grid>
-    <local:PixelBorder x:Name="Body"
+    <local:IslandShape x:Name="Body"
             Background="{StaticResource Background}"
             BorderBrush="{StaticResource Hairline}" BorderThickness="1"
             Padding="10,7">
@@ -32,6 +32,6 @@
         </local:FitPanel>
         <StackPanel x:Name="Sessions" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center" />
       </StackPanel>
-    </local:PixelBorder>
+    </local:IslandShape>
   </Grid>
 </UserControl>

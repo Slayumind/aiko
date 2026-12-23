@@ -1,8 +1,8 @@
 import AikoKit
 import AppKit
 
-/// The slot on the edge where the island in hand will land (D-161): an open contour of Ink, the
-/// corners of a large [ ], on Scrim. The side at the screen edge is open, as the island has no line
+/// The slot on the edge where the island in hand will land (D-161): an open contour of Ink
+/// on Scrim, with the cut corners of the island. The side at the screen edge is open, as the island has no line
 /// there.
 ///
 /// A window of its own, because it sits on the edge while the island is somewhere else. It never
@@ -46,7 +46,7 @@ final class IslandSlot {
     func place(on landing: Box, edge: ScreenEdge) {
         let moving = self.edge != nil && self.edge != edge
         self.edge = edge
-        contour.brackets = IslandLayout.slot(edge, Extent(landing.width, landing.height), corner: Double(Theme.slotCorner))
+        contour.edge = edge
 
         let place = Screens.rect(landing)
         if panel.isVisible, moving, !Motion.reduceMotion {
@@ -82,18 +82,23 @@ final class IslandSlot {
 
     /// Draws what IslandLayout worked out. Its y grows downwards, as the layout counts.
     private final class Contour: NSView {
-        var brackets: [Box] = [] {
+        var edge = ScreenEdge.top {
             didSet { needsDisplay = true }
         }
 
         override var isFlipped: Bool { true }
 
         override func draw(_ dirtyRect: NSRect) {
+            let size = Extent(bounds.width, bounds.height)
+            let shape = IslandPaint(size: size, line: IslandLayout.border(edge, docked: true))
             Theme.nsScrim.setFill()
-            bounds.fill()
+            shape.outer.fill()
             Theme.nsInk.setFill()
-            for line in brackets {
-                NSRect(x: line.x, y: line.y, width: line.width, height: line.height).fill()
+            for strip in IslandLayout.slot(edge, size, cut: IslandPaint.cut) {
+                NSGraphicsContext.saveGraphicsState()
+                NSBezierPath(rect: NSRect(x: strip.x, y: strip.y, width: strip.width, height: strip.height)).addClip()
+                shape.ring.fill()
+                NSGraphicsContext.restoreGraphicsState()
             }
         }
     }

@@ -57,8 +57,8 @@ public partial class IslandPanel : UserControl
         _ => new Thickness(1, 1, 0, 1),
     };
 
-    /// Docked means pressed against the edge. In hand the island is a whole thing of its own: a
-    /// hairline all round, with its rings already laid out for the edge below.
+    /// Docked means pressed against the edge. In hand the island is a whole thing of its own: every
+    /// corner cut and a hairline all round, with its rings already laid out for the edge below.
     public void Show(IReadOnlyList<CardState> cards, ScreenEdge edge, bool docked = true)
     {
         // The island is one row at every edge, the same as along the top.
