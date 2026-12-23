@@ -20,6 +20,11 @@ public static class SearchMoves
     /// The groups of the filter row: the ones that found something, in the order of the screen.
     public static IReadOnlyList<SearchGroup> Groups(SearchFound found) => [.. found.Groups.Select(group => group.Group)];
 
+    /// How many rows a filter of the row keeps; null when it keeps all of them, and the line of the
+    /// query has said that number.
+    public static int? FilterCount(SearchFound found, SearchGroup group) =>
+        found.CountOf(group) is var count && count == found.Count ? null : count;
+
     /// The filter after Tab: all, then each group that found something, then all again.
     public static SearchGroup? NextFilter(SearchFound found, SearchGroup? only)
     {

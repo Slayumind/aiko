@@ -12,7 +12,7 @@ namespace Aiko.App;
 /// The search of the title bar (D-555): / or the magnifier turns the screen into it. The query line,
 /// the filter row under a hairline, and what was found in groups: conversations, releases, cards
 /// and the archive last, the match brighter in the titles. The panel at the right shows the
-/// selected or, with nothing selected, how many each group found. A card of the archive is returned
+/// selected and is away with nothing selected. A card of the archive is returned
 /// to its column with R or deleted with Del after the red strip. Esc clears the selection, then the
 /// query, then goes back. The core finds and decides the keys (SearchFinding, SearchMoves); this
 /// draws and listens.
@@ -164,7 +164,10 @@ sealed class OfficeSearchView : OfficeView
             }
         };
         _split.Stage = stage;
-        _split.Panel = (_returned is null ? PanelPage() : null) ?? new SearchPanel(_look, Scene.Stores).Show(_found, Picked(), _pick is null ? null : Conversation(_pick), _returned, _strip, Scene.Stores.Count > 1);
+        // Nothing selected, no panel, as on the Plan: the filters above say how many each group found.
+        _split.Panel = _pick is null && _returned is null
+            ? null
+            : (_returned is null ? PanelPage() : null) ?? new SearchPanel(_look, Scene.Stores).Show(_found, Picked(), _pick is null ? null : Conversation(_pick), _returned, _strip);
         DrawKeys();
         if (_pickedRow is { } row)
         {
@@ -188,10 +191,10 @@ sealed class OfficeSearchView : OfficeView
     private FrameworkElement FilterRow()
     {
         var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(Edge, 0, Edge, 16) };
-        row.Children.Add(_look.Filter(Strings.SearchFilterAll, _found.Count, _only is null, () => Narrow(null)));
+        row.Children.Add(_look.Filter(Strings.SearchFilterAll, null, _only is null, () => Narrow(null)));
         foreach (var group in SearchMoves.Groups(_found))
         {
-            var filter = _look.Filter(SearchLook.GroupName(group).ToLower(OfficeLook.Culture), _found.CountOf(group), _only == group, () => Narrow(group));
+            var filter = _look.Filter(SearchLook.GroupName(group).ToLower(OfficeLook.Culture), SearchMoves.FilterCount(_found, group), _only == group, () => Narrow(group));
             filter.Margin = new Thickness(20, 0, 0, 0);
             row.Children.Add(filter);
         }

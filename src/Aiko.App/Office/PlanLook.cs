@@ -26,10 +26,6 @@ sealed class PlanLook(IReadOnlyList<OfficeStore> stores)
     /// The room between a deck icon and its name.
     public const double IconGap = 8;
 
-    /// The room between a deck icon and its name in a table, as the register of decks: the
-    /// mockups keep 6 there.
-    public const double TableIconGap = 6;
-
     /// The deck of a code in any environment: a code is one deck in the whole Office (D-529).
     public OfficeDeck? Deck(string code) =>
         code.Length == 0 ? null : stores.Select(store => store.Office.FindDeck(code)).FirstOrDefault(deck => deck is not null);
@@ -42,9 +38,14 @@ sealed class PlanLook(IReadOnlyList<OfficeStore> stores)
     public Brush BarBrush(string? code) => string.IsNullOrEmpty(code) ? Tokens.Brush("BarTrack") : OfficeLook.DeckBrush(Deck(code)?.Color);
 
     /// The icon of a deck in its colour; «Другое» has the box in Muted.
-    public FrameworkElement DeckIcon(string code)
+    public FrameworkElement DeckIcon(string code) => DeckIcon(code, "Muted");
+
+    /// The icon of a deck in the list that names the colours of a chart: «Другое» has the grey of its bar.
+    public FrameworkElement LegendIcon(string code) => DeckIcon(code, "BarTrack");
+
+    private FrameworkElement DeckIcon(string code, string rest)
     {
-        var icon = Deck(code) is { } deck ? OfficeLook.DeckIcon(deck, GlyphSize.List) : Glyph.Draw("box", GlyphSize.List, "Muted");
+        var icon = Deck(code) is { } deck ? OfficeLook.DeckIcon(deck, GlyphSize.List) : Glyph.Draw("box", GlyphSize.List, rest);
         icon.Margin = new Thickness(0, 0, IconGap, 0);
         return icon;
     }
@@ -97,8 +98,9 @@ sealed class PlanLook(IReadOnlyList<OfficeStore> stores)
     public static Grid Row(PlanRow row, string? meta, bool lit, bool selected) => Row(row.Sign, row.Title, row.Done, meta, lit, selected);
 
     /// A row of any list of the series: the cards of a deck draw with it too. under: what stands below
-    /// the title in a taller row, as the line and the bar of a release by months.
-    public static Grid Row(StateSign? sign, string title, bool done, string? meta, bool lit, bool selected, FrameworkElement? under = null)
+    /// the title in a taller row, as the line and the bar of a release by months. signs: false in a list where no row can have a sign:
+    /// its titles start at the edge of the column, under its head.
+    public static Grid Row(StateSign? sign, string title, bool done, string? meta, bool lit, bool selected, FrameworkElement? under = null, bool signs = true)
     {
         // A chosen row stands on a plate of Raised that reaches half of the gap between two columns
         // on both sides (D-628, Cyberlution); the words keep their places.
@@ -110,7 +112,7 @@ sealed class PlanLook(IReadOnlyList<OfficeStore> stores)
             Cursor = Cursors.Hand,
             Margin = selected ? new Thickness(-reach, 0, -reach, 0) : new Thickness(0, step, 0, step),
         };
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(reach + SignWidth + SignGap) });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(reach + (signs ? SignWidth + SignGap : 0)) });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(reach) });
@@ -127,7 +129,6 @@ sealed class PlanLook(IReadOnlyList<OfficeStore> stores)
             Grid.SetColumnSpan(under, 2);
             grid.Children.Add(under);
         }
-
 
         if (sign is { } state)
         {
@@ -310,13 +311,5 @@ sealed class PlanLook(IReadOnlyList<OfficeStore> stores)
             e.Handled = true;
             click();
         };
-    }
-
-    private static void AddNumber(Grid grid, string text, int column, bool head)
-    {
-        var number = Small(text, head ? "QuietText" : "Ink");
-        number.HorizontalAlignment = HorizontalAlignment.Right;
-        Grid.SetColumn(number, column);
-        grid.Children.Add(number);
     }
 }

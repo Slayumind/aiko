@@ -118,11 +118,13 @@ struct PlanRowView: View {
     var lit = true
     var selected = false
     var under: AnyView?
+    /// false in a list where no row can have a sign: its titles start at the edge of the column.
+    var signs = true
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             line
-            if let under { under.padding(.leading, SignMark.columnWidth + PlanLook.signGap) }
+            if let under { under.padding(.leading, signs ? SignMark.columnWidth + PlanLook.signGap : 0) }
         }
         .padding(.vertical, under == nil ? 0 : Theme.space6)
         // A chosen row stands on a plate of Raised that reaches half of the gap between two columns
@@ -136,9 +138,9 @@ struct PlanRowView: View {
 
     private var line: some View {
         HStack(alignment: .firstTextBaseline, spacing: 0) {
-            SignCell(sign: sign)
+            if signs { SignCell(sign: sign) }
             SmallText(title, selected ? Theme.ink : done ? Theme.quietText : Theme.muted)
-                .padding(.leading, PlanLook.signGap)
+                .padding(.leading, signs ? PlanLook.signGap : 0)
                 .frame(maxWidth: .infinity, alignment: .leading)
             if let meta {
                 SmallText(meta, Theme.quietText).fixedSize().padding(.leading, PlanLook.signGap)
@@ -164,10 +166,12 @@ struct SignCell: View {
 struct DeckIcon: View {
     let deck: OfficeDeck?
     var size = GlyphSize.list
+    /// The tone of «Другое». A list that names the colours of a chart gives the grey of its bar.
+    var rest = Theme.muted
 
     var body: some View {
         Group {
-            if let deck { OfficeLook.deckIcon(deck, size) } else { Glyph("box", size, Theme.muted) }
+            if let deck { OfficeLook.deckIcon(deck, size) } else { Glyph("box", size, rest) }
         }
         .alignmentGuide(.firstTextBaseline) { $0.height - 2 }
     }

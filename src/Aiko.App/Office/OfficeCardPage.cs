@@ -415,9 +415,6 @@ sealed class OfficeCardPage : OfficeDocumentPage
         _list.IsOpen = true;
     }
 
-    /// For --try-office-keys: the list that a click on the release or the wave opened, or null.
-    internal System.Windows.Controls.Primitives.Popup? ListForCheck => _list;
-
     private void OpenRelease(int release)
     {
         CloseList();
@@ -487,10 +484,10 @@ sealed class OfficeCardPage : OfficeDocumentPage
         Change(o => OfficeCards.RemoveChecklistItem(o, _number, items[index].Index));
     }
 
-    /// «нет», or the environment of the linked session and how long it works on the card.
+    /// The environment of the linked session and how long it works on the card; empty without one.
     private TextBlock SessionLine() => Session() is { } link
         ? DocumentParts.Line(DocumentKeys.Session(EnvironmentOf(link)!, OfficeStore.Now - link.Since), "Ink")
-        : DocumentParts.Line(Strings.OfficeNoSession, "Muted");
+        : DocumentParts.Line("", "Muted");
 
     /// The open session that works on this card now (D-509).
     private SessionLink? Session() => Scene.SessionOf(Store, WorkKind.Card, _number);

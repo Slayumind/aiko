@@ -123,7 +123,7 @@ sealed partial class OfficeDeckView
     }
 
     private Grid ReleaseLook(DeckMonthRow row, bool lit, bool selected) =>
-        PlanLook.Row(row.Shipped ? Aiko.Core.Series.StateSign.Done : null, row.Release.Name, done: false, null, lit, selected, UnderRelease(row));
+        PlanLook.Row(row.Shipped ? Aiko.Core.Series.StateSign.Done : null, row.Release.Name, done: false, null, lit, selected, UnderRelease(row), signs: row.Shipped);
 
     /// What a release says under its name: the line and the bar of its criteria.
     private StackPanel UnderRelease(DeckMonthRow row)

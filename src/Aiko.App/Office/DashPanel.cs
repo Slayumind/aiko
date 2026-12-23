@@ -76,7 +76,7 @@ sealed class DashPanel(PlanLook look, IReadOnlyList<DashOffice> offices, Action<
             yield return Section(Strings.SpendHeadDecks + unit);
             foreach (var deck in view.Decks)
             {
-                yield return CutRow(OfficeLook.DeckIcon(look.Deck(deck.Deck ?? ""), GlyphSize.List), look.DeckName(deck.Deck ?? ""), SpendBoard.Short(deck.Weight, view));
+                yield return CutRow(look.LegendIcon(deck.Deck ?? ""), look.DeckName(deck.Deck ?? ""), SpendBoard.Short(deck.Weight, view));
             }
 
             // A release is one row with the icon of its own deck (hole 18 of the mockup).
@@ -86,7 +86,7 @@ sealed class DashPanel(PlanLook look, IReadOnlyList<DashOffice> offices, Action<
                 foreach (var row in view.Releases)
                 {
                     var (name, deck) = release(row);
-                    yield return CutRow(OfficeLook.DeckIcon(look.Deck(deck ?? ""), GlyphSize.List), name, SpendBoard.Short(row.Weight, view));
+                    yield return CutRow(look.LegendIcon(deck ?? ""), name, SpendBoard.Short(row.Weight, view));
                 }
             }
 

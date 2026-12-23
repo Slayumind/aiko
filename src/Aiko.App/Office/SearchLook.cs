@@ -59,15 +59,20 @@ sealed class SearchLook(PlanLook plan)
         return line;
     }
 
-    /// One filter of the filter row: «[все] 4» when chosen, «релизы 1» when not. A click chooses it.
-    public FrameworkElement Filter(string label, int count, bool chosen, Action click)
+    /// One filter of the filter row: «[все]» when chosen, «релизы 1» when not. The line of the query says
+    /// how many there are in all. A click chooses it.
+    public FrameworkElement Filter(string label, int? count, bool chosen, Action click)
     {
         var row = new StackPanel { Orientation = Orientation.Horizontal, Background = Brushes.Transparent, Cursor = Cursors.Hand };
         var name = PlanLook.Lined(BracketChoice.Option(label, chosen));
         row.Children.Add(name);
-        var number = PlanLook.Small(count.ToString(CultureInfo.CurrentCulture), "Muted");
-        number.Margin = new Thickness(6, 0, 0, 0);
-        row.Children.Add(number);
+        if (count is { } shown)
+        {
+            var number = PlanLook.Small(shown.ToString(CultureInfo.CurrentCulture), "Muted");
+            number.Margin = new Thickness(6, 0, 0, 0);
+            row.Children.Add(number);
+        }
+
         if (!chosen)
         {
             Widgets.FadeOnHover(row, name, "QuietText", "Ink");
@@ -77,14 +82,11 @@ sealed class SearchLook(PlanLook plan)
         return row;
     }
 
-    /// «Разговоры 1» over the rows of a group.
+    /// «Разговоры» over the rows of a group: its filter has the count.
     public FrameworkElement GroupHead(SearchFoundGroup group, bool first)
     {
         var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, first ? 8 : 14, 0, 4) };
         row.Children.Add(PlanLook.Small(GroupName(group.Group), "Muted"));
-        var count = PlanLook.Small(group.Total.ToString(CultureInfo.CurrentCulture), "QuietText");
-        count.Margin = new Thickness(8, 0, 0, 0);
-        row.Children.Add(count);
         return row;
     }
 
@@ -181,16 +183,8 @@ sealed class SearchLook(PlanLook plan)
 
     /// «4 дек», "Dec 4" at the right of a row: three letters of the month in both languages, where
     /// Russian would write «нояб.».
-    public static string Date(DateTimeOffset? when)
-    {
-        if (when is not { } at)
-        {
-            return "";
-        }
-
-        var local = at.ToLocalTime();
-        return string.Format(CultureInfo.CurrentCulture, Strings.SearchRowDate, local.Day, DateWords.ShortMonth(local.Month));
-    }
+    public static string Date(DateTimeOffset? when) =>
+        when is { } at ? DateWords.ShortDay(DateOnly.FromDateTime(at.LocalDateTime)) : "";
 
     /// «25 ноября», "November 25" in the panel.
     public static string Day(DateTimeOffset when) => DateWords.DayMonth(when.LocalDateTime);

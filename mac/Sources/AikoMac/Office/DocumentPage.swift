@@ -220,9 +220,9 @@ class DocumentPage: ObservableObject {
         return result
     }
 
-    /// The open session that works on this now, in words, or «нет».
+    /// The open session that works on this now, in words; empty without one.
     func sessionWords(_ link: SessionLink?) -> (text: String, runs: Bool) {
-        guard let link, let environment = host?.environment(ofSession: link.session) else { return (Strings.officeNoSession, false) }
+        guard let link, let environment = host?.environment(ofSession: link.session) else { return ("", false) }
         let running = TimeInterval(OfficeStore.now.ticks - link.since.ticks) / TimeInterval(OfficeMoment.ticksPerSecond)
         return (DocumentKeys.session(environment, running), true)
     }
