@@ -41,4 +41,25 @@ struct AgentPersonaTests {
         let both = AgentPersona.hookText(true, .musou)
         #expect(both.hasPrefix(WorkingAgreement.text) && both.hasSuffix(PersonaPrompt.compose(.musou)))
     }
+
+    /// Codex cuts the middle out of a hook's text that is over its limit, 2500 tokens when none is
+    /// given. It counts four bytes as a token.
+    @Test
+    func codexTakesTheWholeTextAtEveryTemperament() throws {
+        let request = LaunchRequest(
+            configDirectory: "/x", userProfile: "/", environmentName: "Work", sessionId: "s-1", started: false,
+            conversationId: "", firstPrompt: "", bridgePath: "/b", account: "/a", office: false, sandbox: false)
+        let codex = try #require(AgentCatalog.find("codex"))
+        let start = try #require(
+            AgentLaunchPlan.forRequest(.macOS, codex, request, inheritedVariables: []).arguments
+                .first { $0.hasPrefix("hooks.SessionStart=") })
+        let limits = start.components(separatedBy: "additionalContextLimit=").dropFirst()
+            .compactMap { Int($0.prefix { $0.isNumber }) }
+
+        #expect(limits.count == 2)
+        let limit = try #require(limits.first)
+        for temperament in Temperament.allCases {
+            #expect(AgentPersona.hookText(true, temperament).utf8.count / 4 <= limit, "\(temperament)")
+        }
+    }
 }

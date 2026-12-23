@@ -545,7 +545,7 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
             arguments = plan.arguments
             review = HooksAbout(
                 agent: agent, account: home, folder: session.folder,
-                arguments: AgentLaunchPlan.hooksArguments(agent, request))
+                arguments: AgentLaunchPlan.hooksArguments(.macOS, agent, request))
         }
 
         let view = AikoTerminalView(frame: stage.bounds)

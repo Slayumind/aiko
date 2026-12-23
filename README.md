@@ -5,17 +5,17 @@
 **One place to work with AI agents.**
 
 Aiko is a persona that sits above your agents and models. She remembers you across sessions and
-accounts, gives every session the same skills, and shows how much of your Claude Code limits is left.
+accounts, gives every session the same skills, and shows how much of your limits is left.
 The model is a resource: when a better one comes out, Aiko gets better too.
 
 The goal is one window for agent sessions, your projects and your limits.
 
-That window is here, on Windows and on macOS. Real Claude Code sessions and command lines run in it,
-grouped by account and project folder, with the limits of each account in the header. Close the
+That window is here, on Windows and on macOS. Real Claude Code and Codex sessions and command lines run
+in it, grouped by account and project folder, with the limits of each account in the header. Close the
 window and the sessions keep working. Aiko stays by the clock on Windows or in the menu bar on macOS,
 or as an island at the top of the screen, and shows the limits and the sessions that wait for you.
 
-Free and open source. Not affiliated with Anthropic.
+Free and open source. Not affiliated with Anthropic or OpenAI.
 
 ## Why two accounts
 
@@ -108,6 +108,20 @@ The skills also work without Aiko:
 /plugin install aiko@slayumind-aiko
 ```
 
+## Codex beside Claude Code
+
+An environment can have an OpenAI account too. Connect it in the settings of the environment: Codex opens
+the OpenAI page in your browser and signs you in itself, so Aiko never sees your password or token. From
+then on the plus of a folder offers Claude and Codex, and you choose which of them opens a card.
+
+A Codex session runs in its own CLI and gets the same Office, working agreement, skills and guard, and the
+personality where it is on. Codex asks you once to allow Aiko's hooks; until then the window says what is
+missing. Aiko's memory is not given to Codex. The limits come from the session files Codex keeps on
+your computer.
+
+Each environment has a Codex folder of its own, such as `.codex-work`. Your usual `.codex` folder and the
+Codex app stay as they are.
+
 ## The Office
 
 The Office is one plan for you and your agents. The window has two branches in its left column:
@@ -167,6 +181,7 @@ lists the six things that go, line by line; so does [PRIVACY.md](PRIVACY.md).
 - Windows 10 version 1809 or newer, 64-bit, or macOS 14 or newer.
 - Claude Code 2.1.80 or newer. Older versions don't report limits.
 - For the personality and the skills, a recent Claude Code: tested with 2.1.272.
+- For Codex sessions, the Codex CLI or the Codex app and an OpenAI account: tested with 0.167 on Windows.
 - A Claude.ai Pro, Max or Team plan. Enterprise accounts don't report limits.
 
 ## Install
@@ -257,5 +272,5 @@ Flaticon License, not under Apache-2.0. Other notices are in [THIRD-PARTY-NOTICE
 
 [Apache-2.0](LICENSE), with [NOTICE](NOTICE).
 
-"Claude" and "Anthropic" are trademarks of Anthropic PBC. Aiko is an independent project and isn't
-affiliated with, endorsed by or sponsored by Anthropic.
+"Claude" and "Anthropic" are trademarks of Anthropic PBC. "OpenAI" and "Codex" are trademarks of OpenAI.
+Aiko is an independent project and isn't affiliated with, endorsed by or sponsored by either of them.
