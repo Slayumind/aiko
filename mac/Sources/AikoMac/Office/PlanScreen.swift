@@ -182,7 +182,7 @@ struct PlanScreenView: View {
                     Quote(words: notice, tone: Theme.muted, size: Theme.textBody)
                         .frame(maxWidth: 760, alignment: .leading)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(EdgeInsets(top: 18, leading: Theme.pageGutter, bottom: 0, trailing: Theme.pageGutter))
+                        .padding(EdgeInsets(top: 20, leading: Theme.pageGutter, bottom: 0, trailing: Theme.pageGutter))
                 }
                 head
                 board.id(screen.scale)
@@ -243,7 +243,7 @@ struct PlanScreenView: View {
                     countTone: column.over ? Theme.caution : Theme.muted, above: above)
             }
             FlatBar(
-                divisions: FlatDivision.from(column.bar, { OfficeLook.deckColour(scene.deck($0)?.color) }, lit: { block in
+                divisions: FlatDivision.from(column.bar, { scene.barColour($0) }, lit: { block in
                     PlanSelection.lit(screen.pick, column, block, screen.scale)
                 }),
                 spot: scene.lit?.code)

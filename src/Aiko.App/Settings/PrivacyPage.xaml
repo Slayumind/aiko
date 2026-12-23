@@ -68,7 +68,7 @@
     <TextBlock Text="{x:Static core:Strings.StatsKeptFor}" Style="{StaticResource QuietHint}" Margin="0,4,0,0" />
 
     <!-- The words give their place to what came of the reset. -->
-    <local:PairLine Margin="0,28,0,0">
+    <local:PairLine Margin="0,24,0,0">
       <TextBlock x:Name="ResetLine" Style="{StaticResource QuietHint}" />
       <ContentControl x:Name="ResetPair" VerticalAlignment="Top" Focusable="False" />
     </local:PairLine>

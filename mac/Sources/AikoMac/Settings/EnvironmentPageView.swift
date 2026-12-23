@@ -97,7 +97,7 @@ struct EnvironmentPageView: View {
             ) {
                 PagePair(SettingsKeys.signIn(signedIn: signedIn), signIn)
             }
-            .padding(.top, 28)
+            .padding(.top, 24)
 
             // The accounts of the other agents (D-648, D-649).
             ForEach(AgentCatalog.all.filter { $0.account != nil }, id: \.id) { agent in
@@ -307,7 +307,7 @@ struct EnvironmentPageView: View {
                 QuietHint(Strings.keepClaude)
             }
         }
-        .padding(.top, 28)
+        .padding(.top, 24)
     }
 
     private func askToRemove() {

@@ -92,7 +92,7 @@ sealed class SearchLook(PlanLook plan)
     public FrameworkElement More(int more)
     {
         var text = PlanLook.Small(string.Format(CultureInfo.CurrentCulture, Strings.SearchMore, more), "QuietText");
-        text.Margin = new Thickness(SignColumn + Gap, 3, 0, 3);
+        text.Margin = new Thickness(SignColumn + Gap, 2, 0, 2);
         return text;
     }
 
@@ -103,7 +103,7 @@ sealed class SearchLook(PlanLook plan)
     /// brighter. The selected title is ink.
     public Grid Row(SearchItem item, string where, string when, bool lit, bool selected)
     {
-        var grid = new Grid { Background = Brushes.Transparent, Cursor = Cursors.Hand, Margin = new Thickness(0, 3, 0, 3) };
+        var grid = new Grid { Background = Brushes.Transparent, Cursor = Cursors.Hand, Margin = new Thickness(0, 2, 0, 2) };
         foreach (var width in new[] { SignColumn, Gap })
         {
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(width) });

@@ -12,18 +12,18 @@ struct IslandLayoutTests {
     }
 
     @Test
-    func twoRingsOnATopEdgeMakeA66By34Island() {
+    func twoRingsOnATopEdgeMakeA68By34Island() {
         let frame = Self.two(.top)
 
-        #expect(frame.size == Extent(66, 34))
+        #expect(frame.size == Extent(68, 34))
     }
 
-    /// Along a side both lines show, so the island is two points taller there.
+    /// Along a side both lines show, so the island is four points taller there.
     @Test
     func twoRingsOnASideEdgeStandInTheSameRow() {
         let frame = Self.two(.left)
 
-        #expect(frame.size == Extent(66, 36))
+        #expect(frame.size == Extent(68, 38))
         #expect(frame.spots[0].ring.y == frame.spots[1].ring.y)
     }
 
@@ -177,7 +177,7 @@ struct IslandLayoutTests {
 
         #expect(frame.spots.count == 1)
         #expect(frame.spots[0].clip.width == 0)
-        #expect(frame.size == Extent(40, 34))
+        #expect(frame.size == Extent(42, 34))
     }
 
     // ---- the marks of the sessions (D-364) ----
@@ -189,8 +189,8 @@ struct IslandLayoutTests {
     func twoMarksOnATopEdgeComeTwelveAfterTheRingsAndTenApart() {
         let frame = IslandLayout.frame(labels: [Self.words, Self.words], edge: .top, sessions: [Self.one, Self.one])
 
-        // 66 for the rings, then 12, then two marks of 12 + 4 + 7 with 10 between them.
-        #expect(frame.size == Extent(66 + 12 + 23 + 10 + 23, 34))
+        // 68 for the rings, then 12, then two marks of 12 + 4 + 7 with 10 between them.
+        #expect(frame.size == Extent(68 + 12 + 23 + 10 + 23, 34))
         #expect(frame.marks.count == 2)
         #expect(frame.marks[1].sign.x - frame.marks[0].sign.x == 33)
         #expect(frame.marks[0].number.x == frame.marks[0].sign.x + 16)

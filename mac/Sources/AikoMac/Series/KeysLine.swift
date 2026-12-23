@@ -95,21 +95,19 @@ enum KeyNames {
 /// The keys line at the bottom of a screen or a window (DESIGN, «Строка клавиш»): a hairline over
 /// it, then the pairs «key verb» 16 apart, the key muted and the verb quiet. Ready is ink, closed
 /// keeps its key and its verb goes pale, danger is red always. Every pair is a button. The line
-/// never wraps; a pair that does not fit is left out whole, with the ones after it. The twin of
-/// KeysLine.cs.
+/// never wraps; a pair that does not fit is left out whole, with the ones after it. The pairs of the
+/// window (KeyPairs.ofWindow) keep their place at the right end. The twin of KeysLine.cs.
 struct KeysLine<Said: View>: View {
     let actions: [KeyAction]
     /// A word the screen says at the right end of the line for a moment, such as «Saved».
     @ViewBuilder let said: () -> Said
 
     var body: some View {
+        let shown = KeyActions.once(actions)
         HStack(spacing: Theme.keysPairGap) {
-            WholeRow(gap: Theme.keysPairGap) {
-                ForEach(Array(KeyActions.once(actions).enumerated()), id: \.offset) { _, action in
-                    KeyPairButton(action: action)
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            WholeRow(gap: Theme.keysPairGap) { pairs(shown.filter { !KeyPairs.ofWindow($0.pair) }) }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            pairs(shown.filter { KeyPairs.ofWindow($0.pair) })
             said()
         }
         .padding(.horizontal, Theme.pageGutter)
@@ -118,6 +116,12 @@ struct KeysLine<Said: View>: View {
         .background(AnswerSpot())
         .background(Theme.background)
         .overlay(alignment: .top) { Rule() }
+    }
+
+    private func pairs(_ actions: [KeyAction]) -> some View {
+        ForEach(Array(actions.enumerated()), id: \.offset) { _, action in
+            KeyPairButton(action: action)
+        }
     }
 }
 

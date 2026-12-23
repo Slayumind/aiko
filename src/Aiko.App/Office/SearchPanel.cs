@@ -201,7 +201,7 @@ sealed class SearchPanel(SearchLook look, IReadOnlyList<OfficeStore> stores)
         foreach (var checklistItem in items)
         {
             var line = PlanLook.Item(checklistItem.Done, checklistItem.Text);
-            line.Margin = new Thickness(0, 3, 0, 0);
+            line.Margin = new Thickness(0, 4, 0, 0);
             yield return line;
         }
     }
@@ -225,7 +225,7 @@ sealed class SearchPanel(SearchLook look, IReadOnlyList<OfficeStore> stores)
     {
         var text = PlanLook.Small(title, "Ink");
         text.TextWrapping = TextWrapping.Wrap;
-        text.Margin = new Thickness(0, 7, 0, 4);
+        text.Margin = new Thickness(0, 8, 0, 4);
         return text;
     }
 

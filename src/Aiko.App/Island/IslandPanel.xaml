@@ -18,7 +18,7 @@
     <local:IslandShape x:Name="Body"
             Background="{StaticResource Background}"
             BorderBrush="{StaticResource Hairline}" BorderThickness="1"
-            Padding="10,7">
+            Padding="12,8">
       <!-- The face takes the place of the rings for a moment after an event (D-211). It sits over them
            rather than instead of them, so the island keeps its size and does not move. -->
       <!-- The marks of the sessions follow the rings (D-364): "waits" and "work", each with its number. -->

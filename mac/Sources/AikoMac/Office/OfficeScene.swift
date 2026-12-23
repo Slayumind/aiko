@@ -117,6 +117,13 @@ final class OfficeScene: ObservableObject, DocumentHost {
         return stores.lazy.compactMap { $0.office.findDeck(code) }.first
     }
 
+    /// The colour of a deck in a bar or a chart. «Другое» has barTrack, a grey that no deck gets: muted
+    /// is one of the thirteen colours, so the rest looked like a deck of that colour.
+    func barColour(_ code: String?) -> Color {
+        guard let code, !code.isEmpty else { return Theme.barTrack }
+        return OfficeLook.deckColour(deck(code)?.color)
+    }
+
     /// The name of a deck; the cards without a deck are «Другое».
     func deckName(_ code: String?) -> String {
         guard let code, !code.isEmpty else { return Strings.planOther }
@@ -243,19 +250,19 @@ final class OfficeScene: ObservableObject, DocumentHost {
 
     // ---- the keys ----
 
-    /// The pairs of a screen as a keys line, the pair of the column first; with no deck yet also the
+    /// The pairs of a screen as a keys line, the pair of the column last; with no deck yet also the
     /// pair of the first one.
     func keys(_ pairs: [KeyPair], _ act: (KeyPair) -> KeyAction) -> [KeyAction] {
         withColumn((noDecks ? [newDeckKey] : []) + pairs.map(act))
     }
 
-    /// The keys line of a page: the pair of the column first, and only the answers while it asks.
+    /// The keys line of a page: the pair of the column last, and only the answers while it asks.
     func keysOf(_ page: DocumentPage) -> [KeyAction] {
         page.deleting ? page.keyActions : withColumn(page.keyActions)
     }
 
     func withColumn(_ actions: [KeyAction]) -> [KeyAction] {
-        [KeyAction(PaneWidths.withToggle([], folded: columnFolded())[0]) { [weak self] in self?.columnToggle() }] + actions
+        actions + [KeyAction(PaneWidths.toggle(folded: columnFolded())) { [weak self] in self?.columnToggle() }]
     }
 
     var newDeckKey: KeyAction {

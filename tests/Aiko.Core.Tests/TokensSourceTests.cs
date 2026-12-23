@@ -31,6 +31,16 @@ public class TokensSourceTests
         return null;
     }
 
+    /// A colour that left the design system leaves the names of the Mac too. Windows says so when it
+    /// builds; the Mac is built elsewhere and later.
+    [Fact]
+    public void Every_swatch_the_mac_names_is_a_token()
+    {
+        var made = Regex.Matches(Swift, @"static let (\w+) = Rgba").Select(match => match.Groups[1].Value).ToHashSet();
+        var named = Regex.Matches(Swift, @"Swatch\.(\w+)").Select(match => match.Groups[1].Value).Distinct();
+        Assert.DoesNotContain(named, name => !made.Contains(name));
+    }
+
     /// The list is made elsewhere, so an edit by hand here would be lost with the next export.
     [Fact]
     public void The_list_is_as_the_design_system_wrote_it()

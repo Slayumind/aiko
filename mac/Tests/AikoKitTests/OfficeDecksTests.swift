@@ -52,6 +52,8 @@ struct OfficeDecksTests {
             #expect(FileManager.default.fileExists(atPath: folder.appendingPathComponent(key + ".svg").path), "\(key)")
         }
         #expect(Set(OfficeDecks.colors).count == 13)
+        #expect(OfficeDecks.choiceColors == OfficeDecks.colors.filter { $0 != "green" })
+        #expect(OfficeDecks.seenColor("green") == "lime")
     }
 
     /// The deck panel edits a deck in place: name, kind, icon and colour change, the code and the

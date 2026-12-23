@@ -280,8 +280,8 @@ private struct ChecklistStepRow: View {
             .lineLimit(1)
             .truncationMode(.tail)
         }
-        .padding(.horizontal, 18)
-        .padding(.vertical, 7)
+        .padding(.horizontal, 20)
+        .padding(.vertical, 8)
         .frame(maxWidth: .infinity, alignment: .leading)
         .opacity(state == .locked ? Theme.offOpacity : 1)
         .background(opened ? Theme.raised : .clear)

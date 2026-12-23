@@ -247,7 +247,7 @@ abstract class OfficeView
         Refresh();
     }
 
-    /// The keys line while a page is in the panel: its pairs (mock-go) after the pair of the column;
+    /// The keys line while a page is in the panel: its pairs (mock-go) and the pair of the column;
     /// a release in the panel also opens whole with Enter (D-595).
     protected IReadOnlyList<KeyAction>? PageKeys(OfficeDocumentPage? page) => page switch
     {
@@ -458,7 +458,7 @@ sealed class OfficeScene : Border, IDocumentHost
 
     public Action ColumnToggle { get; set; } = () => { };
 
-    /// The pairs of a screen as a keys line, the pair of the column first.
+    /// The pairs of a screen as a keys line, the pair of the column last.
     public IReadOnlyList<KeyAction> Keys(IReadOnlyList<Aiko.Core.Series.KeyPair> pairs, Func<Aiko.Core.Series.KeyPair, KeyAction> act) =>
         WithColumn(NoDecks ? [NewDeckKey, .. pairs.Select(act)] : [.. pairs.Select(act)]);
 
@@ -486,12 +486,12 @@ sealed class OfficeScene : Border, IDocumentHost
 
     private string? _notice;
 
-    /// The keys line of a page: the pair of the column first, and only the answers while it asks.
+    /// The keys line of a page: the pair of the column last, and only the answers while it asks.
     public IReadOnlyList<KeyAction> KeysOf(OfficeDocumentPage page) => page.Deleting ? page.KeyActions : WithColumn(page.KeyActions);
 
-    /// A keys line made elsewhere, as the one of a card in the panel, with the pair of the column first.
+    /// A keys line made elsewhere, as the one of a card in the panel, with the pair of the column last.
     public IReadOnlyList<KeyAction> WithColumn(IReadOnlyList<KeyAction> actions) =>
-        [new KeyAction(Aiko.Core.Series.PaneWidths.WithToggle([], ColumnFolded())[0], ColumnToggle), .. actions];
+        [.. actions, new KeyAction(Aiko.Core.Series.PaneWidths.Toggle(ColumnFolded()), ColumnToggle)];
 
     /// The column of decks again: the weights of the screen and the deck that is open. The screens
     /// call it when what they weigh changed: a scale, a window, a change of the files.
@@ -502,7 +502,7 @@ sealed class OfficeScene : Border, IDocumentHost
     public Aiko.Core.Terminal.LimitBadge? LimitOf(string environment) =>
         Aiko.Core.Terminal.LimitBadge.Nearest(Live.Limits(environment), DateTimeOffset.Now);
 
-    /// The column of the window folded or came back: the first pair of the keys line says it.
+    /// The column of the window folded or came back: its pair in the keys line says it.
     public void KeysChanged() => _view?.RefreshKeys();
 
     /// The sessions of the window changed: a screen whose rows carry the sign of a session draws

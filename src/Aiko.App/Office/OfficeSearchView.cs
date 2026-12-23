@@ -192,7 +192,7 @@ sealed class OfficeSearchView : OfficeView
         foreach (var group in SearchMoves.Groups(_found))
         {
             var filter = _look.Filter(SearchLook.GroupName(group).ToLower(OfficeLook.Culture), _found.CountOf(group), _only == group, () => Narrow(group));
-            filter.Margin = new Thickness(18, 0, 0, 0);
+            filter.Margin = new Thickness(20, 0, 0, 0);
             row.Children.Add(filter);
         }
 

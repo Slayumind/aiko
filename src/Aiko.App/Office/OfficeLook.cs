@@ -16,14 +16,14 @@ namespace Aiko.App;
 /// the deck list, the deck, the card, focus, roadmap and archive cannot drift apart.
 static class OfficeLook
 {
-    /// The brush of one of the thirteen deck colours, drawn in the data colours of Keyline (D-476, D-619). An unknown name is muted: of
-    /// the colours of the statuses a deck takes only the green.
+    /// The brush of one of the thirteen deck colours, drawn in the data colours of Keyline (D-476, D-619). An unknown name is muted. The
+    /// green of a deck is the lime: the mint says «done», so no deck wears it. The names stay in the files of the Office.
     public static Brush DeckBrush(string? color) => Tokens.Brush(color?.ToLowerInvariant() switch
     {
         "coral" => "DataCoral",
         "olive" => "DataAcid",
         "lime" => "DataLime",
-        "green" => "DataMint",
+        "green" => "DataLime",
         "teal" => "DataTeal",
         "cyan" => "DataCyan",
         "sky" => "DataSky",

@@ -24,7 +24,7 @@ sealed class TerminalLoader : StackPanel
         var dots = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center };
         for (var i = 0; i < 3; i++)
         {
-            var dot = new Ellipse { Width = 6, Height = 6, Fill = Tokens.Brush("Muted"), Margin = new Thickness(3, 0, 3, 0), Opacity = 0.35 };
+            var dot = new Ellipse { Width = 6, Height = 6, Fill = Tokens.Brush("Muted"), Margin = new Thickness(4, 0, 4, 0), Opacity = 0.35 };
             _dots.Add(dot);
             dots.Children.Add(dot);
         }

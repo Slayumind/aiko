@@ -307,7 +307,7 @@ sealed class OfficePlanView : OfficeView
         Hover.On(top);
 
         var bar = new FlatBar { Height = FlatBar.Thick, Margin = new Thickness(0, 0, 0, 20), Background = Tokens.Brush("Background") };
-        bar.Show(FlatBar.From(column.Bar, deck => Brush(deck), block => PlanSelection.Lit(_pick, column, block, board.Scale)));
+        bar.Show(FlatBar.From(column.Bar, _look.BarBrush, block => PlanSelection.Lit(_pick, column, block, board.Scale)));
         _bars.Add(bar);
         if (_lit is not null)
         {
@@ -473,9 +473,6 @@ sealed class OfficePlanView : OfficeView
     /// The name of this month or of a month after it inside a line, as each language writes it:
     /// «декабрь», "December".
     private static string MonthName(int ahead) => DateWords.Month(OfficeStore.Today.AddMonths(ahead).Month);
-
-    /// The colour of a deck; the cards without a deck are Muted.
-    private Brush Brush(string deck) => OfficeLook.DeckBrush(_look.Deck(deck)?.Color);
 
     private void Select(PlanPick? pick)
     {

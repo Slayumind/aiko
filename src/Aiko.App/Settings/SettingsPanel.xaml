@@ -39,7 +39,7 @@
     <local:Rule x:Name="NavLine" Orientation="Vertical" HorizontalAlignment="Right" />
 
     <ScrollViewer x:Name="PageScroll" Grid.Column="1" x:FieldModifier="private" Style="{StaticResource QuietScroll}">
-      <ContentControl x:Name="PageHost" Margin="20,18,20,40" Focusable="False" />
+      <ContentControl x:Name="PageHost" Margin="20,20,20,40" Focusable="False" />
     </ScrollViewer>
   </Grid>
 </UserControl>

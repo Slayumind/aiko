@@ -159,7 +159,7 @@ struct NewLineField: View {
                 .onExitCommand { if text.isEmpty { focused = false } else { text = "" } }
                 .onChange(of: text) { _, now in typed(now) }
         }
-        .padding(.top, 3)
+        .padding(.top, 4)
     }
 }
 

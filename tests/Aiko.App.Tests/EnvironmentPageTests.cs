@@ -262,7 +262,7 @@ public sealed class EnvironmentPageTests : IDisposable
         }
 
         static bool IsCaption(Style? style) => style is not null && style.TargetType == typeof(TextBlock)
-            && (style.Setters.OfType<Setter>().Any(setter => setter.Property == FrameworkElement.MarginProperty && setter.Value is Thickness { Top: 28, Bottom: 8 }));
+            && (style.Setters.OfType<Setter>().Any(setter => setter.Property == FrameworkElement.MarginProperty && setter.Value is Thickness { Top: 24, Bottom: 8 }));
     });
 
     [Fact]

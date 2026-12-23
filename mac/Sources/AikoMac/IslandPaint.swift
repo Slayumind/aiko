@@ -5,8 +5,8 @@ import AppKit
 /// IslandShape.cs.
 @MainActor
 struct IslandPaint {
-    /// The cut is as long as the corner of a slot.
-    static let cut = Double(Theme.slotCorner)
+    /// The cut of a small plate at the edge of the screen (Keyline, cutSmall).
+    static let cut = Double(Theme.cutSmall)
 
     let outer: NSBezierPath
     let inner: NSBezierPath

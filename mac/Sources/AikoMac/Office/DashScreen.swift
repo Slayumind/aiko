@@ -321,7 +321,7 @@ struct DashScreenView: View {
             let items = column.items
             let divisions = column.bar.map { block in
                 var made = FlatDivision(
-                    colour: OfficeLook.deckColour(scene.deck(block.group)?.color), level: block.level,
+                    colour: scene.barColour(block.group), level: block.level,
                     dim: !DashSelection.lit(screen.pick, column, block), tag: block, group: block.group)
                 made.tip = OfficeDashboard.tip(block.item.map { [items[$0].title] } ?? [], scene.deckName(block.group))
                 return made
@@ -398,7 +398,7 @@ struct DashScreenView: View {
 
     private func division(_ part: SpendPart, _ height: Double, _ view: SpendView) -> FlatDivision {
         var made = FlatDivision(
-            colour: part.deck.map { OfficeLook.deckColour(scene.deck($0)?.color) } ?? Theme.muted, level: StepBars.levels - 1,
+            colour: scene.barColour(part.deck), level: StepBars.levels - 1,
             width: height, group: part.deck)
         made.tip = scene.deckName(part.deck) + " · " + SpendBoard.words(part.weight, view)
         return made

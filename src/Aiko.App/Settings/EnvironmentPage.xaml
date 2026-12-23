@@ -26,7 +26,7 @@
       <TextBlock x:Name="NoteText" Style="{StaticResource RowHint}" Foreground="{StaticResource Positive}" Margin="0,10,0,0" />
     </local:RevealPanel>
 
-    <local:AccountFrame x:Name="Claude" Margin="0,28,0,0" />
+    <local:AccountFrame x:Name="Claude" Margin="0,24,0,0" />
     <!-- The accounts of the other agents (D-648, D-649). -->
     <StackPanel x:Name="AgentAccounts" />
 
@@ -118,6 +118,6 @@
     </StackPanel>
 
     <!-- What cannot be undone stands last, red, and asks under its own line (D-558). -->
-    <StackPanel x:Name="EndBlock" Margin="0,28,0,0" />
+    <StackPanel x:Name="EndBlock" Margin="0,24,0,0" />
   </StackPanel>
 </UserControl>

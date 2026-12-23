@@ -121,7 +121,7 @@ private struct ChipView: View {
             content(tone, percent: false, mark: false)
             content(tone, percent: false, mark: false, cut: true)
         }
-        .padding(.horizontal, 5)
+        .padding(.horizontal, 6)
         .frame(maxWidth: .infinity)
         .frame(height: 28)
         .overlay(Rectangle().strokeBorder(Lit(look.chosen ? Theme.ink : Theme.hairline), lineWidth: Theme.iconLine))

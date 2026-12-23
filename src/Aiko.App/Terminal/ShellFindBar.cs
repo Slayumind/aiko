@@ -22,7 +22,7 @@ sealed class ShellFindBar : PixelBorder
         HorizontalAlignment = HorizontalAlignment.Right;
         VerticalAlignment = VerticalAlignment.Top;
         Margin = new Thickness(0, 8, 16, 0);
-        Padding = new Thickness(10, 5, 10, 5);
+        Padding = new Thickness(10, 6, 10, 6);
         Background = Tokens.Brush("Background");
         BorderBrush = Tokens.Brush("Hairline");
         BorderThickness = new Thickness(1);

@@ -81,7 +81,7 @@ public static class SessionKeys
     /// The keys line at the bottom of the window. hasSession: the environment has a chosen
     /// session; without one only a new session and the search are left. folded: the list is
     /// folded away, so Ctrl+B unfolds it. input: the kind of the chosen session while its program
-    /// takes text, whose keys stand at the end of the line; null when nothing takes text. agentsRename:
+    /// takes text, whose keys stand after those of the list; null when nothing takes text. agentsRename:
     /// the agent takes the key of a new name itself, so the line has no pair for it: a pair has a key
     /// (one key for one action), and the name still changes by a double click.
     public static IReadOnlyList<SessionKey> For(ListMode mode, bool hasSession, bool folded, SessionKind? input = null, bool agentsRename = false) => mode switch
@@ -108,15 +108,15 @@ public static class SessionKeys
             new(SessionKeyAction.Save, new KeyPair(InputMap.Key(InputAction.Open), Strings.KeysSave)),
             new(SessionKeyAction.Cancel, KeyPairs.Cancel),
         ],
-        _ when !hasSession => [Toggle(folded), New, Find],
+        _ when !hasSession => [New, Find, Toggle(folded)],
         _ =>
         [
-            Toggle(folded),
             New,
             new(SessionKeyAction.Close, new KeyPair(InputMap.Key(InputAction.CloseSession), Strings.KeysClose, KeyTone.Danger)),
             .. agentsRename ? Array.Empty<SessionKey>() : [new(SessionKeyAction.Rename, new KeyPair(InputMap.Key(InputAction.Rename), Strings.KeysRename))],
-            Find,
             .. input is { } kind ? Input(kind) : [],
+            Find,
+            Toggle(folded),
         ],
     };
 
@@ -134,8 +134,8 @@ public static class SessionKeys
             new(SessionKeyAction.Compose, new KeyPair(InputMap.Key(InputAction.Editor), Strings.KeysEditor)),
         ];
 
-    /// The left column of the window folds and comes back, first on every screen (D-595).
-    private static SessionKey Toggle(bool folded) => new(SessionKeyAction.ToggleList, PaneWidths.WithToggle([], folded)[0]);
+    /// The left column of the window folds and comes back: with the search a pair of the window, last on every screen (D-595).
+    private static SessionKey Toggle(bool folded) => new(SessionKeyAction.ToggleList, PaneWidths.Toggle(folded));
 
     /// A new agent: the key of «to session» on every screen (D-565, D-589, D-595).
     private static SessionKey New => new(SessionKeyAction.New, new KeyPair(InputMap.Key(InputAction.ToSession), Strings.KeysNewAgent));

@@ -119,11 +119,11 @@ public enum IslandLayout {
 
     public static let line = 1.0
 
-    /// The room inside the island, the line included: 22 across and 16 along, so two rings make a 66
+    /// The room inside the island, the line included: 24 across and 16 along, so two rings make a 68
     /// by 34 island. Along a side of the screen both lines of the island show, and it looks lower than
     /// along the top at the same height, so it is a little taller there.
-    public static let roomAcross = 11.0
-    public static func roomAlong(_ edge: ScreenEdge) -> Double { IslandPlacement.isHorizontal(edge) ? 8 : 9 }
+    public static let roomAcross = 12.0
+    public static func roomAlong(_ edge: ScreenEdge) -> Double { IslandPlacement.isHorizontal(edge) ? 8 : 10 }
 
     /// The marks of the sessions: 12 after the rings, a sign in a field of 12 and its number 4 after
     /// it, 10 between marks, in the same row. The numbers of IslandPanel.DrawSessions on Windows.

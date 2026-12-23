@@ -318,7 +318,7 @@ struct SearchScreenView: View {
                         if group.total > rows.count {
                             SmallText(Strings.format(Strings.searchMore, group.total - rows.count), Theme.quietText)
                                 .padding(.leading, Self.signColumn + Self.gap)
-                                .padding(.vertical, 3)
+                                .padding(.vertical, 2)
                         }
                     }
                 }
@@ -362,7 +362,7 @@ struct SearchScreenView: View {
             screen.select(item.key)
             screen.open()
         })
-        .padding(.vertical, 3)
+        .padding(.vertical, 2)
         .tip(item.title.map(\.text).joined())
     }
 

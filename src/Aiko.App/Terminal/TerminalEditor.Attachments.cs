@@ -149,7 +149,7 @@ sealed partial class TerminalEditor
             _pictures.Children.Add(new Border
             {
                 Background = Tokens.Brush("Raised"),
-                Padding = new Thickness(8, 3, 8, 3),
+                Padding = new Thickness(8, 4, 8, 4),
                 Margin = new Thickness(0, 0, 6, 0),
                 Child = label,
                 ToolTip = _draft.Pictures[at],

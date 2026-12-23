@@ -158,7 +158,7 @@ public partial class SettingsPanel : UserControl
     private const double NarrowWindow = 820;
 
     /// The first run keeps the margins its steps were measured with.
-    private static readonly Thickness FirstRunMargin = new(24, 18, 24, 24);
+    private static readonly Thickness FirstRunMargin = new(24, 20, 24, 24);
 
     /// The first run in the terminal window (D-394): the checklist alone, one step at a time in a
     /// column in the middle, with no menu. Finish hands the window over to the terminal.

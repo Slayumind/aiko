@@ -11,8 +11,8 @@ sealed class IslandShape : PixelBorder
     /// The line stands only at the free sides and along their cuts: the slot, an open contour.
     public bool Open { get; init; }
 
-    /// The cut is as long as the corner of a slot.
-    internal static double Cut => Tokens.Get<double>("SlotCorner");
+    /// The cut of a small plate at the edge of the screen (Keyline, CutSmall).
+    internal static double Cut => Tokens.Get<double>("CutSmall");
 
     protected override void OnRender(DrawingContext drawingContext)
     {

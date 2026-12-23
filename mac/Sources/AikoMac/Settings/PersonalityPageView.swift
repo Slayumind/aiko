@@ -67,7 +67,7 @@ struct PersonalityPageView: View {
                 }
             QuietHint(temperamentAbout).padding(.top, Theme.space4)
 
-            sample.padding(.top, 28)
+            sample.padding(.top, 24)
 
             // The memory itself: quotas, facts and what a person may do to them.
             MemoryBlockView()

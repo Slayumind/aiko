@@ -6,6 +6,55 @@ namespace Aiko.Core.Tests;
 /// shared styles, so a change of the look is made in one place and nothing old stays behind.
 public class DesignSystemTests
 {
+    /// Insets and gaps come from the scale of Keyline: even numbers up to 16, then 20 and 24. One pixel is
+    /// a line. A larger number puts a thing in its place, as the room for a mark in a corner, and is no gap.
+    [Fact]
+    public void Every_inset_and_gap_comes_from_the_scale()
+    {
+        // The dot of an update sits on the corner of the gear.
+        string[] placed = [Path.Combine("Terminal", "TerminalPanel.cs")];
+        var found =
+            from path in Sources("*.cs", "*.xaml")
+            where !placed.Contains(Name(path))
+            from Match place in Regex.Matches(WithoutComments(File.ReadAllText(path)), @"Thickness(?: \w+ (?:=>?) new)?\(([^;]*?)\)|(?:Margin|Padding)""?(?: Value)?=""([\d.,\s-]+)""")
+            from Match number in Regex.Matches(place.Groups[1].Value + place.Groups[2].Value, @"(?<![\w.]|[<>] )\d+(?![\w.])")
+            let size = int.Parse(number.Value)
+            where size == 28 || (size is > 1 and < 24 && (size % 2 == 1 || size is 18 or 22))
+            select $"{Name(path)}: {place.Value}";
+        Assert.Empty(found);
+    }
+
+    /// A label, a caption and the name of a property start with a small letter (Keyline, RULES); a head,
+    /// a sentence and a name start with a capital. The settings had small labels and the Office capital ones.
+    [Fact]
+    public void Every_label_starts_with_a_small_letter()
+    {
+        string[] places =
+        [
+            @"(?:PlanLook\.Label|DocumentParts\.Head|\bSection|\bPair|\.Row|\.StateRow|SectionLabel)\((?:string\.Format\([^,]*,\s*)?Strings\.(\w+)",
+            @"(?:SearchGroup\.\w+|_) => Strings\.(Search\w+)",
+            @"Strings\.(OfficeProp\w+)",
+            @"\(Strings\.(Guard\w+),", @"\(Strings\.(SpendHead\w+),",
+            @"Strings\.(\w+)\}""[^>]*(?:SectionLabel|BlockLabel)",
+        ];
+        var names = Sources("*.cs", "*.xaml")
+            .SelectMany(path => places.SelectMany(place => Regex.Matches(WithoutComments(File.ReadAllText(path)), place)))
+            .Select(match => match.Groups[1].Value)
+            .ToHashSet();
+        Assert.True(names.Count > 40, $"{names.Count} labels");
+
+        // Both languages are read from the table itself: the language of the process belongs to other tests.
+        var table = Regex.Matches(File.ReadAllText(Path.Combine(SpecCases.Repository(), "src", "Aiko.Core", "Strings.cs")), @"\[""(\w+)""\] = \(""([^""]*)"", ""([^""]*)""")
+            .ToDictionary(row => row.Groups[1].Value, row => new[] { row.Groups[2].Value, row.Groups[3].Value });
+        var capital = names
+            .Where(name => table[name].Any(words => char.IsUpper(words[0]) && !StartsWithName(words)))
+            .Select(name => $"{name} «{table[name][1]}»")
+            .ToList();
+        Assert.True(capital.Count == 0, string.Join(", ", capital));
+    }
+
+    private static bool StartsWithName(string words) => new[] { "Aiko", "Claude", "OpenAI", "Codex" }.Any(words.StartsWith);
+
     private static readonly string App = Path.Combine(SpecCases.Repository(), "src", "Aiko.App");
 
     private static IEnumerable<string> Sources(params string[] patterns) =>

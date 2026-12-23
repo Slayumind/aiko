@@ -108,7 +108,7 @@ sealed partial class OfficeDeckView
         void ShowHint() => hint.Visibility = field.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
         field.TextChanged += (_, _) => ShowHint();
         ShowHint();
-        var place = new Grid { Margin = new Thickness(0, 8, 0, 3) };
+        var place = new Grid { Margin = new Thickness(0, 8, 0, 4) };
         place.Children.Add(field);
         place.Children.Add(hint);
         return place;

@@ -191,7 +191,7 @@ sealed class OfficeCardPage : OfficeDocumentPage
         title.Children.Add(_doneMark);
         title.Children.Add(DocumentParts.Headed(_title, _title));
 
-        var newItem = new DockPanel { LastChildFill = true, Margin = new Thickness(0, 3, 0, 0) };
+        var newItem = new DockPanel { LastChildFill = true, Margin = new Thickness(0, 4, 0, 0) };
         _newItemRow = newItem;
         var mark = SignMark.Create(Aiko.Core.Series.StateSign.Open);
         mark.Margin = new Thickness(0, 0, DocumentParts.SignGap, 0);
@@ -512,7 +512,7 @@ sealed class OfficeCardPage : OfficeDocumentPage
             var line = DocumentParts.Ticked(item.Done, item.Text, "Muted", () => Tick(at), done ? null : () => RemoveItem(at), Strings.OfficeChecklistDelete, linked: Linked(item.Text));
             if (at > 0)
             {
-                line.Margin = new Thickness(0, 3, 0, 0);
+                line.Margin = new Thickness(0, 4, 0, 0);
             }
 
             _items.Children.Add(line);

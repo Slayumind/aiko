@@ -121,7 +121,7 @@ struct TipView: View {
             .padding(.leading, 8 * zoom)
             .padding(.trailing, 8 * zoom)
             .padding(.top, 4 * zoom)
-            .padding(.bottom, 5 * zoom)
+            .padding(.bottom, 4 * zoom)
             .background(Theme.background)
             .hairlineFrame()
     }

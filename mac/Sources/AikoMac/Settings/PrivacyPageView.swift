@@ -58,7 +58,7 @@ struct PrivacyPageView: View {
                     idWasReset = true
                 }
             }
-            .padding(.top, 28)
+            .padding(.top, 24)
 
             PagePairs {
                 PagePair(SettingsKeys.openPrivacy) { open(Self.privacyDoc) }

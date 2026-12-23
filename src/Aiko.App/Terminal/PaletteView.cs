@@ -67,7 +67,7 @@ sealed class PaletteView : FloatingPanel
         };
 
         var keyLine = Widgets.Mono(keys, "Muted");
-        keyLine.Margin = new Thickness(FloatingList.Inset, 8, FloatingList.Inset, 9);
+        keyLine.Margin = new Thickness(FloatingList.Inset, 8, FloatingList.Inset, 8);
         // Russian keys are longer than the card: they go on, never cut at its edge.
         keyLine.TextWrapping = TextWrapping.Wrap;
 
@@ -181,14 +181,14 @@ sealed class PaletteView : FloatingPanel
         if (row.Snippet.Count > 0)
         {
             var snippet = Line(row.Snippet, "TextSmall", "Muted");
-            snippet.Margin = new Thickness(0, 3, 0, 0);
+            snippet.Margin = new Thickness(0, 4, 0, 0);
             lines.Children.Add(snippet);
         }
 
         var line = new Border
         {
             // Two lines, so the row takes its height from them; the air at the sides is that of every list.
-            Padding = new Thickness(FloatingList.Inset, 7, FloatingList.Inset, 7),
+            Padding = new Thickness(FloatingList.Inset, 6, FloatingList.Inset, 6),
             Background = Brushes.Transparent,
             Cursor = Cursors.Hand,
             Child = lines,

@@ -415,7 +415,7 @@ private struct GroupName: View {
             if let meta { SmallText(meta, Theme.quietText).fixedSize() }
         }
         .padding(.top, 8)
-        .padding(.bottom, 3)
+        .padding(.bottom, 4)
         .tip(name)
     }
 }
@@ -446,9 +446,9 @@ private struct NewCardField: View {
             }
             .onAppear { DispatchQueue.main.async { focused = true } }
             .padding(.horizontal, 8)
-            .padding(.vertical, 5)
+            .padding(.vertical, 6)
             .hairlineFrame()
             .padding(.top, 8)
-            .padding(.bottom, 3)
+            .padding(.bottom, 4)
     }
 }

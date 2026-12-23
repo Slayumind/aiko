@@ -20,7 +20,7 @@ internal static class Widgets
         box.Background = Tokens.Brush("Background");
         box.BorderBrush = Tokens.Brush("Hairline");
         box.BorderThickness = new Thickness(1);
-        box.Padding = new Thickness(9, 6, 9, 6);
+        box.Padding = new Thickness(8, 6, 8, 6);
         Hover.SetTemplate(box, true);
         box.Template = (ControlTemplate)OfficeParts.Controls["FieldTemplate"];
     }
@@ -69,7 +69,7 @@ internal static class Widgets
     /// the word is part of the button, as around an icon: two words side by side leave no hole.
     internal static Button Word(TextBlock word)
     {
-        word.Margin = new Thickness(5, 0, 5, 0);
+        word.Margin = new Thickness(6, 0, 6, 0);
         return IconAction(word, null, null, ActionSize.Word);
     }
 
