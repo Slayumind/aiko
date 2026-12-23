@@ -87,12 +87,12 @@ public struct AgentLaunchPlan: Sendable, Equatable {
         // The hook of the terminal writes to the file of this session, whatever id the agent uses.
         variables.append(VariableChange(TerminalEvent.sessionVariable, request.sessionId))
 
-        return AgentLaunchPlan(arguments: argumentsOf(agent, request), variables: settled(variables))
+        return AgentLaunchPlan(arguments: argumentsOf(platform, agent, request), variables: settled(variables))
     }
 
     /// The parts of the description that hold for this start, in its order.
     private static func argumentsOf(
-        _ agent: AgentDescription, _ request: LaunchRequest, only: ArgumentMoment? = nil
+        _ platform: PlatformConventions, _ agent: AgentDescription, _ request: LaunchRequest, only: ArgumentMoment? = nil
     ) -> [String] {
         // Claude Code gets the id from Aiko before the first turn, so it is known even when the
         // agent never answers. After that the same id brings the conversation back, once it is saved.
@@ -128,11 +128,11 @@ public struct AgentLaunchPlan: Sendable, Equatable {
             }
         }
 
-        // A path inside the text of a setting; in the text of a command a space needs quotes.
+        // A path inside the text of a setting; in the text of a command it may need quotes.
         func told(_ argument: String) -> String {
             argument
-                .replacingOccurrences(of: "{bridge}", with: quoted(request.bridgePath))
-                .replacingOccurrences(of: "{account}", with: quoted(request.account))
+                .replacingOccurrences(of: "{bridge}", with: program(platform, request.bridgePath))
+                .replacingOccurrences(of: "{account}", with: quoted(platform, request.account))
                 .replacingOccurrences(of: "{bridgePath}", with: request.bridgePath)
                 .replacingOccurrences(of: "{accountPath}", with: request.account)
         }
@@ -158,17 +158,36 @@ public struct AgentLaunchPlan: Sendable, Equatable {
         }
     }
 
-    private static func quoted(_ path: String) -> String { path.contains(" ") ? "\"\(path)\"" : path }
+    /// A program in the text of a command. On Windows Codex runs it in PowerShell, where a path in
+    /// quotes is only a text until & calls it: without & no hook ran, the guard too, when a folder had
+    /// a space.
+    private static func program(_ platform: PlatformConventions, _ path: String) -> String {
+        let word = quoted(platform, path)
+        return word == path || platform != .windows ? word : "& " + word
+    }
+
+    /// A path in the text of a command for the shell of the platform. A plain path keeps its text:
+    /// another text asks the person to review the hooks again.
+    private static func quoted(_ platform: PlatformConventions, _ path: String) -> String {
+        if path.allSatisfy({ $0.isLetter || $0.isNumber || "\\/:._-~".contains($0) }) { return path }
+        let sign: Character = platform == .windows ? "`" : "\\"
+        let special = platform == .windows ? "`$" : "\\`$\""
+        return "\"" + path.reduce(into: "") { text, c in text += special.contains(c) ? "\(sign)\(c)" : "\(c)" } + "\""
+    }
 
     /// What the person reviews when the agent asks about the hooks of Aiko: the same text is the same
     /// review. Empty for an agent that asks nothing, and without the bridge.
-    public static func hooksText(_ agent: AgentDescription, _ request: LaunchRequest) -> String {
-        hooksArguments(agent, request).joined(separator: "\n")
+    public static func hooksText(
+        _ platform: PlatformConventions, _ agent: AgentDescription, _ request: LaunchRequest
+    ) -> String {
+        hooksArguments(platform, agent, request).joined(separator: "\n")
     }
 
     /// The arguments that bring the hooks alone, to ask the agent about them.
-    public static func hooksArguments(_ agent: AgentDescription, _ request: LaunchRequest) -> [String] {
-        agent.reviewsHooks && !request.bridgePath.isEmpty ? argumentsOf(agent, request, only: .aiko) : []
+    public static func hooksArguments(
+        _ platform: PlatformConventions, _ agent: AgentDescription, _ request: LaunchRequest
+    ) -> [String] {
+        agent.reviewsHooks && !request.bridgePath.isEmpty ? argumentsOf(platform, agent, request, only: .aiko) : []
     }
 
     /// A shell of a session (D-350): the environment of the session, so a claude typed in it runs

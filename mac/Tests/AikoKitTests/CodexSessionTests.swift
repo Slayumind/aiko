@@ -176,12 +176,12 @@ struct CodexSessionTests {
     func onlyAnAgentThatReviewsHooksHasSomethingToAsk() throws {
         let codex = try Self.codex()
         let row = try #require(Self.rows("starts").first)
-        let text = AgentLaunchPlan.hooksText(codex, Self.request(row))
+        let text = AgentLaunchPlan.hooksText(.windows, codex, Self.request(row))
 
         #expect(!text.isEmpty)
-        #expect(AgentLaunchPlan.hooksText(codex, Self.request(row, office: false, started: true)) == text)
-        #expect(AgentLaunchPlan.hooksText(codex, Self.request(row, bridge: "")).isEmpty)
-        #expect(AgentLaunchPlan.hooksText(AgentCatalog.claude, Self.request(row)).isEmpty)
+        #expect(AgentLaunchPlan.hooksText(.windows, codex, Self.request(row, office: false, started: true)) == text)
+        #expect(AgentLaunchPlan.hooksText(.windows, codex, Self.request(row, bridge: "")).isEmpty)
+        #expect(AgentLaunchPlan.hooksText(.windows, AgentCatalog.claude, Self.request(row)).isEmpty)
     }
 
     /// The skills come and go with the same switches as for Claude Code, and nothing runs twice.
