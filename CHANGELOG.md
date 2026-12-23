@@ -6,6 +6,37 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 [semantic versioning](https://semver.org/spec/v2.0.0.html). The same notes in Russian are in
 [CHANGELOG.ru.md](CHANGELOG.ru.md), under the same headings.
 
+## [Unreleased]
+
+### Added
+
+- **Codex sessions beside Claude Code.** Connect an OpenAI account in the settings of an environment, and
+  the plus of a folder offers Claude and Codex. Codex runs in its own CLI, in the folder and the account
+  of the environment, and a closed session goes on where it stopped. Each environment has its own Codex
+  folder; your usual `.codex` is not touched.
+- **Codex works by the same plan and rules.** It gets the Office, the working agreement, the skills and
+  Aiko's personality where it is on. The guard asks you before a `git push` from Codex too. Codex asks
+  you once to allow Aiko's hooks. The memory is not given to Codex.
+- **The signs of a session work for Codex.** You see when it works, waits for your answer, is done or has
+  run out of its limit.
+- **The limits of Codex.** An environment shows one number, of the agent closer to its limit, with the
+  sign of that agent. Spend shows both agents, each with its 5-hour and weekly limit. Aiko reads this from
+  the session files of Codex and never sees the token.
+
+### Changed
+
+- **Each environment opens the session you left.** Go to another environment and back, or restart Aiko,
+  and the last session you had open there is on the screen.
+- **The Office finds a number in any environment.** The agent opens a card or a release by its number
+  even when it belongs to another environment, and says which one.
+
+### Fixed
+
+- **The guard lets a rehearsal through.** `git push --dry-run` changes nothing, so it no longer stops for
+  your answer.
+- **Space answers the question before Aiko quits.** With agents still at work, holding Space did nothing on
+  Windows. Now it stops them and closes Aiko.
+
 ## [0.8.1] - 2026-12-15
 
 ### Changed
