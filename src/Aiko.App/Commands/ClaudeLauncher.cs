@@ -12,7 +12,8 @@ namespace Aiko.App;
 /// (D-157). It opens Claude Code, and Claude Code asks the person to sign in in the browser.
 static class ClaudeLauncher
 {
-    /// Only Aiko.Checks sets it: the first run as a computer without Claude Code shows it.
+    /// A computer without Claude Code. Only Aiko.Checks sets it, for a look at the first run, and the
+    /// tests, which never start the real one.
     internal static bool Missing { get; set; }
 
     public static string? FindClaude() => Missing ? null :

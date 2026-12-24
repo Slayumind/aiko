@@ -141,7 +141,8 @@ public class SharedCaseTests
                     row.GetProperty("invokedAs").GetString()!,
                     row.GetProperty("workingDirectory").GetString()!,
                     settings,
-                    userProfile);
+                    userProfile,
+                    row.TryGetProperty("configured", out var configured) ? configured.GetString() : null);
 
                 var where = $"{group.GetProperty("name").GetString()}: {row.GetProperty("invokedAs").GetString()}";
                 Assert.Equal(row.GetProperty("environment").GetString(), plan.Environment?.Name);

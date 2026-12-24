@@ -43,6 +43,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - **The question goes as soon as you answer.** After "yes" to a request of an agent the sign `?` stayed until
   its next step. Now the session shows at once that it works again.
+- **The plugins of Aiko stay in place.** After an update an environment could lose the Office, the
+  personality and the guard until the next start of Aiko. Now they stay installed.
+- **A config folder you set yourself is respected.** `claude` used the environment of the project even when
+  `CLAUDE_CONFIG_DIR` named a folder Aiko does not know. Now it runs in that folder.
 - **The guard lets a rehearsal through.** `git push --dry-run` changes nothing, so it no longer stops for
   your answer.
 - **Space answers the question before Aiko quits.** With agents still at work, holding Space did nothing on

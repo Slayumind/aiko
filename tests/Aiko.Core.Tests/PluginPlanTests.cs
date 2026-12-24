@@ -219,12 +219,12 @@ public class PluginPlanTests
     }
 
     [Fact]
-    public void A_marketplace_of_the_same_name_from_another_place_is_replaced()
+    public void A_marketplace_of_the_same_name_from_another_place_moves_and_keeps_its_plugins()
     {
         var steps = PluginPlan.Steps(new HashSet<string> { Persona }, State(@"D:\old", installed: [Persona], enabled: [Persona]), Marketplace);
 
         Assert.Equal(
-            [new PluginStep(PluginStepKind.RemoveMarketplace, "aiko"), new PluginStep(PluginStepKind.AddMarketplace, Marketplace)],
+            [new PluginStep(PluginStepKind.AddMarketplace, Marketplace)],
             steps);
     }
 

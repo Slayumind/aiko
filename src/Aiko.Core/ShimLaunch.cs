@@ -53,6 +53,10 @@ public sealed record ShimPlan(AikoEnvironment? Environment, ConfigVariable Varia
 /// The shim is one program under several names. Started as "claude", it follows the project
 /// folder bindings. Started as a command such as "aiko-work", it runs that environment whatever
 /// the folder says: an explicit command wins over a binding (D-159).
+///
+/// configured is CLAUDE_CONFIG_DIR as the start has it. A folder that belongs to no environment was
+/// chosen by hand, for example by a script that tries something in an empty folder: "claude" leaves
+/// it alone, or the trial would change the real account.
 public static class ShimLaunch
 {
     public const string ClaudeName = "claude";
@@ -61,12 +65,18 @@ public static class ShimLaunch
         string invokedAs,
         string workingDirectory,
         EnvironmentSettings settings,
-        string userProfile)
+        string userProfile,
+        string? configured = null)
     {
         var name = Path.GetFileNameWithoutExtension(invokedAs);
 
         if (name.Equals(ClaudeName, StringComparison.OrdinalIgnoreCase))
         {
+            if (IsChosenByHand(configured, settings, userProfile))
+            {
+                return ShimPlan.PassThrough;
+            }
+
             var bound = ProjectBinding.EnvironmentFor(workingDirectory, settings, userProfile);
             return PlanFor(bound, userProfile, isExplicit: false);
         }
@@ -77,6 +87,13 @@ public static class ShimLaunch
         // is beats refusing to start at all.
         return chosen is null ? ShimPlan.PassThrough : PlanFor(chosen, userProfile, isExplicit: true);
     }
+
+    /// A session of Aiko has the folder of its own environment in the variable: that is no choice of
+    /// the person, and a binding of the project still wins over it.
+    private static bool IsChosenByHand(string? configured, EnvironmentSettings settings, string userProfile) =>
+        !string.IsNullOrWhiteSpace(configured)
+        && !ClaudeConfigFolder.IsDefault(configured.Trim(), userProfile)
+        && !settings.Environments.Any(one => one.ConfigDirectories.Any(folder => FolderPaths.Same(folder, configured)));
 
     private static ShimPlan PlanFor(AikoEnvironment? environment, string userProfile, bool isExplicit)
     {

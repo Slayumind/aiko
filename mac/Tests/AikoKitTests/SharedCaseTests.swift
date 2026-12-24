@@ -155,7 +155,8 @@ struct SharedCaseTests {
                     invokedAs: row["invokedAs"]?.stringValue ?? "",
                     workingDirectory: row["workingDirectory"]?.stringValue ?? "",
                     settings: settings,
-                    userProfile: userProfile)
+                    userProfile: userProfile,
+                    configured: row["configured"]?.stringValue)
 
                 let where_ = "\(group["name"]?.stringValue ?? ""): \(row["invokedAs"]?.stringValue ?? "")"
                 #expect(plan.environment?.name == row["environment"]?.stringValue, "\(where_)")

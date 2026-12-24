@@ -15,6 +15,9 @@ public sealed class TestHome : IDisposable
     {
         Directory.CreateDirectory(Root);
         ThisComputer.MoveTo(Root);
+
+        // No test needs the real Claude Code: it is slow, and its files are not a test's to touch.
+        ClaudeLauncher.Missing = true;
     }
 
     /// The watch of a store may still read a file it saw change: the folder goes a moment later.
