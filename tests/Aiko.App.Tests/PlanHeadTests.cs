@@ -27,6 +27,17 @@ public sealed class PlanHeadTests : IDisposable
     });
 
     [Fact]
+    public void The_words_of_an_empty_column_stand_on_the_line_of_the_decks() => Window.Run(() =>
+    {
+        var scene = Plan(today: 1, norm: 2, width: 1400);
+
+        // «Game» of the stage: the column of decks at its left is no part of the scene.
+        double Top(string words) => Window.All<TextBlock>(scene).First(text => text.Text == words).TranslatePoint(default, scene).Y;
+        Assert.Equal(Top("Game"), Top(Strings.OfficeEmptyTomorrow), 0.1);
+        Assert.Equal(Top("Game"), Top(PlanLook.EmptyWords(PlanScale.Day, 2, 0)), 0.1);
+    });
+
+    [Fact]
     public void An_over_full_day_names_its_norm_over_the_count() => Window.Run(() =>
     {
         var scene = Plan(today: 3, norm: 2, width: 1200);

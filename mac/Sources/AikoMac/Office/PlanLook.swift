@@ -62,6 +62,12 @@ enum PlanLook {
     /// The room between the sign and the text of a row.
     static let signGap: CGFloat = 6
 
+    /// The step above the head of a group in a column: of a deck on the Plan, of a release in a deck.
+    static let headStep = Theme.space8
+
+    /// The step above a release by months, which has no head over it.
+    static let releaseStep = Theme.space6
+
     /// The column of signs of the lines of the panel: «16/20».
     static let lineSign: CGFloat = 40
 
@@ -126,7 +132,7 @@ struct PlanRowView: View {
             line
             if let under { under.padding(.leading, signs ? SignMark.columnWidth + PlanLook.signGap : 0) }
         }
-        .padding(.vertical, under == nil ? 0 : Theme.space6)
+        .padding(.vertical, under == nil ? 0 : PlanLook.releaseStep)
         // A chosen row stands on a plate of Raised that reaches half of the gap between two columns
         // on both sides (D-628, Cyberlution); the words keep their places.
         .padding(.horizontal, selected ? Theme.space10 : 0)
@@ -197,7 +203,7 @@ struct DeckHeadView: View {
                 if let count { SmallText("\(count)", Theme.quietText).fixedSize() }
             }
         }
-        .padding(.top, 8)
+        .padding(.top, PlanLook.headStep)
         .padding(.bottom, 4)
     }
 }
@@ -256,14 +262,19 @@ struct PanelLine: View {
     }
 }
 
-/// The one empty state of the Office: small quiet words, at most 420 wide.
+/// The one empty state of the Office: small quiet words, at most 420 wide. step: in an empty column,
+/// what the first row of the columns beside it has above it, so the words stand on its line.
 struct EmptyWords: View {
     let text: String
+    let step: CGFloat
 
-    init(_ text: String) { self.text = text }
+    init(_ text: String, step: CGFloat = 0) {
+        self.text = text
+        self.step = step
+    }
 
     var body: some View {
-        SmallText(text, Theme.quietText).frame(maxWidth: 420, alignment: .leading)
+        SmallText(text, Theme.quietText).frame(maxWidth: 420, alignment: .leading).padding(.top, step)
     }
 }
 

@@ -66,10 +66,7 @@ sealed partial class OfficeDeckView
         // Nothing is dragged into Shipped, so an empty one says nothing.
         if (column.Rows.Count == 0 && column.When != DeckMonth.Shipped)
         {
-            // On the line of the releases of the other months: the same text and the same step.
-            var empty = PlanLook.Small(Strings.DeckMonthEmpty, "QuietText");
-            empty.Margin = new Thickness(0, Tokens.Get<double>("Space6"), 0, 0);
-            panel.Children.Add(empty);
+            panel.Children.Add(PlanLook.EmptyColumn(Strings.DeckMonthEmpty, PlanLook.ReleaseStep));
         }
 
         foreach (var row in column.Rows)
