@@ -127,7 +127,7 @@ without a rule about who owns what, and a boundary between module types runs thr
 ## Scripts
 
 Both run inside Blender. Copy them next to the project's own script or add the skill's `scripts` folder
-(shown as the base directory when the skill loads) to `sys.path`.
+(next to this SKILL.md) to `sys.path`.
 
 - `scripts/normals.py`: `blend(mesh, share)`, `widest_tilt(mesh)`.
 - `scripts/export_fbx.py`: `turn_z`, `bisect`, `unity_of`, `write_fbx(mesh, path, share)` and

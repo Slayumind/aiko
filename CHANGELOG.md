@@ -17,6 +17,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **Codex works by the same plan and rules.** It gets the Office, the working agreement, the skills and
   Aiko's personality where it is on. The guard asks you before a `git push` from Codex too. Codex asks
   you once to allow Aiko's hooks. The memory is not given to Codex.
+- **Codex reads the rules of your project.** Where a folder has a `CLAUDE.md` and no `AGENTS.md`, a Codex
+  session gets the `CLAUDE.md`. Aiko's skills say what to do in Codex where it has no tool Claude Code has.
 - **The signs of a session work for Codex.** You see when it works, waits for your answer, is done or has
   run out of its limit.
 - **The limits of Codex.** An environment shows one number, of the agent closer to its limit, with the
@@ -36,6 +38,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   sessions of Claude come first, then of Codex, then the command lines.
 - **Each environment opens the session you left.** Go to another environment and back, or restart Aiko,
   and the last session you had open there is on the screen.
+- **Aiko's messages to people look the same everywhere.** When you send her to a colleague, she signs on a
+  line of its own, with a face, her name and whose agent she is, and writes without the quote bar. She
+  explains who she is only to people who do not know her yet, and talks as loud as you set in Aiko.
 - **The Office finds a number in any environment.** The agent opens a card or a release by its number
   even when it belongs to another environment, and says which one.
 

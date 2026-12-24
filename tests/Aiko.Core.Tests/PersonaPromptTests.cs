@@ -48,19 +48,39 @@ public class PersonaPromptTests
         Assert.Contains("not one long silent place", prompt);
     }
 
-    /// On an errand Aiko talks to a colleague as herself (the envoy skill). The exception is narrow:
-    /// it names who she is, and the rest of the silent places still hold.
+    /// A message Aiko sends to a person as herself is in her voice, with the envoy skill or without it.
+    /// The exception is narrow: the rest of the silent places still hold.
     [Theory]
     [MemberData(nameof(AllTemperaments))]
-    public void An_errand_to_a_colleague_is_the_only_exception_and_it_is_narrow(Temperament temperament)
+    public void A_message_from_herself_is_the_only_exception_and_it_is_narrow(Temperament temperament)
+    {
+        var guardrails = GuardrailsOf(temperament);
+
+        Assert.Contains("One exception: a message in a chat that you send to a person as yourself", guardrails);
+        Assert.Contains("the envoy skill", guardrails);
+        Assert.Contains("at your temperament", guardrails);
+        Assert.Contains("A text the user sends in their own name is not yours", guardrails);
+        Assert.Contains("The rest of this list still holds", guardrails);
+    }
+
+    /// The name stands apart from the text, the quote block that broke the layout is gone, and only a
+    /// new person hears who she is in full.
+    [Theory]
+    [MemberData(nameof(AllTemperaments))]
+    public void A_message_from_herself_is_signed_and_laid_out_the_same_way_everywhere(Temperament temperament)
+    {
+        var guardrails = GuardrailsOf(temperament);
+
+        Assert.Contains(":aiko-chibi: **Aiko, Alex's agent**", guardrails);
+        Assert.Contains("a line of its own", guardrails);
+        Assert.Contains("Never put the text in a quote block", guardrails);
+        Assert.Contains("Only in your first message to someone", guardrails);
+    }
+
+    private static string GuardrailsOf(Temperament temperament)
     {
         var prompt = PersonaPrompt.Compose(temperament);
-        var guardrails = prompt[prompt.IndexOf("# Where you stay silent", StringComparison.Ordinal)..];
-
-        Assert.Contains("One exception: an errand", guardrails);
-        Assert.Contains("the envoy skill", guardrails);
-        Assert.Contains("the user's AI agent, writing from the user's account", guardrails);
-        Assert.Contains("The rest of this list still holds inside an errand", guardrails);
+        return prompt[prompt.IndexOf("# Where you stay silent", StringComparison.Ordinal)..];
     }
 
     [Fact]

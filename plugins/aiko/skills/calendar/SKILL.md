@@ -11,11 +11,12 @@ question, show only what the answer needs, and change nothing without a yes.
 ## 1. Find the calendar tools
 
 Look for a calendar in the tools of this session: list events, suggest time, create event. The
-Google Calendar connector from Claude settings is the usual one, but any calendar tool works. Match
-tools by what they do, not by an exact name.
+Google Calendar connector (in Claude settings, or a plugin of Codex) is the usual one, but any
+calendar tool works. Match tools by what they do, not by an exact name.
 
-No calendar tool? Say so in one sentence: the user can connect Google Calendar in Claude's connector
-settings and start a new session. Until then, work from a schedule the user pastes.
+No calendar tool? Say so in one sentence: the user can connect Google Calendar in the settings of
+the agent (connectors in Claude, plugins in Codex) and start a new session. Until then, work from a
+schedule the user pastes.
 
 | The user wants | Do |
 |---|---|
@@ -55,8 +56,8 @@ settings and start a new session. Until then, work from a schedule the user past
    matter. You do not know the current time unless the user or a tool says it: do not drop windows that
    may have passed, say that they may have.
 3. Find what to work on. If the project has a plan or state file (`docs/PLAN.md`, `docs/STATE.md` or
-   what `CLAUDE.md` names), take the next open items from it. Place them into free windows that are
-   long enough; say which items did not fit.
+   what `CLAUDE.md` or `AGENTS.md` names), take the next open items from it. Place them into free
+   windows that are long enough; say which items did not fit.
 4. Reply as a short timeline. Offer to add the work blocks as events; add them only after a yes
    (section 5).
 

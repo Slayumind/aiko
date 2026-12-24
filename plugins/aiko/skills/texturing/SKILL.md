@@ -22,8 +22,8 @@ python "<skill base directory>/scripts/texel_budget.py" --tilt 60 --vfov 30 --di
 ```
 
 For that camera at 1920 × 1080: about 75 px/m in the middle of the screen, 86 at the near (bottom)
-edge, 63 at the far edge. The near edge is the most a texture can ever show. The base directory is shown
-when the skill loads.
+edge, 63 at the far edge. The near edge is the most a texture can ever show. The base directory
+is the folder this SKILL.md is in.
 
 What the numbers mean:
 
