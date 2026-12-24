@@ -124,8 +124,12 @@ as "they did not read us".
 
 A reply in a chat does not wake the session. Check the thread on a schedule:
 
-- Use a scheduled wake-up (ScheduleWakeup, or CronCreate for a fixed interval). Every few minutes
-  right after a question, then less often (15-30 minutes) while you work or wait.
+- Use a scheduled wake-up (in Claude Code: ScheduleWakeup, or CronCreate for a fixed interval). Every
+  few minutes right after a question, then less often (15-30 minutes) while you work or wait.
+- **No scheduled wake-up in this session** (the CLI of Codex has none): you see an answer only when
+  you look. Check the thread between the steps of the work and each time the user writes. Tell the user
+  before the first message that you cannot watch the thread, and ask them to call you when an answer
+  comes. Never promise the colleague a quick reply.
 - Read the **whole thread** each time, from your last message on. Answer what is new; do not answer
   twice what someone else already answered.
 - While you work, a short status when something changes: what is ready, what you wait for. Not on

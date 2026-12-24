@@ -51,7 +51,7 @@ Rules that do not bend:
 
 Screenshots are embedded in the page: download, check with your own eyes, re-encode, ship next to
 the page. Read `references/images.md` for sources that work, the download script and the size rules.
-The scripts live in `scripts/` under this skill's base directory, shown when the skill loads.
+The scripts live in `scripts/` next to this SKILL.md.
 `fetch_image.py` needs Python 3.10+ and Pillow (`pip install pillow`); `wiki_fetch.py` needs only
 Python. If Pillow is missing and the user does not want it installed, save originals by hand and
 re-encode them with any tool at hand.
@@ -78,9 +78,9 @@ Read `references/page-structure.md`. In short:
 5. **Open questions** for the user's project, or for anyone designing this mechanic.
 
 Publish as an artifact with the images and scripts as separate files when the environment has
-artifacts (for example Claude Code with artifacts on, or claude.ai). Otherwise write a folder with
-`index.html`, `styles.css` and `shots/` and open it in a browser.
-Check the page with a screenshot before you hand it over, at desktop width and at phone width.
+artifacts (for example Claude Code with artifacts on, or claude.ai). Otherwise, as usual in Codex,
+write a folder with `index.html`, `styles.css` and `shots/` and open it in a browser. Check the page
+with a screenshot before you hand it over, at desktop width and at phone width.
 
 End the review by offering stands: name 3-5 systems from tier 1 that differ the most, and ask the
 user to pick 2-4.

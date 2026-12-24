@@ -109,6 +109,24 @@ public class SkillPluginTests
         Assert.DoesNotContain("\ndisable-model-invocation:", skill);
     }
 
+    /// The skills go to Claude Code and to Codex alike. A tool that only one of them has comes with the
+    /// way for the other, the rules of a project have two names, and no agent is promised to show where
+    /// a skill lies.
+    [Theory]
+    [MemberData(nameof(ShippedSkills))]
+    public void Every_shipped_skill_works_for_Codex_too(string name)
+    {
+        string[] onlyClaude = ["ScheduleWakeup", "CronCreate", "AskUserQuestion", "claude.ai", "Claude settings", "Claude's connector"];
+        foreach (var file in Directory.GetFiles(Path.Combine(PluginFolder(), SkillPlugin.SkillsFolder, name), "*.md", SearchOption.AllDirectories))
+        {
+            var text = System.IO.File.ReadAllText(file);
+
+            Assert.True(!onlyClaude.Any(text.Contains) || text.Contains("Codex"), $"{file}: a tool of Claude with no way for Codex");
+            Assert.True(!text.Contains("CLAUDE.md") || text.Contains("AGENTS.md"), $"{file}: CLAUDE.md with no AGENTS.md");
+            Assert.DoesNotContain("when the skill loads", text.ReplaceLineEndings(" "));
+        }
+    }
+
     [Fact]
     public void The_public_marketplace_lists_the_one_plugin()
     {

@@ -8,8 +8,9 @@ may keep working.
 ## Sources
 
 - The session transcripts of the work (Claude Code keeps them as JSONL in the project's folder of
-  the config directory). The user's messages, the agent's reports, subagent launches and their
-  results are enough. Parse them with a script; never read a big file whole.
+  the config directory, Codex in `sessions` of its own). The user's messages, the agent's reports,
+  subagent launches and their results are enough. Parse them with a script; never read a big file
+  whole.
 - The decision log of the project and its archive.
 - The code and the branches, read through `git log`, `git show` and `git diff` only, so the
   working copy of another session stays as it is.

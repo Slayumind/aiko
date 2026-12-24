@@ -64,7 +64,7 @@ python -I "<skill base directory>/scripts/pulse.py" --topics topics.json --week 
   line on stderr says how many weeks are done and about how long the rest will take. Measure the first
   week before you promise a time: one week of 24 topics is about 2.5 minutes.
 
-The skill's base directory is shown when the skill loads. Tests: `python -m unittest` in `scripts/`.
+The base directory is the folder this SKILL.md is in. Tests: `python -m unittest` in `scripts/`.
 
 ## 4. Read the result
 

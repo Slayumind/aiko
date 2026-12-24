@@ -77,6 +77,9 @@ artifact, never back. Update it when a release ships, from STATE, the Office (`o
 read the live version: the user may have changed it. A mockup that is built leaves "mockups in
 progress", and DECISIONS gets an entry.
 
+No tool for artifacts in this session (usual in Codex): edit the source, give the user its path, and
+say that the published page is still the old one.
+
 ## 4. Rebuild the state file
 
 Rewrite the state file (for example `docs/STATE.md`) whole. Do not append: a state file exists because

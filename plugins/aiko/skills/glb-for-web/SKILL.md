@@ -23,7 +23,7 @@ sys.path.append(r"<skill base directory>/scripts")
 import preview_glb
 ```
 
-The skill's base directory is shown when the skill loads.
+The base directory is the folder this SKILL.md is in.
 
 It gives you `linear_of`, `flat_material`, `bounds_of`, `shrink`, `write` and `report`. `write` filters
 its own arguments against what this Blender declares, so an exporter that renamed a flag drops that

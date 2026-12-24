@@ -28,6 +28,7 @@
   "sandboxTry": ["-c", "windows.sandbox=mxc", "sandbox", "--", "cmd", "/d", "/c", "exit 0"],
   "arguments": [
     { "when": "sandbox", "add": ["-c", "windows.sandbox=mxc"] },
+    { "when": "aiko", "add": ["-c", "project_doc_fallback_filenames=['CLAUDE.md']"] },
     { "when": "aiko", "add": [
       "--no-daemon",
       "-c", "hooks.SessionStart=[{hooks=[{type='command',command='''{bridge} agreement''',additionalContextLimit=5000},{type='command',command='''{bridge} --office-start {account}''',additionalContextLimit=5000}]}]",

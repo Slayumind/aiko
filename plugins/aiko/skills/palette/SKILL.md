@@ -13,8 +13,8 @@ the project.
 node "<skill base directory>/scripts/palette.mjs" judge --primary 3b82f6 --accent f59e0b --colors 10b981,94a3b8,39ff14
 ```
 
-The base directory is shown when the skill loads. Below, `palette` means that command. It needs Node 18
-or newer and nothing else.
+The base directory is the folder this SKILL.md is in. Below, `palette` means that command. It needs
+Node 18 or newer and nothing else.
 
 ## Write hex without `#`
 

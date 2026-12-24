@@ -10,12 +10,13 @@ after a yes, and never share a file on your own.
 
 ## 1. Find the Drive tools
 
-Look for Drive in the tools of this session: search files, read file content, create file. The Google
-Drive connector from Claude settings is the usual one. Match tools by what they do, not by an exact
-name.
+Look for Drive in the tools of this session: search files, read file content, create file. The
+Google Drive connector (in Claude settings, or a plugin of Codex) is the usual one. Match tools by
+what they do, not by an exact name.
 
-No Drive tool? Say so in one sentence: the user can connect Google Drive in Claude's connector settings
-and start a new session. Until then, ask the user to download the file and give its path.
+No Drive tool? Say so in one sentence: the user can connect Google Drive in the settings of the
+agent (connectors in Claude, plugins in Codex) and start a new session. Until then, ask the user to
+download the file and give its path.
 
 | The user wants | Do |
 |---|---|
