@@ -216,14 +216,13 @@ struct PluginPlanTests {
     }
 
     @Test
-    func aMarketplaceOfTheSameNameFromAnotherPlaceIsReplaced() {
+    func aMarketplaceOfTheSameNameFromAnotherPlaceMovesAndKeepsItsPlugins() {
         let steps = PluginPlan.steps(
             desired: [Self.persona],
             state: state(#"D:\old"#, installed: [Self.persona], enabled: [Self.persona]),
             marketplaceFolder: Self.marketplace)
 
-        #expect(
-            steps == [PluginStep(.removeMarketplace, "aiko"), PluginStep(.addMarketplace, Self.marketplace)])
+        #expect(steps == [PluginStep(.addMarketplace, Self.marketplace)])
     }
 
     @Test

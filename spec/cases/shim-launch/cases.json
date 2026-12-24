@@ -1,5 +1,5 @@
 {
-  "comment": "The shim is one program under several names. Started as claude it follows the folder bindings; started as a command it runs that environment whatever the folder says (D-159). The paths are Windows ones because that is what people have on disk today; both cores must read them the same way.",
+  "comment": "The shim is one program under several names. Started as claude it follows the folder bindings; started as a command it runs that environment whatever the folder says (D-159). The paths are Windows ones because that is what people have on disk today; both cores must read them the same way. configured is CLAUDE_CONFIG_DIR as the start has it, none when it is left out: a folder that belongs to no environment was chosen by hand, so claude leaves it alone; a session of Aiko has the folder of its own environment there, and a binding still wins over that.",
   "platform": "windows",
   "userProfile": "C:\\Users\\someone",
   "groups": [
@@ -173,6 +173,73 @@
           "variable": "Keep",
           "configDirectory": null,
           "explicit": false
+        }
+      ]
+    },
+    {
+      "name": "a config folder is set already",
+      "environments": [
+        { "name": "Work", "configDirectories": ["C:\\Users\\someone\\.claude"] },
+        {
+          "name": "Personal",
+          "configDirectories": ["C:\\Users\\someone\\.claude-personal"],
+          "projectFolders": ["D:\\personal"]
+        }
+      ],
+      "cases": [
+        {
+          "invokedAs": "claude",
+          "workingDirectory": "D:\\personal\\app",
+          "configured": "C:\\temp\\try",
+          "environment": null,
+          "variable": "Keep",
+          "configDirectory": null,
+          "explicit": false
+        },
+        {
+          "invokedAs": "claude",
+          "workingDirectory": "C:\\temp",
+          "configured": "C:\\temp\\try",
+          "environment": null,
+          "variable": "Keep",
+          "configDirectory": null,
+          "explicit": false
+        },
+        {
+          "invokedAs": "claude",
+          "workingDirectory": "D:\\personal\\app",
+          "configured": "C:\\Users\\someone\\.claude",
+          "environment": "Personal",
+          "variable": "Set",
+          "configDirectory": "C:\\Users\\someone\\.claude-personal",
+          "explicit": false
+        },
+        {
+          "invokedAs": "claude",
+          "workingDirectory": "C:\\temp",
+          "configured": "C:\\Users\\someone\\.claude-personal\\",
+          "environment": "Work",
+          "variable": "Clear",
+          "configDirectory": null,
+          "explicit": false
+        },
+        {
+          "invokedAs": "claude",
+          "workingDirectory": "D:\\personal\\app",
+          "configured": "  ",
+          "environment": "Personal",
+          "variable": "Set",
+          "configDirectory": "C:\\Users\\someone\\.claude-personal",
+          "explicit": false
+        },
+        {
+          "invokedAs": "aiko-personal",
+          "workingDirectory": "C:\\temp",
+          "configured": "C:\\temp\\try",
+          "environment": "Personal",
+          "variable": "Set",
+          "configDirectory": "C:\\Users\\someone\\.claude-personal",
+          "explicit": true
         }
       ]
     },

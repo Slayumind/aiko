@@ -99,7 +99,8 @@ enum Shim {
             invokedAs: invokedAs,
             workingDirectory: FileManager.default.currentDirectoryPath,
             settings: settings,
-            userProfile: NSHomeDirectory())
+            userProfile: NSHomeDirectory(),
+            configured: ProcessInfo.processInfo.environment[ClaudeConfigFolder.variableName])
     }
 
     private static func environmentFor(
