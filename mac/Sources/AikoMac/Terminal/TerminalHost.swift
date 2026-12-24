@@ -539,7 +539,8 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
                 conversationId: conversation, picturesFolder: Store.folders.picturesFolder(session.id),
                 firstPrompt: firstPrompts.removeValue(forKey: session.id) ?? "",
                 planning: planning.remove(session.id) != nil,
-                bridgePath: BridgePath.current() ?? "", account: config, office: environment.officeFolder != nil)
+                bridgePath: BridgePath.current() ?? "", account: config, office: environment.officeFolder != nil,
+                persona: environment.persona)
             plan = .forRequest(.macOS, agent, request, inheritedVariables: ProcessEnvironment.inheritedNames)
             arguments = plan.arguments
             review = HooksAbout(

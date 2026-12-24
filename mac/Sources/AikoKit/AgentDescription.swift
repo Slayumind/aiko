@@ -3,7 +3,7 @@ import Foundation
 /// When a part of the arguments is added. new and back are the two kinds of start; the rest are
 /// there when the request has them, planning and prompt only in a new conversation. aiko is there
 /// when the bridge is known: the hooks of an agent that takes them as arguments; office is there when
-/// the environment has its Office. sandbox is there when the trial of the sandbox ended well, which
+/// the environment has its Office, memory when it has the persona. sandbox is there when the trial of the sandbox ended well, which
 /// only Windows has.
 public enum ArgumentMoment: String, Sendable, Equatable {
     case new
@@ -11,6 +11,7 @@ public enum ArgumentMoment: String, Sendable, Equatable {
     case sandbox
     case aiko
     case office
+    case memory
     case hooks
     case pictures
     case planning

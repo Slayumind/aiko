@@ -13,7 +13,7 @@ public enum AgentPersona {
     }
 
     /// The text the start hook gives the model: the working agreement, and the persona when the
-    /// session gets her. The memory of Aiko is not in it.
+    /// session gets her. The memory of Aiko comes by hooks of its own (MemoryBridge.isForAgent).
     public static func hookText(_ persona: Bool, _ temperament: Temperament) -> String {
         persona ? WorkingAgreement.text + "\n\n" + PersonaPrompt.compose(temperament) : WorkingAgreement.text
     }

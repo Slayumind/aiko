@@ -28,12 +28,14 @@ public struct LaunchRequest: Sendable, Equatable {
     public let account: String
     public let office: Bool
     public let sandbox: Bool
+    /// The environment has Aiko on, and with her the memory.
+    public let persona: Bool
 
     public init(
         configDirectory: String, userProfile: String, environmentName: String, sessionId: String, started: Bool,
         hooksFile: String = "", onDisk: Bool = true, conversationId: String = "", picturesFolder: String = "",
         firstPrompt: String = "", planning: Bool = false, bridgePath: String = "", account: String = "",
-        office: Bool = false, sandbox: Bool = false
+        office: Bool = false, sandbox: Bool = false, persona: Bool = false
     ) {
         self.configDirectory = configDirectory
         self.userProfile = userProfile
@@ -50,6 +52,7 @@ public struct LaunchRequest: Sendable, Equatable {
         self.account = account
         self.office = office
         self.sandbox = sandbox
+        self.persona = persona
     }
 }
 
@@ -111,6 +114,8 @@ public struct AgentLaunchPlan: Sendable, Equatable {
                 return !request.bridgePath.isEmpty
             case .office:
                 return !request.bridgePath.isEmpty && request.office
+            case .memory:
+                return !request.bridgePath.isEmpty && request.persona
             case .hooks:
                 // The hook of the terminal tells the row what the session does, in every
                 // environment, with the personality or without it.
@@ -154,7 +159,7 @@ public struct AgentLaunchPlan: Sendable, Equatable {
         }
 
         return agent.arguments.filter { holds($0.when) && (only == nil || $0.when == only) }.flatMap { part in
-            part.add.map { part.when == .aiko || part.when == .office ? told($0) : filled($0) }
+            part.add.map { [.aiko, .office, .memory].contains(part.when) ? told($0) : filled($0) }
         }
     }
 

@@ -205,7 +205,8 @@ sealed partial class TerminalHost
             BridgePath.Current() ?? "",
             account,
             environment.OfficeFolder is not null,
-            AgentSandbox.Works(agent, config));
+            AgentSandbox.Works(agent, config),
+            environment.Persona);
         var hooks = AgentLaunchPlan.HooksArguments(agent, request);
         AskHooks(session.Id, config, AgentLaunchPlan.HooksText(agent, request), () => AgentHooks.Trusted(agent, config, folder, hooks));
         var agentPlan = AgentLaunchPlan.For(agent, request, inherited);

@@ -116,7 +116,8 @@ then on the plus of a folder offers Claude and Codex, and you choose which of th
 
 A Codex session runs in its own CLI and gets the same Office, working agreement, skills and guard, and the
 personality where it is on. Codex asks you once to allow Aiko's hooks; until then the window says what is
-missing. Aiko's memory is not given to Codex. The limits come from the session files Codex keeps on
+missing. With the personality
+comes her memory, the same one Claude Code has, so what you told one agent the other knows. The limits come from the session files Codex keeps on
 your computer.
 
 Each environment has a Codex folder of its own, such as `.codex-work`. Your usual `.codex` folder and the

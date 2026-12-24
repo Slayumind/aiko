@@ -57,6 +57,12 @@ public enum MemoryBridge {
         return MemoryBridgeMode.allCases.first { argumentFor($0) == arguments[1] }
     }
 
+    /// Whether a hook of the memory was given to an agent beside Claude Code: "memory facts codex". It
+    /// comes with every start of that agent, so the bridge asks AgentPersona.forSession whether the
+    /// session gets the memory. Then the switch of the persona does not change the hooks the person
+    /// has reviewed.
+    public static func isForAgent(_ arguments: [String]) -> Bool { arguments.count >= 3 && arguments[0] == argument }
+
     public static func argumentFor(_ mode: MemoryBridgeMode) -> String {
         switch mode {
         case .rules: return "rules"
