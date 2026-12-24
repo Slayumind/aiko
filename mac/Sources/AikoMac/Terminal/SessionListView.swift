@@ -2,8 +2,9 @@ import AikoKit
 import AppKit
 import SwiftUI
 
-/// The list of sessions (D-557), the twin of TerminalPanel.SessionList.cs: the folders, and in each
-/// row the state sign at the left, the name and the time at the right. The chosen row has the ground
+/// The list of sessions (D-557, D-661), the twin of TerminalPanel.SessionList.cs: the folders, and
+/// rows of two lines. The first has the state sign, the name and the time; the second has the sign of
+/// the agent and what the session does. The chosen row has the ground
 /// of the list from edge to edge.
 struct SessionListView: View {
     @ObservedObject var state: TerminalState
@@ -29,7 +30,8 @@ struct SessionListView: View {
                             .background(GeometryReader { place in
                                 Color.clear.preference(key: RowFrames.self, value: [row.id: place.frame(in: .named(RowDragLook.space))])
                             })
-                            .gesture(dragGesture(row.id, group.rows.map(\.id)))
+                            // A row moves among the sessions of its agent in its folder (D-661).
+                            .gesture(dragGesture(row.id, group.rows.filter { $0.agent == row.agent }.map(\.id)))
                     }
                 }
             }
@@ -180,14 +182,20 @@ private struct GroupHeader: View {
     }
 }
 
-/// One line of a row: the sign of its state in the column of signs, the name, and at the right the
-/// time it waits for the person or sleeps (D-552, D-557). A row that asks to close is red, its
-/// question stands in place of the time, and the hold of Space fills it from the left.
+/// The two lines of a row (D-661). The first: the sign of the state in the column of signs, the name,
+/// and at the right the time it waits for the person or sleeps (D-552, D-557). The second, quiet: the
+/// sign of the agent under the sign of the state, and what the session does. A row that asks to close
+/// is red, its question takes the second line, and the hold of Space fills the row from the left.
 private struct SessionRowView: View {
     /// The room left of the column of signs, so the sign stands under the name of the folder, and
     /// the room right of the time.
     private static let left: CGFloat = 18
     private static let right: CGFloat = 16
+
+    /// The two lines of a row and the room over and under them: 46 in all.
+    private static let top: CGFloat = 5
+    private static let nameLine: CGFloat = 19
+    private static let doesLine: CGFloat = 17
 
     let row: SessionRow
     let chosen: Bool
@@ -201,17 +209,23 @@ private struct SessionRowView: View {
     private var renaming: Bool { state.renaming == row.id }
 
     var body: some View {
-        HStack(spacing: 0) {
-            if let sign = SessionRows.sign(row) {
-                SignMark(sign: sign, tone: asking ? Theme.destructive : nil)
-            } else {
-                Color.clear.frame(width: SignMark.columnWidth, height: 1)
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 0) {
+                if let sign = SessionRows.sign(row) {
+                    SignMark(sign: sign, tone: asking ? Theme.destructive : nil)
+                } else {
+                    Color.clear.frame(width: SignMark.columnWidth, height: 1)
+                }
+                if renaming { field } else { name.lit(hovered && !asking) }
             }
-            if renaming { field } else { name }
+            // The field runs over the right room of the row; the second line keeps its own.
+            .padding(.trailing, renaming ? 1 : Self.right)
+            .frame(height: Self.nameLine)
+            does
+                .padding(.trailing, Self.right)
+                .frame(height: Self.doesLine)
         }
-        .padding(EdgeInsets(top: 4, leading: Self.left, bottom: 4, trailing: renaming ? 1 : Self.right))
-        .frame(height: 26)
-        .lit(hovered && !asking)
+        .padding(EdgeInsets(top: Self.top, leading: Self.left, bottom: Self.top, trailing: 0))
         .background { if asking { HoldFill(hold: state.closeHold) } }
         // The row holds the window while it asks; under the settings it is out of sight.
         .background { if asking { AnswerSpot(asks: state.openedSettings == nil, answers: false) } }
@@ -220,33 +234,46 @@ private struct SessionRowView: View {
         .onHoverFading { hovered = $0 }
         .onTapGesture(count: 2) { state.onAskRename?(row.id) }
         .simultaneousGesture(TapGesture().onEnded { state.onChoose?(row.id) })
-        // What the session did last, when the hook said it: the row has one line (D-557).
-        .tip(row.line)
     }
 
-    @ViewBuilder private var name: some View {
+    private var quiet: Color { asking ? Theme.destructive : Theme.quietText }
+
+    private var name: some View {
         let tone = asking ? Theme.destructive : chosen ? Theme.ink : SessionRows.quiet(row.state) ? Theme.quietText : Theme.muted
-        // Near the end of a limit the names glitch (D-614); the chosen one keeps no broken letter.
-        GlitchName(text: row.name, size: Theme.textBody, tone: tone, whole: chosen, glitches: state.glitches)
-            .padding(.leading, 6)
-        Spacer(minLength: 0)
-        if !aside.isEmpty {
-            Text(aside)
-                .font(Theme.mono(Theme.textSmall))
-                .foregroundStyle(asking ? Theme.destructive : Theme.quietText)
-                .fixedSize()
-                .padding(.leading, 10)
+        return HStack(spacing: 0) {
+            // Near the end of a limit the names glitch (D-614); the chosen one keeps no broken letter.
+            GlitchName(text: row.name, size: Theme.textBody, tone: tone, whole: chosen, glitches: state.glitches)
+                .padding(.leading, Theme.space6)
+            Spacer(minLength: 0)
+            if let time = SessionRows.time(row, now: Int64(Date().timeIntervalSince1970)) {
+                Text(SessionRows.timeText(time))
+                    .font(Theme.mono(Theme.textSmall))
+                    .foregroundStyle(quiet)
+                    .fixedSize()
+                    .padding(.leading, Theme.space10)
+            }
         }
     }
 
-    private var aside: String {
-        if asking { return SessionRows.closeQuestion(row.state) }
-        let time = SessionRows.time(row, now: Int64(Date().timeIntervalSince1970)).map(SessionRows.timeText) ?? ""
-        return [row.agent, time].filter { !$0.isEmpty }.joined(separator: " · ")
+    private var does: some View {
+        let words = asking ? SessionRows.closeQuestion(row.state) : SessionRows.says(row)
+        return HStack(spacing: 0) {
+            AgentSign(agent: row.agent, tone: quiet)
+                .frame(width: SignMark.columnWidth)
+                .tip(AgentCatalog.find(row.agent)?.name ?? "")
+            Text(words)
+                .font(Theme.mono(Theme.textSmall))
+                .foregroundStyle(quiet)
+                .lineLimit(1)
+                .truncationMode(.tail)
+                .padding(.leading, Theme.space6)
+                .tip(words)
+            Spacer(minLength: 0)
+        }
     }
 
     /// The name as a field with all of it selected: Enter or leaving the field keeps the new name,
-    /// Esc keeps the old one. The field takes the whole row: the time steps aside meanwhile.
+    /// Esc keeps the old one. The time steps aside meanwhile, and the second line stays.
     private var field: some View {
         TextField("", text: $newName)
             .textFieldStyle(.plain)

@@ -1050,7 +1050,7 @@ sealed partial class TerminalHost
         return new TerminalView(
             [.. _settings.Environments.Select(environment => Tab(environment.Name, now))],
             _officeScene?.Place.Page,
-            SessionRows.For(_sessions, _model.Environment, Live, Environment()?.OfficeFolder, Environment()?.ProjectFolders, Environment()?.DefaultAgent ?? AgentCatalog.ClaudeId),
+            SessionRows.For(_sessions, _model.Environment, Live, Environment()?.OfficeFolder, Environment()?.ProjectFolders),
             _model.Environment,
             session?.Id,
             session?.Name,

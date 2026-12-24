@@ -434,6 +434,10 @@ public static class Strings
             ["TerminalEventAsksQuestion"] = ("waits for your answer", "ждёт ответа"),
             ["TerminalEventFailed"] = ("the turn failed", "ход прервался с ошибкой"),
             ["TerminalEventOutOfLimit"] = ("stopped on the limit", "упёрлась в лимит"),
+            ["TerminalRowAnswered"] = ("answered, your turn", "ответила, ждёт тебя"),
+            ["TerminalRowReady"] = ("ready", "готова к работе"),
+            ["TerminalRowAsleep"] = ("asleep", "спит"),
+            ["TerminalRowShell"] = ("command line", "командная строка"),
             ["TerminalTitle"] = ("Aiko", "Aiko"),
             ["TerminalStoppedLine"] = ("{0} stopped. The conversation is saved: press Enter to continue.", "{0} остановился. Разговор сохранён: нажми Enter, чтобы продолжить."),
             ["TerminalResume"] = ("continue", "продолжить"),
@@ -2191,6 +2195,18 @@ public static class Strings
 
     /// stopped on the limit
     public static string TerminalEventOutOfLimit => Get("TerminalEventOutOfLimit");
+
+    /// answered, your turn
+    public static string TerminalRowAnswered => Get("TerminalRowAnswered");
+
+    /// ready
+    public static string TerminalRowReady => Get("TerminalRowReady");
+
+    /// asleep
+    public static string TerminalRowAsleep => Get("TerminalRowAsleep");
+
+    /// command line
+    public static string TerminalRowShell => Get("TerminalRowShell");
 
     /// Aiko
     public static string TerminalTitle => Get("TerminalTitle");

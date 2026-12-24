@@ -2813,6 +2813,34 @@
     ]
   ],
   [
+    "TerminalRowAnswered",
+    [
+      "answered, your turn",
+      "ответила, ждёт тебя"
+    ]
+  ],
+  [
+    "TerminalRowReady",
+    [
+      "ready",
+      "готова к работе"
+    ]
+  ],
+  [
+    "TerminalRowAsleep",
+    [
+      "asleep",
+      "спит"
+    ]
+  ],
+  [
+    "TerminalRowShell",
+    [
+      "command line",
+      "командная строка"
+    ]
+  ],
+  [
     "TerminalTitle",
     [
       "Aiko",
