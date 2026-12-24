@@ -355,7 +355,8 @@ struct DeckScreenView: View {
         } rows: { at in
             let column = screen.months[at]
             // Nothing is dragged into Shipped, so an empty one says nothing.
-            if column.rows.isEmpty, column.when != .shipped { EmptyWords(Strings.deckMonthEmpty) }
+            // The words stand on the line of the releases of the other months.
+            if column.rows.isEmpty, column.when != .shipped { EmptyWords(Strings.deckMonthEmpty).padding(.top, Theme.space6) }
             ForEach(column.rows, id: \.release.number) { row in
                 let number = row.release.number
                 let key = "release:\(number)"

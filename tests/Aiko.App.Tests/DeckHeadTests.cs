@@ -116,6 +116,16 @@ public sealed class DeckHeadTests : IDisposable
     });
 
     [Fact]
+    public void The_words_of_an_empty_month_stand_on_the_line_of_the_releases() => Window.Run(() =>
+    {
+        var month = OfficeStore.Today.ToString("yyyy-MM", System.Globalization.CultureInfo.InvariantCulture);
+        var scene = Deck(DeckScale.Month, 1000, $$"""[{ "number": 1, "deck": "GAME", "name": "First", "month": "{{month}}", "order": 0 }]""");
+
+        double Top(string words) => Window.All<System.Windows.Controls.TextBlock>(scene).First(text => text.Text == words).TranslatePoint(default, scene).Y;
+        Assert.Equal(Top("First"), Top(Strings.DeckMonthEmpty), 0.1);
+    });
+
+    [Fact]
     public void An_empty_Shipped_asks_for_nothing_because_nothing_can_be_dragged_there() => Window.Run(() =>
     {
         var scene = Deck(DeckScale.Month, width: 1000, "[]");
