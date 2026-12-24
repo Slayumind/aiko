@@ -31,6 +31,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **Settings are words and keys.** An action is written with its key beside it instead of a button, and
   a choice, such as the language, is a row of words with the chosen one in brackets. The OpenAI key and the speech model are removed
   with `Del`, as everything else; `K` saves the key and `M` downloads the model.
+- **The list says what each session does.** A session takes two lines: under its name is what it does or
+  waits for, without the mouse. The sign at the left shows whether it is Claude or Codex. In a folder the
+  sessions of Claude come first, then of Codex, then the command lines.
 - **Each environment opens the session you left.** Go to another environment and back, or restart Aiko,
   and the last session you had open there is on the screen.
 - **The Office finds a number in any environment.** The agent opens a card or a release by its number

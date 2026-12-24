@@ -7,7 +7,7 @@ using System.Windows.Media.Animation;
 
 namespace Aiko.App;
 
-/// A session dragged to another place in its folder (D-400), the way the cards of the Office are
+/// A session dragged to another place among the sessions of its agent in its folder (D-400, D-661), the way the cards of the Office are
 /// dragged: after 6 pixels a card of the row lifts off, tilted a little and with a shadow, and
 /// follows the pointer; the row stays as a pale place that moves through its folder while the
 /// other rows slide out of its way; let go, the copy glides into that place. A press that does not
@@ -37,8 +37,8 @@ sealed class RowDrag
         IsHitTestVisible = false,
         Focusable = false,
     };
-    private readonly List<(FrameworkElement Row, string Id, string Folder)> _known = [];
-    private (FrameworkElement Row, string Id, string Folder, Func<FrameworkElement> Card, Point From)? _press;
+    private readonly List<(FrameworkElement Row, string Id, string Group, Func<FrameworkElement> Card)> _known = [];
+    private (FrameworkElement Row, string Id, string Group, Func<FrameworkElement> Card, Point From)? _press;
 
     /// The rows of the folder of the drag, in their order, the dragged one among them, with the
     /// place each had when the drag started.
@@ -75,15 +75,16 @@ sealed class RowDrag
     /// The rows are drawn anew: the old ones are forgotten.
     public void Clear() => _known.Clear();
 
+    /// group: a row trades places only with the rows of its own group.
     /// card: what the lifted card shows, made anew for each drag: the whole name, the state and
     /// the time, which the row itself may cut to the width of the list.
-    public void Watch(FrameworkElement row, string id, string folder, Func<FrameworkElement> card)
+    public void Watch(FrameworkElement row, string id, string group, Func<FrameworkElement> card)
     {
-        _known.Add((row, id, folder));
+        _known.Add((row, id, group, card));
         row.PreviewMouseLeftButtonDown += (_, e) =>
         {
             Swallows = false;
-            _press = e.ClickCount == 1 && !Dragging ? (row, id, folder, card, e.GetPosition(_rows)) : null;
+            _press = e.ClickCount == 1 && !Dragging ? (row, id, group, card, e.GetPosition(_rows)) : null;
         };
         row.MouseMove += (_, e) =>
         {
@@ -99,10 +100,10 @@ sealed class RowDrag
         };
     }
 
-    private void Start((FrameworkElement Row, string Id, string Folder, Func<FrameworkElement> Card, Point From) press)
+    private void Start((FrameworkElement Row, string Id, string Group, Func<FrameworkElement> Card, Point From) press, bool shown = true)
     {
         _folder = [.. _known
-            .Where(known => known.Folder == press.Folder && known.Row.IsVisible)
+            .Where(known => known.Group == press.Group)
             .Select(known => (known.Row, known.Id, Top(known.Row), known.Row.ActualHeight + known.Row.Margin.Top + known.Row.Margin.Bottom))];
         _from = _folder.FindIndex(known => known.Id == press.Id);
         if (_from < 0)
@@ -126,15 +127,35 @@ sealed class RowDrag
             Child = _copy,
         };
         MoveCopy(0, _folder[_from].Top);
-        _layer.IsOpen = true;
+        _layer.IsOpen = shown;
         press.Row.Opacity = Motion.DragPale;
 
         Dragging = true;
-        _rows.CaptureMouse();
+        if (shown)
+        {
+            _rows.CaptureMouse();
+        }
     }
 
     /// The widest the lifted card grows for a long name; past it the name is cut.
     private const double CardMostWidth = 560;
+
+    /// For the tests and the snapshot: the row is lifted and held this far from its place, with no
+    /// mouse and no popup on the screen. Gives the lifted card.
+    internal FrameworkElement? HoldForCheck(string id, Vector by)
+    {
+        if (_known.Find(known => known.Id == id) is not { Row: { } row } found)
+        {
+            return null;
+        }
+
+        var from = row.TranslatePoint(new Point(row.ActualWidth / 2, row.ActualHeight / 2), _rows);
+        Start((row, id, found.Group, found.Card, from), shown: false);
+        MoveTo(from + by);
+        return _layer.Child as FrameworkElement;
+    }
+
+    internal void DropForCheck() => Land(drop: true);
 
     /// The card of the row on the raised fill of a card, tilted, with the shadow of the cards of
     /// Aiko: as tall as the row and at least as wide, wider for a name the list cuts. The row
@@ -145,7 +166,7 @@ sealed class RowDrag
         MaxWidth = Math.Max(row.ActualWidth, CardMostWidth),
         Height = row.ActualHeight,
         Margin = row.Margin,
-        Padding = new Thickness(10, 8, 10, 8),
+        Padding = new Thickness(10, 0, 10, 0),
         Background = Tokens.Brush("Raised"),
         RenderTransformOrigin = new Point(0.5, 0.5),
         RenderTransform = new RotateTransform(Motion.IsOn ? Motion.DragTilt : 0),
@@ -159,7 +180,11 @@ sealed class RowDrag
             return;
         }
 
-        var pointer = e.GetPosition(_rows);
+        MoveTo(e.GetPosition(_rows));
+    }
+
+    private void MoveTo(Point pointer)
+    {
         MoveCopy(pointer.X - _grab.X, pointer.Y - _grab.Y);
 
         // The place is where the middle of the copy is: past every row whose middle is above it.

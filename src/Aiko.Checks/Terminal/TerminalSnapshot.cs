@@ -63,6 +63,12 @@ static class TerminalSnapshot
 
         if (part == "sessions")
         {
+            if (Environment.GetEnvironmentVariable("AIKO_TRY_SESSIONS") == "lifted")
+            {
+                Snapshot.Write(Lifted(), path);
+                return;
+            }
+
             // AIKO_TRY_GLITCH=1 shows a glitch of each kind on the names at once (D-614).
             LimitGlitches.TryShow = Environment.GetEnvironmentVariable("AIKO_TRY_GLITCH") == "1";
             Snapshot.Write(Sessions(Environment.GetEnvironmentVariable("AIKO_TRY_SESSIONS") ?? "list"), path);
@@ -117,19 +123,19 @@ static class TerminalSnapshot
                 .. part == "office" ? new[] { new RowGroup("C:\\Users\\me\\Aiko\\office-aiko", "office-aiko", []) } : [],
                 new RowGroup("C:\\work\\aiko", "aiko",
                 [
-                    new SessionRow("a1", "Fix the scroll of the feed", RowState.Working, Strings.TerminalEventReading.Replace("{0}", "office.mjs"), seconds),
-                    new SessionRow("a2", "Голос в редактор", RowState.Waiting, Strings.TerminalEventAsksPermission.Replace("{0}", "npm test"), seconds),
-                    new SessionRow("a3", "Меню значка", RowState.Done, "", seconds),
+                    new SessionRow("a1", "Fix the scroll of the feed", RowState.Working, Strings.TerminalEventReading.Replace("{0}", "office.mjs"), seconds) { Agent = "claude" },
+                    new SessionRow("a2", "Голос в редактор", RowState.Waiting, Strings.TerminalEventAsksPermission.Replace("{0}", "npm test"), seconds) { Agent = "claude" },
+                    new SessionRow("a3", "Меню значка", RowState.Done, "", seconds) { Agent = "claude" },
                     new SessionRow("a4", "bash", RowState.Read, "", seconds) { Kind = SessionKind.Shell },
                 ]),
                 new RowGroup("C:\\games\\code-crawler", "code-crawler",
                 [
-                    new SessionRow("c1", "Weapon balance", RowState.Asleep, "", seconds - 90000),
-                    new SessionRow("c2", "Installer build", RowState.Stopped, "", seconds),
+                    new SessionRow("c1", "Weapon balance", RowState.Asleep, "", seconds - 90000) { Agent = "claude" },
+                    new SessionRow("c2", "Installer build", RowState.Stopped, "", seconds) { Agent = "claude" },
                 ]),
                 // "list-long": the list scrolls, so a lit row meets the scroll bar.
                 .. part == "list-long"
-                    ? new[] { new RowGroup("C:\\work\\kodiaks", "kodiaks", [.. Enumerable.Range(1, 24).Select(n => new SessionRow($"k{n}", $"Reply about the workshop {n}", RowState.Read, "", seconds))]) }
+                    ? new[] { new RowGroup("C:\\work\\kodiaks", "kodiaks", [.. Enumerable.Range(1, 24).Select(n => new SessionRow($"k{n}", $"Reply about the workshop {n}", RowState.Read, "", seconds) { Agent = "claude" })]) }
                     : [],
             ],
             active,
@@ -154,7 +160,7 @@ static class TerminalSnapshot
                 Agents = [AgentCatalog.Claude, AgentCatalog.Find("codex")!],
                 // The chosen session runs in Codex, as its row says.
                 Program = AgentCatalog.Find("codex")!.Program,
-                Groups = [.. view.Groups.Select((group, at) => at > 0 ? group : group with { Name = "inventory-service", Rows = [.. group.Rows.Select((row, n) => n is 0 or 2 ? row with { Agent = "Codex" } : row)] })],
+                Groups = [.. view.Groups.Select((group, at) => at > 0 ? group : group with { Name = "inventory-service", Rows = [.. group.Rows.Select((row, n) => n is 0 or 2 ? row with { Agent = "codex" } : row).OrderBy(row => row.Agent.Length == 0 ? 2 : row.Agent == "codex" ? 1 : 0)] })],
             },
             "no-claude" => view with { Problem = Aiko.Core.Terminal.StartProblem.NoClaude },
             "start-failed" => view with { Problem = Aiko.Core.Terminal.StartProblem.Failed, ProblemCode = 2 },
@@ -186,10 +192,27 @@ static class TerminalSnapshot
         return panel;
     }
 
+    /// The card of a dragged row alone: on the screen it flies in a popup of its own.
+    private static System.Windows.FrameworkElement Lifted()
+    {
+        var holder = (System.Windows.Controls.Border)Lift(Sessions("list"))!;
+        var card = holder.Child;
+        holder.Child = null;
+        return new System.Windows.Controls.Border { Padding = holder.Padding, Background = Tokens.Brush("Background"), Child = card };
+    }
+
+    private static System.Windows.FrameworkElement? Lift(TerminalPanel panel)
+    {
+        panel.Measure(new System.Windows.Size(1000, 620));
+        panel.Arrange(new System.Windows.Rect(0, 0, 1000, 620));
+        panel.UpdateLayout();
+        return panel.DragForCheck.HoldForCheck("a2", new System.Windows.Vector(0, 48));
+    }
+
     /// The sessions of an environment as the mockup «Сессии среды» draws them (D-557): sessions
     /// --snapshot-terminal out.png sessions, with the door AIKO_TRY_SESSIONS = list (the chosen
     /// session working, one waiting, one asleep), close (the waiting row asks «close?», its hold a
-    /// third full), name (its name is a field), fold (Ctrl+B folded the list), empty (an
+    /// third full), name (its name is a field), drag (a row held one place lower), lifted (the card of that row), fold (Ctrl+B folded the list), empty (an
     /// environment with folders and no open session) or low (Work at 91 %, orange, mock-lx2).
     /// The sessions are made up after the mockup; no terminal runs, so its frame is empty.
     public static TerminalPanel Sessions(string state)
@@ -206,8 +229,8 @@ static class TerminalSnapshot
             new("Work", work, SessionCounts.None, new LimitBadge(LimitKind.FiveHour, low ? 91 : 82, low ? LimitTone.Critical : LimitTone.Caution) { ResetsAt = now.AddMinutes(70) }),
         ];
 
-        static SessionRow Row(string id, string name, RowState rowState, long since) =>
-            new(id, name, rowState, "", since) { Since = since };
+        static SessionRow Row(string id, string name, RowState rowState, long since, string line = "", string agent = "claude") =>
+            new(id, name, rowState, line, since) { Since = since, Agent = agent, Kind = agent.Length == 0 ? SessionKind.Shell : SessionKind.Agent };
 
         RowGroup[] groups = empty
             ?
@@ -225,7 +248,7 @@ static class TerminalSnapshot
             ]
             :
             [
-                new(@"C:\work\aiko", "aiko", [Row("a1", "Aiko Updates", RowState.Working, seconds - 600)]),
+                new(@"C:\work\aiko", "aiko", [Row("a1", "Aiko Updates", RowState.Working, seconds - 600, Strings.TerminalEventRunning.Replace("{0}", "dotnet test tests/Aiko.App.Tests")), Row("a4", "Weapon balance", RowState.Waiting, seconds - 120, Strings.TerminalEventAsksPermission.Replace("{0}", "git push"), "codex"), Row("a5", "Git Bash 1", RowState.Read, 0, agent: "")]),
                 new(@"C:\Users\me\Aiko\office-aiko", "office-aiko",
                 [
                     Row("a2", "diary-table-gallery-style", RowState.Done, seconds - 4 * 3600 - 60),
@@ -257,6 +280,10 @@ static class TerminalSnapshot
         {
             case "close":
                 panel.AskCloseForSnapshot(0.35);
+                break;
+            case "drag":
+                // The first row of the Office held under the second one, which has given way.
+                Lift(panel);
                 break;
             case "name":
                 panel.StartRename();

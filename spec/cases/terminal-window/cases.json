@@ -1259,6 +1259,18 @@
       "Stopped"
     ]
   ],
+  "says": [
+    ["working", "agent", "office.mjs", "office.mjs"],
+    ["working", "agent", "", "TerminalEventThinking"],
+    ["waiting", "agent", "", "TerminalEventAsksQuestion"],
+    ["done", "agent", "", "TerminalRowAnswered"],
+    ["done", "agent", "the turn failed", "the turn failed"],
+    ["read", "agent", "", "TerminalRowReady"],
+    ["asleep", "agent", "", "TerminalRowAsleep"],
+    ["stopped", "agent", "", "TerminalStopped"],
+    ["read", "shell", "", "TerminalRowShell"],
+    ["asleep", "shell", "", "TerminalRowShell"]
+  ],
   "times": [
     [
       "working",

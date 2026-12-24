@@ -1104,6 +1104,15 @@ struct SharedCaseTests {
             #expect(SessionRows.sign(rowOf(parts))?.rawValue == parts[1].stringValue, "\(row.toJsonString(escaping: .relaxed))")
         }
 
+        for row in cases["says"]?.arrayValue ?? [] {
+            let parts = row.arrayValue ?? []
+            let old = rowOf(parts)
+            var said = SessionRow(id: old.id, name: old.name, state: old.state, line: parts[2].stringValue ?? "", lastUsed: 0)
+            said.kind = parts[1].stringValue == "shell" ? .shell : .agent
+            let word = parts[3].stringValue ?? ""
+            #expect(SessionRows.says(said) == (Strings.table[word] == nil ? word : Strings.get(word)), "\(row.toJsonString(escaping: .relaxed))")
+        }
+
         for row in cases["times"]?.arrayValue ?? [] {
             let parts = row.arrayValue ?? []
             let time = SessionRows.time(rowOf(parts, since: parts[1].int64Value ?? 0), now: parts[2].int64Value ?? 0)

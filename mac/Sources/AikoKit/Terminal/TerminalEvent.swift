@@ -349,13 +349,23 @@ public enum TerminalPulse {
         return .idle
     }
 
-    /// What the row says the session does; nil when the sign alone says it. A session that waits with
-    /// no event of its own asks a question: only its title told so.
+    /// What the second line of the row says the session does (D-661); nil when it does nothing of
+    /// its own now. The line is always in sight, so it says only what is true at this moment:
+    /// - a session that waits with no event of its own asks a question, only its title told so;
+    /// - a session that works again after an answer or a new message thinks, whatever came before;
+    /// - at rest only a turn that broke has something to say.
     public static func says(_ activity: TerminalActivity, _ last: TerminalEvent?) -> TerminalEvent? {
-        if activity == .waiting, last?.isWaiting != true {
+        switch activity {
+        case .waiting:
+            if let last, last.isWaiting { return last }
             return TerminalEvent(kind: .asksQuestion, detail: "", at: last?.at ?? 0)
+        case .working:
+            if let last, !last.isWaiting, !last.isEnd { return last }
+            return TerminalEvent(kind: .thinking, detail: "", at: last?.at ?? 0)
+        case .idle, .done, .exited:
+            guard let last, last.kind == .failed || last.kind == .outOfLimit else { return nil }
+            return last
         }
-        return last?.kind == .finished ? nil : last
     }
 
     /// Whether input that went to the program was typed by the person. The terminal also sends

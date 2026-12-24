@@ -367,8 +367,7 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
         if state.dragging == nil {
             state.groups = SessionRows.of(
                 sessions, model.environment, live: { [weak self] id in self?.live(id) }, pinned: officeFolder,
-                bound: shownEnvironment?.projectFolders ?? [],
-                usual: shownEnvironment?.defaultAgent ?? AgentCatalog.claudeId)
+                bound: shownEnvironment?.projectFolders ?? [])
         }
         stageCover?.isHidden = state.stage == .none
         for view in terminals.values where view !== shown {

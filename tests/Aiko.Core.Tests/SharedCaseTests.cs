@@ -1112,6 +1112,13 @@ public class SharedCaseTests
             Assert.True(SessionRows.Sign(RowOf(row))?.ToString() == row[1].GetString(), row.GetRawText());
         }
 
+        foreach (var row in cases.GetProperty("says").EnumerateArray())
+        {
+            var says = SessionRows.Says(RowOf(row) with { Kind = Enum.Parse<SessionKind>(row[1].GetString()!, ignoreCase: true), Line = row[2].GetString()! });
+            var word = row[3].GetString()!;
+            Assert.True(says == (Aiko.Core.Strings.Table.ContainsKey(word) ? Aiko.Core.Strings.Get(word) : word), $"{row.GetRawText()} gave {says}");
+        }
+
         foreach (var row in cases.GetProperty("times").EnumerateArray())
         {
             var time = SessionRows.Time(RowOf(row, row[1].GetInt64()), row[2].GetInt64());

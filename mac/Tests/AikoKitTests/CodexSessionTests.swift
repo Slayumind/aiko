@@ -205,17 +205,13 @@ struct CodexSessionTests {
     }
 
     @Test
-    func aRowNamesTheAgentOnlyWhenItIsNotTheOneOfTheEnvironment() {
+    func everyRowOfAnAgentNamesItAndACommandLineNamesNone() {
         let sessions = TerminalSessions.empty
             .add(id: "a", environment: "Work", folder: "/w", name: "", now: 1)
             .add(id: "b", environment: "Work", folder: "/w", name: "", now: 1, agent: "codex")
             .add(id: "c", environment: "Work", folder: "/w", name: "", now: 1, kind: .shell)
-        func agents(_ usual: String) -> [String] {
-            SessionRows.of(sessions, "Work", live: { _ in nil }, usual: usual).first?.rows.map(\.agent) ?? []
-        }
 
-        #expect(agents("claude") == ["", "Codex", ""])
-        #expect(agents("codex") == ["Claude", "", ""])
+        #expect(SessionRows.of(sessions, "Work", live: { _ in nil }).first?.rows.map(\.agent) == ["claude", "codex", ""])
     }
 
     @Test

@@ -318,12 +318,17 @@ public static class TerminalPulse
         return last is { IsEnd: true } && last.At > seenAt ? TerminalActivity.Done : TerminalActivity.Idle;
     }
 
-    /// What the row says the session does; null when the sign alone says it. A session that waits with
-    /// no event of its own asks a question: only its title told so.
-    public static TerminalEvent? Says(TerminalActivity activity, TerminalEvent? last) =>
-        activity == TerminalActivity.Waiting && last is not { IsWaiting: true } ? new TerminalEvent(TerminalEventKind.AsksQuestion, "", last?.At ?? 0)
-        : last is { Kind: TerminalEventKind.Finished } ? null
-        : last;
+    /// What the second line of the row says the session does (D-661); null when it does nothing of
+    /// its own now. The line is always in sight, so it says only what is true at this moment:
+    /// - a session that waits with no event of its own asks a question, only its title told so;
+    /// - a session that works again after an answer or a new message thinks, whatever came before;
+    /// - at rest only a turn that broke has something to say.
+    public static TerminalEvent? Says(TerminalActivity activity, TerminalEvent? last) => activity switch
+    {
+        TerminalActivity.Waiting => last is { IsWaiting: true } ? last : new TerminalEvent(TerminalEventKind.AsksQuestion, "", last?.At ?? 0),
+        TerminalActivity.Working => last is { IsWaiting: false, IsEnd: false } ? last : new TerminalEvent(TerminalEventKind.Thinking, "", last?.At ?? 0),
+        _ => last is { Kind: TerminalEventKind.Failed or TerminalEventKind.OutOfLimit } ? last : null,
+    };
 
     /// Whether input that went to the program was typed by the person. The terminal also sends
     /// sequences of its own: focus in and out, answers about the cursor. Those are control

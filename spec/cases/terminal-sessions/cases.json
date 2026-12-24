@@ -2197,8 +2197,8 @@
           "sessions": [
             "Fix the build",
             "the build",
-            "bash",
-            "mine"
+            "mine",
+            "bash"
           ]
         }
       ],
@@ -2761,6 +2761,294 @@
         }
       ],
       "toOpen": "s1"
+    },
+    {
+      "name": "in a folder the sessions of Claude Code stand first, then of Codex, then the command lines (D-661)",
+      "file": null,
+      "steps": [
+        {
+          "do": "add",
+          "id": "s1",
+          "environment": "Aiko",
+          "folder": "/work/aiko",
+          "name": "S1",
+          "now": 100,
+          "kind": "shell"
+        },
+        {
+          "do": "add",
+          "id": "x1",
+          "environment": "Aiko",
+          "folder": "/work/aiko",
+          "name": "X1",
+          "now": 100,
+          "agent": "codex"
+        },
+        {
+          "do": "add",
+          "id": "a1",
+          "environment": "Aiko",
+          "folder": "/work/aiko",
+          "name": "A1",
+          "now": 100
+        },
+        {
+          "do": "add",
+          "id": "x2",
+          "environment": "Aiko",
+          "folder": "/work/aiko",
+          "name": "X2",
+          "now": 100,
+          "agent": "codex"
+        },
+        {
+          "do": "add",
+          "id": "a2",
+          "environment": "Aiko",
+          "folder": "/work/aiko",
+          "name": "A2",
+          "now": 100
+        }
+      ],
+      "environment": "Aiko",
+      "groups": [
+        {
+          "folder": "/work/aiko",
+          "name": "aiko",
+          "sessions": [
+            "A1",
+            "A2",
+            "X1",
+            "X2",
+            "S1"
+          ]
+        }
+      ],
+      "toOpen": "a2"
+    },
+    {
+      "name": "a session dragged to the end stays among the sessions of its agent",
+      "file": null,
+      "steps": [
+        {
+          "do": "add",
+          "id": "s1",
+          "environment": "Aiko",
+          "folder": "/work/aiko",
+          "name": "S1",
+          "now": 100,
+          "kind": "shell"
+        },
+        {
+          "do": "add",
+          "id": "x1",
+          "environment": "Aiko",
+          "folder": "/work/aiko",
+          "name": "X1",
+          "now": 100,
+          "agent": "codex"
+        },
+        {
+          "do": "add",
+          "id": "a1",
+          "environment": "Aiko",
+          "folder": "/work/aiko",
+          "name": "A1",
+          "now": 100
+        },
+        {
+          "do": "add",
+          "id": "x2",
+          "environment": "Aiko",
+          "folder": "/work/aiko",
+          "name": "X2",
+          "now": 100,
+          "agent": "codex"
+        },
+        {
+          "do": "add",
+          "id": "a2",
+          "environment": "Aiko",
+          "folder": "/work/aiko",
+          "name": "A2",
+          "now": 100
+        },
+        {
+          "do": "moved",
+          "id": "a1",
+          "before": null
+        },
+        {
+          "do": "moved",
+          "id": "x2",
+          "before": "x1"
+        }
+      ],
+      "environment": "Aiko",
+      "groups": [
+        {
+          "folder": "/work/aiko",
+          "name": "aiko",
+          "sessions": [
+            "A2",
+            "A1",
+            "X2",
+            "X1",
+            "S1"
+          ]
+        }
+      ],
+      "toOpen": "a2"
+    },
+    {
+      "name": "a session does not move among the sessions of another agent, nor among the command lines",
+      "file": null,
+      "steps": [
+        {
+          "do": "add",
+          "id": "s1",
+          "environment": "Aiko",
+          "folder": "/work/aiko",
+          "name": "S1",
+          "now": 100,
+          "kind": "shell"
+        },
+        {
+          "do": "add",
+          "id": "x1",
+          "environment": "Aiko",
+          "folder": "/work/aiko",
+          "name": "X1",
+          "now": 100,
+          "agent": "codex"
+        },
+        {
+          "do": "add",
+          "id": "a1",
+          "environment": "Aiko",
+          "folder": "/work/aiko",
+          "name": "A1",
+          "now": 100
+        },
+        {
+          "do": "add",
+          "id": "x2",
+          "environment": "Aiko",
+          "folder": "/work/aiko",
+          "name": "X2",
+          "now": 100,
+          "agent": "codex"
+        },
+        {
+          "do": "add",
+          "id": "a2",
+          "environment": "Aiko",
+          "folder": "/work/aiko",
+          "name": "A2",
+          "now": 100
+        },
+        {
+          "do": "moved",
+          "id": "a1",
+          "before": "x1"
+        },
+        {
+          "do": "moved",
+          "id": "x1",
+          "before": "s1"
+        },
+        {
+          "do": "moved",
+          "id": "s1",
+          "before": "a1"
+        }
+      ],
+      "environment": "Aiko",
+      "groups": [
+        {
+          "folder": "/work/aiko",
+          "name": "aiko",
+          "sessions": [
+            "A1",
+            "A2",
+            "X1",
+            "X2",
+            "S1"
+          ]
+        }
+      ],
+      "toOpen": "a2"
+    },
+    {
+      "name": "closing a session moves the window to the row under it, not to the next one in the file",
+      "file": null,
+      "steps": [
+        {
+          "do": "add",
+          "id": "s1",
+          "environment": "Aiko",
+          "folder": "/work/aiko",
+          "name": "S1",
+          "now": 100,
+          "kind": "shell"
+        },
+        {
+          "do": "add",
+          "id": "x1",
+          "environment": "Aiko",
+          "folder": "/work/aiko",
+          "name": "X1",
+          "now": 100,
+          "agent": "codex"
+        },
+        {
+          "do": "add",
+          "id": "a1",
+          "environment": "Aiko",
+          "folder": "/work/aiko",
+          "name": "A1",
+          "now": 100
+        },
+        {
+          "do": "add",
+          "id": "x2",
+          "environment": "Aiko",
+          "folder": "/work/aiko",
+          "name": "X2",
+          "now": 100,
+          "agent": "codex"
+        },
+        {
+          "do": "add",
+          "id": "a2",
+          "environment": "Aiko",
+          "folder": "/work/aiko",
+          "name": "A2",
+          "now": 100
+        },
+        {
+          "do": "opened",
+          "id": "a1"
+        },
+        {
+          "do": "close",
+          "id": "a1"
+        }
+      ],
+      "environment": "Aiko",
+      "groups": [
+        {
+          "folder": "/work/aiko",
+          "name": "aiko",
+          "sessions": [
+            "A2",
+            "X1",
+            "X2",
+            "S1"
+          ]
+        }
+      ],
+      "toOpen": "a2"
     },
     {
       "name": "a session of a kind this version does not know stays in the file as it was, out of the list",

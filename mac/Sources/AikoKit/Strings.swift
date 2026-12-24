@@ -445,6 +445,10 @@ public enum Strings {
         "TerminalEventAsksQuestion": ("waits for your answer", "ждёт ответа"),
         "TerminalEventFailed": ("the turn failed", "ход прервался с ошибкой"),
         "TerminalEventOutOfLimit": ("stopped on the limit", "упёрлась в лимит"),
+        "TerminalRowAnswered": ("answered, your turn", "ответила, ждёт тебя"),
+        "TerminalRowReady": ("ready", "готова к работе"),
+        "TerminalRowAsleep": ("asleep", "спит"),
+        "TerminalRowShell": ("command line", "командная строка"),
         "TerminalTitle": ("Aiko", "Aiko"),
         "TerminalStoppedLine": ("{0} stopped. The conversation is saved: press Enter to continue.", "{0} остановился. Разговор сохранён: нажми Enter, чтобы продолжить."),
         "TerminalResume": ("continue", "продолжить"),
@@ -2199,6 +2203,18 @@ public enum Strings {
 
     /// stopped on the limit
     public static var terminalEventOutOfLimit: String { Strings.get("TerminalEventOutOfLimit") }
+
+    /// answered, your turn
+    public static var terminalRowAnswered: String { Strings.get("TerminalRowAnswered") }
+
+    /// ready
+    public static var terminalRowReady: String { Strings.get("TerminalRowReady") }
+
+    /// asleep
+    public static var terminalRowAsleep: String { Strings.get("TerminalRowAsleep") }
+
+    /// command line
+    public static var terminalRowShell: String { Strings.get("TerminalRowShell") }
 
     /// Aiko
     public static var terminalTitle: String { Strings.get("TerminalTitle") }
