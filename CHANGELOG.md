@@ -41,6 +41,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Fixed
 
+- **The question goes as soon as you answer.** After "yes" to a request of an agent the sign `?` stayed until
+  its next step. Now the session shows at once that it works again.
 - **The guard lets a rehearsal through.** `git push --dry-run` changes nothing, so it no longer stops for
   your answer.
 - **Space answers the question before Aiko quits.** With agents still at work, holding Space did nothing on
