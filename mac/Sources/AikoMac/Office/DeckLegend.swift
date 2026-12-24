@@ -3,7 +3,7 @@ import SwiftUI
 
 /// The column of decks in the Office (D-595): the decks of both environments in the order of their
 /// Offices, under the name of the environment and its limit from 50 % (D-608). The column is the
-/// legend of the screen: on the right of a deck its weight there, «·» for none. The pointer on a deck
+/// legend of the screen: on the right of a deck its weight there, nothing for none. The pointer on a deck
 /// lights its rows on the screen; a click opens the deck. The «+» of an environment makes a new deck.
 /// The twin of DeckLegend.cs.
 struct DeckLegend: View {
@@ -18,7 +18,7 @@ struct DeckLegend: View {
                     if at == 0, scene.noDecks { firstDeck }
                     ForEach(store.office.decks, id: \.code) { deck in
                         let id = DeckId(store.environment, deck.code)
-                        LegendRow(deck: deck, weight: weights.map { DeckWeights.of($0, id) }, open: id == open) { inside in
+                        LegendRow(deck: deck, weight: weights?[id], open: id == open) { inside in
                             light(id, inside)
                         } click: {
                             scene.go(OfficePlace(.deck, deck: deck.code, environment: store.environment))

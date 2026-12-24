@@ -233,7 +233,7 @@ public class OfficeDecksCaseTests
         var want = Cases.GetProperty("weights");
         var plan = DeckWeights.OfPlan(OfficePlan.Board(Offices(), PlanScale.Day, Today));
         Assert.Equal(Weights(want.GetProperty("plan")), plan.OrderBy(p => p.Key.ToString()).ToList());
-        Assert.Equal(DeckWeights.Empty, DeckWeights.Of(plan, new DeckId("Aiko", "SL")));
+        Assert.DoesNotContain(new DeckId("Aiko", "SL"), plan.Keys);
 
         foreach (var row in want.GetProperty("spend").EnumerateArray())
         {
