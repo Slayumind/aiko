@@ -188,7 +188,7 @@ sealed partial class TerminalPanel
         }
 
         // A row of the column is 26 high, as the decks of the Office beside it (D-595).
-        face.Children.Add(new Border { Padding = new Thickness(RowLeft, 4, RowRight, 5), Child = line });
+        face.Children.Add(new Border { MinHeight = 26, Padding = new Thickness(RowLeft, 4, RowRight, 4), Child = line });
         if (!asking)
         {
             Hover.Brighten(face, hover);

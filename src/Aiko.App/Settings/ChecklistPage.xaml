@@ -19,7 +19,7 @@
 
   <StackPanel>
     <!-- The first run: the language of the words before anything else (D-616). -->
-    <ContentControl x:Name="LanguageHost" Focusable="False" Visibility="Collapsed" Margin="0,0,0,18" />
+    <ContentControl x:Name="LanguageHost" Focusable="False" Visibility="Collapsed" Margin="0,0,0,20" />
 
     <!-- One line on what Aiko is and what an environment is, before the first word about either (D-421). -->
     <TextBlock x:Name="Welcome" Text="{x:Static core:Strings.WizardWelcome}" Style="{StaticResource RowName}"

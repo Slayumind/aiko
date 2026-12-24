@@ -99,14 +99,13 @@ public enum SessionKeys {
                 SessionKey(.cancel, KeyPairs.cancel),
             ]
         case .browse where !hasSession:
-            return [toggle(folded), newPair, findPair]
+            return [newPair, findPair, toggle(folded)]
         case .browse:
             return [
-                toggle(folded),
                 newPair,
                 SessionKey(.close, KeyPair(InputMap.key(.closeSession), Strings.keysClose, tone: .danger)),
             ] + (agentsRename ? [] : [SessionKey(.rename, KeyPair(InputMap.key(.rename), Strings.keysRename))])
-                + [findPair] + (input.map(Self.input) ?? [])
+                + (input.map(Self.input) ?? []) + [findPair, toggle(folded)]
         }
     }
 
@@ -124,9 +123,9 @@ public enum SessionKeys {
             ]
     }
 
-    /// The left column of the window folds and comes back, first on every screen (D-595).
+    /// The left column of the window folds and comes back: with the search a pair of the window, last on every screen (D-595).
     private static func toggle(_ folded: Bool) -> SessionKey {
-        SessionKey(.toggleList, PaneWidths.withToggle([], folded: folded)[0])
+        SessionKey(.toggleList, PaneWidths.toggle(folded: folded))
     }
 
     /// A new agent: the key of «to session» on every screen (D-565, D-589, D-595).

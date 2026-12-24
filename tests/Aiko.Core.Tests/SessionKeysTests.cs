@@ -10,8 +10,8 @@ public class SessionKeysTests
     [Fact]
     public void Ctrl_B_says_what_it_will_do_with_the_list()
     {
-        Assert.Equal(Strings.KeysFold, SessionKeys.For(ListMode.Browse, hasSession: true, folded: false)[0].Pair.Verb);
-        Assert.Equal(Strings.KeysUnfold, SessionKeys.For(ListMode.Browse, hasSession: true, folded: true)[0].Pair.Verb);
+        Assert.Equal(Strings.KeysFold, SessionKeys.For(ListMode.Browse, hasSession: true, folded: false)[^1].Pair.Verb);
+        Assert.Equal(Strings.KeysUnfold, SessionKeys.For(ListMode.Browse, hasSession: true, folded: true)[^1].Pair.Verb);
     }
 
     [Fact]

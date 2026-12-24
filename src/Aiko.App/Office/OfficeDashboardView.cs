@@ -404,7 +404,7 @@ sealed class OfficeDashboardView : OfficeView
                 var parts = day.Parts.Select(part => (Part: part, Height: DashHeights.Part(zone, part.Weight / most, screen))).ToList();
                 bar.Height = parts.Sum(p => p.Height) + (gap * (parts.Count - 1));
                 bar.Show([.. parts.Select(p => new FlatDivision(
-                    p.Part.Deck is { } code ? Brush(code) : Tokens.Brush("Muted"),
+                    _look.BarBrush(p.Part.Deck),
                     StepBars.Levels - 1,
                     p.Height,
                     Tip: _look.DeckName(p.Part.Deck ?? "") + " · " + SpendBoard.Words(p.Part.Weight, view),
@@ -469,7 +469,7 @@ sealed class OfficeDashboardView : OfficeView
         var items = column.Items;
         var divisions = column.Bar
             .Select(block => new FlatDivision(
-                Brush(block.Group!),
+                _look.BarBrush(block.Group),
                 block.Level,
                 Dim: !DashSelection.Lit(_pick, column, block),
                 Tip: OfficeDashboard.Tip(block.Item is { } at ? [items[at].Title] : [], _look.DeckName(block.Group!)),
@@ -524,8 +524,6 @@ sealed class OfficeDashboardView : OfficeView
         PlanLook.OnClick(holder, () => Select(DashPick.OfColumn(column.Index)));
         return holder;
     }
-
-    private Brush Brush(string deck) => OfficeLook.DeckBrush(_look.Deck(deck)?.Color);
 
     private void Select(DashPick? pick)
     {

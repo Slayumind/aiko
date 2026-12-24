@@ -116,7 +116,7 @@ enum OfficeCheck {
         guard let plan = plan(office) else { return check("the Plan is the first screen", false) }
         check("the Plan is the first screen, its lens is lit", host.state.lens == .plan && plan.scale == .day)
         check("cards of both environments stand on it", Set(plan.board.rows.map(\.key.environment)).count == office.stores.count)
-        check("the keys line starts with the pair of the column", host.state.keys.first?.pair.key == InputMap.key(.togglePanel))
+        check("the keys line ends with the pair of the column", host.state.keys.last?.pair.key == InputMap.key(.togglePanel))
         press("↓", host)
         guard let first = plan.selected else { return check("↓ selects the first card", false) }
         check("↓ selects the first card, its page comes in the panel", (plan.page as? CardPage)?.number == first.number)

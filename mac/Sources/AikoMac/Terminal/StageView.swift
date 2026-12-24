@@ -81,7 +81,7 @@ struct StageView: View {
             HoldStrip(hold: state.stopHold, words: question.body, caption: question.title)
                 .frame(width: 420)
                 .background(Theme.background)
-                .padding(.top, 28)
+                .padding(.top, 24)
                 .padding(.horizontal, 20)
         }
     }

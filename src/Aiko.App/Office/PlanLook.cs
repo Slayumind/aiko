@@ -37,6 +37,10 @@ sealed class PlanLook(IReadOnlyList<OfficeStore> stores)
     /// The name of a deck; the cards without a deck are «Другое».
     public string DeckName(string code) => code.Length == 0 ? Strings.PlanOther : Deck(code)?.Name ?? code;
 
+    /// The brush of a deck in a bar or a chart. «Другое» has BarTrack, a grey that no deck gets: Muted
+    /// is one of the thirteen colours, so the rest looked like a deck of that colour.
+    public Brush BarBrush(string? code) => string.IsNullOrEmpty(code) ? Tokens.Brush("BarTrack") : OfficeLook.DeckBrush(Deck(code)?.Color);
+
     /// The icon of a deck in its colour; «Другое» has the box in Muted.
     public FrameworkElement DeckIcon(string code)
     {
@@ -50,7 +54,7 @@ sealed class PlanLook(IReadOnlyList<OfficeStore> stores)
     /// Not lit, it goes under the veil with its rows.
     public FrameworkElement DeckHead(string code, int? count, bool selected, Action click, bool lit = true)
     {
-        var row = new DockPanel { Background = Brushes.Transparent, Cursor = Cursors.Hand, Margin = new Thickness(0, 8, 0, 3) };
+        var row = new DockPanel { Background = Brushes.Transparent, Cursor = Cursors.Hand, Margin = new Thickness(0, 8, 0, 4) };
         if (count is { } shown)
         {
             var number = Small(shown.ToString(CultureInfo.CurrentCulture), "QuietText");

@@ -70,7 +70,7 @@ struct SearchPanel: View {
         if !items.isEmpty {
             PanelLabel(Strings.format(Strings.searchChecklist, items.filter(\.done).count, items.count))
             ForEach(items, id: \.index) { item in
-                TickedLine(done: item.done, text: item.text, tone: Theme.ink).padding(.top, 3)
+                TickedLine(done: item.done, text: item.text, tone: Theme.ink).padding(.top, 4)
             }
         }
         if let last = card.comments.max(by: { $0.at < $1.at }) {
@@ -115,7 +115,7 @@ struct SearchPanel: View {
     }
 
     private func title(_ words: String) -> some View {
-        SmallText(words, Theme.ink).padding(.top, 7).padding(.bottom, 4)
+        SmallText(words, Theme.ink).padding(.top, 8).padding(.bottom, 4)
     }
 
     private func pair(_ word: String, _ value: String) -> some View {

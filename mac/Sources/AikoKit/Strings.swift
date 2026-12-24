@@ -127,7 +127,7 @@ public enum Strings {
         "WizardDoneTray": ("Close the window and Aiko stays in the menu bar while the sessions keep working. A click on the icon brings the window back.", "Закроешь окно — Aiko останется в строке меню, а сессии продолжат работу. Щелчок по значку вернёт окно."),
         "WizardDoneOverflow": ("Windows 11 hides the icons of new apps under the arrow by the clock. Drag Aiko onto the taskbar to keep the limit rings in sight.", "Windows 11 прячет значки новых приложений под стрелку у часов. Перетащи Aiko на панель задач, чтобы кольца лимитов было видно всегда."),
         "WizardDoneWindowIsland": ("Close the window and Aiko becomes an island at the top of the screen while the agents keep working. Drag it to any edge.", "Закроешь окно — Aiko встанет островом вверху экрана, а агенты продолжат работу. Перетащи её к любому краю."),
-        "WizardSummaryTitle": ("On Finish, Aiko", "По «Готово» Aiko"),
+        "WizardSummaryTitle": ("on Finish, Aiko", "по «Готово» Aiko"),
         "WizardSummaryAccess": ("adds the limits line to Claude Code in {0}", "добавит строку лимитов в Claude Code: {0}"),
         "WizardSummaryCommands": ("puts the commands {0} into PATH", "положит команды {0} в PATH"),
         "WizardSummaryFolders": ("binds project folders to {1} ({0})", "привяжет папки проектов к среде «{1}» ({0})"),
@@ -181,7 +181,7 @@ public enum Strings {
         "LoginHow": ("Aiko opened Claude Code in a new window. Sign in there, and Aiko moves on by itself.", "Aiko открыла Claude Code в новом окне. Войди там — дальше Aiko всё сделает сама."),
         "LoginNever": ("Aiko never sees a password or a token, only that the account is connected.", "Aiko не видит ни пароля, ни токена — только то, что аккаунт подключён."),
         "NameInAiko": ("name in Aiko", "имя в Aiko"),
-        "PlanLabel": ("Plan", "План"),
+        "PlanLabel": ("plan", "план"),
         "Env2LeadFound": ("Aiko found more Claude Code folders. Pick the one for your second environment, or create a new one.", "Aiko нашла ещё папки Claude Code. Выбери ту, что станет второй средой, или создай новую."),
         "Env2LeadNew": ("The second environment is a separate folder with its own account. Name it and Aiko creates the folder.", "Вторая среда — отдельная папка со своим аккаунтом. Назови её, и Aiko создаст папку."),
         "Env2Later": ("One environment is enough to see limits. You can add a second one later.", "Чтобы видеть лимиты, хватит одной среды. Вторую можно добавить позже."),
@@ -234,9 +234,9 @@ public enum Strings {
         "SectionNewConversations": ("new conversations", "новые разговоры"),
         "DefaultAgentTitle": ("Default provider", "Провайдер по умолчанию"),
         "DefaultAgentWhat": ("Conversations from the cards, releases and decks of this environment start with it.", "С ним начинаются разговоры из карточек, релизов и колод этой среды."),
-        "AccountStateLabel": ("State", "Вход"),
-        "AccountFolderLabel": ("Folder", "Папка"),
-        "EmailLabel": ("Email", "Почта"),
+        "AccountStateLabel": ("state", "вход"),
+        "AccountFolderLabel": ("folder", "папка"),
+        "EmailLabel": ("email", "почта"),
         "ClaudeOpened": ("Claude Code opened in a new window.", "Claude Code открылся в новом окне."),
         "SectionCommand": ("command", "команда"),
         "CmdShells": ("PowerShell · cmd · Git Bash", "PowerShell · cmd · Git Bash"),
@@ -573,7 +573,7 @@ public enum Strings {
         "OfficeShipCanNow": ("What {0} can do now", "Что теперь умеет {0}"),
         "OfficeChanged": ("What changed: {0}", "Что изменилось: {0}"),
         "OfficeCriterionNow": ("now: {0}", "теперь: {0}"),
-        "OfficeFeedHead": ("Release feed", "Лента релиза"),
+        "OfficeFeedHead": ("release feed", "лента релиза"),
         "OfficeNotesCopied": ("Draft notes copied", "Черновик заметок скопирован"),
         "OfficeNotesEmpty": ("Nothing to copy yet: no card of this release says what changed.", "Копировать пока нечего: ни одна карточка релиза не сказала, что изменилось."),
         "OfficeShipStripCaption": ("Ship", "Выпустить"),
@@ -722,8 +722,8 @@ public enum Strings {
         "PlanEmptyLaterMonths": ("No plans further out. {key:newRelease} makes a new release.", "Дальше планов нет. {key:newRelease} — новый релиз."),
         "PlanGoalMeta": ("goal · {0}", "цель · {0}"),
         "PlanOther": ("Other", "Другое"),
-        "PlanCriteria": ("Criteria", "Критерии"),
-        "PlanCards": ("Cards", "Карточки"),
+        "PlanCriteria": ("criteria", "критерии"),
+        "PlanCards": ("cards", "карточки"),
         "PlanDeckWeek": ("{0} · week", "{0} · неделя"),
         "PlanDeckMonths": ("{0} · by month", "{0} · по месяцам"),
         "PlanNorm": ("norm {0}", "норма {0}"),
@@ -791,25 +791,25 @@ public enum Strings {
         "KeysNotes": ("draft notes", "черновик заметок"),
         "OfficeWindowCard": ("card", "карточка"),
         "OfficeWindowDecision": ("decision {0}", "решение {0}"),
-        "OfficePropDeck": ("Deck", "Колода"),
-        "OfficePropRelease": ("Release", "Релиз"),
-        "OfficePropWave": ("Wave", "Волна"),
-        "OfficePropWaves": ("Waves", "Волны"),
+        "OfficePropDeck": ("deck", "колода"),
+        "OfficePropRelease": ("release", "релиз"),
+        "OfficePropWave": ("wave", "волна"),
+        "OfficePropWaves": ("waves", "волны"),
         "OfficeWavesLive": ("{0} of {1} live", "{0} из {1} на проде"),
         "OfficeWaveLive": ("live", "на проде"),
         "OfficeNoWave": ("No wave", "Без волны"),
-        "OfficePropGoal": ("Goal", "Цель"),
-        "OfficePropWhen": ("When", "Когда"),
-        "OfficePropSession": ("Session", "Сессия"),
-        "OfficePropMentions": ("Mentions", "Упоминают"),
-        "OfficePropMonth": ("Month", "Месяц"),
-        "OfficePropCards": ("Cards", "Карточки"),
-        "OfficePropRepeat": ("Repeat", "Повтор"),
+        "OfficePropGoal": ("goal", "цель"),
+        "OfficePropWhen": ("when", "когда"),
+        "OfficePropSession": ("session", "сессия"),
+        "OfficePropMentions": ("mentions", "упоминают"),
+        "OfficePropMonth": ("month", "месяц"),
+        "OfficePropCards": ("cards", "карточки"),
+        "OfficePropRepeat": ("repeat", "повтор"),
         "OfficeNoSession": ("none", "нет"),
-        "OfficeChecklistHead": ("Checklist", "Чек-лист"),
-        "OfficeCriteriaHead": ("Criteria", "Критерии"),
+        "OfficeChecklistHead": ("checklist", "чек-лист"),
+        "OfficeCriteriaHead": ("criteria", "критерии"),
         "OfficeTickedOf": ("{0} of {1} ticked", "отмечено {0} из {1}"),
-        "OfficeCommentsHead": ("Comments", "Комментарии"),
+        "OfficeCommentsHead": ("comments", "комментарии"),
         "OfficeNoComments": ("No comments yet. C to write the first.", "Комментариев нет. C — написать первый."),
         "OfficeDoneAt": ("Done at {0}", "Готово в {0}"),
         "OfficeDoneOn": ("Done on {0}", "Готово {0}"),
@@ -830,7 +830,7 @@ public enum Strings {
         "OfficeWithoutRelease": ("a release", "релиза"),
         "OfficeWithoutGoal": ("a goal", "цели"),
         "KeysArchive": ("archive", "в архив"),
-        "OfficePropType": ("Type", "Тип"),
+        "OfficePropType": ("type", "тип"),
         "OfficeAllToday": ("all for today", "все на сегодня"),
         "KeysFold": ("collapse", "свернуть"),
         "KeysUnfold": ("expand", "развернуть"),
@@ -842,7 +842,7 @@ public enum Strings {
         "ChecklistStart": ("start working", "начать работу"),
         "ChecklistStepNeeded": ("step {0} of {1} · needed to go on", "шаг {0} из {1} · без него дальше нельзя"),
         "ChecklistStepOptional": ("step {0} of {1} · can be skipped", "шаг {0} из {1} · можно пропустить"),
-        "ChecklistFirst": ("First, Aiko", "Сначала Aiko"),
+        "ChecklistFirst": ("first, Aiko", "сначала Aiko"),
         "ChecklistAllSet": ("All set", "Всё готово"),
         "ChecklistWindowLanguage": ("window language", "язык окна"),
         "KeysChecklistStep": ("step", "шаг"),
@@ -894,28 +894,28 @@ public enum Strings {
         "DeckKeyNewCard": ("new card", "новая карточка"),
         "DeckKeyEdit": ("edit", "изменить"),
         "SearchFound": ("{0} found", "найдено {0}"),
-        "SearchFoundTitle": ("Found {0}", "Найдено {0}"),
+        "SearchFoundTitle": ("found {0}", "найдено {0}"),
         "SearchRecent": ("{0} recent and archived", "недавние и архив {0}"),
         "SearchFilterAll": ("all", "все"),
-        "SearchConversations": ("Conversations", "Разговоры"),
-        "SearchReleases": ("Releases", "Релизы"),
-        "SearchCards": ("Cards", "Карточки"),
-        "SearchArchive": ("Archive", "Архив"),
+        "SearchConversations": ("conversations", "разговоры"),
+        "SearchReleases": ("releases", "релизы"),
+        "SearchCards": ("cards", "карточки"),
+        "SearchArchive": ("archive", "архив"),
         "SearchNothing": ("Nothing found in the conversations, releases and cards of both environments or in the archive.", "Ничего не нашлось в разговорах, релизах, карточках обеих сред и в архиве."),
         "SearchNothingOne": ("Nothing found in the conversations, releases, cards or the archive.", "Ничего не нашлось в разговорах, релизах, карточках и в архиве."),
         "SearchMore": ("and {0} more", "и ещё {0}"),
         "SearchArchivedHead": ("{0} · archive", "{0} · архив"),
-        "SearchRemoved": ("Archived", "Убрана"),
-        "SearchComments": ("Comments", "Комментарии"),
-        "SearchChecklist": ("Checklist · {0} of {1}", "Чек-лист · {0} из {1}"),
-        "SearchLastComment": ("Last comment · {0}", "Последний комментарий · {0}"),
+        "SearchRemoved": ("archived", "убрана"),
+        "SearchComments": ("comments", "комментарии"),
+        "SearchChecklist": ("checklist · {0} of {1}", "чек-лист · {0} из {1}"),
+        "SearchLastComment": ("last comment · {0}", "последний комментарий · {0}"),
         "SearchLater": ("later", "позже"),
         "SearchShipped": ("shipped", "выпущен"),
         "SearchConversationHead": ("{0} · {1} · conversation", "{0} · {1} · разговор"),
-        "SearchLast": ("Last", "Последний"),
-        "SearchState": ("State", "Состояние"),
-        "SearchStarted": ("From", "Откуда"),
-        "SearchFirstMessage": ("First message", "Первое сообщение"),
+        "SearchLast": ("last", "последний"),
+        "SearchState": ("state", "состояние"),
+        "SearchStarted": ("from", "откуда"),
+        "SearchFirstMessage": ("first message", "первое сообщение"),
         "SearchContinue": ("{key:open} opens the conversation in its environment and goes on with it.", "{key:open} открывает разговор в своей среде и продолжает его."),
         "SearchReturned": ("Back in “{0}” of {1}, where it was before the archive, at {2}.", "Вернулась в «{0}» колоды {1}, где была до архива, в {2}."),
         "SearchReturnedNoDeck": ("Back in “{0}”, where it was before the archive, at {1}.", "Вернулась в «{0}», где была до архива, в {1}."),
@@ -939,10 +939,10 @@ public enum Strings {
         "GuardCaption": ("Permission", "Разрешение"),
         "GuardWaits": ("waits {0}", "ждёт {0}"),
         "GuardExpires": ("expires in {0}", "истечёт через {0}"),
-        "GuardCommand": ("Command", "Команда"),
-        "GuardWhere": ("Where", "Где"),
+        "GuardCommand": ("command", "команда"),
+        "GuardWhere": ("where", "где"),
         "GuardBranch": ("branch {0}", "ветка {0}"),
-        "GuardLoses": ("Cannot undo", "Не вернуть"),
+        "GuardLoses": ("cannot undo", "не вернуть"),
         "GuardLosesPush": ("the commits go to the server; only a new commit takes them back", "коммиты уйдут на сервер, вернуть можно только новым коммитом"),
         "GuardLosesReset": ("changes that were not committed are lost", "незакоммиченные правки пропадут"),
         "GuardLosesClean": ("files that git does not track are deleted", "файлы, которых нет в git, удалятся"),
@@ -974,17 +974,17 @@ public enum Strings {
         "DashSpendWeek": ("Spend over 7 days", "Расход за 7 дней"),
         "DashSpendMonth": ("Spend over 30 days", "Расход за 30 дней"),
         "DashSpendScaleMonth": ("30 days", "30 дней"),
-        "DashSpendEnvironments": ("Environments", "Среды"),
+        "DashSpendEnvironments": ("environments", "среды"),
         "DashSpendEmpty": ("The spend log has nothing for these days. It counts from December 1, from the logs of Claude Code.", "В журнале расхода за эти дни ничего нет. Он считает с 1 декабря по журналам Claude Code."),
         "SpendMillions": ("{0} M", "{0} млн"),
         "SpendReading": ("Reading the Claude Code logs since December 1…", "Читаю журналы Claude Code с 1 декабря…"),
-        "SpendHeadDecks": ("Decks", "Колоды"),
-        "SpendHeadReleases": ("Releases", "Релизы"),
-        "SpendHeadSkills": ("Skills", "Навыки"),
-        "SpendHeadProviders": ("Agents", "Агенты"),
+        "SpendHeadDecks": ("decks", "колоды"),
+        "SpendHeadReleases": ("releases", "релизы"),
+        "SpendHeadSkills": ("skills", "навыки"),
+        "SpendHeadProviders": ("agents", "агенты"),
         "SpendNoLimits": ("no data", "нет данных"),
         "SpendLimitReset": ("reset", "сброшен"),
-        "SpendHeadAgents": ("Subagents", "Субагенты"),
+        "SpendHeadAgents": ("subagents", "субагенты"),
         "SpendUnitTokens": ("million tokens", "млн токенов"),
         "SpendUnitShare": ("share", "доля"),
         "KeysNewAgent": ("new agent", "новый агент"),
@@ -1250,7 +1250,7 @@ public enum Strings {
     /// Close the window and Aiko becomes an island at the top of the screen while the agents kee...
     public static var wizardDoneWindowIsland: String { Strings.get("WizardDoneWindowIsland") }
 
-    /// On Finish, Aiko
+    /// on Finish, Aiko
     public static var wizardSummaryTitle: String { Strings.get("WizardSummaryTitle") }
 
     /// adds the limits line to Claude Code in {0}
@@ -1412,7 +1412,7 @@ public enum Strings {
     /// name in Aiko
     public static var nameInAiko: String { Strings.get("NameInAiko") }
 
-    /// Plan
+    /// plan
     public static var planLabel: String { Strings.get("PlanLabel") }
 
     /// Aiko found more Claude Code folders. Pick the one for your second environment, or create ...
@@ -1571,13 +1571,13 @@ public enum Strings {
     /// Conversations from the cards, releases and decks of this environment start with it.
     public static var defaultAgentWhat: String { Strings.get("DefaultAgentWhat") }
 
-    /// State
+    /// state
     public static var accountStateLabel: String { Strings.get("AccountStateLabel") }
 
-    /// Folder
+    /// folder
     public static var accountFolderLabel: String { Strings.get("AccountFolderLabel") }
 
-    /// Email
+    /// email
     public static var emailLabel: String { Strings.get("EmailLabel") }
 
     /// Claude Code opened in a new window.
@@ -2588,7 +2588,7 @@ public enum Strings {
     /// now: {0}
     public static var officeCriterionNow: String { Strings.get("OfficeCriterionNow") }
 
-    /// Release feed
+    /// release feed
     public static var officeFeedHead: String { Strings.get("OfficeFeedHead") }
 
     /// Draft notes copied
@@ -3035,10 +3035,10 @@ public enum Strings {
     /// Other
     public static var planOther: String { Strings.get("PlanOther") }
 
-    /// Criteria
+    /// criteria
     public static var planCriteria: String { Strings.get("PlanCriteria") }
 
-    /// Cards
+    /// cards
     public static var planCards: String { Strings.get("PlanCards") }
 
     /// {0} · week
@@ -3242,16 +3242,16 @@ public enum Strings {
     /// decision {0}
     public static var officeWindowDecision: String { Strings.get("OfficeWindowDecision") }
 
-    /// Deck
+    /// deck
     public static var officePropDeck: String { Strings.get("OfficePropDeck") }
 
-    /// Release
+    /// release
     public static var officePropRelease: String { Strings.get("OfficePropRelease") }
 
-    /// Wave
+    /// wave
     public static var officePropWave: String { Strings.get("OfficePropWave") }
 
-    /// Waves
+    /// waves
     public static var officePropWaves: String { Strings.get("OfficePropWaves") }
 
     /// {0} of {1} live
@@ -3263,40 +3263,40 @@ public enum Strings {
     /// No wave
     public static var officeNoWave: String { Strings.get("OfficeNoWave") }
 
-    /// Goal
+    /// goal
     public static var officePropGoal: String { Strings.get("OfficePropGoal") }
 
-    /// When
+    /// when
     public static var officePropWhen: String { Strings.get("OfficePropWhen") }
 
-    /// Session
+    /// session
     public static var officePropSession: String { Strings.get("OfficePropSession") }
 
-    /// Mentions
+    /// mentions
     public static var officePropMentions: String { Strings.get("OfficePropMentions") }
 
-    /// Month
+    /// month
     public static var officePropMonth: String { Strings.get("OfficePropMonth") }
 
-    /// Cards
+    /// cards
     public static var officePropCards: String { Strings.get("OfficePropCards") }
 
-    /// Repeat
+    /// repeat
     public static var officePropRepeat: String { Strings.get("OfficePropRepeat") }
 
     /// none
     public static var officeNoSession: String { Strings.get("OfficeNoSession") }
 
-    /// Checklist
+    /// checklist
     public static var officeChecklistHead: String { Strings.get("OfficeChecklistHead") }
 
-    /// Criteria
+    /// criteria
     public static var officeCriteriaHead: String { Strings.get("OfficeCriteriaHead") }
 
     /// {0} of {1} ticked
     public static var officeTickedOf: String { Strings.get("OfficeTickedOf") }
 
-    /// Comments
+    /// comments
     public static var officeCommentsHead: String { Strings.get("OfficeCommentsHead") }
 
     /// No comments yet. C to write the first.
@@ -3359,7 +3359,7 @@ public enum Strings {
     /// archive
     public static var keysArchive: String { Strings.get("KeysArchive") }
 
-    /// Type
+    /// type
     public static var officePropType: String { Strings.get("OfficePropType") }
 
     /// all for today
@@ -3395,7 +3395,7 @@ public enum Strings {
     /// step {0} of {1} · can be skipped
     public static var checklistStepOptional: String { Strings.get("ChecklistStepOptional") }
 
-    /// First, Aiko
+    /// first, Aiko
     public static var checklistFirst: String { Strings.get("ChecklistFirst") }
 
     /// All set
@@ -3551,7 +3551,7 @@ public enum Strings {
     /// {0} found
     public static var searchFound: String { Strings.get("SearchFound") }
 
-    /// Found {0}
+    /// found {0}
     public static var searchFoundTitle: String { Strings.get("SearchFoundTitle") }
 
     /// {0} recent and archived
@@ -3560,16 +3560,16 @@ public enum Strings {
     /// all
     public static var searchFilterAll: String { Strings.get("SearchFilterAll") }
 
-    /// Conversations
+    /// conversations
     public static var searchConversations: String { Strings.get("SearchConversations") }
 
-    /// Releases
+    /// releases
     public static var searchReleases: String { Strings.get("SearchReleases") }
 
-    /// Cards
+    /// cards
     public static var searchCards: String { Strings.get("SearchCards") }
 
-    /// Archive
+    /// archive
     public static var searchArchive: String { Strings.get("SearchArchive") }
 
     /// Nothing found in the conversations, releases and cards of both environments or in the arc...
@@ -3584,16 +3584,16 @@ public enum Strings {
     /// {0} · archive
     public static var searchArchivedHead: String { Strings.get("SearchArchivedHead") }
 
-    /// Archived
+    /// archived
     public static var searchRemoved: String { Strings.get("SearchRemoved") }
 
-    /// Comments
+    /// comments
     public static var searchComments: String { Strings.get("SearchComments") }
 
-    /// Checklist · {0} of {1}
+    /// checklist · {0} of {1}
     public static var searchChecklist: String { Strings.get("SearchChecklist") }
 
-    /// Last comment · {0}
+    /// last comment · {0}
     public static var searchLastComment: String { Strings.get("SearchLastComment") }
 
     /// later
@@ -3605,16 +3605,16 @@ public enum Strings {
     /// {0} · {1} · conversation
     public static var searchConversationHead: String { Strings.get("SearchConversationHead") }
 
-    /// Last
+    /// last
     public static var searchLast: String { Strings.get("SearchLast") }
 
-    /// State
+    /// state
     public static var searchState: String { Strings.get("SearchState") }
 
-    /// From
+    /// from
     public static var searchStarted: String { Strings.get("SearchStarted") }
 
-    /// First message
+    /// first message
     public static var searchFirstMessage: String { Strings.get("SearchFirstMessage") }
 
     /// {key:open} opens the conversation in its environment and goes on with it.
@@ -3686,16 +3686,16 @@ public enum Strings {
     /// expires in {0}
     public static var guardExpires: String { Strings.get("GuardExpires") }
 
-    /// Command
+    /// command
     public static var guardCommand: String { Strings.get("GuardCommand") }
 
-    /// Where
+    /// where
     public static var guardWhere: String { Strings.get("GuardWhere") }
 
     /// branch {0}
     public static var guardBranch: String { Strings.get("GuardBranch") }
 
-    /// Cannot undo
+    /// cannot undo
     public static var guardLoses: String { Strings.get("GuardLoses") }
 
     /// the commits go to the server; only a new commit takes them back
@@ -3791,7 +3791,7 @@ public enum Strings {
     /// 30 days
     public static var dashSpendScaleMonth: String { Strings.get("DashSpendScaleMonth") }
 
-    /// Environments
+    /// environments
     public static var dashSpendEnvironments: String { Strings.get("DashSpendEnvironments") }
 
     /// The spend log has nothing for these days. It counts from December 1, from the logs of Cla...
@@ -3803,16 +3803,16 @@ public enum Strings {
     /// Reading the Claude Code logs since December 1…
     public static var spendReading: String { Strings.get("SpendReading") }
 
-    /// Decks
+    /// decks
     public static var spendHeadDecks: String { Strings.get("SpendHeadDecks") }
 
-    /// Releases
+    /// releases
     public static var spendHeadReleases: String { Strings.get("SpendHeadReleases") }
 
-    /// Skills
+    /// skills
     public static var spendHeadSkills: String { Strings.get("SpendHeadSkills") }
 
-    /// Agents
+    /// agents
     public static var spendHeadProviders: String { Strings.get("SpendHeadProviders") }
 
     /// no data
@@ -3821,7 +3821,7 @@ public enum Strings {
     /// reset
     public static var spendLimitReset: String { Strings.get("SpendLimitReset") }
 
-    /// Subagents
+    /// subagents
     public static var spendHeadAgents: String { Strings.get("SpendHeadAgents") }
 
     /// million tokens

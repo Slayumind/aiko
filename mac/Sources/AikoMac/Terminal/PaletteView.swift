@@ -88,7 +88,7 @@ struct PaletteView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, Theme.listInset)
                 .padding(.top, 8)
-                .padding(.bottom, 9)
+                .padding(.bottom, 8)
         }
         .floatingPanel()
         .onAppear { focused = true }
@@ -153,7 +153,7 @@ struct PaletteView: View {
     }
 
     private func line(_ row: PaletteRow, index: Int) -> some View {
-        VStack(alignment: .leading, spacing: 3) {
+        VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 12) {
                 Self.marked(row.name)
                     .font(Theme.mono(Theme.textBody))
@@ -177,7 +177,7 @@ struct PaletteView: View {
             }
         }
         .padding(.horizontal, Theme.listInset)
-        .padding(.vertical, 7)
+        .padding(.vertical, 6)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(index == state.lit ? Theme.raised : .clear)
         .contentShape(Rectangle())

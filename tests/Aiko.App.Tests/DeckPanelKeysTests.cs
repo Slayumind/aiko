@@ -88,7 +88,7 @@ public sealed class DeckPanelKeysTests : IDisposable
         var room = new Rect(content.RenderSize);
         room.Inflate(content.Margin.Left, content.Margin.Top);
         var choices = Window.All<Button>(panel).ToList();
-        Assert.Equal(OfficeDecks.Icons.Count + OfficeDecks.Colors.Count, choices.Count);
+        Assert.Equal(OfficeDecks.Icons.Count + OfficeDecks.ChoiceColors.Count, choices.Count);
         foreach (var choice in choices)
         {
             // The room to the next one is outside the button: inside, the ring stands off the middle.
@@ -106,12 +106,12 @@ public sealed class DeckPanelKeysTests : IDisposable
     {
         // A line around a colour is the focus of the keyboard: two lines alike would not say which is chosen.
         var ground = Tokens.Colour("BackgroundColor");
-        foreach (var colour in OfficeDecks.Colors)
+        foreach (var colour in OfficeDecks.ChoiceColors)
         {
             Colour(scene, colour).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             scene.UpdateLayout();
 
-            foreach (var other in OfficeDecks.Colors)
+            foreach (var other in OfficeDecks.ChoiceColors)
             {
                 var face = Colour(scene, other);
                 Assert.DoesNotContain(Window.All<Border>(face), line => line.BorderThickness.Left > 0);

@@ -22,7 +22,7 @@ enum Control {
         Text(text)
             .font(Theme.mono(Theme.textSmall))
             .foregroundStyle(Lit(Theme.quietText))
-            .padding(.top, 28)
+            .padding(.top, 24)
             .padding(.bottom, Theme.space8)
     }
 
@@ -273,7 +273,7 @@ private struct FieldFace: ViewModifier {
             .font(Theme.mono(size))
             .foregroundStyle(Theme.ink)
             .padding(.horizontal, 8)
-            .padding(.vertical, 5)
+            .padding(.vertical, 6)
             .hairlineFrame(focused ? Theme.ink : hovering ? Theme.muted : Theme.hairline)
             .onHoverFading { hovering = $0 }
     }

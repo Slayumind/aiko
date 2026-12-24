@@ -111,7 +111,7 @@ static class KeylineCheck
         {
             var items = Enumerable.Range(0, count).Select(at => new Aiko.Core.Series.BarItem(at < count / 3 ? "A" : at < 2 * count / 3 ? "B" : "C", at % 5 / 4.0)).ToList();
             var bar = new FlatBar { Width = 218, Height = FlatBar.Thick, Background = Tokens.Brush("Background") };
-            bar.Show(FlatBar.From(Aiko.Core.Series.StepBars.Layout(items, free: 2), deck => Tokens.Brush(deck switch { "A" => "DataSky", "B" => "DataCoral", _ => "DataMint" })));
+            bar.Show(FlatBar.From(Aiko.Core.Series.StepBars.Layout(items, free: 2), deck => Tokens.Brush(deck switch { "A" => "DataSky", "B" => "DataCoral", _ => "DataLime" })));
             bar.Measure(new Size(218, FlatBar.Thick));
             bar.Arrange(new Rect(0, 0, 218, FlatBar.Thick));
             var picture = new RenderTargetBitmap((int)Math.Round(218 * scale), (int)Math.Round(FlatBar.Thick * scale), 96 * scale, 96 * scale, PixelFormats.Pbgra32);

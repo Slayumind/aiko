@@ -119,11 +119,11 @@ public enum IslandLayout {
 
     public static let line = 1.0
 
-    /// The room inside the island, the line included: 22 across and 16 along, so two rings make a 66
+    /// The room inside the island, the line included: 24 across and 16 along, so two rings make a 68
     /// by 34 island. Along a side of the screen both lines of the island show, and it looks lower than
     /// along the top at the same height, so it is a little taller there.
-    public static let roomAcross = 11.0
-    public static func roomAlong(_ edge: ScreenEdge) -> Double { IslandPlacement.isHorizontal(edge) ? 8 : 9 }
+    public static let roomAcross = 12.0
+    public static func roomAlong(_ edge: ScreenEdge) -> Double { IslandPlacement.isHorizontal(edge) ? 8 : 10 }
 
     /// The marks of the sessions: 12 after the rings, a sign in a field of 12 and its number 4 after
     /// it, 10 between marks, in the same row. The numbers of IslandPanel.DrawSessions on Windows.
@@ -151,21 +151,38 @@ public enum IslandLayout {
         }
     }
 
-    /// The lines of the slot where the island would land: the corners of a large [ ], open at the
-    /// screen edge, as the docked island has no line there. A free side stands whole, and from it a
-    /// corner runs along each free side next to it. The twin of IslandSlot.Contour.
-    public static func slot(_ edge: ScreenEdge, _ size: Extent, corner: Double) -> [Box] {
-        let free = border(edge, docked: true)
-        let sides: [(line: Double, x: Double, corner: Double)] = [
-            (free.left, 0, 0), (free.right, size.width - free.right, size.width - corner),
-        ]
-        var lines: [Box] = []
-        for (side, x, from) in sides where side > 0 {
-            lines.append(Box(x, 0, side, size.height))
-            if free.top > 0 { lines.append(Box(from, 0, corner, free.top)) }
-            if free.bottom > 0 { lines.append(Box(from, size.height - free.bottom, corner, free.bottom)) }
+    /// The outline of the island in a box: a corner between two sides that have a line is cut at 45
+    /// degrees (D-448), and the two corners at the edge of the screen stay whole. The twin of
+    /// IslandShape.Outline.
+    public static func outline(_ box: Box, _ line: Edges, cut: Double) -> [Point] {
+        let (l, t, r, b) = (box.x, box.y, box.right, box.bottom)
+        var points: [Point] = []
+        func corner(_ free: Bool, _ first: Point, _ sharp: Point, _ second: Point) {
+            points += free ? [first, second] : [sharp]
         }
-        return lines
+        corner(line.left > 0 && line.top > 0, Point(l, t + cut), Point(l, t), Point(l + cut, t))
+        corner(line.top > 0 && line.right > 0, Point(r - cut, t), Point(r, t), Point(r, t + cut))
+        corner(line.right > 0 && line.bottom > 0, Point(r, b - cut), Point(r, b), Point(r - cut, b))
+        corner(line.bottom > 0 && line.left > 0, Point(l + cut, b), Point(l, b), Point(l, b - cut))
+        return points
+    }
+
+    /// The outline inside the line. Its cut is shorter, so the line is as thick along the cut as along
+    /// a side.
+    public static func inline(_ box: Box, _ line: Edges, cut: Double) -> [Point] {
+        let inside = Box(box.x + line.left, box.y + line.top, max(0, box.width - line.across), max(0, box.height - line.along))
+        let thickness = max(line.left, line.right, line.top, line.bottom)
+        return outline(inside, line, cut: max(0, cut - (thickness * (2 - 2.0.squareRoot()))))
+    }
+
+    /// Where the line of the slot shows: its free sides and the cuts next to them. The slot is open at
+    /// the screen edge, as the docked island has no line there. The twin of IslandShape.Open.
+    public static func slot(_ edge: ScreenEdge, _ size: Extent, cut: Double) -> [Box] {
+        let free = border(edge, docked: true)
+        var strips: [Box] = []
+        if free.left > 0 { strips.append(Box(0, 0, cut, size.height)) }
+        if free.right > 0 { strips.append(Box(size.width - cut, 0, cut, size.height)) }
+        return strips
     }
 
     /// The place that answers a click on the mark of "waits": the sign and its number, with 4 points

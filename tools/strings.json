@@ -589,8 +589,8 @@
   [
     "WizardSummaryTitle",
     [
-      "On Finish, Aiko",
-      "По «Готово» Aiko"
+      "on Finish, Aiko",
+      "по «Готово» Aiko"
     ]
   ],
   [
@@ -967,8 +967,8 @@
   [
     "PlanLabel",
     [
-      "Plan",
-      "План"
+      "plan",
+      "план"
     ]
   ],
   [
@@ -1338,22 +1338,22 @@
   [
     "AccountStateLabel",
     [
-      "State",
-      "Вход"
+      "state",
+      "вход"
     ]
   ],
   [
     "AccountFolderLabel",
     [
-      "Folder",
-      "Папка"
+      "folder",
+      "папка"
     ]
   ],
   [
     "EmailLabel",
     [
-      "Email",
-      "Почта"
+      "email",
+      "почта"
     ]
   ],
   [
@@ -3735,8 +3735,8 @@
   [
     "OfficeFeedHead",
     [
-      "Release feed",
-      "Лента релиза"
+      "release feed",
+      "лента релиза"
     ]
   ],
   [
@@ -4778,15 +4778,15 @@
   [
     "PlanCriteria",
     [
-      "Criteria",
-      "Критерии"
+      "criteria",
+      "критерии"
     ]
   ],
   [
     "PlanCards",
     [
-      "Cards",
-      "Карточки"
+      "cards",
+      "карточки"
     ]
   ],
   [
@@ -5267,29 +5267,29 @@
   [
     "OfficePropDeck",
     [
-      "Deck",
-      "Колода"
+      "deck",
+      "колода"
     ]
   ],
   [
     "OfficePropRelease",
     [
-      "Release",
-      "Релиз"
+      "release",
+      "релиз"
     ]
   ],
   [
     "OfficePropWave",
     [
-      "Wave",
-      "Волна"
+      "wave",
+      "волна"
     ]
   ],
   [
     "OfficePropWaves",
     [
-      "Waves",
-      "Волны"
+      "waves",
+      "волны"
     ]
   ],
   [
@@ -5316,50 +5316,50 @@
   [
     "OfficePropGoal",
     [
-      "Goal",
-      "Цель"
+      "goal",
+      "цель"
     ]
   ],
   [
     "OfficePropWhen",
     [
-      "When",
-      "Когда"
+      "when",
+      "когда"
     ]
   ],
   [
     "OfficePropSession",
     [
-      "Session",
-      "Сессия"
+      "session",
+      "сессия"
     ]
   ],
   [
     "OfficePropMentions",
     [
-      "Mentions",
-      "Упоминают"
+      "mentions",
+      "упоминают"
     ]
   ],
   [
     "OfficePropMonth",
     [
-      "Month",
-      "Месяц"
+      "month",
+      "месяц"
     ]
   ],
   [
     "OfficePropCards",
     [
-      "Cards",
-      "Карточки"
+      "cards",
+      "карточки"
     ]
   ],
   [
     "OfficePropRepeat",
     [
-      "Repeat",
-      "Повтор"
+      "repeat",
+      "повтор"
     ]
   ],
   [
@@ -5372,15 +5372,15 @@
   [
     "OfficeChecklistHead",
     [
-      "Checklist",
-      "Чек-лист"
+      "checklist",
+      "чек-лист"
     ]
   ],
   [
     "OfficeCriteriaHead",
     [
-      "Criteria",
-      "Критерии"
+      "criteria",
+      "критерии"
     ]
   ],
   [
@@ -5393,8 +5393,8 @@
   [
     "OfficeCommentsHead",
     [
-      "Comments",
-      "Комментарии"
+      "comments",
+      "комментарии"
     ]
   ],
   [
@@ -5540,8 +5540,8 @@
   [
     "OfficePropType",
     [
-      "Type",
-      "Тип"
+      "type",
+      "тип"
     ]
   ],
   [
@@ -5624,8 +5624,8 @@
   [
     "ChecklistFirst",
     [
-      "First, Aiko",
-      "Сначала Aiko"
+      "first, Aiko",
+      "сначала Aiko"
     ]
   ],
   [
@@ -5988,8 +5988,8 @@
   [
     "SearchFoundTitle",
     [
-      "Found {0}",
-      "Найдено {0}"
+      "found {0}",
+      "найдено {0}"
     ]
   ],
   [
@@ -6009,29 +6009,29 @@
   [
     "SearchConversations",
     [
-      "Conversations",
-      "Разговоры"
+      "conversations",
+      "разговоры"
     ]
   ],
   [
     "SearchReleases",
     [
-      "Releases",
-      "Релизы"
+      "releases",
+      "релизы"
     ]
   ],
   [
     "SearchCards",
     [
-      "Cards",
-      "Карточки"
+      "cards",
+      "карточки"
     ]
   ],
   [
     "SearchArchive",
     [
-      "Archive",
-      "Архив"
+      "archive",
+      "архив"
     ]
   ],
   [
@@ -6065,29 +6065,29 @@
   [
     "SearchRemoved",
     [
-      "Archived",
-      "Убрана"
+      "archived",
+      "убрана"
     ]
   ],
   [
     "SearchComments",
     [
-      "Comments",
-      "Комментарии"
+      "comments",
+      "комментарии"
     ]
   ],
   [
     "SearchChecklist",
     [
-      "Checklist · {0} of {1}",
-      "Чек-лист · {0} из {1}"
+      "checklist · {0} of {1}",
+      "чек-лист · {0} из {1}"
     ]
   ],
   [
     "SearchLastComment",
     [
-      "Last comment · {0}",
-      "Последний комментарий · {0}"
+      "last comment · {0}",
+      "последний комментарий · {0}"
     ]
   ],
   [
@@ -6114,29 +6114,29 @@
   [
     "SearchLast",
     [
-      "Last",
-      "Последний"
+      "last",
+      "последний"
     ]
   ],
   [
     "SearchState",
     [
-      "State",
-      "Состояние"
+      "state",
+      "состояние"
     ]
   ],
   [
     "SearchStarted",
     [
-      "From",
-      "Откуда"
+      "from",
+      "откуда"
     ]
   ],
   [
     "SearchFirstMessage",
     [
-      "First message",
-      "Первое сообщение"
+      "first message",
+      "первое сообщение"
     ]
   ],
   [
@@ -6303,15 +6303,15 @@
   [
     "GuardCommand",
     [
-      "Command",
-      "Команда"
+      "command",
+      "команда"
     ]
   ],
   [
     "GuardWhere",
     [
-      "Where",
-      "Где"
+      "where",
+      "где"
     ]
   ],
   [
@@ -6324,8 +6324,8 @@
   [
     "GuardLoses",
     [
-      "Cannot undo",
-      "Не вернуть"
+      "cannot undo",
+      "не вернуть"
     ]
   ],
   [
@@ -6548,8 +6548,8 @@
   [
     "DashSpendEnvironments",
     [
-      "Environments",
-      "Среды"
+      "environments",
+      "среды"
     ]
   ],
   [
@@ -6576,29 +6576,29 @@
   [
     "SpendHeadDecks",
     [
-      "Decks",
-      "Колоды"
+      "decks",
+      "колоды"
     ]
   ],
   [
     "SpendHeadReleases",
     [
-      "Releases",
-      "Релизы"
+      "releases",
+      "релизы"
     ]
   ],
   [
     "SpendHeadSkills",
     [
-      "Skills",
-      "Навыки"
+      "skills",
+      "навыки"
     ]
   ],
   [
     "SpendHeadProviders",
     [
-      "Agents",
-      "Агенты"
+      "agents",
+      "агенты"
     ]
   ],
   [
@@ -6618,8 +6618,8 @@
   [
     "SpendHeadAgents",
     [
-      "Subagents",
-      "Субагенты"
+      "subagents",
+      "субагенты"
     ]
   ],
   [

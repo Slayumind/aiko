@@ -64,7 +64,7 @@ public partial class InputMapTests
         Assert.Equal(DeckSelection.DeckKeys(selected: false).Single(p => p.Verb == Strings.KeysNewRelease).Key, PlanSelection.Keys(PlanScale.Month, null).Single(p => p.Verb == Strings.KeysNewRelease).Key);
         // A new session has one key and one verb, «new agent», on a deck as in the list (D-609).
         Assert.Equal(InputMap.Key(InputAction.ToSession), DeckSelection.DeckKeys(selected: false).Single(p => p.Verb == Strings.KeysNewAgent).Key);
-        Assert.Equal(Strings.KeysNewAgent, SessionKeys.For(ListMode.Browse, hasSession: false, folded: false)[1].Pair.Verb);
+        Assert.Equal(Strings.KeysNewAgent, SessionKeys.For(ListMode.Browse, hasSession: false, folded: false)[0].Pair.Verb);
         Assert.Equal("Del", SettingsKeys.RemoveEnvironment.Key);
         Assert.Equal("F2", SettingsKeys.Rename("x").Key);
     }
@@ -75,8 +75,8 @@ public partial class InputMapTests
     public void A_session_has_one_key_everywhere()
     {
         var key = InputMap.Key(InputAction.ToSession);
-        Assert.Equal(key, SessionKeys.For(ListMode.Browse, hasSession: false, folded: false)[1].Pair.Key);
-        Assert.Equal(key, SessionKeys.For(ListMode.Browse, hasSession: true, folded: false)[1].Pair.Key);
+        Assert.Equal(key, SessionKeys.For(ListMode.Browse, hasSession: false, folded: false)[0].Pair.Key);
+        Assert.Equal(key, SessionKeys.For(ListMode.Browse, hasSession: true, folded: false)[0].Pair.Key);
         Assert.Equal(key, DeckSelection.DeckKeys(selected: false)[0].Key);
         Assert.Equal(key, KeyPairs.ToSession(false).Key);
     }

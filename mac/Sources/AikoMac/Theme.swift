@@ -45,7 +45,6 @@ enum Theme {
         static let dataCoral = Rgba(0xFD, 0x6A, 0x25)
         static let dataAcid = Rgba(0xD1, 0xE2, 0x24)
         static let dataLime = Rgba(0x8E, 0xE7, 0x44)
-        static let dataMint = Rgba(0x4F, 0xF4, 0xAC)
         static let dataTeal = Rgba(0x18, 0xF0, 0xDE)
         static let dataCyan = Rgba(0x16, 0xDF, 0xFD)
         static let dataSky = Rgba(0x11, 0xB2, 0xFD)
@@ -116,11 +115,10 @@ enum Theme {
     static let rowLine = colour(Swatch.rowLine)
 
     /// The data colours of Keyline: decks, bars of a unit and marks of a chart (D-476, D-619). Decks
-    /// keep their stored names; olive takes acid and green takes mint. The terminal takes them too.
+    /// keep their stored names; olive takes acid and green takes lime. The terminal takes them too.
     static let dataCoral = colour(Swatch.dataCoral)
     static let dataAcid = colour(Swatch.dataAcid)
     static let dataLime = colour(Swatch.dataLime)
-    static let dataMint = colour(Swatch.dataMint)
     static let dataTeal = colour(Swatch.dataTeal)
     static let dataCyan = colour(Swatch.dataCyan)
     static let dataSky = colour(Swatch.dataSky)
@@ -254,8 +252,9 @@ enum Theme {
     static let headNarrow: CGFloat = 28
     static let headSmall: CGFloat = 28
     static let headShare: Double = 1.1
-    /// The cut corner of a mass, at 45 degrees: one size on every mass, whatever its width and height.
+    /// The cut corner of a mass, at 45 degrees: one size on every mass, whatever its width and height. CutSmall: the free corners of a small plate at the edge of the screen.
     static let cut: CGFloat = 24
+    static let cutSmall: CGFloat = 8
     /// The grain of a mass: the period of its square points, and how much of Background they add.
     static let grain: CGFloat = 4
     static let grainShare: Double = 0.16

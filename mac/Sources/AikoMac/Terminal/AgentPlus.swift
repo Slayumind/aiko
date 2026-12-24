@@ -41,7 +41,7 @@ struct AgentPlus: View {
                 .foregroundStyle(Lit(agent.id == agents.first?.id ? Theme.ink : Theme.muted))
                 .fixedSize()
                 // The space around a name is part of its button, as around an icon.
-                .padding(.horizontal, 5)
+                .padding(.horizontal, 6)
                 .frame(height: Theme.actionRow)
                 .modifier(HoverLight())
                 .contentShape(Rectangle())

@@ -19,7 +19,7 @@ internal class PixelBorder : Border
 
     protected override void OnRender(DrawingContext drawingContext)
     {
-        var grid = _drawnOn = PixelGrid.Of(this);
+        var grid = TakeGrid();
         var box = PixelBox(grid);
         var (left, top, right, bottom) = (box.Left, box.Top, box.Right, box.Bottom);
 
@@ -57,6 +57,9 @@ internal class PixelBorder : Border
         Side(lineLeft, new Rect(left, top + lineTop, lineLeft, Math.Max(0, height - lineTop - lineBottom)));
         Side(lineRight, new Rect(right - lineRight, top + lineTop, lineRight, Math.Max(0, height - lineTop - lineBottom)));
     }
+
+    /// The pixels under the border now. It draws again when they are no longer the same.
+    protected PixelGrid TakeGrid() => _drawnOn = PixelGrid.Of(this);
 
     /// The box the border fills, from pixel to pixel: its edges are rounded to the nearest pixel, and
     /// it is at least one pixel each way.

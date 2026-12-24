@@ -74,7 +74,7 @@ enum PlanLook {
 
     /// Where the head of a screen stands: on the edge of the page, with the same air above and under
     /// it on every screen of the Office (D-609).
-    static let head = EdgeInsets(top: 18, leading: Theme.pageGutter, bottom: 16, trailing: Theme.pageGutter)
+    static let head = EdgeInsets(top: 20, leading: Theme.pageGutter, bottom: 16, trailing: Theme.pageGutter)
 
     /// The meta of a row: nothing for a card, «N/M» of the criteria of a release, «цель · N/M» of a
     /// goal.
@@ -194,7 +194,7 @@ struct DeckHeadView: View {
             }
         }
         .padding(.top, 8)
-        .padding(.bottom, 3)
+        .padding(.bottom, 4)
     }
 }
 
@@ -271,7 +271,7 @@ struct Quote: View {
 
     var body: some View {
         SmallText(words, tone, size: size)
-            .padding(.leading, 11)
+            .padding(.leading, 12)
             .overlay(alignment: .leading) { Rule(down: true) }
     }
 }

@@ -69,8 +69,6 @@
   <SolidColorBrush x:Key="DataAcid" Color="{StaticResource DataAcidColor}" />
   <Color x:Key="DataLimeColor">#FF8EE744</Color>
   <SolidColorBrush x:Key="DataLime" Color="{StaticResource DataLimeColor}" />
-  <Color x:Key="DataMintColor">#FF4FF4AC</Color>
-  <SolidColorBrush x:Key="DataMint" Color="{StaticResource DataMintColor}" />
   <Color x:Key="DataTealColor">#FF18F0DE</Color>
   <SolidColorBrush x:Key="DataTeal" Color="{StaticResource DataTealColor}" />
   <Color x:Key="DataCyanColor">#FF16DFFD</Color>
@@ -171,8 +169,9 @@
   <sys:Double x:Key="HeadSmall">28</sys:Double>
   <sys:Double x:Key="HeadShare">1.1</sys:Double>
 
-  <!-- The cut corner of a mass, at 45 degrees: one size on every mass, whatever its width and height. -->
+  <!-- The cut corner of a mass, at 45 degrees: one size on every mass, whatever its width and height. CutSmall: the free corners of a small plate at the edge of the screen. -->
   <sys:Double x:Key="Cut">24</sys:Double>
+  <sys:Double x:Key="CutSmall">8</sys:Double>
 
   <!-- The grain of a mass: the period of its square points, and how much of Background they add. -->
   <sys:Double x:Key="Grain">4</sys:Double>

@@ -52,7 +52,7 @@ struct ChecklistPageView: View {
                     if let at { model.pickLanguage(ChecklistModel.languages[at]) }
                 }
             }
-            .padding(.bottom, 18)
+            .padding(.bottom, 20)
 
             // What Aiko is and what an environment is stands over the steps that start with nothing.
             if opened == .install || opened == .firstAccount { welcome }

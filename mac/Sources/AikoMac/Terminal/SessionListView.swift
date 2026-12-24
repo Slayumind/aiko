@@ -209,7 +209,7 @@ private struct SessionRowView: View {
             }
             if renaming { field } else { name }
         }
-        .padding(EdgeInsets(top: 4, leading: Self.left, bottom: 5, trailing: renaming ? 1 : Self.right))
+        .padding(EdgeInsets(top: 4, leading: Self.left, bottom: 4, trailing: renaming ? 1 : Self.right))
         .frame(height: 26)
         .lit(hovered && !asking)
         .background { if asking { HoldFill(hold: state.closeHold) } }

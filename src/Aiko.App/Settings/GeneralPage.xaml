@@ -83,6 +83,6 @@
     </local:PairLine>
 
     <!-- What cannot be undone stands last, red, and asks under its own line (D-558). -->
-    <StackPanel x:Name="EndBlock" Margin="0,28,0,0" />
+    <StackPanel x:Name="EndBlock" Margin="0,24,0,0" />
   </StackPanel>
 </UserControl>

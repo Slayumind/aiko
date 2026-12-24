@@ -441,7 +441,7 @@ sealed partial class OfficeDeckView : OfficeView
     /// A name over its rows and a quiet count at the right; selected, the name is in brackets.
     private static DockPanel Head(string name, string? meta, bool selected)
     {
-        var row = new DockPanel { Background = Brushes.Transparent, Margin = new Thickness(0, 8, 0, 3) };
+        var row = new DockPanel { Background = Brushes.Transparent, Margin = new Thickness(0, 8, 0, 4) };
         if (meta is not null)
         {
             var number = PlanLook.Small(meta, "QuietText");

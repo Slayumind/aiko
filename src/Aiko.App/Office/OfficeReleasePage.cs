@@ -298,7 +298,7 @@ sealed class OfficeReleasePage : OfficeDocumentPage
 
         static FrameworkElement Count(string number, string words)
         {
-            var block = new StackPanel { Margin = new Thickness(0, 0, 18, 6) };
+            var block = new StackPanel { Margin = new Thickness(0, 0, 20, 6) };
             block.Children.Add(Text(number, "TextBody", "Ink", FontWeights.Medium));
             block.Children.Add(Text(words, "TextSmall", "QuietText", FontWeights.Normal));
             return block;
@@ -482,7 +482,7 @@ sealed class OfficeReleasePage : OfficeDocumentPage
                 : DocumentParts.Ticked(done, text, "Ink", null, () => RemoveDraft(at), Strings.OfficeCriterionDelete);
             if (at > 0)
             {
-                line.Margin = new Thickness(0, 3, 0, 0);
+                line.Margin = new Thickness(0, 4, 0, 0);
             }
 
             _criteria.Children.Add(line);
@@ -540,7 +540,7 @@ sealed class OfficeReleasePage : OfficeDocumentPage
             var line = DocumentParts.Ticked(card.Done, card.Title, "Muted", () => Scene.OpenCard(Store, card.Number));
             if (!first)
             {
-                line.Margin = new Thickness(0, 3, 0, 0);
+                line.Margin = new Thickness(0, 4, 0, 0);
             }
 
             first = false;
@@ -599,7 +599,7 @@ sealed class OfficeReleasePage : OfficeDocumentPage
     {
         var mark = SignMark.Create(Aiko.Core.Series.StateSign.Open);
         mark.Margin = new Thickness(0, 0, DocumentParts.SignGap, 0);
-        var row = new DockPanel { LastChildFill = true, Margin = new Thickness(0, 3, 0, 0) };
+        var row = new DockPanel { LastChildFill = true, Margin = new Thickness(0, 4, 0, 0) };
         DockPanel.SetDock(mark, Dock.Left);
         row.Children.Add(mark);
         row.Children.Add(OfficeFields.Placeholder(field, hint));

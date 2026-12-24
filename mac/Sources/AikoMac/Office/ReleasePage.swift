@@ -356,7 +356,7 @@ struct ReleasePageView: View {
                     count(ProgressWords.of(release.criteria, \.done), Strings.officeShipCriteria)
                 }
                 if summary.cards > 0 {
-                    TickBar(ticks: Array(repeating: true, count: summary.cards), deck: page.deck, lit: page.cardsLit).padding(.top, 18)
+                    TickBar(ticks: Array(repeating: true, count: summary.cards), deck: page.deck, lit: page.cardsLit).padding(.top, 20)
                 }
                 if !page.area { Quote(words: Strings.officeShipCheer).padding(.top, 12) }
             }
@@ -413,7 +413,7 @@ struct ReleasePageView: View {
             .padding(.top, 16)
             TickBar(ticks: ticks, deck: page.deck).padding(.vertical, 8)
         }
-        VStack(alignment: .leading, spacing: 3) {
+        VStack(alignment: .leading, spacing: 4) {
             if let release {
                 ForEach(release.criteria, id: \.id) { criterion in
                     TickedLine(
@@ -474,7 +474,7 @@ struct ReleasePageView: View {
     }
 
     private func list(_ cards: [OfficeCard]) -> some View {
-        VStack(alignment: .leading, spacing: 3) {
+        VStack(alignment: .leading, spacing: 4) {
             ForEach(cards, id: \.number) { card in
                 TickedLine(done: card.done, text: card.title, click: { page.host?.openCard(page.store, card.number) })
             }

@@ -32,9 +32,8 @@
     [500, 900, false, 405]
   ],
   "toggle": [
-    [["Tab", "Enter", "Esc", "Ctrl+Shift+K"], false, [["B", "Fold"], ["Tab", null], ["Enter", null], ["Esc", null], ["Ctrl+Shift+K", null]]],
-    [["Enter", "N", "Ctrl+Shift+K"], true, [["B", "Unfold"], ["Enter", null], ["N", null], ["Ctrl+Shift+K", null]]],
-    [[], false, [["B", "Fold"]]]
+    [false, "Fold"],
+    [true, "Unfold"]
   ],
   "file": [
     {

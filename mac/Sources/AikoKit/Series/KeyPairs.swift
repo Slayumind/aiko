@@ -34,6 +34,13 @@ public enum KeyPairs {
     /// "Cmd+Shift+K search": the one search of the window, in the Office and in a session (D-574).
     public static var search: KeyPair { KeyPair(InputMap.key(.search), Strings.keysSearch) }
 
+    /// Whether a pair belongs to the window and not to its screen: the search and the fold of the
+    /// column. They work on every screen, so the keys line keeps them at its right end, after the
+    /// pairs of the screen, and they never come first.
+    public static func ofWindow(_ pair: KeyPair) -> Bool {
+        pair.key == InputMap.key(.search) || pair.key == InputMap.key(.togglePanel)
+    }
+
     /// "Cmd+Enter to session" on a selected card or release, the same on every screen: running says
     /// that a session works on it already, and the key goes there in place of a second one.
     public static func toSession(_ running: Bool) -> KeyPair {

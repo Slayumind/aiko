@@ -48,7 +48,7 @@ static class OfficeParts
 
     /// Where the head of a screen stands (its title line and its choices): on the edge of the page,
     /// with the same air above and under it on every screen of the Office (D-609).
-    public static Thickness Head => new(Gutter, 18, Gutter, 16);
+    public static Thickness Head => new(Gutter, 20, Gutter, 16);
 
     /// The label of a section of a page (D-518): a quiet word in lower case, such as "checklist 3
     /// of 12" over the checklist. The style SectionLabel of the settings is the same.
@@ -171,7 +171,7 @@ static class OfficeParts
     /// A word of Aiko on a page, after a hairline at the left as a quote: «Мы молодцы» (D-591).
     public static FrameworkElement Quote(FrameworkElement words)
     {
-        words.Margin = new Thickness(11, 0, 0, 0);
+        words.Margin = new Thickness(12, 0, 0, 0);
         return new Grid { Children = { new Rule { Orientation = Orientation.Vertical, HorizontalAlignment = HorizontalAlignment.Left }, words } };
     }
 

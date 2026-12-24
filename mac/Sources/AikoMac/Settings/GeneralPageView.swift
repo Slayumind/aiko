@@ -102,7 +102,7 @@ struct GeneralPageView: View {
             }
 
             // What cannot be undone stands last, red, and asks under its own line (D-558).
-            end.padding(.top, 28)
+            end.padding(.top, 24)
         }
         .onAppear {
             showAccess()

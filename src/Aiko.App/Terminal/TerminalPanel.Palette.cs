@@ -292,7 +292,7 @@ sealed partial class TerminalPanel
             Width = 420,
             VerticalAlignment = VerticalAlignment.Top,
             HorizontalAlignment = HorizontalAlignment.Center,
-            Margin = new Thickness(20, 28, 20, 0),
+            Margin = new Thickness(20, 24, 20, 0),
         };
         column.Children.Add(strip);
 

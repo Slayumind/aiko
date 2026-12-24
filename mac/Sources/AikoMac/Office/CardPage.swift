@@ -318,7 +318,7 @@ struct CardPageView: View {
             SectionHead(name: Strings.officeChecklistHead, count: ProgressWords.of(items, \.done)).padding(.top, 16)
             TickBar(ticks: items.map(\.done), deck: page.deck, lit: page.lit).padding(.vertical, 8)
         }
-        VStack(alignment: .leading, spacing: 3) {
+        VStack(alignment: .leading, spacing: 4) {
             ForEach(items, id: \.index) { item in
                 TickedLine(
                     done: item.done, text: item.text, removeTip: Strings.officeChecklistDelete,

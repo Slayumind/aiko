@@ -7,7 +7,7 @@ using Aiko.Core.Terminal;
 
 namespace Aiko.App.Tests;
 
-/// How the island is drawn (Keyline 1.0): a square body, rings with flat ends, and an empty place
+/// How the island is drawn (Keyline 1.0): a body with its free corners cut, rings with flat ends, and an empty place
 /// where a number is not known.
 public sealed class IslandLookTests
 {
@@ -24,15 +24,23 @@ public sealed class IslandLookTests
     [InlineData(ScreenEdge.Bottom)]
     [InlineData(ScreenEdge.Left)]
     [InlineData(ScreenEdge.Right)]
-    public void Every_corner_of_the_island_is_square(ScreenEdge edge) => Window.Run(() =>
+    public void The_free_corners_of_the_island_are_cut_and_the_ones_at_the_screen_are_whole(ScreenEdge edge) => Window.Run(() =>
     {
         var island = new IslandPanel();
         island.Show([Card("Main", 42)], edge);
         var picture = Drawn(Window.Laid(island));
 
-        foreach (var (x, y) in new[] { (0, 0), (picture.PixelWidth - 1, 0), (0, picture.PixelHeight - 1), (picture.PixelWidth - 1, picture.PixelHeight - 1) })
+        var (right, bottom) = (picture.PixelWidth - 1, picture.PixelHeight - 1);
+        foreach (var (x, y) in new[] { (0, 0), (right, 0), (0, bottom), (right, bottom) })
         {
-            Assert.True(Pixel(picture, x, y).A > 0, $"nothing is drawn at {x},{y} on the {edge} edge");
+            var atScreen = edge switch
+            {
+                ScreenEdge.Top => y == 0,
+                ScreenEdge.Bottom => y == bottom,
+                ScreenEdge.Left => x == 0,
+                _ => x == right,
+            };
+            Assert.True(Pixel(picture, x, y).A > 0 == atScreen, $"the corner at {x},{y} on the {edge} edge");
         }
     });
 
@@ -64,8 +72,8 @@ public sealed class IslandLookTests
         Assert.True(Pixel(picture, 46, 10).A < 255, "the arc reaches back past the top");
     });
 
-    /// The slot is the corners of a large [ ]: the side at the screen is open, a free side is whole,
-    /// and a corner runs 8 along the side next to it.
+    /// The slot has the shape of the island: the side at the screen is open, a free side is whole, and
+    /// its line goes on along the cut of 8 and stops there.
     [Theory]
     [InlineData(ScreenEdge.Top, true, true, false, true)]
     [InlineData(ScreenEdge.Bottom, true, true, true, false)]
@@ -82,10 +90,10 @@ public sealed class IslandLookTests
 
         Assert.Equal(left, Line(0, 20));
         Assert.Equal(right, Line(99, 20));
-        Assert.Equal(top && left, Line(6, 0));
-        Assert.Equal(top && right, Line(93, 0));
-        Assert.Equal(bottom && left, Line(6, 39));
-        Assert.Equal(bottom && right, Line(93, 39));
+        Assert.Equal(top && left, Line(4, 4));
+        Assert.Equal(top && right, Line(95, 4));
+        Assert.Equal(bottom && left, Line(4, 35));
+        Assert.Equal(bottom && right, Line(95, 35));
         Assert.False(Line(50, 0) || Line(50, 39), "the middle of a long side is open");
         Assert.Equal(ground, Pixel(picture, 50, 20).A);
     });

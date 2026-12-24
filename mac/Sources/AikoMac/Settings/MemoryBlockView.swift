@@ -365,7 +365,7 @@ private struct MemoryForm: View {
             .focused($focus, equals: which)
             .accessibilityLabel(placeholder)
             .padding(.horizontal, 8)
-            .padding(.vertical, 5)
+            .padding(.vertical, 6)
             .hairlineFrame(focus == which ? Theme.ink : Theme.hairline)
     }
 }

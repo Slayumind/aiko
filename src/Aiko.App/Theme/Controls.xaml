@@ -27,7 +27,7 @@
   <!-- The caption over a block of a settings page, with the room that parts two blocks. -->
   <Style x:Key="BlockLabel" TargetType="TextBlock" BasedOn="{StaticResource SectionLabel}">
     <Setter Property="FontSize" Value="{StaticResource TextSmall}" />
-    <Setter Property="Margin" Value="0,28,0,8" />
+    <Setter Property="Margin" Value="0,24,0,8" />
   </Style>
 
   <Style x:Key="PageTitle" TargetType="TextBlock">
@@ -160,7 +160,7 @@
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderBrush" Value="{StaticResource Hairline}" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="Padding" Value="8,5" />
+    <Setter Property="Padding" Value="8,6" />
     <Setter Property="local:Hover.Template" Value="True" />
     <Setter Property="Template" Value="{StaticResource FieldTemplate}" />
   </Style>
@@ -174,7 +174,7 @@
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderBrush" Value="{StaticResource Hairline}" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="Padding" Value="8,5" />
+    <Setter Property="Padding" Value="8,6" />
     <Setter Property="local:Hover.Template" Value="True" />
     <Setter Property="Template" Value="{StaticResource FieldTemplate}" />
   </Style>
@@ -439,7 +439,7 @@
             <ScrollContentPresenter CanContentScroll="{TemplateBinding CanContentScroll}"
                                     Margin="{TemplateBinding Padding}" />
             <ScrollBar x:Name="PART_VerticalScrollBar" Grid.Column="1" Style="{StaticResource ThinScrollBar}"
-                       Margin="3,0,0,0"
+                       Margin="4,0,0,0"
                        Value="{TemplateBinding VerticalOffset}" Maximum="{TemplateBinding ScrollableHeight}"
                        ViewportSize="{TemplateBinding ViewportHeight}"
                        Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}" />
@@ -495,12 +495,12 @@
             <ScrollContentPresenter CanContentScroll="{TemplateBinding CanContentScroll}"
                                     Margin="{TemplateBinding Padding}" />
             <ScrollBar x:Name="PART_HorizontalScrollBar" Grid.Row="1" Grid.ColumnSpan="2" Style="{StaticResource ThinSidewaysBar}"
-                       Margin="0,3,6,0"
+                       Margin="0,4,6,0"
                        Value="{TemplateBinding HorizontalOffset}" Maximum="{TemplateBinding ScrollableWidth}"
                        ViewportSize="{TemplateBinding ViewportWidth}"
                        Visibility="{TemplateBinding ComputedHorizontalScrollBarVisibility}" />
             <ScrollBar x:Name="PART_VerticalScrollBar" Grid.Column="1" Grid.RowSpan="2" Style="{StaticResource ThinScrollBar}"
-                       Margin="3,0,0,0"
+                       Margin="4,0,0,0"
                        Value="{TemplateBinding VerticalOffset}" Maximum="{TemplateBinding ScrollableHeight}"
                        ViewportSize="{TemplateBinding ViewportHeight}"
                        Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}" />
@@ -523,7 +523,7 @@
             <ScrollContentPresenter CanContentScroll="{TemplateBinding CanContentScroll}"
                                     Margin="{TemplateBinding Padding}" />
             <ScrollBar x:Name="PART_VerticalScrollBar" HorizontalAlignment="Right" Style="{StaticResource ThinScrollBar}"
-                       Margin="3,0,0,0"
+                       Margin="4,0,0,0"
                        Value="{TemplateBinding VerticalOffset}" Maximum="{TemplateBinding ScrollableHeight}"
                        ViewportSize="{TemplateBinding ViewportHeight}"
                        Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}" />
