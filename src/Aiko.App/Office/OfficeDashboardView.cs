@@ -189,13 +189,12 @@ sealed class OfficeDashboardView : OfficeView
     {
         var quiet = PlanLook.Small(words, "QuietText");
         quiet.TextWrapping = TextWrapping.Wrap;
-        var top = new StageTop { Grow = quiet, Margin = OfficeParts.Head };
+        var top = new StageTop { Grow = quiet, Apart = scale, Margin = OfficeParts.Head };
         top.Children.Add(new Head { Text = title, Small = true });
         top.Children.Add(quiet);
         top.Children.Add(ViewChoice());
 
         // Two choices stand twice as far apart as the other parts of the top, as in the mockup.
-        scale.Margin = new Thickness(Tokens.Get<double>("Space14"), 0, 0, 0);
         top.Children.Add(scale);
         return top;
     }

@@ -303,46 +303,6 @@ struct CodeBlock: View {
     }
 }
 
-/// One choice out of a list, as a menu. The twin of Theme/DropDown.cs.
-struct DropDown: View {
-    let items: [String]
-    let index: Int
-
-    /// Group titles, each above the item with its index. A title cannot be picked.
-    var headers: [Int: String] = [:]
-    let pick: (Int) -> Void
-
-    var body: some View {
-        Menu {
-            ForEach(Array(items.enumerated()), id: \.offset) { at, item in
-                if let header = headers[at] {
-                    if at > 0 { Divider() }
-                    Text(header)
-                }
-                Button(item) { pick(at) }
-            }
-        } label: {
-            HStack(spacing: 6) {
-                Text(items.indices.contains(index) ? items[index] : "—")
-                    .font(Theme.mono(Theme.textSmall))
-                    .foregroundStyle(Theme.ink)
-                    .lineLimit(1)
-                Spacer(minLength: 4)
-                PathMark(data: PathMark.chevron, box: CGSize(width: 8, height: 5))
-            }
-            .padding(.horizontal, 10)
-            .frame(height: 30)
-            .hairlineFrame()
-        }
-        // A borderless menu draws an arrow of its own before the label and drops the plate the
-        // label asked for, so the button style is the plain one and the whole face is ours.
-        .menuStyle(.button)
-        .buttonStyle(.plain)
-        .menuIndicator(.hidden)
-        .fixedSize(horizontal: false, vertical: true)
-    }
-}
-
 /// "Saved", for a moment, after a change. With no Save button this is how the person knows the
 /// change took (D-179). The word stands at the right end of the keys line and lands with the snap,
 /// shifted on a plate of Ink. The twin of SavedMark.cs.

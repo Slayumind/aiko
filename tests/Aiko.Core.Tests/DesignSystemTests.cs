@@ -115,6 +115,27 @@ public class DesignSystemTests
     [Fact]
     public void A_folder_is_shown_short() =>
         NoneMatch(@"\bText\s*=\s*(folder|path|_folder)\b\s*[,;]", Sources("*.cs"));
+    /// No value is an empty place (DESIGN): a dash or a word for nothing stood at an account and a session.
+    [Fact]
+    public void No_value_is_a_dash() =>
+        NoneMatch(@"""—""", Sources("*.cs", "*.xaml"));
+
+    /// A door for the checks (ForCheck, ForSnapshot, Try…) reads the private state of its class, so it
+    /// lives in it; one that no check and no test opens is dead code.
+    [Fact]
+    public void Every_door_for_the_checks_is_opened()
+    {
+        var doors = SourceGuard.Files(SourceGuard.Folder("src", "Aiko.App"))
+            .SelectMany(path => System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(path), @"^    (?:public|internal) .*?\b(\w+For(?:Check|Snapshot)|Try[A-Z]\w+(?= \{ get))\b", System.Text.RegularExpressions.RegexOptions.Multiline))
+            .Select(match => match.Groups[1].Value).Distinct().ToList();
+        var users = string.Join('\n', new[] { SourceGuard.Folder("src", "Aiko.Checks"), SourceGuard.Folder("tests", "Aiko.App.Tests"), SourceGuard.Folder("src", "Aiko.App") }
+            .SelectMany(folder => SourceGuard.Files(folder)).Select(File.ReadAllText));
+        Assert.NotEmpty(doors);
+        // In Aiko.App itself a door may pass on to a deeper one: its own line is the first use, that one the second.
+        var closed = doors.Where(door => System.Text.RegularExpressions.Regex.Count(users, $@"\b{door}\b") < 2).ToList();
+        Assert.True(closed.Count == 0, string.Join(", ", closed));
+    }
+
     /// The thickness of a bar and the height of a line are tokens (BarThick, BarThin, LineShare):
     /// bars had 8, 6, 5, 4 and 2, and the line of the mockups was typed in four files.
     [Fact]
@@ -128,7 +149,7 @@ public class DesignSystemTests
     [Fact]
     public void Floating_lists_share_one_row()
     {
-        var lists = Sources("ChoicePopup.cs", "DropDown.cs", "OfficeParts.cs", "PaletteView.cs", "Controls.xaml");
+        var lists = Sources("ChoicePopup.cs", "OfficeParts.cs", "PaletteView.cs", "Controls.xaml");
         NoneMatch(@"_listFrame\.Padding|FloatingPanel[^>;]*Padding|Height=""(28|30)""|(?<!_button\.)Height\s*=\s*(28|30)\b", lists);
     }
     /// An action of the settings is a pair «key action» and a choice is words in brackets (D-558,

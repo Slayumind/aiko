@@ -21,11 +21,10 @@ struct EnvironmentModelTests {
 
         #expect(settings.first(.windows, Self.home)?.name == "Work")
         #expect(settings.second(.windows, Self.home)?.name == "Personal")
-        #expect(settings.extras(.windows, Self.home).isEmpty)
     }
 
     @Test
-    func aThirdEnvironmentFromAnOlderListIsAnExtraAndTheRingIsKept() {
+    func withThreeEnvironmentsFromAnOlderListTheOneInTheRingIsTheSecond() {
         // This machine before the two-environment rule: Personal in the ring, Main, and a dead Work.
         let settings = EnvironmentSettings(
             [
@@ -37,7 +36,6 @@ struct EnvironmentModelTests {
 
         #expect(settings.first(.windows, Self.home)?.name == "Main")
         #expect(settings.second(.windows, Self.home)?.name == "Personal")
-        #expect(settings.extras(.windows, Self.home).map(\.name) == ["Work"])
     }
 
     @Test
@@ -46,7 +44,6 @@ struct EnvironmentModelTests {
 
         #expect(settings.first(.windows, Self.home) == nil)
         #expect(settings.second(.windows, Self.home) == nil)
-        #expect(settings.extras(.windows, Self.home).isEmpty)
     }
 
     @Test

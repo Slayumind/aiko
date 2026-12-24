@@ -89,7 +89,7 @@ public enum Strings {
         "PlaceMenuBar": ("Menu bar", "Строка меню"),
         "HideIslandInFullScreen": ("Hide the island in full screen", "Прятать остров в полноэкранных окнах"),
         "StartWithWindows": ("Start with Windows", "Запускать вместе с Windows"),
-        "OpenTerminalAtStartup": ("Open the terminal window too", "Открывать и окно терминалов"),
+        "OpenTerminalAtStartup": ("Open the Aiko window too", "Открывать и окно Aiko"),
         "StartAtLogin": ("Start at login", "Запускать при входе"),
         "CheckUpdatesWhat": ("Once a day Aiko asks slayumind.org for the latest version. The files come from GitHub, and Aiko checks their signature before it replaces anything.", "Раз в сутки Aiko спрашивает у slayumind.org последнюю версию. Файлы приходят с GitHub, и Aiko проверяет их подпись, прежде чем что-то заменить."),
         "OpenDownloadPage": ("Open download page", "Открыть страницу загрузки"),
@@ -426,7 +426,6 @@ public enum Strings {
         "TerminalEditorPlaceholder": ("Type or say", "Напиши или скажи"),
         "TerminalSourceTerminal": ("terminal", "терминал"),
         "TerminalSourceOther": ("other app", "другая программа"),
-        "TerminalNewSessionKey": ("{key:toSession}", "{key:toSession}"),
         "TerminalGroupNewSession": ("New agent in this folder", "Новый агент в этой папке"),
         "TerminalGroupNewShell": ("Command line in this folder", "Командная строка в этой папке"),
         "TerminalGroupOpenFolder": ("Open the folder", "Открыть папку"),
@@ -524,7 +523,7 @@ public enum Strings {
         "NotifyWhat": ("The menu bar icon, the Dock icon and the island show how many agents wait, have finished or stopped. A number goes when you open that session.", "Значок в строке меню, значок в Dock и остров показывают, сколько агентов ждут, закончили или остановились. Число уходит, когда ты открываешь эту сессию."),
         "NotifySound": ("A sound when an agent needs you or stops", "Звук, когда агент ждёт тебя или остановился"),
         "ZoomLabel": ("window zoom", "масштаб окна"),
-        "ZoomWhat": ("Text, icons and the terminal change size together. In the terminal window: C⁠m⁠d⁠+⁠= and C⁠m⁠d⁠+⁠-, and C⁠m⁠d⁠+⁠0 brings back 115%.", "Текст, значки и терминал меняются вместе. В окне терминала — C⁠m⁠d⁠+⁠= и C⁠m⁠d⁠+⁠-, а C⁠m⁠d⁠+⁠0 возвращает 115%."),
+        "ZoomWhat": ("Text, icons and the terminal change size together. In the Aiko window: C⁠m⁠d⁠+⁠= and C⁠m⁠d⁠+⁠-, and C⁠m⁠d⁠+⁠0 brings back 115%.", "Текст, значки и терминал меняются вместе. В окне Aiko — C⁠m⁠d⁠+⁠= и C⁠m⁠d⁠+⁠-, а C⁠m⁠d⁠+⁠0 возвращает 115%."),
         "ZoomStep": ("{0}%", "{0}%"),
         "VoiceToggle": ("Voice input", "Голосовой ввод"),
         "VoiceToggleWhat": ("{key:dictate} or the microphone button in the editor.", "{key:dictate} или кнопка микрофона в редакторе."),
@@ -805,7 +804,6 @@ public enum Strings {
         "OfficePropMonth": ("month", "месяц"),
         "OfficePropCards": ("cards", "карточки"),
         "OfficePropRepeat": ("repeat", "повтор"),
-        "OfficeNoSession": ("none", "нет"),
         "OfficeChecklistHead": ("checklist", "чек-лист"),
         "OfficeCriteriaHead": ("criteria", "критерии"),
         "OfficeTickedOf": ("{0} of {1} ticked", "отмечено {0} из {1}"),
@@ -894,7 +892,6 @@ public enum Strings {
         "DeckKeyNewCard": ("new card", "новая карточка"),
         "DeckKeyEdit": ("edit", "изменить"),
         "SearchFound": ("{0} found", "найдено {0}"),
-        "SearchFoundTitle": ("found {0}", "найдено {0}"),
         "SearchRecent": ("{0} recent and archived", "недавние и архив {0}"),
         "SearchFilterAll": ("all", "все"),
         "SearchConversations": ("conversations", "разговоры"),
@@ -924,7 +921,6 @@ public enum Strings {
         "SearchCommentsOne": ("{0} comment", "{0} комментарий"),
         "SearchCommentsFew": ("{0} comments", "{0} комментария"),
         "SearchCommentsMany": ("{0} comments", "{0} комментариев"),
-        "SearchRowDate": ("{1} {0}", "{0} {1}"),
         "KeysPick": ("select", "выбрать"),
         "SearchKeyGroup": ("group", "группа"),
         "SearchKeyBack": ("back", "назад"),
@@ -1136,7 +1132,7 @@ public enum Strings {
     /// Start with Windows
     public static var startWithWindows: String { Strings.get("StartWithWindows") }
 
-    /// Open the terminal window too
+    /// Open the Aiko window too
     public static var openTerminalAtStartup: String { Strings.get("OpenTerminalAtStartup") }
 
     /// Start at login
@@ -2147,9 +2143,6 @@ public enum Strings {
     /// other app
     public static var terminalSourceOther: String { Strings.get("TerminalSourceOther") }
 
-    /// {key:toSession}
-    public static var terminalNewSessionKey: String { InputMap.fill(Strings.get("TerminalNewSessionKey")) }
-
     /// New agent in this folder
     public static var terminalGroupNewSession: String { Strings.get("TerminalGroupNewSession") }
 
@@ -2441,7 +2434,7 @@ public enum Strings {
     /// window zoom
     public static var zoomLabel: String { Strings.get("ZoomLabel") }
 
-    /// Text, icons and the terminal change size together. In the terminal window: C⁠m⁠d⁠+⁠= and ...
+    /// Text, icons and the terminal change size together. In the Aiko window: C⁠m⁠d⁠+⁠= and C⁠m⁠...
     public static var zoomWhat: String { Strings.get("ZoomWhat") }
 
     /// {0}%
@@ -3284,9 +3277,6 @@ public enum Strings {
     /// repeat
     public static var officePropRepeat: String { Strings.get("OfficePropRepeat") }
 
-    /// none
-    public static var officeNoSession: String { Strings.get("OfficeNoSession") }
-
     /// checklist
     public static var officeChecklistHead: String { Strings.get("OfficeChecklistHead") }
 
@@ -3551,9 +3541,6 @@ public enum Strings {
     /// {0} found
     public static var searchFound: String { Strings.get("SearchFound") }
 
-    /// found {0}
-    public static var searchFoundTitle: String { Strings.get("SearchFoundTitle") }
-
     /// {0} recent and archived
     public static var searchRecent: String { Strings.get("SearchRecent") }
 
@@ -3640,9 +3627,6 @@ public enum Strings {
 
     /// {0} comments
     public static var searchCommentsMany: String { Strings.get("SearchCommentsMany") }
-
-    /// {1} {0}
-    public static var searchRowDate: String { Strings.get("SearchRowDate") }
 
     /// select
     public static var keysPick: String { Strings.get("KeysPick") }

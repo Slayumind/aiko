@@ -143,14 +143,6 @@ public struct EnvironmentSettings: Sendable, Equatable {
         first(platform, userProfile) == nil ? nil : Array(kept(platform, userProfile).dropFirst()).first
     }
 
-    /// Environments beyond the two Aiko keeps. A list from before the two-environment rule can
-    /// have them. The core never drops one by itself: removing an environment also takes Aiko's
-    /// line out of that folder's settings, and that is the person's call in settings.
-    public func extras(_ platform: PlatformConventions, _ userProfile: String) -> [AikoEnvironment] {
-        let inUse = kept(platform, userProfile)
-        return environments.filter { !inUse.contains($0) }
-    }
-
     /// Environment 1 first, then the others with the ring ahead of the rest: the ring was the
     /// person's own choice of what to watch.
     private func kept(_ platform: PlatformConventions, _ userProfile: String) -> [AikoEnvironment] {

@@ -87,8 +87,8 @@ struct EnvironmentPageView: View {
             AccountFrame(
                 caption: Strings.format(Strings.sectionAccountOf, AgentCatalog.claude.name),
                 rows: [
-                    AccountRow(name: Strings.emailLabel, value: account.email ?? "—"),
-                    AccountRow(name: Strings.planLabel, value: account.planLabel.isEmpty ? "—" : account.planLabel),
+                    AccountRow(name: Strings.emailLabel, value: account.email ?? ""),
+                    AccountRow(name: Strings.planLabel, value: account.planLabel),
                     AccountRow(name: Strings.accountStateLabel, value: signedIn ? Strings.stateConnected : Strings.stateSignInNeeded, signedIn: signedIn),
                     AccountRow(name: Strings.accountFolderLabel, value: PageText.shortPath(folder)),
                 ],

@@ -85,12 +85,6 @@ public struct DashColumn: Sendable, Equatable {
     public var count: Int { groups.map(\.items.count).reduce(0, +) }
 }
 
-/// One line of the table of decks: what a deck did in the window.
-public struct DashDeckLine: Sendable, Equatable {
-    public let deck: String
-    public let done: Int
-}
-
 /// The dashboard in one window: its columns, the deck order of the whole window, and how many weeks
 /// or months it stands back from today. The twin of DashBoard in OfficeDashboard.cs.
 public struct DashBoard: Sendable, Equatable {
@@ -112,14 +106,6 @@ public struct DashBoard: Sendable, Equatable {
 
     public func find(_ key: PlanKey) -> DashItem? {
         items.first { $0.key == key }
-    }
-
-    /// The table of decks in the deck order of the window, «Другое» last and always there.
-    public var deckLines: [DashDeckLine] {
-        let all = items
-        return (decks.filter { !$0.isEmpty } + [""]).map { deck in
-            DashDeckLine(deck: deck, done: all.filter { $0.deck == deck }.count)
-        }
     }
 }
 

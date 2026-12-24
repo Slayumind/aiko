@@ -34,7 +34,6 @@ struct OfficeDashboardCaseTests {
             #expect(Self.int(want["count"]) == board.count)
             #expect(want["canGoForward"]?.boolValue == board.canGoForward)
             #expect(Self.strings(want["decks"]) == board.decks)
-            #expect(Self.pairs(want["deckLines"]) == board.deckLines.map { "\($0.deck) \($0.done)" })
             let columns = want["columns"]?.arrayValue ?? []
             #expect(columns.count == board.columns.count)
             for (expected, column) in zip(columns, board.columns) {
@@ -203,13 +202,6 @@ struct OfficeDashboardCaseTests {
 
     private static func strings(_ node: JsonNode?) -> [String] {
         (node?.arrayValue ?? []).map { $0.stringValue ?? "" }
-    }
-
-    private static func pairs(_ node: JsonNode?) -> [String] {
-        (node?.arrayValue ?? []).map { item in
-            let parts = item.arrayValue ?? []
-            return "\(parts[0].stringValue ?? "") \(int(parts[1]))"
-        }
     }
 
     private static func int(_ node: JsonNode?) -> Int {

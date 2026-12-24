@@ -242,7 +242,7 @@ sealed class OfficeReleasePage : OfficeDocumentPage
         foreach (var line in lines)
         {
             var row = new DockPanel { Margin = new Thickness(0, 4, 0, 0) };
-            var day = DocumentParts.Line(line.Day.ToDateTime(TimeOnly.MinValue).ToString(Strings.Language == StringLanguage.Russian ? "d MMM" : "MMM d", OfficeLook.Culture), "QuietText");
+            var day = DocumentParts.Line(DateWords.ShortDay(line.Day), "QuietText");
             day.Width = FeedDay;
             DockPanel.SetDock(day, Dock.Left);
             row.Children.Add(day);
@@ -372,7 +372,7 @@ sealed class OfficeReleasePage : OfficeDocumentPage
             }
             Add(Strings.OfficePropSession, Session() is { } link
                 ? DocumentParts.Line(DocumentKeys.Session(EnvironmentOf(link)!, OfficeStore.Now - link.Since), "Ink")
-                : DocumentParts.Line(Strings.OfficeNoSession, "Muted"));
+                : DocumentParts.Line("", "Muted"));
         }
 
         void Add(string key, UIElement value)

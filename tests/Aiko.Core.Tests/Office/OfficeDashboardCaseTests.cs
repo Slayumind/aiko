@@ -36,9 +36,6 @@ public class OfficeDashboardCaseTests
             Assert.True(want.GetProperty("count").GetInt32() == board.Count, what);
             Assert.True(want.GetProperty("canGoForward").GetBoolean() == board.CanGoForward, what);
             Assert.Equal(Strings(want.GetProperty("decks")), board.Decks);
-            Assert.Equal(
-                want.GetProperty("deckLines").EnumerateArray().Select(l => (l[0].GetString()!, l[1].GetInt32())),
-                board.DeckLines.Select(l => (l.Deck, l.Done)));
             var columns = want.GetProperty("columns").EnumerateArray().ToList();
             Assert.Equal(columns.Count, board.Columns.Count);
             foreach (var (expected, column) in columns.Zip(board.Columns))

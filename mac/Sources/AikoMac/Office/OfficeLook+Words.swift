@@ -145,15 +145,9 @@ extension OfficeLook {
 
     /// «4 дек», "Dec 4" at the right of a row: three letters of the month in both languages.
     static func rowDate(_ at: OfficeMoment) -> String {
-        let date = OfficeCalendar.day(at, on: OfficeStore.now)
-        return Strings.format(Strings.searchRowDate, date.day, DateWords.shortMonth(date.month))
+        DateWords.shortDay(OfficeCalendar.day(at, on: OfficeStore.now))
     }
 
     /// «30 ноя», "Nov 30": the day of a line of the feed of a release.
-    static func feedDay(_ date: DateOnly) -> String {
-        let month = DateWords.shortMonth(date.month)
-        return russian ? "\(date.day) \(month)" : "\(month) \(date.day)"
-    }
-
-    static func capital(_ words: String) -> String { words.prefix(1).uppercased() + words.dropFirst() }
+    static func feedDay(_ date: DateOnly) -> String { DateWords.shortDay(date) }
 }

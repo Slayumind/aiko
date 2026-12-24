@@ -317,8 +317,8 @@
   [
     "OpenTerminalAtStartup",
     [
-      "Open the terminal window too",
-      "Открывать и окно терминалов"
+      "Open the Aiko window too",
+      "Открывать и окно Aiko"
     ]
   ],
   [
@@ -2680,13 +2680,6 @@
     ]
   ],
   [
-    "TerminalNewSessionKey",
-    [
-      "{key:toSession}",
-      "{key:toSession}"
-    ]
-  ],
-  [
     "TerminalGroupNewSession",
     [
       "New agent in this folder",
@@ -3380,8 +3373,8 @@
   [
     "ZoomWhat",
     [
-      "Text, icons and the terminal change size together. In the terminal window: C⁠t⁠r⁠l⁠+⁠= and C⁠t⁠r⁠l⁠+⁠-, and C⁠t⁠r⁠l⁠+⁠0 brings back 115%.",
-      "Текст, значки и терминал меняются вместе. В окне терминала — C⁠t⁠r⁠l⁠+⁠= и C⁠t⁠r⁠l⁠+⁠-, а C⁠t⁠r⁠l⁠+⁠0 возвращает 115%."
+      "Text, icons and the terminal change size together. In the Aiko window: C⁠t⁠r⁠l⁠+⁠= and C⁠t⁠r⁠l⁠+⁠-, and C⁠t⁠r⁠l⁠+⁠0 brings back 115%.",
+      "Текст, значки и терминал меняются вместе. В окне Aiko — C⁠t⁠r⁠l⁠+⁠= и C⁠t⁠r⁠l⁠+⁠-, а C⁠t⁠r⁠l⁠+⁠0 возвращает 115%."
     ]
   ],
   [
@@ -5363,13 +5356,6 @@
     ]
   ],
   [
-    "OfficeNoSession",
-    [
-      "none",
-      "нет"
-    ]
-  ],
-  [
     "OfficeChecklistHead",
     [
       "checklist",
@@ -5986,13 +5972,6 @@
     ]
   ],
   [
-    "SearchFoundTitle",
-    [
-      "found {0}",
-      "найдено {0}"
-    ]
-  ],
-  [
     "SearchRecent",
     [
       "{0} recent and archived",
@@ -6193,13 +6172,6 @@
     [
       "{0} comments",
       "{0} комментариев"
-    ]
-  ],
-  [
-    "SearchRowDate",
-    [
-      "{1} {0}",
-      "{0} {1}"
     ]
   ],
   [

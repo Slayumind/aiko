@@ -265,13 +265,6 @@ static class Program
             return;
         }
 
-        // Opens a drop-down in a small window and clicks it with the real mouse.
-        if (args is ["--try-dropdown", ..])
-        {
-            Environment.Exit(DropDownCheck.Run());
-            return;
-        }
-
         // Starts the real shell without writing anything and walks it through the icon, the card,
         // a face, the island and the settings window.
         if (args is ["--try-shell", ..])
@@ -340,13 +333,6 @@ static class Program
         if (args is ["--try-office-store", var storeReport, ..])
         {
             Environment.Exit(OfficeStoreCheck.Run(storeReport));
-            return;
-        }
-
-        // Picks a language on the General page with the real mouse, then puts the settings back.
-        if (args is ["--try-language", ..])
-        {
-            Environment.Exit(LanguageCheck.Run());
             return;
         }
 

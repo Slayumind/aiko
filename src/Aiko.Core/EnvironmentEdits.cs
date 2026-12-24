@@ -153,14 +153,6 @@ public static class EnvironmentEdits
                 .ToList(),
         };
 
-    /// A new folder goes to the environment that is not the default: binding a folder to the
-    /// environment it already runs in would change nothing.
-    public static AikoEnvironment? ForNewBinding(EnvironmentSettings settings, string userProfile)
-    {
-        var fallback = settings.Default(userProfile);
-        return settings.Environments.FirstOrDefault(e => e.Name != fallback?.Name) ?? fallback;
-    }
-
     /// The .claude folder belongs to VS Code and Claude Desktop too, so Aiko never lets it go.
     public static bool CanRemove(EnvironmentSettings settings, string environment, string userProfile) =>
         Find(settings, environment) is { } found && found != settings.First(userProfile);

@@ -48,6 +48,25 @@ public sealed class SettingsLookTests : IDisposable
     }
 
     [Fact]
+    public void The_language_is_picked_among_words_in_brackets() => InPanel(SettingsPanel.GeneralPageKey, panel =>
+    {
+        var before = Strings.Language;
+        try
+        {
+            var page = (GeneralPage)Page(panel);
+            var choice = Assert.IsType<BracketChoice>(page.LanguageHost.Content);
+            Assert.Equal(3, choice.Words.Count);
+            var english = Window.All<Button>(choice).Last();
+            english.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+            Assert.Equal(AikoLanguage.English, SettingsStore.Load().Language);
+        }
+        finally
+        {
+            LanguageChoice.Apply(before == StringLanguage.Russian ? AikoLanguage.Russian : AikoLanguage.English);
+        }
+    });
+
+    [Fact]
     public void Saved_lands_at_the_right_of_the_keys_line_and_leaves_no_room_when_it_is_gone() => InPanel(SettingsPanel.GeneralPageKey, panel =>
     {
         var line = Assert.Single(Window.All<KeysLine>(panel));

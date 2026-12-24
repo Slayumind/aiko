@@ -2,8 +2,8 @@ import AikoKit
 import AppKit
 import SwiftUI
 
-/// The panel at the right of the search (D-555): without a selection, how many each group found; with
-/// one, the selected: a card of the archive with its checklist and last comment, or a conversation. A
+/// The panel at the right of the search (D-555), there only with a selection: a card of the archive with its
+/// checklist and last comment, or a conversation. A
 /// card or a release stands in the panel as itself (DocumentPage, D-579). The red strip of a delete
 /// stands at the archived card, under its pairs. The twin of SearchPanel.cs.
 struct SearchPanel: View {
@@ -19,18 +19,6 @@ struct SearchPanel: View {
             case .conversations: conversation(item)
             default: EmptyView()
             }
-        } else if !screen.found.groups.isEmpty {
-            summary
-        }
-    }
-
-    /// «Найдено 4 · обе среды» and the count of each group; without a query «Недавние и архив 12».
-    @ViewBuilder private var summary: some View {
-        let found = screen.found
-        let words = found.empty ? OfficeLook.capital(Strings.format(Strings.searchRecent, found.count)) : Strings.format(Strings.searchFoundTitle, found.count)
-        PanelLabel(scene.stores.count > 1 ? words + " · " + Strings.planBothEnvironments : words, first: true)
-        ForEach(found.empty ? [SearchGroup.conversations, .archive] : SearchGroup.allCases, id: \.self) { group in
-            pair(SearchWords.group(group), "\(found.countOf(group))")
         }
     }
 

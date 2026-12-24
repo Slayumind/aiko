@@ -13,8 +13,6 @@ a window of Aiko stands on top. A click or a key can land in the window of someb
 | Check | What it does |
 |---|---|
 | `--try-settings` | clicks in the settings and presses real keys |
-| `--try-language` | clicks in the list of languages |
-| `--try-dropdown` | clicks in a small window with a list |
 | `--try-island` | drags the island to the left edge |
 
 ## Costs money or limits
@@ -82,3 +80,10 @@ No window on the screen, nothing taken from the person.
 | `--try-steady` | `--try-stopped` |
 | `--try-surface-leak` | `--try-tab` |
 | `--try-voice` | |
+
+## Doors in the window
+
+What a check does to the computer lives here, in `Aiko.Checks`: the real mouse, made-up sessions, pictures.
+A member named `…ForCheck`, `…ForSnapshot` or `Try…` stays in `Aiko.App`: it reads or sets the private
+state of its class, and moving it out would open that state to the whole window. A test fails when no
+check and no test uses such a door.

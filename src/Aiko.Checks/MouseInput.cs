@@ -1,7 +1,7 @@
 using System.Runtime.InteropServices;
 using System.Windows;
 
-namespace Aiko.App;
+namespace Aiko.Checks;
 
 /// The real mouse, for the --try checks that use a window the way a person would.
 /// Points are in real screen pixels, which is what PointToScreen gives.

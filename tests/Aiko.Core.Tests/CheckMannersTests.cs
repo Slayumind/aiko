@@ -25,6 +25,7 @@ public partial class CheckMannersTests
         var listed = Listed().Matches(group).Select(match => match.Groups[1].Value);
 
         var moving = SourceGuard.Files(Checks)
+            .Where(path => Path.GetFileName(path) != "MouseInput.cs")
             .Select(File.ReadAllText)
             .Where(code => RealInput().IsMatch(code))
             .Select(code => Named().Match(code).Groups[1].Value);

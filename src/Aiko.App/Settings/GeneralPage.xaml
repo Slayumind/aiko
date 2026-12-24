@@ -68,7 +68,7 @@
     <StackPanel x:Name="NewsList" Visibility="Collapsed" />
 
     <TextBlock Text="{x:Static core:Strings.SectionLanguage}" Style="{StaticResource BlockLabel}" />
-    <local:DropDown x:Name="LanguageChoiceDrop" Width="220" HorizontalAlignment="Left" />
+    <ContentControl x:Name="LanguageHost" Focusable="False" HorizontalAlignment="Left" />
 
     <TextBlock Text="{x:Static core:Strings.SectionAccess}" Style="{StaticResource BlockLabel}" />
     <local:PairLine>

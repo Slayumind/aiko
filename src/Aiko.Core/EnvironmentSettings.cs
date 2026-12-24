@@ -104,15 +104,6 @@ public sealed record EnvironmentSettings(IReadOnlyList<AikoEnvironment> Environm
     public AikoEnvironment? Second(string userProfile) =>
         First(userProfile) is null ? null : Kept(userProfile).Skip(1).FirstOrDefault();
 
-    /// Environments beyond the two Aiko keeps. A list from before the two-environment rule can
-    /// have them. The core never drops one by itself: removing an environment also takes Aiko's
-    /// line out of that folder's settings, and that is the person's call in settings.
-    public IReadOnlyList<AikoEnvironment> Extras(string userProfile)
-    {
-        var kept = Kept(userProfile);
-        return Environments.Where(e => !kept.Contains(e)).ToList();
-    }
-
     /// Environment 1 first, then the others with the ring ahead of the rest: the ring was the
     /// person's own choice of what to watch.
     private IReadOnlyList<AikoEnvironment> Kept(string userProfile)

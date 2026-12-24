@@ -103,6 +103,11 @@
       "rows": {}
     }
   ],
+  "filterCounts": [
+    ["nori", "Releases", 2],
+    ["", "Archive", 2],
+    ["light", "Cards", null]
+  ],
   "nextFilter": [
     [null, "Conversations"],
     ["Conversations", "Releases"],

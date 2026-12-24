@@ -187,7 +187,8 @@ public class SpendJournalCaseTests
         {
             using var speaking = TestLanguage.Speak(language);
             var culture = CultureInfo.CurrentCulture;
-            CultureInfo.CurrentCulture = new CultureInfo(language == StringLanguage.Russian ? "ru-RU" : "en-US");
+            // Windows speaks the other language: the number goes with the words.
+            CultureInfo.CurrentCulture = new CultureInfo(language == StringLanguage.Russian ? "en-US" : "ru-RU");
             try
             {
                 foreach (var row in Cases.GetProperty("words").EnumerateArray())

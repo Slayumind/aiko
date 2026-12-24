@@ -24,7 +24,7 @@ struct Mass: View {
             .background(Theme.onPulse)
             .padding(Theme.space16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .frame(height: height, alignment: .bottomLeading)
+            .frame(minHeight: height, alignment: .bottomLeading)
             .background {
                 ZStack {
                     CutCorner(cut: Theme.cut).fill(Theme.pulse)

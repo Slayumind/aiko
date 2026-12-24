@@ -78,7 +78,7 @@ public static class Strings
             ["PlaceMenuBar"] = ("Menu bar", "Строка меню"),
             ["HideIslandInFullScreen"] = ("Hide the island in full screen", "Прятать остров в полноэкранных окнах"),
             ["StartWithWindows"] = ("Start with Windows", "Запускать вместе с Windows"),
-            ["OpenTerminalAtStartup"] = ("Open the terminal window too", "Открывать и окно терминалов"),
+            ["OpenTerminalAtStartup"] = ("Open the Aiko window too", "Открывать и окно Aiko"),
             ["StartAtLogin"] = ("Start at login", "Запускать при входе"),
             ["CheckUpdatesWhat"] = ("Once a day Aiko asks slayumind.org for the latest version. The files come from GitHub, and Aiko checks their signature before it replaces anything.", "Раз в сутки Aiko спрашивает у slayumind.org последнюю версию. Файлы приходят с GitHub, и Aiko проверяет их подпись, прежде чем что-то заменить."),
             ["OpenDownloadPage"] = ("Open download page", "Открыть страницу загрузки"),
@@ -415,7 +415,6 @@ public static class Strings
             ["TerminalEditorPlaceholder"] = ("Type or say", "Напиши или скажи"),
             ["TerminalSourceTerminal"] = ("terminal", "терминал"),
             ["TerminalSourceOther"] = ("other app", "другая программа"),
-            ["TerminalNewSessionKey"] = ("{key:toSession}", "{key:toSession}"),
             ["TerminalGroupNewSession"] = ("New agent in this folder", "Новый агент в этой папке"),
             ["TerminalGroupNewShell"] = ("Command line in this folder", "Командная строка в этой папке"),
             ["TerminalGroupOpenFolder"] = ("Open the folder", "Открыть папку"),
@@ -513,7 +512,7 @@ public static class Strings
             ["NotifyWhat"] = ("The tray icon, the taskbar button and the island show how many agents wait, have finished or stopped. A number goes when you open that session.", "Значок в трее, кнопка в панели задач и остров показывают, сколько агентов ждут, закончили или остановились. Число уходит, когда ты открываешь эту сессию."),
             ["NotifySound"] = ("A sound when an agent needs you or stops", "Звук, когда агент ждёт тебя или остановился"),
             ["ZoomLabel"] = ("window zoom", "масштаб окна"),
-            ["ZoomWhat"] = ("Text, icons and the terminal change size together. In the terminal window: C⁠t⁠r⁠l⁠+⁠= and C⁠t⁠r⁠l⁠+⁠-, and C⁠t⁠r⁠l⁠+⁠0 brings back 115%.", "Текст, значки и терминал меняются вместе. В окне терминала — C⁠t⁠r⁠l⁠+⁠= и C⁠t⁠r⁠l⁠+⁠-, а C⁠t⁠r⁠l⁠+⁠0 возвращает 115%."),
+            ["ZoomWhat"] = ("Text, icons and the terminal change size together. In the Aiko window: C⁠t⁠r⁠l⁠+⁠= and C⁠t⁠r⁠l⁠+⁠-, and C⁠t⁠r⁠l⁠+⁠0 brings back 115%.", "Текст, значки и терминал меняются вместе. В окне Aiko — C⁠t⁠r⁠l⁠+⁠= и C⁠t⁠r⁠l⁠+⁠-, а C⁠t⁠r⁠l⁠+⁠0 возвращает 115%."),
             ["ZoomStep"] = ("{0}%", "{0}%"),
             ["VoiceToggle"] = ("Voice input", "Голосовой ввод"),
             ["VoiceToggleWhat"] = ("{key:dictate} or the microphone button in the editor.", "{key:dictate} или кнопка микрофона в редакторе."),
@@ -794,7 +793,6 @@ public static class Strings
             ["OfficePropMonth"] = ("month", "месяц"),
             ["OfficePropCards"] = ("cards", "карточки"),
             ["OfficePropRepeat"] = ("repeat", "повтор"),
-            ["OfficeNoSession"] = ("none", "нет"),
             ["OfficeChecklistHead"] = ("checklist", "чек-лист"),
             ["OfficeCriteriaHead"] = ("criteria", "критерии"),
             ["OfficeTickedOf"] = ("{0} of {1} ticked", "отмечено {0} из {1}"),
@@ -883,7 +881,6 @@ public static class Strings
             ["DeckKeyNewCard"] = ("new card", "новая карточка"),
             ["DeckKeyEdit"] = ("edit", "изменить"),
             ["SearchFound"] = ("{0} found", "найдено {0}"),
-            ["SearchFoundTitle"] = ("found {0}", "найдено {0}"),
             ["SearchRecent"] = ("{0} recent and archived", "недавние и архив {0}"),
             ["SearchFilterAll"] = ("all", "все"),
             ["SearchConversations"] = ("conversations", "разговоры"),
@@ -913,7 +910,6 @@ public static class Strings
             ["SearchCommentsOne"] = ("{0} comment", "{0} комментарий"),
             ["SearchCommentsFew"] = ("{0} comments", "{0} комментария"),
             ["SearchCommentsMany"] = ("{0} comments", "{0} комментариев"),
-            ["SearchRowDate"] = ("{1} {0}", "{0} {1}"),
             ["KeysPick"] = ("select", "выбрать"),
             ["SearchKeyGroup"] = ("group", "группа"),
             ["SearchKeyBack"] = ("back", "назад"),
@@ -1128,7 +1124,7 @@ public static class Strings
     /// Start with Windows
     public static string StartWithWindows => Get("StartWithWindows");
 
-    /// Open the terminal window too
+    /// Open the Aiko window too
     public static string OpenTerminalAtStartup => Get("OpenTerminalAtStartup");
 
     /// Start at login
@@ -2139,9 +2135,6 @@ public static class Strings
     /// other app
     public static string TerminalSourceOther => Get("TerminalSourceOther");
 
-    /// {key:toSession}
-    public static string TerminalNewSessionKey => Series.InputMap.Fill(Get("TerminalNewSessionKey"));
-
     /// New agent in this folder
     public static string TerminalGroupNewSession => Get("TerminalGroupNewSession");
 
@@ -2433,7 +2426,7 @@ public static class Strings
     /// window zoom
     public static string ZoomLabel => Get("ZoomLabel");
 
-    /// Text, icons and the terminal change size together. In the terminal window: C⁠t⁠r⁠l⁠+⁠= an...
+    /// Text, icons and the terminal change size together. In the Aiko window: C⁠t⁠r⁠l⁠+⁠= and C⁠...
     public static string ZoomWhat => Get("ZoomWhat");
 
     /// {0}%
@@ -3276,9 +3269,6 @@ public static class Strings
     /// repeat
     public static string OfficePropRepeat => Get("OfficePropRepeat");
 
-    /// none
-    public static string OfficeNoSession => Get("OfficeNoSession");
-
     /// checklist
     public static string OfficeChecklistHead => Get("OfficeChecklistHead");
 
@@ -3543,9 +3533,6 @@ public static class Strings
     /// {0} found
     public static string SearchFound => Get("SearchFound");
 
-    /// found {0}
-    public static string SearchFoundTitle => Get("SearchFoundTitle");
-
     /// {0} recent and archived
     public static string SearchRecent => Get("SearchRecent");
 
@@ -3632,9 +3619,6 @@ public static class Strings
 
     /// {0} comments
     public static string SearchCommentsMany => Get("SearchCommentsMany");
-
-    /// {1} {0}
-    public static string SearchRowDate => Get("SearchRowDate");
 
     /// select
     public static string KeysPick => Get("KeysPick");

@@ -383,7 +383,7 @@ struct DeckScreenView: View {
         let selected = inAir || screen.pick == .ofRelease(row.release.number)
         return PlanRowView(
             sign: row.shipped ? .done : nil, title: row.release.name, done: false,
-            lit: screen.pick == nil || selected, selected: selected, under: AnyView(underRelease(row)))
+            lit: screen.pick == nil || selected, selected: selected, under: AnyView(underRelease(row)), signs: row.shipped)
     }
 
     /// What a release says under its name: the line and the bar of its criteria.

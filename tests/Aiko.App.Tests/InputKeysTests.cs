@@ -27,6 +27,17 @@ public sealed class InputKeysTests
         Assert.DoesNotContain(Strings.KeysEditor, words);
     });
 
+    [Theory]
+    [InlineData(StartProblem.NoClaude)]
+    [InlineData(StartProblem.Failed)]
+    [InlineData(StartProblem.FolderGone)]
+    public void A_program_that_did_not_start_says_so_in_a_head_on_a_mass(StartProblem problem) => Window.Run(() =>
+    {
+        var mass = Assert.Single(Window.All<Mass>(Shown(problem)));
+        Assert.Single(Window.All<Head>(mass));
+        Assert.True(mass.ActualHeight >= Mass.FullHeight);
+    });
+
     private static TerminalPanel Shown(StartProblem? problem)
     {
         Motion.TurnOff();

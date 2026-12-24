@@ -104,6 +104,18 @@ public sealed class DeckHeadTests : IDisposable
     });
 
     [Fact]
+    public void A_release_by_months_has_no_empty_column_of_signs() => Window.Run(() =>
+    {
+        var today = OfficeStore.Today;
+        var month = today.ToString("yyyy-MM", System.Globalization.CultureInfo.InvariantCulture);
+        var scene = Deck(DeckScale.Month, 1000, $$"""[{ "number": 1, "deck": "GAME", "name": "First", "month": "{{month}}", "order": 0 }]""");
+
+        double Left(string words) => Window.All<System.Windows.Controls.TextBlock>(scene).First(text => text.Text == words).TranslatePoint(default, scene).X;
+        var head = Window.All<Head>(scene).First(h => h.Text == Strings.PlanHeadThisMonth).TranslatePoint(default, scene).X;
+        Assert.Equal(head, Left("First"), 1.0);
+    });
+
+    [Fact]
     public void An_empty_Shipped_asks_for_nothing_because_nothing_can_be_dragged_there() => Window.Run(() =>
     {
         var scene = Deck(DeckScale.Month, width: 1000, "[]");

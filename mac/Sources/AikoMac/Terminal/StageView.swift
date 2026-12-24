@@ -31,13 +31,19 @@ struct StageView: View {
     /// in its hole, then one quiet line of what to do and where the closed ones are. No buttons: the
     /// keys line has the keys.
     private func noSessions(_ environment: String) -> some View {
+        let head = Head(text: Strings.format(Strings.terminalEmptyTitle, environment), narrowest: true, windowWidth: state.windowWidth)
+        return page(Mass(head: head), Strings.terminalEmptyBody) { EmptyView() }
+    }
+
+    /// A page in place of the terminal: a mass with its head, one quiet text, then the pairs.
+    private func page<Pairs: View>(_ mass: Mass, _ body: String, @ViewBuilder pairs: () -> Pairs) -> some View {
         VStack(alignment: .leading, spacing: Theme.space16) {
-            Mass(head: Head(
-                text: Strings.format(Strings.terminalEmptyTitle, environment), narrowest: true, windowWidth: state.windowWidth))
-            Text(Strings.terminalEmptyBody)
+            mass
+            Text(body)
                 .font(Theme.mono(Theme.textSmall))
                 .foregroundStyle(Theme.muted)
                 .fixedSize(horizontal: false, vertical: true)
+            pairs()
         }
         .padding(Theme.space16)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -57,19 +63,9 @@ struct StageView: View {
         case .noClaude:
             (Strings.format(Strings.terminalNotStartedTitle, program), Strings.format(Strings.terminalNotStartedBody, program))
         }
-        return VStack(alignment: .leading, spacing: 0) {
-            Text(words.title)
-                .font(Theme.mono(Theme.textTitle, weight: .medium))
-                .foregroundStyle(Theme.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.bottom, 8)
-            WrappedText(Text(words.body).foregroundColor(Theme.muted), size: Theme.textBody)
-            MainPairs(actions: state.mainActions).padding(.top, 14)
+        return page(Mass(head: Head(text: words.title, windowWidth: state.windowWidth)), words.body) {
+            MainPairs(actions: state.mainActions)
         }
-        .frame(maxWidth: 520, alignment: .leading)
-        .padding(.horizontal, 40)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-        .background(Theme.background)
     }
 
     /// Before every session stops: the red strip of every step that ends work, with what stops in

@@ -25,6 +25,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 
+- **Aiko has a new look.** The window has a black ground, large headings and thin lines in place of
+  frames and shadows. In the Plan one part of the bar is one card, so you see how full a day is. The
+  settings, the first run, the island and the tray icon follow the same look.
+- **Settings are words and keys.** An action is written with its key beside it instead of a button, and
+  a choice, such as the language, is a row of words with the chosen one in brackets.
 - **Each environment opens the session you left.** Go to another environment and back, or restart Aiko,
   and the last session you had open there is on the screen.
 - **The Office finds a number in any environment.** The agent opens a card or a release by its number

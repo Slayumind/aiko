@@ -122,14 +122,14 @@ struct SpendPanel: View {
             }
             section(Strings.spendHeadDecks + unit)
             ForEach(Array(view.decks.enumerated()), id: \.offset) { _, deck in
-                CutRow(icon: AnyView(DeckIcon(deck: scene.deck(deck.deck))), name: scene.deckName(deck.deck), value: SpendBoard.short(deck.weight, view))
+                CutRow(icon: AnyView(DeckIcon(deck: scene.deck(deck.deck), rest: Theme.barTrack)), name: scene.deckName(deck.deck), value: SpendBoard.short(deck.weight, view))
             }
             // A release is one row with the icon of its own deck (hole 18 of the mockup).
             if !view.releases.isEmpty {
                 section(Strings.spendHeadReleases)
                 ForEach(Array(view.releases.enumerated()), id: \.offset) { _, row in
                     let named = release(row)
-                    CutRow(icon: AnyView(DeckIcon(deck: scene.deck(named.1))), name: named.0, value: SpendBoard.short(row.weight, view))
+                    CutRow(icon: AnyView(DeckIcon(deck: scene.deck(named.1), rest: Theme.barTrack)), name: named.0, value: SpendBoard.short(row.weight, view))
                 }
             }
             cut(Strings.spendHeadSkills, view.skills, view)

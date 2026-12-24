@@ -18,6 +18,13 @@ public enum SearchMoves {
         found.groups.map(\.group)
     }
 
+    /// How many rows a filter of the row keeps; nil when it keeps all of them, and the line of the query
+    /// has said that number.
+    public static func filterCount(_ found: SearchFound, _ group: SearchGroup) -> Int? {
+        let count = found.countOf(group)
+        return count == found.count ? nil : count
+    }
+
     /// The filter after Tab: all, then each group that found something, then all again.
     public static func nextFilter(_ found: SearchFound, _ only: SearchGroup?) -> SearchGroup? {
         let filters = Self.groups(found)

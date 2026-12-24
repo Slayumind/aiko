@@ -12,8 +12,8 @@ struct SearchReturn {
 
 /// The search of the title bar (D-555): the magnifier turns the screen into it. The query line, the
 /// filter row under a hairline, and what was found in groups: conversations, releases, cards and the
-/// archive last, the match brighter in the titles. The panel at the right shows the selected or, with
-/// nothing selected, how many each group found. A card of the archive is returned to its column with R
+/// archive last, the match brighter in the titles. The panel at the right shows the selected
+/// and is away with nothing selected. A card of the archive is returned to its column with R
 /// or deleted with Del after the red strip. Esc clears the selection, then the query, then goes back.
 /// The core finds and decides the keys (SearchFinding, SearchMoves); this draws and listens. The twin
 /// of OfficeSearchView.cs.
@@ -244,7 +244,7 @@ struct SearchScreenView: View {
     @ObservedObject var scene: OfficeScene
 
     var body: some View {
-        ScreenSplit(screen: screen, pane: .search, memory: scene.panes, says: true, panelId: "\(String(describing: screen.pick))") {
+        ScreenSplit(screen: screen, pane: .search, memory: scene.panes, says: screen.pick != nil || screen.returned != nil, panelId: "\(String(describing: screen.pick))") {
             VStack(alignment: .leading, spacing: 0) {
                 queryLine.padding(PlanLook.head)
                 if !screen.found.groups.isEmpty {
@@ -277,22 +277,22 @@ struct SearchScreenView: View {
         }
     }
 
-    /// «[все] 4  разговоры 1  релизы 1 …».
+    /// «[все]  разговоры 1  релизы 1 …»: the line of the query says how many there are in all.
     private var filters: some View {
         Flow(gap: 18) {
-            filter(Strings.searchFilterAll, screen.found.count, nil)
+            filter(Strings.searchFilterAll, nil, nil)
             ForEach(SearchMoves.groups(screen.found), id: \.self) { group in
-                filter(SearchWords.group(group).lowercased(), screen.found.countOf(group), group)
+                filter(SearchWords.group(group).lowercased(), SearchMoves.filterCount(screen.found, group), group)
             }
         }
     }
 
-    private func filter(_ label: String, _ count: Int, _ group: SearchGroup?) -> some View {
+    private func filter(_ label: String, _ count: Int?, _ group: SearchGroup?) -> some View {
         let chosen = screen.only == group
         return ClickRow(click: { screen.narrow(group) }) {
             HStack(spacing: 6) {
                 SmallText(BracketChoice.bracketed(label, chosen), chosen ? Theme.ink : Theme.muted).fixedSize()
-                SmallText("\(count)", Theme.muted).fixedSize()
+                if let count { SmallText("\(count)", Theme.muted).fixedSize() }
             }
         }
     }
@@ -307,12 +307,9 @@ struct SearchScreenView: View {
                     }
                     let shown = screen.found.groups.filter { screen.only == nil || $0.group == screen.only }
                     ForEach(Array(shown.enumerated()), id: \.element.group) { at, group in
-                        HStack(spacing: 8) {
-                            SmallText(SearchWords.group(group.group), Theme.muted).fixedSize()
-                            SmallText("\(group.total)", Theme.quietText).fixedSize()
-                        }
-                        .padding(.top, at == 0 ? 8 : 14)
-                        .padding(.bottom, 4)
+                        SmallText(SearchWords.group(group.group), Theme.muted).fixedSize()
+                            .padding(.top, at == 0 ? 8 : 14)
+                            .padding(.bottom, 4)
                         let rows = group.rows(alone: screen.only != nil)
                         ForEach(rows, id: \.key) { row($0).id($0.key) }
                         if group.total > rows.count {
