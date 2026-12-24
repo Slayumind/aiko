@@ -36,6 +36,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   sessions of Claude come first, then of Codex, then the command lines.
 - **Each environment opens the session you left.** Go to another environment and back, or restart Aiko,
   and the last session you had open there is on the screen.
+- **Aiko's messages to people look the same everywhere.** When you send her to a colleague, she signs on a
+  line of its own, with a face, her name and whose agent she is, and writes without the quote bar. She
+  explains who she is only to people who do not know her yet, and talks as loud as you set in Aiko.
 - **The Office finds a number in any environment.** The agent opens a card or a release by its number
   even when it belongs to another environment, and says which one.
 
