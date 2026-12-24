@@ -116,6 +116,28 @@ public sealed class DeckHeadTests : IDisposable
     });
 
     [Fact]
+    public void The_words_of_an_empty_month_stand_on_the_line_of_the_releases() => Window.Run(() =>
+    {
+        var month = OfficeStore.Today.ToString("yyyy-MM", System.Globalization.CultureInfo.InvariantCulture);
+        var scene = Deck(DeckScale.Month, 1000, $$"""[{ "number": 1, "deck": "GAME", "name": "First", "month": "{{month}}", "order": 0 }]""");
+
+        double Top(string words) => Window.All<System.Windows.Controls.TextBlock>(scene).First(text => text.Text == words).TranslatePoint(default, scene).Y;
+        Assert.Equal(Top("First"), Top(Strings.DeckMonthEmpty), 0.1);
+    });
+
+    [Fact]
+    public void The_words_of_an_empty_day_stand_on_the_line_of_the_groups() => Window.Run(() =>
+    {
+        var scene = Deck(DeckScale.Day, 1400, cards: """[{ "number": 1, "deck": "GAME", "title": "Plant", "when": "Today", "created": "2026-12-01T09:00:00+01:00" }]""");
+
+        double Top(string words) => Window.All<System.Windows.Controls.TextBlock>(scene).First(text => text.Text == words).TranslatePoint(default, scene).Y;
+        var group = Top(Strings.OfficeNoRelease);
+        Assert.All(
+            new[] { Strings.OfficeEmptyTomorrow, Strings.DeckEmptyWeek, Aiko.Core.Series.InputMap.Fill(Strings.DeckEmptyLater), Strings.DeckEmptyDone },
+            words => Assert.Equal(group, Top(words), 0.1));
+    });
+
+    [Fact]
     public void An_empty_Shipped_asks_for_nothing_because_nothing_can_be_dragged_there() => Window.Run(() =>
     {
         var scene = Deck(DeckScale.Month, width: 1000, "[]");
@@ -264,7 +286,7 @@ public sealed class DeckHeadTests : IDisposable
     private static string Words(System.Windows.Controls.TextBlock text) =>
         text.Inlines.Count == 0 ? text.Text : string.Concat(text.Inlines.OfType<System.Windows.Documents.Run>().Select(run => run.Text));
 
-    private OfficeScene Deck(DeckScale scale, double width, string releases = "[]", string name = "Game")
+    private OfficeScene Deck(DeckScale scale, double width, string releases = "[]", string name = "Game", string cards = "[]")
     {
         Motion.TurnOff();
         var folder = Path.Combine(_home.Root, "office");
@@ -272,7 +294,7 @@ public sealed class DeckHeadTests : IDisposable
         File.WriteAllText(Path.Combine(folder, "office.json"), $$"""
             {
               "decks": [{ "code": "GAME", "name": "{{name}}" }],
-              "cards": [],
+              "cards": {{cards}},
               "releases": {{releases}}
             }
             """);

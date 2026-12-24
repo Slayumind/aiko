@@ -259,7 +259,7 @@ struct DeckScreenView: View {
         let adding = column.when == .later && screen.adding
         if adding { NewCardField(screen: screen) }
         if column.count == 0 && column.shipped.isEmpty && !adding {
-            EmptyWords(InputMap.fill(Self.empty(board, column.when)))
+            EmptyWords(InputMap.fill(Self.empty(board, column.when)), step: PlanLook.headStep)
         }
         ForEach(column.groups, id: \.release?.number) { group in
             let key = DeckScreen.groupKey(column, group)
@@ -355,7 +355,7 @@ struct DeckScreenView: View {
         } rows: { at in
             let column = screen.months[at]
             // Nothing is dragged into Shipped, so an empty one says nothing.
-            if column.rows.isEmpty, column.when != .shipped { EmptyWords(Strings.deckMonthEmpty) }
+            if column.rows.isEmpty, column.when != .shipped { EmptyWords(Strings.deckMonthEmpty, step: PlanLook.releaseStep) }
             ForEach(column.rows, id: \.release.number) { row in
                 let number = row.release.number
                 let key = "release:\(number)"
@@ -414,7 +414,7 @@ private struct GroupName: View {
             Spacer(minLength: 0)
             if let meta { SmallText(meta, Theme.quietText).fixedSize() }
         }
-        .padding(.top, 8)
+        .padding(.top, PlanLook.headStep)
         .padding(.bottom, 4)
         .tip(name)
     }

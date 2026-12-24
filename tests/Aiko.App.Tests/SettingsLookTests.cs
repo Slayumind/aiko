@@ -26,6 +26,7 @@ public sealed class SettingsLookTests : IDisposable
     {
         SettingsScene.Key = null;
         SettingsScene.Model = null;
+        SettingsScene.VoiceEngine = null;
         _home.Dispose();
     }
 
@@ -167,6 +168,31 @@ public sealed class SettingsLookTests : IDisposable
             Assert.Equal(bar ? Visibility.Visible : Visibility.Collapsed, page.Track.Visibility);
             Assert.Equal(Tokens.Colour(tone + "Color"), ((SolidColorBrush)page.ModelLine.Foreground).Color);
             Assert.NotEmpty(page.ModelLine.Text);
+        });
+    }
+
+    /// Del asks and removes nothing: the hold of the strip does. The question is closed again here, so
+    /// the test never touches the key or the model of this computer.
+    [Theory]
+    [InlineData(VoiceEngine.Local)]
+    [InlineData(VoiceEngine.OpenAI)]
+    public void Del_asks_before_the_model_or_the_key_goes_and_its_letter_does_not(VoiceEngine engine)
+    {
+        SettingsScene.VoiceEngine = engine;
+        SettingsScene.Model = new ModelState(Ready: true, Running: false, Failed: false, VoiceModel.Bytes);
+        SettingsScene.Key = "sk-made-up-0000";
+        InPanel(SettingsPanel.TerminalPageKey, panel =>
+        {
+            var page = (TerminalPage)Page(panel);
+            Press(engine == VoiceEngine.Local ? System.Windows.Input.Key.M : System.Windows.Input.Key.K);
+            Assert.Null(page.Keys.Asking);
+
+            Press(System.Windows.Input.Key.Delete);
+            Assert.Equal(engine == VoiceEngine.Local ? Strings.SettingsKeyRemoveModel : Strings.SettingsKeyRemoveKey, page.Keys.Asking?.Verb);
+            page.Keys.Cancel();
+
+            void Press(System.Windows.Input.Key key) =>
+                page.Keys.KeyDown(new System.Windows.Input.KeyEventArgs(System.Windows.Input.Keyboard.PrimaryDevice, PresentationSource.FromVisual(page)!, 0, key));
         });
     }
 

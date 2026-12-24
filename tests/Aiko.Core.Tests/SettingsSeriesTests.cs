@@ -74,6 +74,18 @@ public class SettingsSeriesTests
         Assert.All(plain, pair => Assert.NotEqual(KeyTone.Danger, pair.Tone));
     }
 
+    /// The owner, 24.12: K and M only save or download, a delete is Del as everywhere (D-660).
+    [Fact]
+    public void The_key_and_the_model_of_the_voice_go_with_Del()
+    {
+        Assert.Equal("Del", SettingsKeys.Model(downloading: false, ready: true).Key);
+        Assert.Equal("Del", SettingsKeys.OpenAiKey(stored: true).Key);
+
+        Assert.Equal("M", SettingsKeys.Model(downloading: false, ready: false).Key);
+        Assert.Equal("M", SettingsKeys.Model(downloading: true, ready: false).Key);
+        Assert.Equal("K", SettingsKeys.OpenAiKey(stored: false).Key);
+    }
+
     [Fact]
     public void A_fact_is_saved_by_Enter_and_only_when_it_can_be()
     {

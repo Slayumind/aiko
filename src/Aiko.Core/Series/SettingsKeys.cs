@@ -74,15 +74,16 @@ public static class SettingsKeys
 
     // ---- the window ----
 
-    /// The one action of the voice model: stop a download, remove a model that is here, or download.
+    /// The one action of the voice model: stop a download, remove a model that is here with Del, as
+    /// every delete (D-660), or download.
     public static KeyPair Model(bool downloading, bool ready) =>
         downloading ? new(InputMap.Key(InputAction.VoiceModel), Strings.SettingsKeyStopModel)
-        : ready ? new(InputMap.Key(InputAction.VoiceModel), Strings.SettingsKeyRemoveModel, KeyTone.Danger)
+        : ready ? new(InputMap.Key(InputAction.Delete), Strings.SettingsKeyRemoveModel, KeyTone.Danger)
         : new(InputMap.Key(InputAction.VoiceModel), Strings.SettingsKeyDownloadModel);
 
-    /// The OpenAI key: saved from the field, or removed once it is stored.
+    /// The OpenAI key: saved from the field, or removed with Del once it is stored.
     public static KeyPair OpenAiKey(bool stored) =>
-        stored ? new(InputMap.Key(InputAction.OpenAiKey), Strings.SettingsKeyRemoveKey, KeyTone.Danger) : new(InputMap.Key(InputAction.OpenAiKey), Strings.SettingsKeySaveKey);
+        stored ? new(InputMap.Key(InputAction.Delete), Strings.SettingsKeyRemoveKey, KeyTone.Danger) : new(InputMap.Key(InputAction.OpenAiKey), Strings.SettingsKeySaveKey);
 
     // ---- the personality ----
 

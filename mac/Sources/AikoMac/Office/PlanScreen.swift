@@ -253,7 +253,7 @@ struct PlanScreenView: View {
     @ViewBuilder private func columnRows(_ column: PlanColumn, _ at: Int) -> some View {
         if column.count == 0 {
             EmptyWords(PlanLook.emptyWords(
-                screen.scale, column.index, carried: screen.carried, noDecks: scene.noDecks, noCards: scene.noCards))
+                screen.scale, column.index, carried: screen.carried, noDecks: scene.noDecks, noCards: scene.noCards), step: PlanLook.headStep)
         }
         ForEach(column.groups, id: \.deck) { group in
             VStack(alignment: .leading, spacing: 0) {

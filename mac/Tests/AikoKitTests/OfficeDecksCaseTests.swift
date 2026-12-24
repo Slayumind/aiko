@@ -218,7 +218,7 @@ struct OfficeDecksCaseTests {
         let want = Self.cases["weights"]
         let plan = DeckWeights.ofPlan(OfficePlan.board(Self.offices(), .day, Self.today))
         #expect(Self.weights(want?["plan"]) == plan)
-        #expect(DeckWeights.of(plan, DeckId("Aiko", "SL")) == DeckWeights.empty)
+        #expect(plan[DeckId("Aiko", "SL")] == nil)
 
         for row in want?["spend"]?.arrayValue ?? [] {
             let spend = (row["spend"]?.objectValue?.members ?? []).map { (Self.deck($0.key), $0.value.doubleValue ?? 0) }

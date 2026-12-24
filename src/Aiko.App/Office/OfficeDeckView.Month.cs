@@ -66,7 +66,7 @@ sealed partial class OfficeDeckView
         // Nothing is dragged into Shipped, so an empty one says nothing.
         if (column.Rows.Count == 0 && column.When != DeckMonth.Shipped)
         {
-            panel.Children.Add(OfficeParts.Empty(Strings.DeckMonthEmpty, new Thickness(0)));
+            panel.Children.Add(PlanLook.EmptyColumn(Strings.DeckMonthEmpty, PlanLook.ReleaseStep));
         }
 
         foreach (var row in column.Rows)

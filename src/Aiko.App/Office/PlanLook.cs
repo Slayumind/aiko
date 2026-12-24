@@ -50,12 +50,28 @@ sealed class PlanLook(IReadOnlyList<OfficeStore> stores)
         return icon;
     }
 
+    /// The step above the head of a group in a column: of a deck on the Plan, of a release in a deck.
+    public static double HeadStep => Tokens.Get<double>("Space8");
+
+    /// The step above a release by months, which has no head over it.
+    public static double ReleaseStep => Tokens.Get<double>("Space6");
+
+    /// The words of an empty column, on the line of the first row of the columns beside it. step: what
+    /// that row has above it, HeadStep or ReleaseStep.
+    public static TextBlock EmptyColumn(string words, double step)
+    {
+        var empty = Small(words, "QuietText");
+        empty.TextWrapping = TextWrapping.Wrap;
+        empty.Margin = new Thickness(0, step, 0, 0);
+        return empty;
+    }
+
     /// The head of a deck group: its icon, its name and its count on the right. Selected, the name
     /// is in brackets and ink. No count when the title above already says the same number.
     /// Not lit, it goes under the veil with its rows.
     public FrameworkElement DeckHead(string code, int? count, bool selected, Action click, bool lit = true)
     {
-        var row = new DockPanel { Background = Brushes.Transparent, Cursor = Cursors.Hand, Margin = new Thickness(0, 8, 0, 4) };
+        var row = new DockPanel { Background = Brushes.Transparent, Cursor = Cursors.Hand, Margin = new Thickness(0, HeadStep, 0, 4) };
         if (count is { } shown)
         {
             var number = Small(shown.ToString(CultureInfo.CurrentCulture), "QuietText");
@@ -105,7 +121,7 @@ sealed class PlanLook(IReadOnlyList<OfficeStore> stores)
         // A chosen row stands on a plate of Raised that reaches half of the gap between two columns
         // on both sides (D-628, Cyberlution); the words keep their places.
         var reach = selected ? Tokens.Get<double>("Space10") : 0;
-        var step = Tokens.Get<double>(under is null ? "Space2" : "Space6");
+        var step = under is null ? Tokens.Get<double>("Space2") : ReleaseStep;
         var grid = new Grid
         {
             Background = selected ? Tokens.Brush("Raised") : Brushes.Transparent,

@@ -81,16 +81,17 @@ public enum SettingsKeys {
 
     // ---- the window ----
 
-    /// The one action of the voice model: stop a download, remove a model that is here, or download.
+    /// The one action of the voice model: stop a download, remove a model that is here with Del, as
+    /// every delete (D-660), or download.
     public static func model(downloading: Bool, ready: Bool) -> KeyPair {
         if downloading { return KeyPair(InputMap.key(.voiceModel), Strings.settingsKeyStopModel) }
-        if ready { return KeyPair(InputMap.key(.voiceModel), Strings.settingsKeyRemoveModel, tone: .danger) }
+        if ready { return KeyPair(InputMap.key(.delete), Strings.settingsKeyRemoveModel, tone: .danger) }
         return KeyPair(InputMap.key(.voiceModel), Strings.settingsKeyDownloadModel)
     }
 
-    /// The OpenAI key: saved from the field, or removed once it is stored.
+    /// The OpenAI key: saved from the field, or removed with Del once it is stored.
     public static func openAiKey(stored: Bool) -> KeyPair {
-        stored ? KeyPair(InputMap.key(.openAiKey), Strings.settingsKeyRemoveKey, tone: .danger) : KeyPair(InputMap.key(.openAiKey), Strings.settingsKeySaveKey)
+        stored ? KeyPair(InputMap.key(.delete), Strings.settingsKeyRemoveKey, tone: .danger) : KeyPair(InputMap.key(.openAiKey), Strings.settingsKeySaveKey)
     }
 
     // ---- the personality ----
