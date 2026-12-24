@@ -87,7 +87,7 @@ struct VoiceSectionView: View {
             }
             .padding(.vertical, Theme.space4)
             QuestionStrip(question: removeModel, words: Strings.settingsModelAsk, names: ["\(VoicePageModel.totalMegabytes)"]) {
-                model.act()
+                model.removeModel()
             }
         }
     }
@@ -159,14 +159,18 @@ final class VoicePageModel: ObservableObject {
         showModel()
     }
 
+    /// Stops a download or starts one. A model that is here goes only through its question.
     func act() {
         if ModelDownload.running {
             ModelDownload.stop()
-        } else if ModelDownload.modelBytes == VoiceModel.bytes {
-            ModelDownload.remove()
         } else {
             ModelDownload.start()
         }
+        showModel()
+    }
+
+    func removeModel() {
+        ModelDownload.remove()
         showModel()
     }
 

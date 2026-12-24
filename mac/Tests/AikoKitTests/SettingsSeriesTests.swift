@@ -70,6 +70,17 @@ struct SettingsSeriesTests {
         #expect(plain.allSatisfy { $0.tone != .danger })
     }
 
+    /// The owner, 24.12: K and M only save or download, a delete is Del as everywhere (D-660).
+    @Test
+    func theKeyAndTheModelOfTheVoiceGoWithDel() {
+        #expect(SettingsKeys.model(downloading: false, ready: true).key == "Del")
+        #expect(SettingsKeys.openAiKey(stored: true).key == "Del")
+
+        #expect(SettingsKeys.model(downloading: false, ready: false).key == "M")
+        #expect(SettingsKeys.model(downloading: true, ready: false).key == "M")
+        #expect(SettingsKeys.openAiKey(stored: false).key == "K")
+    }
+
     @Test(arguments: [
         (UpdateAction.check, KeyTone.normal), (.install, .ready), (.restart, .ready), (.openDownloadPage, .normal),
     ])
