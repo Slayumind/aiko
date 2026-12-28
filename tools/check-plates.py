@@ -27,6 +27,14 @@ WIDEST_GAP = 16  # points: further away it is another part of the window
 NOT_CHOSEN = {"settings-personality": "the bubble of the person in the sample talk"}
 
 
+# Pictures with no plate to measure: there a frame marks what is chosen, or a row lower than LEAST_SIDE.
+NO_PLATE = {
+    "office-plan": "the branch and the lens in a frame",
+    "office-dashboard": "the branch and the lens in a frame",
+    "office-plan-card": "the row of a card, one line of text high",
+}
+
+
 def read(path):
     if path.endswith(".ppm"):
         with open(path, "rb") as file:
@@ -127,7 +135,7 @@ def main(paths):
                 bad += 1
                 print(f"FAIL {name}: plate {tuple(value // scale for value in plate)} stops {gap / scale:g} "
                       f"before {what} at the {side}")
-        if not here:
+        if not here and name.split("@")[0].removesuffix(".png") not in NO_PLATE:
             # Every picture of the gate shows a chosen item: one with no plate means the check is blind.
             bad += 1
             print(f"FAIL {name}: no plate on the picture")

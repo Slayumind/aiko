@@ -21,8 +21,13 @@ enum PulseCheck {
             try? await Task.sleep(for: .seconds(1))
 
             hook(id, #"{"hook_event_name":"PreToolUse","tool_name":"Read","tool_input":{"file_path":"/work/office.mjs"}}"#)
-            let reading = await until(3) { host.live(id)?.line.contains("office.mjs") == true }
-            check("a hook of a tool becomes the second line of the row", reading, host.live(id)?.line ?? "none")
+            // The line says only what goes on now (D-661): the hook alone is no turn, the title tells it.
+            let read = await until(3) { host.lastEvents[id]?.kind == .reading }
+            check("a hook of a tool in a session at rest says nothing", read && host.live(id)?.line == "", host.live(id)?.line ?? "none")
+            host.titles[id] = ClaudeTitle(working: true, name: "")
+            let reading = host.live(id)?.line ?? "none"
+            check("while the session works, the hook is the second line of the row", reading.contains("office.mjs"), reading)
+            host.titles[id] = nil
 
             // The window is in front, but another session is open: the count and the sound come.
             host.show()
