@@ -30,10 +30,12 @@ public enum ChecklistKeys {
 
     /// The keys line while a field of the step is typed in: only the keys that still act there. The
     /// letters go into the name, so G, N and O leave the line; → moves the caret, so «later» stays only
-    /// while the field is empty. ↑↓ and Enter always lead on: a field is never a dead end.
+    /// while the field is empty. Esc cancels there too. ↑↓ and Enter always lead on: a field is never a
+    /// dead end.
     public static func inField(_ line: [KeyPair], empty: Bool) -> [KeyPair] {
         line.filter { pair in
-            pair.key == InputMap.key(.open) || pair.key == InputMap.key(.pick) || (empty && pair.key == InputMap.key(.later))
+            pair.key == InputMap.key(.open) || pair.key == InputMap.key(.pick) || pair.key == InputMap.key(.back)
+                || (empty && pair.key == InputMap.key(.later))
         }
     }
 
@@ -52,6 +54,24 @@ public enum ChecklistKeys {
         return Strings.format(
             item == .install || item == .firstAccount ? Strings.checklistStepNeeded : Strings.checklistStepOptional,
             (order.firstIndex(of: item) ?? 0) + 1, order.count)
+    }
+
+    /// The note of the step of the accounts: the one of Claude Code is needed, the others can wait, and
+    /// the note names the ones not connected yet.
+    public static func accountsNote(claudeSignedIn: Bool, later: [AgentDescription]) -> String {
+        guard claudeSignedIn else { return stepNote(.firstAccount) }
+        let order = WizardChecklist.order
+        let step = (order.firstIndex(of: .firstAccount) ?? 0) + 1
+        return later.isEmpty
+            ? Strings.format(Strings.checklistStepPlain, step, order.count)
+            : Strings.format(Strings.checklistStepAgentLater, step, order.count, later.map(\.name).joined(separator: ", "))
+    }
+
+    /// The answer of that step in the list: who is connected, «Claude и Codex».
+    public static func accountsStatus(claudeSignedIn: Bool, connected: [AgentDescription]) -> String {
+        claudeSignedIn
+            ? ([AgentCatalog.claude] + connected).map(\.name).joined(separator: Strings.officeStepAnd)
+            : Strings.stateSignInNeeded
     }
 
     /// The main answer of an item: Enter.

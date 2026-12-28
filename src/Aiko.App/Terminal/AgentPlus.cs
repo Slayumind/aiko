@@ -7,9 +7,9 @@ using static Aiko.App.Widgets;
 namespace Aiko.App;
 
 /// The plus of a folder (D-648). With one agent it starts that agent. With more it opens under the
-/// mouse into their names, in words: the agent of the environment stands at the right, where the
-/// plus was, and is lit, so a quick click starts it. The whole strip of names takes the mouse: a
-/// hole between two names would close it on the way from one to the other.
+/// mouse into their signs: the agent of the environment stands at the right, where the plus was, and
+/// is lit, so a quick click starts it. The whole strip takes the mouse: a hole between two signs
+/// would close it on the way from one to the other.
 sealed class AgentPlus : StackPanel
 {
     private readonly StackPanel _names = new() { Orientation = Orientation.Horizontal, Visibility = Visibility.Collapsed };

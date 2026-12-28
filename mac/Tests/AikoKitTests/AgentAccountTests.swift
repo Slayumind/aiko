@@ -70,6 +70,8 @@ struct AgentAccountTests {
                 #expect(line.hint == row["hint"]?.stringValue)
                 #expect(line.action.rawValue == row["action"]?.stringValue)
                 #expect(line.pair?.key == row["key"]?.stringValue)
+                #expect(line.named?.key == row["key"]?.stringValue)
+                #expect(line.named?.verb == row["named"]?.stringValue)
             }
         }
     }
@@ -120,6 +122,22 @@ struct AgentAccountTests {
         #expect(after.persona)
         #expect(after.projectFolders == ["/p"])
         #expect(new.persona)
+    }
+
+    /// The first run connects an agent before the environment is written (AIKO-721).
+    @Test
+    func anAccountConnectedInTheSetupIsKeptBesideTheOnesThatWereThere() {
+        var before = AikoEnvironment("Work", ["/h/.claude-work"])
+        before.agentFolders = ["codex": "/h/.codex-old", "other": "/h/.other"]
+
+        let after = EnvironmentEdits.fromSetup(
+            before, name: "Work", folder: "/h/.claude-work", command: nil, projects: [], meetsAiko: false,
+            connected: ["codex": "/h/.codex-work"])
+        let same = EnvironmentEdits.fromSetup(
+            before, name: "Work", folder: "/h/.claude-work", command: nil, projects: [], meetsAiko: false)
+
+        #expect(after.agentFolders == ["codex": "/h/.codex-work", "other": "/h/.other"])
+        #expect(same.agentFolders == before.agentFolders)
     }
 
     @Test

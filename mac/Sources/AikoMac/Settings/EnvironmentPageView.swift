@@ -85,7 +85,7 @@ struct EnvironmentPageView: View {
 
         return VStack(alignment: .leading, spacing: 0) {
             AccountFrame(
-                caption: Strings.format(Strings.sectionAccountOf, AgentCatalog.claude.name),
+                agent: AgentCatalog.claude,
                 rows: [
                     AccountRow(name: Strings.emailLabel, value: account.email ?? ""),
                     AccountRow(name: Strings.planLabel, value: account.planLabel),
@@ -101,7 +101,7 @@ struct EnvironmentPageView: View {
 
             // The accounts of the other agents (D-648, D-649).
             ForEach(AgentCatalog.all.filter { $0.account != nil }, id: \.id) { agent in
-                AgentAccountBlock(state: state, agent: agent, environment: environment)
+                EnvironmentAgentBlock(state: state, agent: agent, directory: folder)
             }
 
             // Direct mode reads the access token, and on macOS that token lives in the Keychain,
@@ -124,7 +124,10 @@ struct EnvironmentPageView: View {
             VStack(alignment: .leading, spacing: 0) {
                 Control.blockLabel(Strings.sectionNewConversations)
                 Control.rowName(Strings.defaultAgentTitle)
-                BracketChoice(words: agents.map(\.name), chosen: agents.firstIndex { $0.id == environment.defaultAgent }) { at in
+                BracketChoice(
+                    words: agents.map(\.name), chosen: agents.firstIndex { $0.id == environment.defaultAgent },
+                    agents: agents.map(\.id)
+                ) { at in
                     guard let at else { return }
                     state.editor.commit(
                         EnvironmentEdits.setDefaultAgent(state.environments, environment.name, agents[at].id),

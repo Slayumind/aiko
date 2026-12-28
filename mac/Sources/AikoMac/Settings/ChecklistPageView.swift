@@ -28,10 +28,14 @@ struct ChecklistPageView: View {
         }
         .onAppear {
             if let opened = model.opened { model.open(opened) }
+            model.lookAtAgents()
             showOpened()
         }
         .onChange(of: model.opened) { showOpened() }
-        .onDisappear { if !steps { model.close() } }
+        .onDisappear {
+            if !steps { model.stopWaiting() }
+            model.stopLookingAtAgents()
+        }
     }
 
     /// In the settings the items stand under each other: the open one comes into sight, as it may be
@@ -58,7 +62,7 @@ struct ChecklistPageView: View {
             if opened == .install || opened == .firstAccount { welcome }
 
             StepHead(model: model, title: ChecklistLayout.title(opened))
-            QuietHint(ChecklistKeys.stepNote(opened)).padding(.top, 4)
+            QuietHint(model.note(of: opened)).padding(.top, 4)
             panel(for: opened).padding(.top, 10)
         } else {
             LastPageMass(model: model, height: massHeight)
@@ -204,23 +208,32 @@ struct ChecklistPageView: View {
 
     // ---- environment 1 ----
 
+    /// The accounts (AIKO-721): Claude Code, which Aiko needs, and once it is signed in, the agents beside
+    /// it, which can wait, and the name of the environment. On the first run the pairs stand in the keys
+    /// line.
     private var firstAccount: some View {
         VStack(alignment: .leading, spacing: 0) {
             Control.rowHint(Strings.env1Lead)
 
-            if model.firstSignedIn {
-                Control.rowName(Strings.env1Found).padding(.top, 10)
-                Control.rowNote(model.firstAccountLine).padding(.top, 4)
-                Control.sectionLabel(Strings.nameInAiko).padding(.top, 10).padding(.bottom, 4)
-                NameField(text: $model.firstName, onCommit: model.fillCommandFields)
-            } else {
-                lead(model.answers(of: .firstAccount)) { Control.rowName(Strings.env1Empty) }.padding(.top, 10)
-                if let problem = model.firstProblem {
-                    Control.rowHint(problem).padding(.top, 10)
-                } else if model.firstWaiting {
-                    Control.rowHint(Strings.loginHow).padding(.top, 10)
+            AccountFrame(
+                agent: AgentCatalog.claude, rows: model.claudeRows, said: model.claudeSaid,
+                tone: model.claudeOpened == nil ? Theme.quietText : model.claudeOpened == true ? Theme.muted : Theme.caution,
+                offers: !steps && !model.firstSignedIn
+            ) {
+                if !steps {
+                    ForEach(Array(model.answers(of: .firstAccount).enumerated()), id: \.offset) { _, answer in
+                        PagePair(answer.pair, answer.run)
+                    }
                 }
-                note(Strings.loginNever).padding(.top, 8)
+            }
+            .padding(.top, Theme.space20)
+
+            if model.firstSignedIn {
+                ForEach(model.agents, id: \.agent.id) { account in
+                    AgentAccountBlock(account: account, folder: account.folder, keys: steps ? nil : state.keys)
+                }
+                Control.sectionLabel(Strings.nameInAiko).padding(.top, 14).padding(.bottom, 4)
+                NameField(text: $model.firstName, onCommit: model.fillCommandFields)
             }
         }
     }

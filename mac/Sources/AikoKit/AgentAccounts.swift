@@ -25,40 +25,51 @@ public enum AccountAction: String, Sendable, Equatable {
     case cancel
 }
 
-/// The line of one account in the settings: its state in words, a quiet line under it and its pair.
+/// The line of one account: its state in words, a quiet line under it and its pair. pair stands in the
+/// frame of the account in the settings; named stands in the keys line of the first run, where no frame
+/// around it says whose account it is.
 public struct AccountLine: Sendable, Equatable {
     public let state: String
     public let hint: String
     public let action: AccountAction
     public let pair: KeyPair?
+    public let named: KeyPair?
 
     public static func of(_ stage: AccountStage, _ agent: AgentDescription) -> AccountLine {
+        func with(
+            _ state: String, _ action: AccountAction, _ pair: KeyPair, _ named: String, hint: String = ""
+        ) -> AccountLine {
+            AccountLine(
+                state: state, hint: hint, action: action, pair: pair,
+                named: KeyPair(pair.key, Strings.format(named, agent.name), tone: pair.tone))
+        }
+
         switch stage {
         case .notInstalled:
-            return AccountLine(
-                state: Strings.accountNotInstalled, hint: Strings.format(Strings.accountNotInstalledHint, agent.name),
-                action: .install, pair: SettingsKeys.howToInstall)
+            return with(
+                Strings.accountNotInstalled, .install, SettingsKeys.howToInstall, Strings.checklistInstallAgent,
+                hint: Strings.format(Strings.accountNotInstalledHint, agent.name))
         case .notConnected:
-            return AccountLine(
-                state: Strings.accountNotConnected, hint: "", action: .signIn,
-                pair: SettingsKeys.agentAccount(Strings.settingsKeyConnect))
+            return with(
+                Strings.accountNotConnected, .signIn, SettingsKeys.agentAccount(Strings.settingsKeyConnect),
+                Strings.checklistConnectAgent)
         case .checking:
-            return AccountLine(state: Strings.accountChecking, hint: "", action: .none, pair: nil)
+            return AccountLine(state: Strings.accountChecking, hint: "", action: .none, pair: nil, named: nil)
         case .waiting:
             return AccountLine(
                 state: Strings.accountWaiting,
                 hint: Strings.format(Strings.accountWaitingHint, agent.account?.company ?? agent.name),
-                action: .cancel, pair: KeyPairs.cancel)
+                action: .cancel, pair: KeyPairs.cancel, named: KeyPairs.cancel)
         case .notFinished:
-            return AccountLine(
-                state: Strings.accountNotFinished, hint: "", action: .signIn,
-                pair: SettingsKeys.agentAccount(Strings.settingsKeySignInAgain))
+            return with(
+                Strings.accountNotFinished, .signIn, SettingsKeys.agentAccount(Strings.settingsKeySignInAgain),
+                Strings.checklistSignInAgentAgain)
         case .signedOut:
-            return AccountLine(
-                state: Strings.stateSignInNeeded, hint: "", action: .signIn,
-                pair: SettingsKeys.agentAccount(Strings.settingsKeySignIn))
+            return with(
+                Strings.stateSignInNeeded, .signIn, SettingsKeys.agentAccount(Strings.settingsKeySignIn),
+                Strings.checklistSignInAgent)
         case .connected:
-            return AccountLine(state: Strings.stateConnected, hint: "", action: .none, pair: nil)
+            return AccountLine(state: Strings.stateConnected, hint: "", action: .none, pair: nil, named: nil)
         }
     }
 }

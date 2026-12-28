@@ -148,6 +148,24 @@ struct BranchChipsTests {
         }
     }
 
+    @Test
+    func theStepOfTheAccountsNamesWhoCanWaitAndWhoIsConnected() {
+        func agents(_ node: JsonNode?) -> [AgentDescription] {
+            (node?.arrayValue ?? []).compactMap { AgentCatalog.find($0.stringValue ?? "") }
+        }
+
+        let rows = Self.checklist["accounts"]?.arrayValue ?? []
+        #expect(!rows.isEmpty)
+        for row in rows {
+            let claude = row["claude"]?.boolValue ?? false
+            #expect(
+                ChecklistKeys.accountsNote(claudeSignedIn: claude, later: agents(row["later"])) == row["note"]?.stringValue)
+            #expect(
+                ChecklistKeys.accountsStatus(claudeSignedIn: claude, connected: agents(row["connected"]))
+                    == row["status"]?.stringValue)
+        }
+    }
+
     // ---- the words and folders with no case file ----
 
     @Test(arguments: [

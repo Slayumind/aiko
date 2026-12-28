@@ -1,14 +1,17 @@
 import AikoKit
 import SwiftUI
 
-/// The account of one program on the page of an environment: a thin frame with its name in the line,
-/// the facts as rows «name value», and under them quiet words with the pair of the account at the
-/// right. Claude Code and every agent beside it have the same frame. The twin of AccountFrame.cs.
+/// The account of one agent, in the settings and on the first run: a thin frame with its sign and its
+/// name in the line, the facts as rows «name value», and under them quiet words with the pair of the
+/// account at the right. Claude Code and every agent beside it have the same frame. The twin of
+/// AccountFrame.cs.
 struct AccountFrame<Pair: View>: View {
-    let caption: String
+    let agent: AgentDescription
     let rows: [AccountRow]
     let said: String
     var tone = Theme.quietText
+    /// False when the frame has no pair: with no words either, their line takes no room.
+    var offers = true
     @ViewBuilder let pair: () -> Pair
 
     /// The column of the names.
@@ -16,7 +19,11 @@ struct AccountFrame<Pair: View>: View {
 
     var body: some View {
         TitledFrame {
-            QuietHint(caption).fixedSize()
+            HStack(spacing: Theme.space6) {
+                AgentSign(agent: agent.id, tone: Theme.muted)
+                QuietHint(Strings.format(Strings.sectionAccountOf, agent.name))
+            }
+            .fixedSize()
         } content: {
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(rows, id: \.name) { row in
@@ -30,8 +37,10 @@ struct AccountFrame<Pair: View>: View {
                         }
                     }
                 }
-                PageLine { QuietHint(said, tone: tone) } pairs: { pair() }
-                    .padding(.top, Theme.space10)
+                if offers || !said.isEmpty {
+                    PageLine { QuietHint(said, tone: tone) } pairs: { pair() }
+                        .padding(.top, Theme.space10)
+                }
             }
         }
         .fixedSize(horizontal: false, vertical: true)
