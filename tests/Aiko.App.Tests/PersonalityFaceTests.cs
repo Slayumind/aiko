@@ -16,14 +16,14 @@ public sealed class PersonalityFaceTests : IDisposable
     {
         var page = Window.Laid(new PersonalityPage(new EnvironmentsEditor()));
         var face = Window.All<ChibiFace>(page).Single();
-        var before = face.Face;
+        var before = face.Mood;
 
         Pick(page, Strings.TemperamentBright);
-        Assert.NotEqual(before, face.Face);
+        Assert.NotEqual(before, face.Mood);
 
-        before = face.Face;
+        before = face.Mood;
         Pick(page, Strings.TemperamentQuiet);
-        Assert.NotEqual(before, face.Face);
+        Assert.NotEqual(before, face.Mood);
     });
 
     /// A click on the word of the choice, as the mouse or the keyboard gives it.

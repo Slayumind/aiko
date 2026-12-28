@@ -11,7 +11,7 @@ struct PersonalityPageView: View {
     @ObservedObject var state: SettingsState
 
     /// Her face at the title: another one when the person changes her temperament.
-    @State private var face = AikoFace.fresh
+    @State private var mood = AikoMood.neutral
 
     /// A commit Aiko would write for the sample fix. It is English in every language, like any
     /// commit.
@@ -50,7 +50,7 @@ struct PersonalityPageView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: Theme.space14) {
-                ChibiFace(size: 32, face: face)
+                ChibiFace(mood: mood)
                 PageHead(title: Strings.navPersonality)
             }
 
@@ -129,7 +129,7 @@ struct PersonalityPageView: View {
         var next = state.persona
         next.temperament = temperament
         state.savePersona(next)
-        face = FaceShuffle.next(face, roll: .random(in: 0..<1))
+        mood = FaceShuffle.next(mood, roll: .random(in: 0..<1))
 
         // The persona text changed, so installed plugins take it for the next session.
         PluginSync.personaChanged()
@@ -217,20 +217,22 @@ struct PersonalityPageView: View {
 /// FaceShuffle, when something about her changes: then the old one fades out and the new one in. No
 /// timer. With motion turned off in macOS the new face comes at once. The twin of ChibiFace.cs.
 struct ChibiFace: View {
-    let size: CGFloat
-    var face = AikoFace.fresh
+    /// As tall as the head of a page, and large enough for the brows and the blush.
+    private static let size: CGFloat = 44
 
-    @State private var drawn: AikoFace?
+    var mood = AikoMood.neutral
+
+    @State private var drawn: AikoMood?
     @State private var shown = true
 
     var body: some View {
-        FaceView(face: drawn ?? face, size: size)
+        FaceView(mood: drawn ?? mood, size: Self.size)
             .opacity(shown ? 1 : 0)
-            .onAppear { if drawn == nil { drawn = face } }
-            .task(id: face) { await turn(to: face) }
+            .onAppear { if drawn == nil { drawn = mood } }
+            .task(id: mood) { await turn(to: mood) }
     }
 
-    private func turn(to next: AikoFace) async {
+    private func turn(to next: AikoMood) async {
         guard let drawn, drawn != next else { return }
         guard !Motion.reduceMotion else {
             self.drawn = next

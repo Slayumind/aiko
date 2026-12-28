@@ -1,20 +1,20 @@
 {
-  "about": "The chibi in the first run and on the Personality page (D-656): the next face for a roll from 0 up to 1 is one of the five faces other than the one shown, in the order Fresh, Tired, Asleep, Working, Waiting, Done with the shown one left out; a roll out of range is taken as its nearest end.",
-  "faces": ["Fresh", "Tired", "Asleep", "Working", "Waiting", "Done"],
+  "about": "The chibi in the first run and on the Personality page (D-656, D-669): the next mood for a roll from 0 up to 1 is one of the twelve moods other than the one shown, in their order with the shown one left out; a roll out of range is taken as its nearest end.",
+  "moods": ["Neutral", "Happy", "Joy", "Proud", "Encouraging", "Relaxed", "Surprised", "Admiration", "Curious", "Playful", "Thinking", "Confident"],
   "fadeMs": 180,
   "next": [
-    ["Fresh", 0, "Tired"],
-    ["Fresh", 0.99, "Done"],
-    ["Fresh", 0.5, "Working"],
-    ["Tired", 0, "Fresh"],
-    ["Tired", 0.2, "Asleep"],
-    ["Done", 0.99, "Waiting"],
-    ["Done", 1, "Waiting"],
-    ["Waiting", 0.79, "Working"],
-    ["Waiting", 0.8, "Done"],
-    ["Asleep", -1, "Fresh"],
-    ["Asleep", 2, "Done"],
-    ["Error", 0, "Fresh"],
-    ["Error", 0.99, "Done"]
+    ["Neutral", 0, "Happy"],
+    ["Neutral", 0.5, "Surprised"],
+    ["Neutral", 0.99, "Confident"],
+    ["Happy", 0, "Neutral"],
+    ["Happy", 0.2, "Proud"],
+    ["Thinking", 0.9, "Playful"],
+    ["Thinking", 0.91, "Confident"],
+    ["Confident", 0.99, "Thinking"],
+    ["Confident", 1, "Thinking"],
+    ["Relaxed", -1, "Neutral"],
+    ["Relaxed", 2, "Confident"],
+    ["Sad", 0, "Neutral"],
+    ["Sad", 0.99, "Confident"]
   ]
 }

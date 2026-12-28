@@ -9,24 +9,27 @@ namespace Aiko.App;
 /// in Windows the new face comes at once.
 sealed class ChibiFace : Image
 {
+    /// As tall as the head of a page, and large enough for the brows and the blush.
+    private const double Size = 44;
+
     private readonly Random _random = new();
 
-    public ChibiFace(double size)
+    public ChibiFace()
     {
-        Width = size;
-        Height = size;
-        Show(AikoFace.Fresh);
+        Width = Size;
+        Height = Size;
+        Show(AikoMood.Neutral);
     }
 
-    /// The face shown now, or the one that fades in.
-    public AikoFace Face { get; private set; }
+    /// The mood shown now, or the one that fades in.
+    public AikoMood Mood { get; private set; }
 
     /// The face fades out, the next one comes, and it fades in. Called again on the way, it goes on to
     /// one more face from where it is.
     public void Change()
     {
-        var next = FaceShuffle.Next(Face, _random.NextDouble());
-        Face = next;
+        var next = FaceShuffle.Next(Mood, _random.NextDouble());
+        Mood = next;
         if (!Motion.IsOn)
         {
             Show(next);
@@ -36,7 +39,7 @@ sealed class ChibiFace : Image
         var fadeOut = Motion.To(0, FaceShuffle.Fade, Motion.Standard);
         fadeOut.Completed += (_, _) =>
         {
-            if (Face == next)
+            if (Mood == next)
             {
                 Show(next);
                 BeginAnimation(OpacityProperty, Motion.To(1, FaceShuffle.Fade, Motion.Standard));
@@ -45,9 +48,9 @@ sealed class ChibiFace : Image
         BeginAnimation(OpacityProperty, fadeOut);
     }
 
-    private void Show(AikoFace face)
+    private void Show(AikoMood mood)
     {
-        Face = face;
-        Source = FaceDrawing.For(face, FaceGround.Dark, Width);
+        Mood = mood;
+        Source = FaceDrawing.For(mood, FaceGround.Dark, Size);
     }
 }

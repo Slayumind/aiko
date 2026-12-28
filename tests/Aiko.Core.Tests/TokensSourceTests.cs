@@ -41,14 +41,15 @@ public class TokensSourceTests
         Assert.DoesNotContain(named, name => !made.Contains(name));
     }
 
-    /// The list is made elsewhere, so an edit by hand here would be lost with the next export.
-    [Fact]
-    public void The_list_is_as_the_design_system_wrote_it()
+    /// The lists are made elsewhere, so an edit by hand here would be lost with the next export.
+    [Theory]
+    [InlineData("tokens.json", "\"tokens\": [\n", "\n  ]")]
+    [InlineData("faces.json", "\"faces\": {\n", "\n  }")]
+    public void The_list_is_as_the_design_system_wrote_it(string name, string begin, string end)
     {
-        var text = File.ReadAllText(Path.Combine(Root, "tools", "tokens.json")).ReplaceLineEndings("\n");
-        const string begin = "\"tokens\": [\n";
+        var text = File.ReadAllText(Path.Combine(Root, "tools", name)).ReplaceLineEndings("\n");
         var start = text.IndexOf(begin, StringComparison.Ordinal) + begin.Length;
-        var rows = text[start..text.LastIndexOf("\n  ]", StringComparison.Ordinal)];
+        var rows = text[start..text.LastIndexOf(end, StringComparison.Ordinal)];
         var hash = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(rows)))[..16];
         Assert.Equal(JsonDocument.Parse(text).RootElement.GetProperty("hash").GetString(), hash);
     }

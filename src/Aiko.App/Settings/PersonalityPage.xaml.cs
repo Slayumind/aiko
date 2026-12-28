@@ -41,7 +41,7 @@ public partial class PersonalityPage : UserControl, IKeyedPage, IHeadedPage
     private readonly EnvironmentsEditor _editor;
 
     private readonly List<EnvironmentRow> _environmentRows = [];
-    private readonly ChibiFace _face = new(32);
+    private readonly ChibiFace _face = new();
 
     private PersonaSettings _persona = SettingsStore.LoadPersona();
 
