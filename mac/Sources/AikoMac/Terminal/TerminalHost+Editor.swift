@@ -149,10 +149,10 @@ extension TerminalHost {
     /// keyboard is always there (D-354, D-369).
     func focusOpenTerminal() {
         guard settings == nil, office == nil else { return }
-        if stopped {
-            // Enter is the key of the pair: the terminal of a program that ended takes none.
+        if !editorRoom {
+            // No program takes the keys, it ended or did not start: the window reads them.
             window?.makeFirstResponder(nil)
-        } else if editorRoom && editor.wanted {
+        } else if editor.wanted {
             editor.focusText()
         } else if let terminal = openTerminal() {
             window?.makeFirstResponder(terminal)

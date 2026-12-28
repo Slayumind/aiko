@@ -556,8 +556,8 @@ sealed partial class TerminalHost
             return;
         }
 
-        // A page in place of the terminal answers with keys of its own; the terminal under it is hidden.
-        if (_panel.HasPagePairs)
+        // No program takes the keys: the window reads them, not the terminal or the editor hidden under the page.
+        if (_panel.NoProgramTakesKeys)
         {
             _panel.FocusPage();
         }

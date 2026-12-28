@@ -136,8 +136,8 @@ sealed partial class TerminalPanel
 
     private string? _shownTerminal;
 
-    /// The page in place of the terminal, or the bar of a program that ended, has pairs to answer.
-    public bool HasPagePairs => _mainPairs.Count > 0;
+    /// A page stands in place of the terminal, or its program ended or did not start.
+    public bool NoProgramTakesKeys => !_editorRoom;
 
     /// The keys come to the window, where MainKey reads them.
     public void FocusPage() => Keyboard.Focus(_sessionKeys);

@@ -190,8 +190,7 @@ extension TerminalHost {
     }
 
     private func solve(_ pair: KeyPair, _ problem: StartProblem) {
-        switch InputMap.actionOf(pair.key, [.open, .delete, .openFile]) {
-        case .delete: model.sessionId.map(closeSession)
+        switch InputMap.actionOf(pair.key, [.open, .openFile]) {
         case .openFile where problem == .failed: NSWorkspace.shared.open(URL(fileURLWithPath: Log.filePath))
         case .openFile: URL(string: installPage).map { _ = NSWorkspace.shared.open($0) }
         default: retry()
