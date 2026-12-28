@@ -87,7 +87,7 @@ final class ChecklistModel: ObservableObject {
     /// Grows each time another item opens. The page that comes plays its move once: takeArrival says
     /// whether it is still to be played, so a page made anew, as in another language, stands at once.
     @Published private(set) var turn = 0
-    private var arriving = false
+    @Published private var arriving = false
     private var greeting = false
 
     /// The face of Aiko on «Meet Aiko»: it answers the person and is still otherwise (D-656).

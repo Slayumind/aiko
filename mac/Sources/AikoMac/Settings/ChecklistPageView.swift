@@ -474,7 +474,11 @@ struct ChecklistPageView: View {
 }
 
 /// The name of the open step as the head of the page. It is set letter by letter when another step opens.
-private struct StepHead: View {
+struct StepHead: View {
+    /// What the head on the page says at this moment, for the check: the reader of the screen gets the
+    /// whole title whatever is drawn.
+    static var shownForCheck = ""
+
     @ObservedObject var model: ChecklistModel
     let title: String
 
@@ -482,7 +486,9 @@ private struct StepHead: View {
     @State private var tween = Tween()
 
     var body: some View {
-        Head(text: SpiceFrames.typed(title, model.startsArrival ? 0 : share), small: true)
+        let shown = SpiceFrames.typed(title, model.startsArrival ? 0 : share)
+        let _ = Self.shownForCheck = shown
+        Head(text: shown, small: true)
             .accessibilityLabel(title)
             .task(id: model.turn) {
                 if model.takeArrival() { tween.run(Motion.screen, nil) { share = $0 } }
