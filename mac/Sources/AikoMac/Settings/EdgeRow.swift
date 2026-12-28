@@ -91,7 +91,7 @@ struct TextStop: View {
             .onChange(of: takesKeys, initial: true) { _, takes in
                 guard takes else { return }
                 focused = true
-                DispatchQueue.main.async(execute: tookKeys)
+                DispatchQueue.main.async { tookKeys() }
             }
             .accessibilityAddTraits(.isButton)
             .accessibilityAction(.default, press)

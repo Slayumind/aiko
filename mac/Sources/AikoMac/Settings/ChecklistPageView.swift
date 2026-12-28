@@ -503,8 +503,9 @@ private struct LastPageMass: View {
         Mass(word: Strings.checklistAllSet, windowWidth: width, open: model.startsArrival ? 0 : open)
             .task(id: model.turn) {
                 guard model.takeArrival() else { return }
+                let frames = Int(Theme.cutFrames)
                 tween.run(Motion.screen, nil) { share in
-                    open = SpiceFrames.frame(share, of: SpiceFrames.cut.count).map { SpiceFrames.cut[$0] } ?? 1
+                    open = SpiceFrames.frame(share, of: frames).map { SpiceFrames.cut[min($0, SpiceFrames.cut.count - 1)] } ?? 1
                 }
             }
     }

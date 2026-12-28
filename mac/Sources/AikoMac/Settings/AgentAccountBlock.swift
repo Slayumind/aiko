@@ -16,8 +16,7 @@ struct AgentAccountBlock: View {
 
     var body: some View {
         let line = account.line
-
-        return AccountFrame(
+        AccountFrame(
             agent: account.agent,
             rows: [
                 AccountRow(name: Strings.accountStateLabel, value: line.state, signedIn: account.stage == .connected),
@@ -30,11 +29,18 @@ struct AgentAccountBlock: View {
             }
         }
         .padding(.top, Theme.space20)
-        .onChange(of: account.stage, initial: true) { _, stage in
-            // Esc stops the sign-in before it closes the settings.
-            keys?.stop = stage == .waiting ? { account.cancel() } : nil
+        .onChange(of: account.stage, initial: true) { _, stage in escStops(stage == .waiting) }
+        .onDisappear { if account.stage == .waiting { escStops(false) } }
+    }
+
+    /// Esc stops the sign-in before it closes the settings.
+    private func escStops(_ waiting: Bool) {
+        guard let keys else { return }
+        if waiting {
+            keys.stop = { account.cancel() }
+        } else {
+            keys.stop = nil
         }
-        .onDisappear { if account.stage == .waiting { keys?.stop = nil } }
     }
 }
 

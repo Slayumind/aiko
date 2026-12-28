@@ -219,7 +219,7 @@ private struct QuotaRow: View {
         .onChange(of: takesKeys, initial: true) { _, takes in
             guard takes else { return }
             focused = true
-            DispatchQueue.main.async(execute: tookKeys)
+            DispatchQueue.main.async { tookKeys() }
         }
         .onKeyPress(keys: [.space, .return], phases: .down) { _ in
             guard let press else { return .ignored }
