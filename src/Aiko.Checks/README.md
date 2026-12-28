@@ -49,6 +49,7 @@ take the keyboard from the person: a key they press may go to the check.
 |---|---|
 | `--try-shell` * | the whole app: an icon in the tray, the window, the menu, the island |
 | `--try-stop` * | the window of the terminal, several times |
+| `--try-full-screen` * | the window with a command line where less and vim run, for about ten seconds |
 | `--try-keyline` * | a window on top, in the corner |
 | `--try-ground` | a window in the corner, red for a moment |
 | `--try-landing` | an island that goes to the bottom edge |

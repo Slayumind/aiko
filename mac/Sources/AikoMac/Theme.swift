@@ -301,6 +301,13 @@ enum Theme {
         return .monospacedSystemFont(ofSize: size, weight: weight)
     }
 
+    /// The face of a head: Oswald, carried in Resources/Fonts. Without it the system font, narrow and
+    /// in the same weight.
+    static func headFont(_ size: CGFloat) -> NSFont {
+        NSFont(name: "Oswald-SemiBold", size: size)
+            ?? .systemFont(ofSize: size, weight: headWeight > 600 ? .bold : .semibold, width: .condensed)
+    }
+
     /// Written once at startup and read by the views afterwards, all on the main thread.
     private nonisolated(unsafe) static var hasMono = false
 

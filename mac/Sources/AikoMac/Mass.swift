@@ -16,10 +16,7 @@ struct Mass: View {
 
     var body: some View {
         // A letter brings some room of its own at its sides, so the sides of the hole have holeInset.
-        Head(text: word, trimmed: true, windowWidth: windowWidth)
-            .padding(.horizontal, Theme.holeInset)
-            .padding(.vertical, Theme.space10)
-            .background(Theme.onPulse)
+        Hole(over: Theme.space10) { Head(text: word, trimmed: true, windowWidth: windowWidth) }
             .padding(Theme.space10)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background {
@@ -31,6 +28,20 @@ struct Mass: View {
                 }
             }
             .clipShape(OpenPart(share: open))
+    }
+}
+
+/// The place of words on a mass (Keyline .kx-hole): a block of OnPulse, holeInset left and right of the
+/// words and holeInsetShort over and under. The twin of Hole in Theme/Mass.cs.
+struct Hole<Words: View>: View {
+    var over = Theme.holeInsetShort
+    @ViewBuilder let words: () -> Words
+
+    var body: some View {
+        words()
+            .padding(.horizontal, Theme.holeInset)
+            .padding(.vertical, over)
+            .background(Theme.onPulse)
     }
 }
 

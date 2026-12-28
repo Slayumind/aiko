@@ -14,7 +14,7 @@ using Path = System.IO.Path;
 namespace Aiko.App;
 
 /// What the editor needs to know of the open session.
-sealed record EditorSession(string Id, SessionKind Kind, string Folder, char Separator, string PicturesFolder, string Program = "Claude Code");
+sealed record EditorSession(string Id, SessionKind Kind, string Folder, char Separator, string PicturesFolder, string Program = "Claude Code", bool FullScreen = false);
 
 /// The editor under the terminal (D-354, D-362, D-369): the text is typed and fixed here, with the
 /// mouse and Ctrl+Z, and goes to the program as one message. An empty editor lets the keys that
@@ -197,7 +197,7 @@ sealed partial class TerminalEditor : UserControl, IDictationField
     /// Code only while it is opened with Ctrl+G or a recording goes on (D-370).
     public event Action? WantedChanged;
 
-    public bool Wanted => _session?.Kind == SessionKind.Shell || _composing || _strip;
+    public bool Wanted => _session is { Kind: SessionKind.Shell, FullScreen: false } || _composing || _strip;
 
     /// Ctrl+G in a session of Claude Code opens the editor for a long text, and closes it again.
     public void Compose()
@@ -278,7 +278,7 @@ sealed partial class TerminalEditor : UserControl, IDictationField
     /// The session the editor writes for. Its text and pictures come back as they were left.
     public void Show(EditorSession session)
     {
-        if (_session?.Id == session.Id)
+        if (_session?.Id == session.Id && _session.FullScreen == session.FullScreen)
         {
             _session = session;
             return;

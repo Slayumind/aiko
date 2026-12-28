@@ -1151,6 +1151,19 @@ public class SharedCaseTests
     }
 
     [Fact]
+    public void Every_input_names_the_keys_the_session_takes()
+    {
+        static SessionKind? Kind(JsonElement kind) =>
+            kind.GetString() is { } name ? Enum.Parse<SessionKind>(name, ignoreCase: true) : null;
+
+        foreach (var row in SpecCases.Json("terminal-window").GetProperty("inputs").EnumerateArray())
+        {
+            var input = SessionKeys.InputOf(Kind(row.GetProperty("kind")), row.GetProperty("runs").GetBoolean(), row.GetProperty("fullScreen").GetBoolean());
+            Assert.True(input == Kind(row.GetProperty("input")), $"{row.GetRawText()} gave {input}");
+        }
+    }
+
+    [Fact]
     public void Every_terminal_window_chooses_the_same()
     {
         var cases = SpecCases.Json("terminal-window");

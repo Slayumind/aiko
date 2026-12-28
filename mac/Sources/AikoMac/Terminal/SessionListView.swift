@@ -151,6 +151,11 @@ private struct GroupHeader: View {
             .padding(.vertical, -6)
             .opacity(hovered ? 1 : 0)
         }
+        .onAppear {
+            guard state.plusOpenForCheck else { return }
+            hovered = true
+            choosing = true
+        }
         .padding(EdgeInsets(top: 12, leading: Theme.pageGutter, bottom: 4, trailing: 12))
         .contentShape(Rectangle())
         .tip(group.folder)
@@ -258,8 +263,11 @@ private struct SessionRowView: View {
     private var does: some View {
         let words = asking ? SessionRows.closeQuestion(row.state) : SessionRows.says(row)
         return HStack(spacing: 0) {
-            AgentSign(agent: row.agent, tone: quiet)
-                .frame(width: SignMark.columnWidth)
+            // A command line has no sign of an agent, and its words stand under its name all the same.
+            Color.clear
+                .frame(width: SignMark.columnWidth, height: 1)
+                .overlay { AgentSign(agent: row.agent, tone: quiet) }
+                .contentShape(Rectangle().inset(by: -Theme.space6))
                 .tip(AgentCatalog.find(row.agent)?.name ?? "")
             Text(words)
                 .font(Theme.mono(Theme.textSmall))

@@ -67,6 +67,13 @@ public struct SessionKey: Sendable, Equatable {
 /// list, then the keys of the input of the chosen session. The twin of SessionKeys.cs: the keys are
 /// named with Cmd, where Windows names Ctrl. Rows: spec/cases/terminal-window, "keys".
 public enum SessionKeys {
+    /// Whose keys stand at the end of the line: the input of the chosen session while its program runs.
+    /// A program of a command line that has the whole screen, such as vim or less, reads every key
+    /// itself. Rows: spec/cases/terminal-window, "inputs".
+    public static func inputOf(_ kind: SessionKind?, runs: Bool, fullScreen: Bool) -> SessionKind? {
+        runs && !fullScreen ? kind : nil
+    }
+
     /// The keys line at the bottom of the window. hasSession: the environment has a chosen
     /// session; without one only a new session and the search are left. folded: the list is
     /// folded away, so Cmd+B unfolds it. input: the kind of the chosen session while its program

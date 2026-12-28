@@ -63,7 +63,7 @@ extension TerminalHost {
         return office == nil && settings == nil && KeyActions.release(event, in: state.mainActions)
     }
 
-    /// A key without Cmd that the window takes before the program: F2 (D-557), unless the agent needs it.
+    /// A key without Cmd that the window takes before the program: F2 (D-557), unless the program needs it.
     private func renameKey(_ event: NSEvent) -> Bool {
         guard office == nil, paletteCover == nil, let name = KeyNames.of(event),
               TerminalKeys.plain(name, keyState(of: name)) == .rename else { return false }
@@ -107,7 +107,8 @@ extension TerminalHost {
             claudeSession: session?.kind == .agent,
             inTerminal: inTerminal,
             hasSelection: false,
-            agentsKey: session.map { $0.kind == .agent && Self.agentOf($0).ownKeys.contains(key) } ?? false)
+            agentsKey: session.map { $0.kind == .agent && Self.agentOf($0).ownKeys.contains(key) } ?? false,
+            fullScreen: programHasScreen)
     }
 
     /// Does what the table said. Copy and paste go through the Edit menu, as in every Mac app: the

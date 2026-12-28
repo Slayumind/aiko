@@ -202,7 +202,8 @@ struct TerminalRulesTests {
                     claudeSession: flag("claudeSession"),
                     inTerminal: flag("inTerminal"),
                     hasSelection: flag("hasSelection"),
-                    inOffice: flag("inOffice")))
+                    inOffice: flag("inOffice"),
+                    fullScreen: flag("fullScreen")))
             let expected = row["action"]?.stringValue ?? ""
             #expect(action.rawValue == expected.prefix(1).lowercased() + expected.dropFirst(), "\(row["key"]?.stringValue ?? "")")
         }
@@ -221,7 +222,8 @@ struct TerminalRulesTests {
                     claudeSession: flag("claudeSession"),
                     inTerminal: flag("inTerminal"),
                     hasSelection: flag("hasSelection"),
-                    agentsKey: flag("agentsKey")))
+                    agentsKey: flag("agentsKey"),
+                    fullScreen: flag("fullScreen")))
             let expected = row["action"]?.stringValue ?? ""
             #expect(action.rawValue == expected.prefix(1).lowercased() + expected.dropFirst(), "\(row["key"]?.stringValue ?? "")")
         }

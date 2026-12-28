@@ -29,7 +29,7 @@ struct Head: View {
         ) {
             ForEach(Array(words.enumerated()), id: \.offset) { _, word in
                 Text(word)
-                    .font(Head.font(size))
+                    .font(Font(Theme.headFont(size) as CTFont))
                     .tracking(size * CGFloat(Theme.headTracking))
                     .foregroundStyle(color)
                     .fixedSize()
@@ -45,7 +45,7 @@ struct Head: View {
     }
 
     /// The size of the letters for a window of this width.
-    static func size(forWindow width: CGFloat, small: Bool) -> CGFloat {
+    nonisolated static func size(forWindow width: CGFloat, small: Bool) -> CGFloat {
         if small {
             return Theme.headSmall
         }
@@ -54,35 +54,25 @@ struct Head: View {
         return (Theme.headNarrow + (Theme.headSize - Theme.headNarrow) * share).rounded()
     }
 
-    private static let faceName = "Oswald-SemiBold"
-
-    /// Oswald, carried in Resources/Fonts and registered at startup (Theme.registerFonts). Without
-    /// it the head is the system font, narrow and in the same weight.
-    static func font(_ size: CGFloat) -> Font {
-        NSFont(name: faceName, size: size) != nil
-            ? .custom(faceName, size: size)
-            : .system(size: size, weight: .semibold).width(.condensed)
-    }
-
     /// From the baseline of the last line down to the bottom of the head, the twin of
     /// Head.BelowBaseline on Windows: a word beside the head stands on its baseline when lifted by
     /// this much less its own room under the baseline.
-    static func belowBaseline(_ size: CGFloat) -> CGFloat {
-        let face = NSFont(name: faceName, size: size) ?? .systemFont(ofSize: size, weight: .semibold)
+    nonisolated static func belowBaseline(_ size: CGFloat) -> CGFloat {
+        let face = Theme.headFont(size)
         let line = size * CGFloat(Theme.headShare)
         let height = face.ascender - face.descender
         return line - ((line - height) / 2 + face.ascender)
     }
 
     /// From the top of the head down to its capitals.
-    static func overCapitals(_ size: CGFloat) -> CGFloat {
-        let face = NSFont(name: faceName, size: size) ?? .systemFont(ofSize: size, weight: .semibold)
+    nonisolated static func overCapitals(_ size: CGFloat) -> CGFloat {
+        let face = Theme.headFont(size)
         return size * CGFloat(Theme.headShare) - belowBaseline(size) - face.capHeight
     }
 
     /// The room of one space between two words of the head.
-    static func spaceWidth(_ size: CGFloat) -> CGFloat {
-        let face = NSFont(name: faceName, size: size) ?? .systemFont(ofSize: size, weight: .semibold)
+    nonisolated static func spaceWidth(_ size: CGFloat) -> CGFloat {
+        let face = Theme.headFont(size)
         return (" " as NSString).size(withAttributes: [.font: face]).width + size * CGFloat(Theme.headTracking)
     }
 }

@@ -71,13 +71,10 @@ extension TerminalHost {
         let pane = ShellPane(shellName: launch.name, folder: session.folder)
         shells[session.id] = pane
         terminal.received = { [weak pane] bytes in pane?.feed(bytes) }
-        pane.screen.fullScreenChanged = { [weak self] on in
-            Task { @MainActor in
-                guard let self else { return }
-                self.draw()
-                // vim and less read the keys themselves; back in the blocks, the editor has them again.
-                if !on, self.model.sessionId == session.id { self.focusOpenTerminal() }
-            }
+        // vim and less read the keys themselves: the editor goes and comes back with the keys
+        // (EditorSession.fullScreen).
+        pane.screen.fullScreenChanged = { [weak self] _ in
+            Task { @MainActor in self?.draw() }
         }
         pane.blocks.explainAsked = { [weak self, weak pane] block, output in
             guard let self else { return }
@@ -93,6 +90,9 @@ extension TerminalHost {
             return pane != nil
         }
     }
+
+    /// A program of the open command line has the whole screen, such as vim or less.
+    var programHasScreen: Bool { model.session(sessions).flatMap { shells[$0.id] }?.screen.fullScreen == true }
 
     /// The blocks stand where the terminal is, while no full-screen program runs; the terminal keeps
     /// its place underneath, so its size still reaches the shell.

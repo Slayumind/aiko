@@ -24,6 +24,8 @@ enum LookCheck {
             host.closeOffice()
             _ = host.startForCheck(in: NSTemporaryDirectory())
             await picture(host, folder, "sessions")
+            agents(host)
+            await picture(host, folder, "agents")
 
             var pages: [(String, SettingsPage)] = [
                 ("general", .general), ("terminal", .terminal), ("personality", .personality), ("privacy", .privacy),
@@ -58,6 +60,30 @@ enum LookCheck {
             offices.forEach { try? FileManager.default.removeItem(atPath: $0) }
             NSApp.terminate(nil)
         }
+    }
+
+    /// Sessions of both agents in every state, with the plus open into the signs of the agents. The open
+    /// session stays the command line, so no agent starts.
+    private static func agents(_ host: TerminalHost) {
+        guard let open = host.model.session(host.sessions) else { return }
+        let rows: [(String, String, TerminalActivity, TerminalEvent?)] = [
+            ("Sort the seeds by month", "claude", .working, TerminalEvent(kind: .editing, detail: "seeds.json", at: 0)),
+            ("Draw the plan of a bed", "codex", .working, TerminalEvent(kind: .running, detail: "npm test", at: 0)),
+            ("Clean the old notes", "claude", .waiting, TerminalEvent(kind: .asksPermission, detail: "git push", at: 0)),
+            ("Write the first screen", "codex", .waiting, TerminalEvent(kind: .asksQuestion, detail: "", at: 0)),
+            ("Name the garden", "claude", .done, nil),
+            ("Check the water table", "codex", .exited, nil),
+        ]
+        for (at, row) in rows.enumerated() {
+            let id = "look-\(at)"
+            host.sessions = host.sessions.add(
+                id: id, environment: open.environment, folder: "/work/garden-planner", name: row.0, now: open.lastUsed, kind: .agent, agent: row.1)
+            host.liveForCheck[id] = LiveTerminal(activity: row.2, line: row.3.map(TerminalHost.eventLine) ?? "")
+        }
+        host.state.plusOpenForCheck = true
+        host.draw()
+        // After the drawing: it takes the agents of the environment, and here there may be only one.
+        host.state.agentChoices = [AgentCatalog.claude] + AgentCatalog.all.filter { $0.id != AgentCatalog.claudeId }
     }
 
     private static func picture(_ host: TerminalHost, _ folder: String, _ name: String) async {

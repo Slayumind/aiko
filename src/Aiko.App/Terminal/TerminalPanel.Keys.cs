@@ -58,9 +58,9 @@ sealed partial class TerminalPanel
 
         // The keys of the input stand while the program of the session takes text: not when it
         // stopped, and not when it did not start.
-        var input = hasSession && !view.Stopped && view.Problem is null ? view.Shell ? SessionKind.Shell : SessionKind.Agent : (SessionKind?)null;
+        var input = SessionKeys.InputOf(view.Shell ? SessionKind.Shell : SessionKind.Agent, hasSession && !view.Stopped && view.Problem is null, view.FullScreen);
         var work = WorkInKeys;
-        if (!_keysGate.Changed(mode, hasSession, ColumnFolded(view), input, view.AgentRenames, Strings.Language, work, _workKeys, view.Problem, view.SessionId))
+        if (!_keysGate.Changed(mode, hasSession, ColumnFolded(view), input, view.ProgramRenames, Strings.Language, work, _workKeys, view.Problem, view.SessionId))
         {
             return;
         }
@@ -71,7 +71,7 @@ sealed partial class TerminalPanel
             return;
         }
 
-        var window = SessionKeys.For(mode, hasSession, ColumnFolded(view), input, view.AgentRenames).Select(KeyActionOf);
+        var window = SessionKeys.For(mode, hasSession, ColumnFolded(view), input, view.ProgramRenames).Select(KeyActionOf);
         _sessionKeys.Show([.. mode == ListMode.NotStarted ? ProblemPairs(view) : [], .. window]);
     }
 
@@ -94,6 +94,9 @@ sealed partial class TerminalPanel
 
     /// For the snapshot: the keys line as it is drawn now, to find a pair in it.
     internal FrameworkElement KeysLineForCheck => _sessionKeys;
+
+    /// Whether the keys line has a pair with this verb now.
+    internal bool KeysLineSaysForCheck(string verb) => _sessionKeys.PairsForCheck.Any(pair => pair.Verb == verb);
 
     internal bool PageHasKeysForCheck => _mainPairs.Count > 0 && _sessionKeys.IsKeyboardFocused;
 

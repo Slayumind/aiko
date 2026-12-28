@@ -79,6 +79,12 @@ public sealed record SessionKey(SessionKeyAction Action, KeyPair Pair);
 /// names Cmd. Rows: spec/cases/terminal-window, "keys".
 public static class SessionKeys
 {
+    /// Whose keys stand at the end of the line: the input of the chosen session while its program runs.
+    /// A program of a command line that has the whole screen, such as vim or less, reads every key
+    /// itself. Rows: spec/cases/terminal-window, "inputs".
+    public static SessionKind? InputOf(SessionKind? kind, bool runs, bool fullScreen) =>
+        runs && !fullScreen ? kind : null;
+
     /// The keys line at the bottom of the window. hasSession: the environment has a chosen
     /// session; without one only a new session and the search are left. folded: the list is
     /// folded away, so Ctrl+B unfolds it. input: the kind of the chosen session while its program

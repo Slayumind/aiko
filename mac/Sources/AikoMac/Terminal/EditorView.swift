@@ -8,6 +8,8 @@ struct EditorSession: Equatable {
     let folder: String
     let picturesFolder: String
     var program = AgentCatalog.claude.program
+    /// A program of the command line has the whole screen, such as vim or less: no editor stands under it.
+    var fullScreen = false
 }
 
 /// The editor under the terminal (D-354, D-362, D-369), the twin of TerminalEditor.cs: the text is
@@ -111,7 +113,7 @@ final class EditorView: NSView, NSTextViewDelegate {
     /// only while it is opened with Cmd+G.
     var wantedChanged: (() -> Void)?
 
-    var wanted: Bool { session?.kind == .shell || composing || strip }
+    var wanted: Bool { (session?.kind == .shell && session?.fullScreen == false) || composing || strip }
 
     var zoom: CGFloat = 1 {
         didSet {
@@ -273,7 +275,7 @@ final class EditorView: NSView, NSTextViewDelegate {
 
     /// The session the editor writes for. Its text and pictures come back as they were left.
     func show(_ next: EditorSession) {
-        if session?.id == next.id {
+        if session?.id == next.id, session?.fullScreen == next.fullScreen {
             session = next
             return
         }
