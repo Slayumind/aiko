@@ -61,6 +61,7 @@ public partial class ChecklistPage : UserControl, IKeyedPage
     private bool? _statsWanted;
     private bool? _officeWanted;
     private bool _placeSeen;
+    private bool _accountsSeen;
 
     /// "Meet Aiko" was answered with environment 2 rather than environment 1.
     private bool _personaSecond;
@@ -188,6 +189,7 @@ public partial class ChecklistPage : UserControl, IKeyedPage
     {
         ClaudeInstalled = _claudeInstalled,
         FirstSignedIn = _firstSignedIn,
+        OffersAgent = !_accountsSeen && Agents(connected: false).Count > 0,
         SecondSignedIn = _secondFolder is not null && _secondSignedIn,
         SecondSkipped = _secondSkipped,
         AccessGranted = _accessGranted,
@@ -207,8 +209,9 @@ public partial class ChecklistPage : UserControl, IKeyedPage
 
         // What is already in place counts as answered, so adding a second environment asks only
         // about the second environment.
-        // Somebody who finished the checklist before has seen where Aiko lives.
-        _placeSeen = _existing.HasEnvironments;
+        // Somebody who finished the checklist before has seen where Aiko lives, and connects an agent on
+        // the page of the environment.
+        _placeSeen = _accountsSeen = _existing.HasEnvironments;
         if (_existing.HasEnvironments)
         {
             _accessGranted = _existing.Environments.SelectMany(e => e.ConfigDirectories).All(ClaudeSettingsFile.HasOurLine) ? true : null;
@@ -523,6 +526,7 @@ public partial class ChecklistPage : UserControl, IKeyedPage
         ShowSteps();
         if (another && item == ChecklistItem.FirstAccount)
         {
+            _accountsSeen = true;
             LookAtAccounts();
         }
 

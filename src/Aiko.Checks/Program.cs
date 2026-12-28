@@ -678,7 +678,7 @@ static class Program
             // --snapshot-wizard out.png Commands | Done | Start [width] [height]
             var name = args.Length > 2 ? args[2] : "";
             ChecklistAnswers? answers = name is "Done" or "Start"
-                ? new ChecklistAnswers { Access = true, Commands = false, FoldersVisited = true, Persona = true, Office = name == "Done", Stats = false, PlaceSeen = true, SecondSkipped = true, Place = 1 }
+                ? new ChecklistAnswers { Access = true, Commands = false, FoldersVisited = true, Persona = true, Office = name == "Done", Stats = false, AccountsSeen = true, PlaceSeen = true, SecondSkipped = true, Place = 1 }
                 : null;
             var checklist = new SettingsPanel(SettingsPanel.ChecklistPageKey, firstRun: true, answers);
             if (answers is null && Enum.TryParse<ChecklistItem>(name, true, out var open))

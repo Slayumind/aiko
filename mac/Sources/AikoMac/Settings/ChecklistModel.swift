@@ -64,6 +64,9 @@ final class ChecklistModel: ObservableObject {
     /// Where Aiko lives was shown, here or in an earlier run of the checklist (D-421).
     @Published var placeSeen = false
 
+    /// The step of the accounts was shown, here or in an earlier run of the checklist (AIKO-721).
+    private var accountsSeen = false
+
     @Published var firstName = ""
     @Published var secondName = ""
     @Published var newName = ""
@@ -143,6 +146,7 @@ final class ChecklistModel: ObservableObject {
         var facts = WizardFacts()
         facts.claudeInstalled = claudeInstalled
         facts.firstSignedIn = firstSignedIn
+        facts.offersAgent = !accountsSeen && agents.contains { !$0.isConnected }
         facts.secondSignedIn = secondFolder != nil && secondSignedIn
         facts.secondSkipped = secondSkipped
         facts.accessGranted = accessGranted
@@ -196,7 +200,9 @@ final class ChecklistModel: ObservableObject {
 
         // What is already in place counts as answered, so adding a second environment asks only
         // about the second environment.
+        // Somebody who finished it before connects an agent on the page of the environment.
         placeSeen = existing.hasEnvironments
+        accountsSeen = existing.hasEnvironments
         if existing.hasEnvironments {
             accessGranted = existing.environments.flatMap(\.configDirectories)
                 .allSatisfy(ClaudeSettingsFile.hasOurLine) ? true : nil
@@ -256,7 +262,10 @@ final class ChecklistModel: ObservableObject {
             placeSeen = true
         }
 
-        if another && item == .firstAccount { lookAtAccounts() }
+        if another && item == .firstAccount {
+            accountsSeen = true
+            lookAtAccounts()
+        }
 
         if item == .install && !claudeInstalled {
             wait(Waiter.forClaude { [weak self] in
@@ -820,6 +829,7 @@ final class ChecklistModel: ObservableObject {
     func showDoneForCheck() {
         (accessGranted, commandsWanted, personaWanted, officeWanted, statsWanted) = (true, false, true, true, false)
         (claudeInstalled, firstSignedIn, foldersVisited, placeSeen) = (true, true, true, true)
+        accountsSeen = true
         open(nil)
     }
 

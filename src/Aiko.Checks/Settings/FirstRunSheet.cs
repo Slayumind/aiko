@@ -21,6 +21,7 @@ static class FirstRunSheet
         Persona = true,
         Office = true,
         Stats = false,
+        AccountsSeen = true,
         PlaceSeen = true,
     };
 

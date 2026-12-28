@@ -32,6 +32,24 @@ struct WizardChecklistTests {
         #expect(WizardChecklist.stateOf(.secondEnvironment, facts) == .locked)
     }
 
+    /// Somebody who was signed in to Claude Code before Aiko came is still shown the step once, while
+    /// another agent waits for its account (AIKO-721).
+    @Test
+    func theAccountsOpenOnceWhileAnotherAgentCanBeConnected() {
+        var signedIn = Self.freshMachine
+        signedIn.claudeInstalled = true
+        signedIn.firstSignedIn = true
+        var offered = signedIn
+        offered.offersAgent = true
+        var fresh = Self.freshMachine
+        fresh.offersAgent = true
+
+        #expect(WizardChecklist.nextToOpen(offered) == .firstAccount)
+        #expect(WizardChecklist.stateOf(.firstAccount, offered) == .done)
+        #expect(WizardChecklist.nextToOpen(signedIn) == .secondEnvironment)
+        #expect(WizardChecklist.nextToOpen(fresh) == .install)
+    }
+
     @Test
     func withTwoAccountsAlreadyThereTheWizardGoesStraightToAccess() {
         #expect(WizardChecklist.nextToOpen(Self.twoAccountsFound) == .access)

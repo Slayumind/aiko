@@ -26,6 +26,7 @@ public sealed class FirstRunLookTests : IDisposable
         Persona = true,
         Office = true,
         Stats = false,
+        AccountsSeen = true,
         PlaceSeen = true,
     };
 
@@ -305,6 +306,30 @@ public sealed class FirstRunLookTests : IDisposable
         Assert.Equal(ChecklistItem.SecondEnvironment, run.Page.StepRows.Single(row => row.Opened).Item);
     });
 
+    /// Claude Code was signed in before Aiko came: the step still opens, as Codex can be connected on it.
+    /// Shown once, it does not come back, also in another language.
+    [Fact]
+    public void Somebody_signed_in_already_starts_with_the_accounts() => WithAgent(AccountStage.NotConnected, () =>
+    {
+        using var run = new Shown(null);
+        Assert.Equal(ChecklistItem.FirstAccount, run.Page.StepRows.Single(row => row.Opened).Item);
+
+        run.Press(Key.Enter);
+        Assert.Equal(ChecklistItem.SecondEnvironment, run.Page.StepRows.Single(row => row.Opened).Item);
+
+        using var again = new Shown(run.Page.Answers());
+        again.Press(Key.Right);
+        Assert.Equal(ChecklistItem.Access, again.Page.StepRows.Single(row => row.Opened).Item);
+    });
+
+    [Fact]
+    public void With_every_account_connected_the_step_is_passed() => WithAgent(AccountStage.Connected, () =>
+    {
+        using var run = new Shown(null);
+
+        Assert.Equal(ChecklistItem.SecondEnvironment, run.Page.StepRows.Single(row => row.Opened).Item);
+    });
+
     /// The answers of the first run stand in the keys line, so the frame has no pair of its own.
     [Fact]
     public void Every_stage_of_an_agent_has_its_pair_in_the_keys_line()
@@ -406,7 +431,7 @@ public sealed class FirstRunLookTests : IDisposable
     {
         private readonly HwndSource _source;
 
-        public Shown(ChecklistAnswers answers, int width = 1000, int height = 612)
+        public Shown(ChecklistAnswers? answers, int width = 1000, int height = 612)
         {
             Panel = new SettingsPanel(SettingsPanel.ChecklistPageKey, firstRun: true, answers);
             _source = new HwndSource(new HwndSourceParameters("first run", width, height) { WindowStyle = 0 })

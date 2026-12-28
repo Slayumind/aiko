@@ -31,7 +31,7 @@ sealed class AgentConnection : IDisposable
         _connected = connected;
 
         // What the file says, until the program itself is asked.
-        Stage = Kept is null ? AccountStage.NotConnected : AccountStage.Connected;
+        Stage = SettingsScene.AgentStage ?? (Kept is null ? AccountStage.NotConnected : AccountStage.Connected);
     }
 
     public AgentDescription Agent { get; }
