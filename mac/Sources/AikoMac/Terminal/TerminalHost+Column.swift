@@ -128,8 +128,8 @@ extension TerminalHost {
             return
         }
         let pairs = SessionKeys.of(
-            mode, hasSession: hasSession, folded: columnFolded, input: hasSession && !stopped ? session?.kind : nil,
-            agentsRename: session.map { $0.kind == .agent && Self.agentOf($0).ownKeys.contains(InputMap.key(.rename)) } ?? false)
+            mode, hasSession: hasSession, folded: columnFolded, input: SessionKeys.inputOf(session?.kind, runs: hasSession && !stopped, fullScreen: programHasScreen),
+            agentsRename: programHasScreen || session.map { $0.kind == .agent && Self.agentOf($0).ownKeys.contains(InputMap.key(.rename)) } ?? false)
         // What can be done about a session with no program stands first.
         let first = mode == .notStarted ? state.mainActions : []
         if state.keys.map(\.pair) != first.map(\.pair) + pairs.map(\.pair) {

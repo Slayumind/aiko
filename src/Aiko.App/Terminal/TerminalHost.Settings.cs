@@ -142,6 +142,13 @@ sealed partial class TerminalHost
 
     internal bool SessionHasKeysForCheck => _panel.Editor.IsKeyboardFocusWithin || OpenTerminal()?.IsKeyboardFocusWithin == true;
 
+    /// The terminal of the open session, and the editor under it: which of the two has the keyboard.
+    internal TerminalSurface? TerminalForCheck => OpenTerminal();
+
+    internal TerminalEditor EditorForCheck => _panel.Editor;
+
+    internal bool KeysLineSaysForCheck(string verb) => _panel.KeysLineSaysForCheck(verb);
+
     internal void RenameForCheck(string id, string name)
     {
         _sessions = _sessions.Rename(id, name);

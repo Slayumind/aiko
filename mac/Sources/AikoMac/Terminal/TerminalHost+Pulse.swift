@@ -186,6 +186,8 @@ extension TerminalHost {
 
     /// A click on the mark of "waits" on the island: the window comes forward on its session.
     func openSession(_ id: String) {
+        closeSettings()
+        closeOffice()
         show()
         guard let session = sessions.find(id) else { return }
         model = model.toEnvironment(session.environment, sessions).toSession(id, sessions)

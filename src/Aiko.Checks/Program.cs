@@ -456,6 +456,13 @@ static class Program
             return;
         }
 
+        // Whether vim and less get every key and a click in a command line: --try-full-screen <report>
+        if (args is ["--try-full-screen", var fullScreenReport, ..])
+        {
+            Environment.Exit(FullScreenCheck.Run(fullScreenReport));
+            return;
+        }
+
         // The editor with a real Claude Code and a Git Bash, off the screen: --try-editor <folder> <report>
         if (args is ["--try-editor", var editorFolder, var editorReport, ..])
         {

@@ -38,6 +38,9 @@ sealed class KeysLine : DockPanel
     private readonly Border _said = new() { VerticalAlignment = VerticalAlignment.Center };
     private IReadOnlyList<KeyAction> _shown = [];
 
+    /// The pairs of the line now, for a check.
+    internal IEnumerable<KeyPair> PairsForCheck => _shown.Select(action => action.Pair);
+
     /// The pairs the screen asked for, and those of a panel over it that stand in their place.
     private IReadOnlyList<KeyAction> _asked = [];
     private IReadOnlyList<KeyAction>? _over;

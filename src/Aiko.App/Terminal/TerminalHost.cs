@@ -529,7 +529,8 @@ sealed partial class TerminalHost
     private void GiveKeys() => _window.Dispatcher.BeginInvoke(FocusOpenTerminal, System.Windows.Threading.DispatcherPriority.Input);
 
     /// The editor takes the keys again, after a palette, a dialog or a click in the terminal: the
-    /// keyboard is always there (D-354, D-369).
+    /// keyboard is always there (D-354, D-369). Without an editor, in a talk with an agent or under
+    /// vim, they are the program's.
     private void FocusOpenTerminal()
     {
         // The Office or the settings stand over the terminal: the keys stay with them. A hidden
@@ -960,7 +961,8 @@ sealed partial class TerminalHost
                 session.Folder,
                 session.Kind == SessionKind.Shell && Shell().Name != "bash" ? '\\' : '/',
                 ThisComputer.Folders.PicturesFolder(session.Id),
-                AgentOf(session).Program));
+                AgentOf(session).Program,
+                OpenTerminal()?.FullScreen == true));
         }
 
         _panel.Show(View());
@@ -1030,9 +1032,12 @@ sealed partial class TerminalHost
             : activity;
     }
 
-    /// A click on the mark of "waits" on the island: the window comes forward on its session.
+    /// A click on the mark of "waits" on the island: the window comes forward on its session, and the
+    /// settings or the Office that stood over it close.
     public void OpenSession(string id)
     {
+        CloseSettings();
+        CloseOffice();
         Activate();
         if (_sessions.Find(id) is not { } session)
         {
@@ -1073,7 +1078,8 @@ sealed partial class TerminalHost
             ProblemCode = session is not null && _problems.TryGetValue(session.Id, out var failed) ? failed.Code : 0,
             Shell = session?.Kind == SessionKind.Shell,
             Program = (session is null ? AgentCatalog.Claude : AgentOf(session)).Program,
-            AgentRenames = session is { Kind: SessionKind.Agent } && AgentOf(session).OwnKeys.Contains(Aiko.Core.Series.InputMap.Key(Aiko.Core.Series.InputAction.Rename)),
+            FullScreen = terminal?.FullScreen == true,
+            ProgramRenames = terminal?.FullScreen == true || session is { Kind: SessionKind.Agent } && AgentOf(session).OwnKeys.Contains(Aiko.Core.Series.InputMap.Key(Aiko.Core.Series.InputAction.Rename)),
             Agents = AgentsHere(),
             OfficeLine = OfficeLineOf(session),
             ListFolded = _model.ListFolded,

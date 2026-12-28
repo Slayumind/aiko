@@ -1147,6 +1147,17 @@ struct SharedCaseTests {
     }
 
     @Test
+    func everyInputNamesTheKeysTheSessionTakes() {
+        func kind(_ value: JsonNode?) -> SessionKind? { value?.stringValue.map { $0 == "shell" ? .shell : .agent } }
+
+        for row in SpecCases.json("terminal-window")["inputs"]?.arrayValue ?? [] {
+            let input = SessionKeys.inputOf(
+                kind(row["kind"]), runs: row["runs"]?.boolValue ?? false, fullScreen: row["fullScreen"]?.boolValue ?? false)
+            #expect(input == kind(row["input"]), "\(row.toJsonString(escaping: .relaxed))")
+        }
+    }
+
+    @Test
     func everyTerminalWindowChoosesTheSame() {
         let cases = SpecCases.json("terminal-window")
 

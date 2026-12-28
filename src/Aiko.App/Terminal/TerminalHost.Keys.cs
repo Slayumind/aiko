@@ -23,7 +23,8 @@ sealed partial class TerminalHost
             _model.Session(_sessions)?.Kind == SessionKind.Agent,
             inTerminal,
             inTerminal && selected is not null,
-            _officeScene is not null);
+            _officeScene is not null,
+            FullScreen: OpenTerminal()?.FullScreen == true);
 
         switch (TerminalKeys.For(name, shift, state))
         {
@@ -98,12 +99,13 @@ sealed partial class TerminalHost
         }
     }
 
-    /// A key without Ctrl that the window takes before the program: F2 (D-557), unless the agent needs it.
+    /// A key without Ctrl that the window takes before the program: F2 (D-557), unless the program needs it.
     private bool PlainKeyPressed(System.Windows.Input.Key key, bool inTerminal)
     {
         var session = _model.Session(_sessions);
         var agents = session?.Kind == SessionKind.Agent && AgentOf(session).OwnKeys.Contains(key.ToString());
-        var state = new TerminalKeyState(SettingsOpen || _officeScene is not null, session?.Kind == SessionKind.Agent, inTerminal, false, AgentsKey: agents);
+        var state = new TerminalKeyState(
+            SettingsOpen || _officeScene is not null, session?.Kind == SessionKind.Agent, inTerminal, false, AgentsKey: agents, FullScreen: OpenTerminal()?.FullScreen == true);
         if (TerminalKeys.Plain(key.ToString(), state) != TerminalKeyAction.Rename)
         {
             return false;
