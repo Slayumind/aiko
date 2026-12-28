@@ -189,14 +189,14 @@ public sealed class FirstRunLookTests : IDisposable
     [Fact]
     public void The_face_never_changes_by_itself() => Window.Run(() =>
     {
-        var face = new ChibiFace(44);
+        var face = new ChibiFace();
         using var source = new HwndSource(new HwndSourceParameters("face", 100, 100) { WindowStyle = 0 }) { RootVisual = face };
-        var before = (face.Face, face.Source);
+        var before = (face.Mood, face.Source);
 
         // The longest wait of the old timer was three seconds, and its fade 180 ms.
         Pump(TimeSpan.FromSeconds(3.4));
 
-        Assert.Equal(before, (face.Face, face.Source));
+        Assert.Equal(before, (face.Mood, face.Source));
         Assert.Equal(1, face.Opacity);
     });
 
@@ -208,20 +208,20 @@ public sealed class FirstRunLookTests : IDisposable
         run.Page.OpenItem(ChecklistItem.MeetAiko);
         run.Panel.UpdateLayout();
         var face = Assert.Single(run.Seen<ChibiFace>());
-        var opened = face.Face;
-        Assert.NotEqual(AikoFace.Fresh, opened);
+        var opened = face.Mood;
+        Assert.NotEqual(AikoMood.Neutral, opened);
 
         // The same step again is not a new step.
         Pump(FaceShuffle.Fade * 4);
         run.Page.OpenItem(ChecklistItem.MeetAiko);
-        Assert.Equal((opened, 1.0), (face.Face, face.Opacity));
+        Assert.Equal((opened, 1.0), (face.Mood, face.Opacity));
 
         Click(run.Page, "Work");
-        var picked = face.Face;
+        var picked = face.Mood;
         Assert.NotEqual(opened, picked);
 
         run.Press(Key.Enter);
-        Assert.NotEqual(picked, face.Face);
+        Assert.NotEqual(picked, face.Mood);
     });
 
     /// The step says «later» once the person went on with no folder, by Enter or by ↓, and not while

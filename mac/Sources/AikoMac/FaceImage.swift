@@ -8,23 +8,31 @@ import SwiftUI
 /// The island and the menu bar icon draw their faces straight into a view, because they animate
 /// them. A face in the window never moves, so a picture is enough.
 enum FaceImage {
-    static func make(_ face: AikoFace, _ ground: FaceGround, size: CGFloat) -> NSImage {
-        let picture = FaceArt.draw(face, ground, size < 20)
-
-        return NSImage(size: NSSize(width: size, height: size), flipped: false) { box in
+    static func make(_ picture: FacePicture, size: CGFloat) -> NSImage {
+        NSImage(size: NSSize(width: size, height: size), flipped: false) { box in
             FacePaint.drawUpwards(picture, in: box)
             return true
         }
     }
 }
 
-/// The picture inside SwiftUI, where the rest of the page lives.
+/// The picture inside SwiftUI, where the rest of the page lives: a state of the app or a mood.
 struct FaceView: View {
-    let face: AikoFace
+    let picture: FacePicture
     let size: CGFloat
 
+    init(face: AikoFace, size: CGFloat) {
+        picture = FaceArt.draw(face, .dark, points: size)
+        self.size = size
+    }
+
+    init(mood: AikoMood, size: CGFloat) {
+        picture = FaceArt.draw(mood, .dark, points: size)
+        self.size = size
+    }
+
     var body: some View {
-        Image(nsImage: FaceImage.make(face, .dark, size: size))
+        Image(nsImage: FaceImage.make(picture, size: size))
             .resizable()
             .frame(width: size, height: size)
     }

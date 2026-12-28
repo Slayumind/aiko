@@ -416,7 +416,7 @@ struct ChecklistPageView: View {
     /// speaks is a choice once the second environment is signed in.
     private var meetAiko: some View {
         HStack(alignment: .top, spacing: 12) {
-            ChibiFace(size: 44, face: model.face)
+            ChibiFace(mood: model.mood)
                 .task(id: model.turn) { model.greet() }
             VStack(alignment: .leading, spacing: 8) {
                 lead(.meetAiko, Strings.meetAikoLead)

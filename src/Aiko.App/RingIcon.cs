@@ -9,16 +9,18 @@ using Windows.Win32.UI.WindowsAndMessaging;
 
 namespace Aiko.App;
 
-/// The ground an icon brings with it.
+/// The ground an icon brings with it: a square of the ground of the window, edge to edge. It has no edge
+/// of its own: a grey one melted into the taskbar, and the black square looked smaller than the icons
+/// beside it (D-617).
 enum IconPlate
 {
     /// None: the icon stands on the taskbar.
     None,
 
-    /// A square of the ground of the window, edge to edge, for the tray icon on a light taskbar.
+    /// The tray icon on a light taskbar.
     Tray,
 
-    /// The plate of the app icon, for the taskbar button (D-617).
+    /// The taskbar button, with a larger ring in brighter colours.
     Button,
 }
 
@@ -90,11 +92,7 @@ static class RingIcon
         var scale = size / 16.0;
         var centre = new Point(8 * scale, 8 * scale);
         var button = plate == IconPlate.Button;
-        if (button)
-        {
-            DrawButtonPlate(context, size);
-        }
-        else if (plate == IconPlate.Tray)
+        if (plate != IconPlate.None)
         {
             context.DrawRectangle(Tokens.Brush("Background"), null, new Rect(0, 0, size, size));
         }
@@ -118,12 +116,6 @@ static class RingIcon
 
     /// The room between the edge of the plate and a face on it, of the size of the icon.
     private const double PlateInset = 0.04;
-
-    /// The plate of the app icon (tools/app-icon.ps1 draws the same): the ground of the window over
-    /// the whole icon. It has no edge: a grey one melted into the taskbar, and the black square
-    /// looked smaller than the icons beside it.
-    private static void DrawButtonPlate(DrawingContext context, int size) =>
-        context.DrawRoundedRectangle(Tokens.Brush("Background"), null, new Rect(0, 0, size, size), size * 0.19, size * 0.19);
 
     private static void DrawRings(DrawingContext context, Point centre, double scale, CardRow? ring, CardRow? dot, bool button)
     {

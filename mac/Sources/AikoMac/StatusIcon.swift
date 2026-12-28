@@ -11,7 +11,7 @@ enum StatusIcon {
     /// ring: the environment the icon shows. dot: the other one, or nil with a single environment.
     /// Both nil means Claude Code has not reported yet, and the ring is thin.
     /// frame: where the icon is between the rings and a face. Without one, only the rings.
-    /// plate: the dark plate of the app icon under it all, for the Dock (D-617). White is seen on it
+    /// plate: the dark plate under it all, for the Dock (D-617). White is seen on it
     /// on any Dock; the menu bar icon has no plate.
     static func image(
         size: CGFloat,

@@ -43,7 +43,7 @@ public sealed class SettingsLookTests : IDisposable
             var head = Assert.Single(Window.All<Head>(Page(panel)));
             Assert.False(head.Small);
             Assert.Equal(page, panel.CurrentPage);
-            var face = page == SettingsPanel.PersonalityPageKey ? 32 + 14 : 0;
+            var face = page == SettingsPanel.PersonalityPageKey ? 44 + 14 : 0;
             Assert.Equal(20 + face, head.TranslatePoint(default, Scroll(panel)).X, 0.5);
         });
     }

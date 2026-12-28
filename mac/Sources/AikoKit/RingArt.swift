@@ -27,8 +27,8 @@ public enum RingArt {
     public static let ringThickness = 2.2
     public static let dotRadius = 1.6
 
-    /// The ring on the plate of the app icon (D-617), larger than in the menu bar: the plate gives it
-    /// a ground of its own. The same numbers as RingIcon.DrawRings and tools/app-icon.ps1.
+    /// The ring on the plate of the Dock icon (D-617), larger than in the menu bar: the plate gives it
+    /// a ground of its own. The same numbers as RingIcon.DrawRings.
     public static let plateRingRadius = 5.5
     public static let plateRingThickness = 2.4
     public static let plateDotRadius = 1.7
@@ -37,7 +37,8 @@ public enum RingArt {
     /// icon the whole square, so a plate without the empty edge would stand out as the largest one.
     public static let plateShare = 824.0 / 1024.0
 
-    /// The corner of the plate as a share of its side, as the icons beside it have.
+    /// The corner of the plate as a share of its side, as the icons beside it have. The app icon has the
+    /// same plate in crimson.
     public static let plateCorner = 185.4 / 824.0
 
     /// The room between the edge of the plate and a face on it, as a share of the plate.

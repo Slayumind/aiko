@@ -60,7 +60,7 @@ struct RingArtTests {
         #expect(RingArt.dotRadius == 1.6)
     }
 
-    /// The plate of the app icon (D-617): the numbers of RingIcon.cs, in the square of a Mac icon.
+    /// The plate of the Dock icon (D-617): the numbers of RingIcon.cs, in the square of a Mac icon.
     @Test
     func theRingOnThePlateIsTheOneOfWindows() {
         #expect(RingArt.plateRingRadius == 5.5)
