@@ -32,6 +32,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **Aiko has a new look.** The window has a black ground, large headings and thin lines in place of
   frames and shadows. In the Plan one part of the bar is one card, so you see how full a day is. The
   settings, the first run, the island and the tray icon follow the same look.
+- **Aiko has a new face and a new icon.** The face is a drawing of her porcelain mask, one for each state: she is
+  free, works, waits for you, is done, has failed, is near a limit or out of it. The same mask on a crimson
+  square is the icon of the app, in place of the white ring. On the first run and on the Personality page
+  she now shows twelve moods.
 - **Settings are words and keys.** An action is written with its key beside it instead of a button, and
   a choice, such as the language, is a row of words with the chosen one in brackets. The OpenAI key and the speech model are removed
   with `Del`, as everything else; `K` saves the key and `M` downloads the model.
