@@ -8,10 +8,11 @@ public enum MainKeys {
     /// The program of the session ended: Enter starts it again where it was.
     public static var resume: KeyPair { KeyPair(InputMap.key(.open), Strings.terminalResume, tone: .ready) }
 
-    /// The session has no terminal: what can be done about it.
+    /// The session has no terminal: what can be done about it. Nothing brings a folder back, so there the
+    /// line has only its own keys: the session closes with the key of every session.
     public static func notStarted(_ problem: StartProblem?) -> [KeyPair] {
         switch problem {
-        case .folderGone: return [KeyPair(InputMap.key(.delete), Strings.terminalRemoveFromList)]
+        case .folderGone: return []
         case .failed: return [again, KeyPair(InputMap.key(.openFile), Strings.terminalOpenLog)]
         default: return [again, KeyPair(InputMap.key(.openFile), Strings.terminalHowToInstall)]
         }

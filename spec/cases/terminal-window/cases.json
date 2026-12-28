@@ -1733,13 +1733,7 @@
     },
     {
       "page": "folderGone",
-      "pairs": [
-        [
-          "Del",
-          "remove from the list",
-          "Normal"
-        ]
-      ]
+      "pairs": []
     },
     {
       "page": "stopQuit",

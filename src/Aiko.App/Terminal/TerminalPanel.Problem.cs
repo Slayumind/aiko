@@ -32,9 +32,8 @@ sealed partial class TerminalPanel
             return [];
         }
 
-        Action Run(KeyPair pair) => Aiko.Core.Series.InputMap.ActionOf(pair.Key, [InputAction.Open, InputAction.Delete, InputAction.OpenFile]) switch
+        Action Run(KeyPair pair) => Aiko.Core.Series.InputMap.ActionOf(pair.Key, [InputAction.Open, InputAction.OpenFile]) switch
         {
-            InputAction.Delete => () => RowClosed?.Invoke(view.SessionId!),
             InputAction.OpenFile when problem == StartProblem.Failed => () => LogAsked?.Invoke(),
             InputAction.OpenFile => () => InstallPageAsked?.Invoke(),
             _ => () => RetryAsked?.Invoke(),

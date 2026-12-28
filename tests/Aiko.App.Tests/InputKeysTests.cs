@@ -67,10 +67,39 @@ public sealed class InputKeysTests
         var asked = 0;
         panel.RetryAsked += () => asked++;
 
-        Assert.True(panel.HasPagePairs);
         Assert.True(panel.MainKey(new System.Windows.Input.KeyEventArgs(System.Windows.Input.Keyboard.PrimaryDevice, source, 0, System.Windows.Input.Key.Enter)));
         Assert.Equal(1, asked);
     });
+
+    /// One key for one action: a session closes with the key of every session, and no pair of the strip does it too.
+    [Theory]
+    [InlineData(StartProblem.NoClaude)]
+    [InlineData(StartProblem.Failed)]
+    [InlineData(StartProblem.FolderGone)]
+    public void No_key_of_the_strip_closes_the_session(StartProblem problem) => Window.Run(() =>
+    {
+        var panel = Shown(problem);
+        using var source = new System.Windows.Interop.HwndSource(new System.Windows.Interop.HwndSourceParameters("keys") { WindowStyle = 0 });
+        var closed = 0;
+        panel.RowClosed += _ => closed++;
+
+        foreach (var key in new[] { System.Windows.Input.Key.Enter, System.Windows.Input.Key.O, System.Windows.Input.Key.Delete })
+        {
+            panel.MainKey(new System.Windows.Input.KeyEventArgs(System.Windows.Input.Keyboard.PrimaryDevice, source, 0, key));
+        }
+
+        Assert.Equal(0, closed);
+    });
+
+    /// With no program to type to, the window takes the keys, also where the strip has no pair of its own:
+    /// left alone, they would stay with the session shown before.
+    [Theory]
+    [InlineData(MainView.Terminal, StartProblem.NoClaude)]
+    [InlineData(MainView.Terminal, StartProblem.Failed)]
+    [InlineData(MainView.Terminal, StartProblem.FolderGone)]
+    [InlineData(MainView.NoSessions, null)]
+    public void The_window_takes_the_keys_when_no_program_does(MainView main, StartProblem? problem) => Window.Run(() =>
+        Assert.True(Drawn(main, problem).NoProgramTakesKeys));
 
     /// Nothing is wrong in an environment with no agents: a quiet frame, and no colour.
     [Fact]

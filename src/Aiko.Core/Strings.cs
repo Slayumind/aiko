@@ -452,7 +452,6 @@ public static class Strings
             ["TerminalFolderGoneTitle"] = ("Folder {0} not found", "Папка {0} не найдена"),
             ["TerminalFolderGoneBody"] = ("It is no longer on the disk. The conversation is saved, but there is nowhere to start it.", "Её больше нет на диске. Разговор сохранён, но запустить его негде."),
             ["TerminalFolderGoneShell"] = ("It is no longer on the disk. There is nowhere to open the command line.", "Её больше нет на диске. Командную строку негде открыть."),
-            ["TerminalRemoveFromList"] = ("remove from the list", "убрать из списка"),
             ["TerminalWorking"] = ("working", "работает"),
             ["TerminalAsleep"] = ("asleep", "спит"),
             ["TerminalStopped"] = ("stopped", "остановилась"),
@@ -2254,9 +2253,6 @@ public static class Strings
 
     /// It is no longer on the disk. There is nowhere to open the command line.
     public static string TerminalFolderGoneShell => Get("TerminalFolderGoneShell");
-
-    /// remove from the list
-    public static string TerminalRemoveFromList => Get("TerminalRemoveFromList");
 
     /// working
     public static string TerminalWorking => Get("TerminalWorking");
