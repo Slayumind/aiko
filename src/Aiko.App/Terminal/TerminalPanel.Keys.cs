@@ -52,6 +52,7 @@ sealed partial class TerminalPanel
             : _renaming is not null ? ListMode.Renaming
             : view.Main != MainView.Terminal ? ListMode.Browse
             : _hooksHold ? ListMode.Hooks
+            : view.Problem is not null ? ListMode.NotStarted
             : ListMode.Browse;
         var hasSession = view.SessionId is not null && view.Main == MainView.Terminal;
 
@@ -59,7 +60,7 @@ sealed partial class TerminalPanel
         // stopped, and not when it did not start.
         var input = hasSession && !view.Stopped && view.Problem is null ? view.Shell ? SessionKind.Shell : SessionKind.Agent : (SessionKind?)null;
         var work = WorkInKeys;
-        if (!_keysGate.Changed(mode, hasSession, ColumnFolded(view), input, view.AgentRenames, Strings.Language, work, _workKeys))
+        if (!_keysGate.Changed(mode, hasSession, ColumnFolded(view), input, view.AgentRenames, Strings.Language, work, _workKeys, view.Problem, view.SessionId))
         {
             return;
         }
@@ -70,7 +71,8 @@ sealed partial class TerminalPanel
             return;
         }
 
-        _sessionKeys.Show([.. SessionKeys.For(mode, hasSession, ColumnFolded(view), input, view.AgentRenames).Select(KeyActionOf)]);
+        var window = SessionKeys.For(mode, hasSession, ColumnFolded(view), input, view.AgentRenames).Select(KeyActionOf);
+        _sessionKeys.Show([.. mode == ListMode.NotStarted ? ProblemPairs(view) : [], .. window]);
     }
 
     private KeyAction KeyActionOf(SessionKey key) => key.Action switch

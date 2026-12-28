@@ -38,7 +38,8 @@ sealed partial class TerminalPanel
     {
         // A terminal draws in a window of its own, over anything WPF puts on top of it. So a question
         // or a message takes the place of the terminals rather than covering them.
-        var terminal = view.Main == MainView.Terminal && view.Ask is null ? view.Terminal : null;
+        var paged = view.Ask is not null || view.Main != MainView.Terminal;
+        var terminal = paged ? null : view.Terminal;
 
         // Until its program draws a letter the terminal is hidden but keeps its place, so the size
         // reaches the pseudo console, and the loader stands over it (D-368).
@@ -61,15 +62,16 @@ sealed partial class TerminalPanel
         // A program that ended takes no text: the bar to continue it stands in place of the editor.
         _editorRoom = terminal is not null && !view.Stopped;
         ShowEditor();
+        ShowProblem(paged ? null : view.Problem, view);
 
         // The page in place of a terminal is drawn again only when what it says changed (DrawGate).
         // A question says the same whatever the sessions do: drawn anew, it would lose a held Space.
-        if (terminal is null && !_mainGate.Changed(view.Ask is { } asked ? asked : view with { Tabs = [], Now = default }) && _main.Children.Count == 2)
+        if (paged && !_mainGate.Changed(view.Ask is { } asked ? asked : view with { Tabs = [], Now = default }) && _main.Children.Count == 2)
         {
             return;
         }
 
-        if (terminal is not null)
+        if (!paged)
         {
             _mainGate.Forget();
         }
@@ -80,10 +82,13 @@ sealed partial class TerminalPanel
         {
             _mainPairs.Add(_resume);
         }
+        else if (!paged)
+        {
+            _mainPairs.AddRange(ProblemPairs(view));
+        }
 
-        UIElement content = terminal is not null ? _terminalSide
+        UIElement content = !paged ? _terminalSide
             : view.Ask is { } ask ? Ask(ask)
-            : view.Main == MainView.Terminal ? NotStarted(view)
             : NoSessions(view.Environment);
 
         // The terminals stay in the tree from one draw to the next: taken out and put back, each
@@ -104,6 +109,12 @@ sealed partial class TerminalPanel
             _main.Children.Add(_terminalSide);
         }
 
+        // A session with no terminal has the keys of its strip (FocusPage).
+        if (terminal is null)
+        {
+            return;
+        }
+
         if (!view.Stopped && _shownTerminal != view.SessionId)
         {
             // The keys go where the text is typed: the editor, or the line of Claude Code (D-370).
@@ -115,7 +126,7 @@ sealed partial class TerminalPanel
                 }
                 else
                 {
-                    terminal!.FocusTerminal();
+                    terminal.FocusTerminal();
                 }
             }, System.Windows.Threading.DispatcherPriority.Input);
         }
@@ -131,92 +142,22 @@ sealed partial class TerminalPanel
     /// The keys come to the window, where MainKey reads them.
     public void FocusPage() => Keyboard.Focus(_sessionKeys);
 
-    /// An environment with no open session (D-557, Keyline): a mass with the name of the environment
-    /// in its hole, then one quiet line of what to do and where the closed ones are. No buttons: the
-    /// keys line has the keys.
-    private static StackPanel NoSessions(string environment)
+    /// An environment with no open session (D-557, D-665): nothing is wrong, so the frame of the terminal
+    /// is quiet, with one line of what to do and where the closed ones are. No buttons: the keys line
+    /// has the keys.
+    private static TitledFrame NoSessions(string environment)
     {
-        var head = new Head
-        {
-            Text = string.Format(CultureInfo.CurrentCulture, Strings.TerminalEmptyTitle, environment),
-            Narrowest = true,
-        };
-        return Page(Mass.With(head), Strings.TerminalEmptyBody);
-    }
-
-    /// A page in place of the terminal: a mass with its head, then one quiet text.
-    private static StackPanel Page(Mass mass, string body)
-    {
-        var space = Tokens.Get<double>("Space16");
-        var text = Text(body, "TextSmall", "Muted", FontWeights.Normal);
-        text.TextWrapping = TextWrapping.Wrap;
-        text.Margin = new Thickness(0, space, 0, 0);
-        return new StackPanel
-        {
-            Margin = new Thickness(space),
-            VerticalAlignment = VerticalAlignment.Top,
-            Children = { mass, text },
-        };
-    }
-
-    /// A session without its terminal says why and what to do about it (D-421), with the pairs of
-    /// MainKeys under the words (D-609).
-    private UIElement NotStarted(TerminalView view)
-    {
-        var pairs = MainKeys.NotStarted(view.Problem);
-        Action Run(Aiko.Core.Series.KeyPair pair) => Aiko.Core.Series.InputMap.ActionOf(pair.Key, [Aiko.Core.Series.InputAction.Open, Aiko.Core.Series.InputAction.Delete, Aiko.Core.Series.InputAction.OpenFile]) switch
-        {
-            Aiko.Core.Series.InputAction.Delete => () => RowClosed?.Invoke(view.SessionId!),
-            Aiko.Core.Series.InputAction.OpenFile when view.Problem == StartProblem.Failed => () => LogAsked?.Invoke(),
-            Aiko.Core.Series.InputAction.OpenFile => () => InstallPageAsked?.Invoke(),
-            _ => () => RetryAsked?.Invoke(),
-        };
-
-        var row = MainPairs([.. pairs.Select(pair => new KeyAction(pair, Run(pair)))]);
-        return view.Problem switch
-        {
-            StartProblem.FolderGone => Message(
-                string.Format(CultureInfo.CurrentCulture, Strings.TerminalFolderGoneTitle, ShellAsk.FolderName(FolderOf(view))),
-                view.Shell ? Strings.TerminalFolderGoneShell : Strings.TerminalFolderGoneBody,
-                row),
-            StartProblem.Failed => Message(
-                view.Shell ? Strings.TerminalShellNotStartedTitle : string.Format(CultureInfo.CurrentCulture, Strings.TerminalNotStartedTitle, view.Program),
-                string.Format(CultureInfo.CurrentCulture, Strings.TerminalStartFailedBody, view.ProblemCode),
-                row),
-            _ => Message(
-                string.Format(CultureInfo.CurrentCulture, Strings.TerminalNotStartedTitle, view.Program),
-                string.Format(CultureInfo.CurrentCulture, Strings.TerminalNotStartedBody, view.Program),
-                row),
-        };
-    }
-
-    private static string FolderOf(TerminalView view) =>
-        view.Groups.FirstOrDefault(group => group.Rows.Any(row => row.Id == view.SessionId))?.Folder ?? "";
-
-    /// The pairs of the page in a row, each registered so its key works while the page is shown.
-    private StackPanel MainPairs(IReadOnlyList<KeyAction> actions)
-    {
-        var row = new StackPanel { Orientation = Orientation.Horizontal };
-        foreach (var action in actions)
-        {
-            var pair = KeysLine.Pair(action);
-            if (row.Children.Count > 0)
-            {
-                pair.Margin = new Thickness(KeysLine.PairGap, 0, 0, 0);
-            }
-
-            row.Children.Add(pair);
-            _mainPairs.Add(action);
-        }
-
-        return row;
+        var strip = new WordStrip();
+        strip.Say(string.Format(CultureInfo.CurrentCulture, Strings.TerminalEmptyTitle, environment), Strings.TerminalEmptyBody, "Hairline");
+        strip.Frame.Margin = new Thickness(Tokens.Get<double>("Space20"), Tokens.Get<double>("Space8"), Tokens.Get<double>("Space20"), Tokens.Get<double>("Space14"));
+        return strip.Frame;
     }
 
     /// A key while a page stands in place of a terminal: its open pair runs; a held pair starts its
     /// hold and the key going up ends it (MainKeyUp). True when the page took the key.
     public bool MainKey(KeyEventArgs e)
     {
-        if (Keyboard.FocusedElement is System.Windows.Controls.Primitives.TextBoxBase)
+        if (Keyboard.FocusedElement is System.Windows.Controls.Primitives.TextBoxBase || WorkInKeys is not null)
         {
             return false;
         }
@@ -250,18 +191,6 @@ sealed partial class TerminalPanel
         }
 
         return false;
-    }
-    /// Why a session has no terminal, as an empty environment says it: the head on a mass, which grows
-    /// with a long name of a folder, the reason and the pairs.
-    private static StackPanel Message(string title, string body, StackPanel pairs)
-    {
-        var mass = Mass.With(new Head { Text = title });
-        mass.Height = double.NaN;
-        mass.MinHeight = Mass.FullHeight;
-        var page = Page(mass, body);
-        pairs.Margin = new Thickness(0, Tokens.Get<double>("Space16"), 0, 0);
-        page.Children.Add(pairs);
-        return page;
     }
 
     /// Before every session stops: the red strip of every step that ends work, with what stops in

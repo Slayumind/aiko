@@ -707,6 +707,7 @@ sealed partial class TerminalHost
         }
 
         _exited.Remove(id);
+        _problems.Remove(id);
         Forget(id);
         _events.Forget(id);
         _guard.Forget(id);
@@ -859,6 +860,11 @@ sealed partial class TerminalHost
         if (_exited.TryGetValue(id, out var exitedAt))
         {
             return new LiveTerminal(TerminalActivity.Exited, "") { Since = exitedAt / 1000 };
+        }
+
+        if (_problems.ContainsKey(id))
+        {
+            return LiveTerminal.NotStarted;
         }
 
         if (!_terminals.TryGetValue(id, out var terminal) || !terminal.IsRunning)
@@ -1042,6 +1048,9 @@ sealed partial class TerminalHost
     {
         var session = _model.Session(_sessions);
 
+        // Started first: a session that cannot start is a problem in the list of this very drawing.
+        var terminal = session is null ? null : TerminalOf(session);
+
         AskView? ask = _stopping is { } stopping && StopQuestion.For(stopping.Reason) is var question
             ? new AskView(question.Title, question.Body, question.Stop, question.Keep)
             : null;
@@ -1056,7 +1065,7 @@ sealed partial class TerminalHost
             session?.Name,
             _model.View(_sessions),
             ask,
-            session is null ? null : TerminalOf(session),
+            terminal,
             DateTimeOffset.Now)
         {
             Stopped = session is not null && _exited.ContainsKey(session.Id),

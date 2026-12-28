@@ -18,7 +18,7 @@ namespace Aiko.App;
 /// A clock ticks only while a question is shown: its minutes move.
 sealed partial class TerminalPanel
 {
-    private readonly TitledFrame _guardFrame = new() { Padding = new Thickness(14, 8, 14, 10), Margin = new Thickness(Tokens.Get<double>("Space20"), Tokens.Get<double>("Space14"), Tokens.Get<double>("Space20"), 0), Visibility = Visibility.Collapsed };
+    private readonly TitledFrame _guardFrame = WordStrip.NewFrame();
     private readonly TextBlock _guardTitle = Widgets.Text("", "TextSmall", "Ink", FontWeights.Normal);
     private readonly TextBlock _guardExpires = Widgets.Text("", "TextSmall", "QuietText", FontWeights.Normal);
     private readonly Grid _guardRows = new();
@@ -80,10 +80,9 @@ sealed partial class TerminalPanel
         }
     }
 
-    /// The strip stands over the input: between the terminal and the editor.
     private void EnsureGuardFrame()
     {
-        if (_guardFrame.Parent is not null || _terminalSide is not DockPanel side)
+        if (!PutStrip(_guardFrame))
         {
             return;
         }
@@ -94,8 +93,6 @@ sealed partial class TerminalPanel
         _guardFrame.Content = _guardRows;
         _guardRows.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         _guardRows.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        DockPanel.SetDock(_guardFrame, Dock.Bottom);
-        side.Children.Insert(side.Children.IndexOf(_terminalFrame), _guardFrame);
     }
 
     private void FillGuardRows(GuardAsk ask, string where)

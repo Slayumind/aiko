@@ -43,7 +43,7 @@ public partial class ChecklistPage : UserControl, IKeyedPage
     private readonly ChibiFace _meetFace = new(44);
 
     /// The crimson mass of the last page, the only one of the first run.
-    private readonly Mass _allSet = Mass.With(new Head { Text = Strings.ChecklistAllSet, Small = true });
+    private readonly Mass _allSet = Mass.With(Strings.ChecklistAllSet);
     private readonly List<string> _projectFolders = [];
     private readonly List<(PowerShellProfiles.Found Profile, ProfileFunction Function, CheckBox Off)> _functions = [];
     private readonly Dictionary<int, CommandField> _commandFields = [];
@@ -96,7 +96,6 @@ public partial class ChecklistPage : UserControl, IKeyedPage
         {
             SummaryTitle.Text = Strings.ChecklistFirst;
             ShowLanguage();
-            DonePage.SizeChanged += (_, _) => FitMass();
         }
 
         MeetFace.Content = _meetFace;
@@ -573,30 +572,6 @@ public partial class ChecklistPage : UserControl, IKeyedPage
         }
 
         _rows.First(row => row.Item == item).TypeHead();
-    }
-
-    /// The height the window has for the page; the window sets it.
-    internal double Room
-    {
-        get => _room;
-        set
-        {
-            _room = value;
-            FitMass();
-        }
-    }
-
-    private double _room = double.PositiveInfinity;
-
-    /// The mass has its full height when the whole last page fits with it. In a lower window it is only
-    /// as high as its words, and the one action of the page stays in sight.
-    private void FitMass()
-    {
-        if (_allSet.ActualHeight > 0)
-        {
-            var rest = DonePage.ActualHeight - _allSet.ActualHeight;
-            _allSet.Height = rest + Mass.FullHeight <= _room ? Mass.FullHeight : double.NaN;
-        }
     }
 
     /// While the install item is open and Claude Code is not found, the page looks for it.

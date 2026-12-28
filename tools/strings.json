@@ -2820,6 +2820,13 @@
     ]
   ],
   [
+    "TerminalRowNotStarted",
+    [
+      "did not start",
+      "не запустилась"
+    ]
+  ],
+  [
     "TerminalRowShell",
     [
       "command line",
@@ -2913,22 +2920,22 @@
   [
     "TerminalFolderGoneTitle",
     [
-      "The folder {0} is no longer on the disk",
-      "Папки {0} больше нет на диске"
+      "Folder {0} not found",
+      "Папка {0} не найдена"
     ]
   ],
   [
     "TerminalFolderGoneBody",
     [
-      "The conversation is saved, but there is nowhere to start it.",
-      "Разговор сохранён, но запустить его негде."
+      "It is no longer on the disk. The conversation is saved, but there is nowhere to start it.",
+      "Её больше нет на диске. Разговор сохранён, но запустить его негде."
     ]
   ],
   [
     "TerminalFolderGoneShell",
     [
-      "There is nowhere to open the command line.",
-      "Командную строку негде открыть."
+      "It is no longer on the disk. There is nowhere to open the command line.",
+      "Её больше нет на диске. Командную строку негде открыть."
     ]
   ],
   [
@@ -5673,8 +5680,8 @@
   [
     "ChecklistAllSet",
     [
-      "All set",
-      "Всё готово"
+      "Ready",
+      "Готово"
     ]
   ],
   [
@@ -5778,8 +5785,8 @@
   [
     "TerminalEmptyTitle",
     [
-      "No\u00a0agents running\u00a0in\u00a0{0}",
-      "В\u00a0{0}\u00a0агенты не\u00a0запущены"
+      "No agents running in {0}",
+      "В {0} агенты не запущены"
     ]
   ],
   [

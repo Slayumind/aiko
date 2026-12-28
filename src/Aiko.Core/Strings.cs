@@ -435,6 +435,7 @@ public static class Strings
             ["TerminalRowAnswered"] = ("answered, your turn", "ответила, ждёт тебя"),
             ["TerminalRowReady"] = ("ready", "готова к работе"),
             ["TerminalRowAsleep"] = ("asleep", "спит"),
+            ["TerminalRowNotStarted"] = ("did not start", "не запустилась"),
             ["TerminalRowShell"] = ("command line", "командная строка"),
             ["TerminalTitle"] = ("Aiko", "Aiko"),
             ["TerminalStoppedLine"] = ("{0} stopped. The conversation is saved: press Enter to continue.", "{0} остановился. Разговор сохранён: нажми Enter, чтобы продолжить."),
@@ -448,9 +449,9 @@ public static class Strings
             ["TerminalStartAgain"] = ("start again", "запустить ещё раз"),
             ["TerminalOpenLog"] = ("open the log", "открыть журнал"),
             ["TerminalHowToInstall"] = ("how to install", "как установить"),
-            ["TerminalFolderGoneTitle"] = ("The folder {0} is no longer on the disk", "Папки {0} больше нет на диске"),
-            ["TerminalFolderGoneBody"] = ("The conversation is saved, but there is nowhere to start it.", "Разговор сохранён, но запустить его негде."),
-            ["TerminalFolderGoneShell"] = ("There is nowhere to open the command line.", "Командную строку негде открыть."),
+            ["TerminalFolderGoneTitle"] = ("Folder {0} not found", "Папка {0} не найдена"),
+            ["TerminalFolderGoneBody"] = ("It is no longer on the disk. The conversation is saved, but there is nowhere to start it.", "Её больше нет на диске. Разговор сохранён, но запустить его негде."),
+            ["TerminalFolderGoneShell"] = ("It is no longer on the disk. There is nowhere to open the command line.", "Её больше нет на диске. Командную строку негде открыть."),
             ["TerminalRemoveFromList"] = ("remove from the list", "убрать из списка"),
             ["TerminalWorking"] = ("working", "работает"),
             ["TerminalAsleep"] = ("asleep", "спит"),
@@ -838,7 +839,7 @@ public static class Strings
             ["ChecklistSignInAgentAgain"] = ("sign in to {0} again", "войти в {0} заново"),
             ["ChecklistInstallAgent"] = ("how to install {0}", "как установить {0}"),
             ["ChecklistFirst"] = ("first, Aiko", "сначала Aiko"),
-            ["ChecklistAllSet"] = ("All set", "Всё готово"),
+            ["ChecklistAllSet"] = ("Ready", "Готово"),
             ["ChecklistWindowLanguage"] = ("window language", "язык окна"),
             ["KeysChecklistStep"] = ("step", "шаг"),
             ["KeysStep"] = ("move", "сдвинуть"),
@@ -853,7 +854,7 @@ public static class Strings
             ["SpanDays"] = ("{0}d", "{0}д"),
             ["TerminalCloseAsk"] = ("close?", "закрыть?"),
             ["TerminalStopAndCloseAsk"] = ("stop and close?", "остановить и закрыть?"),
-            ["TerminalEmptyTitle"] = ("No agents running in {0}", "В {0} агенты не запущены"),
+            ["TerminalEmptyTitle"] = ("No agents running in {0}", "В {0} агенты не запущены"),
             ["TerminalEmptyBody"] = ("New agent: {key:toSession}, or point at a folder and press \"+\". Closed ones are in the search, {key:search}.", "Новый агент — {key:toSession}, или наведи на папку и нажми «+». Закрытые — в поиске, {key:search}."),
             ["DashScaleWeek"] = ("7 days", "7 дней"),
             ["DashScaleQuarter"] = ("90 days", "90 дней"),
@@ -2203,6 +2204,9 @@ public static class Strings
     /// asleep
     public static string TerminalRowAsleep => Get("TerminalRowAsleep");
 
+    /// did not start
+    public static string TerminalRowNotStarted => Get("TerminalRowNotStarted");
+
     /// command line
     public static string TerminalRowShell => Get("TerminalRowShell");
 
@@ -2242,13 +2246,13 @@ public static class Strings
     /// how to install
     public static string TerminalHowToInstall => Get("TerminalHowToInstall");
 
-    /// The folder {0} is no longer on the disk
+    /// Folder {0} not found
     public static string TerminalFolderGoneTitle => Get("TerminalFolderGoneTitle");
 
-    /// The conversation is saved, but there is nowhere to start it.
+    /// It is no longer on the disk. The conversation is saved, but there is nowhere to start it.
     public static string TerminalFolderGoneBody => Get("TerminalFolderGoneBody");
 
-    /// There is nowhere to open the command line.
+    /// It is no longer on the disk. There is nowhere to open the command line.
     public static string TerminalFolderGoneShell => Get("TerminalFolderGoneShell");
 
     /// remove from the list
@@ -3412,7 +3416,7 @@ public static class Strings
     /// first, Aiko
     public static string ChecklistFirst => Get("ChecklistFirst");
 
-    /// All set
+    /// Ready
     public static string ChecklistAllSet => Get("ChecklistAllSet");
 
     /// window language
@@ -3457,7 +3461,7 @@ public static class Strings
     /// stop and close?
     public static string TerminalStopAndCloseAsk => Get("TerminalStopAndCloseAsk");
 
-    /// No agents running in {0}
+    /// No agents running in {0}
     public static string TerminalEmptyTitle => Get("TerminalEmptyTitle");
 
     /// New agent: {key:toSession}, or point at a folder and press "+". Closed ones are in the se...

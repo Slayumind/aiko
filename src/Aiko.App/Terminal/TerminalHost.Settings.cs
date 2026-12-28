@@ -152,6 +152,9 @@ sealed partial class TerminalHost
 
     internal TerminalSessions SessionsForCheck => _sessions;
 
+    /// What the window would draw now, with the open session started as for a drawing.
+    internal TerminalView ViewForCheck() => View();
+
     /// The command line a session would start with now, without starting it: --try-stopped.
     internal string? LaunchLineForCheck(string id) => _sessions.Find(id) is { } session ? Launch(session)?.CommandLine : null;
 }

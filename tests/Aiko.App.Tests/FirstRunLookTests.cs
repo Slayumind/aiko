@@ -72,14 +72,55 @@ public sealed class FirstRunLookTests : IDisposable
         Assert.Contains(run.Seen<PixelBorder>(), frame => frame.IsAncestorOf(action) && frame.BorderThickness.Left > 0 && Colour(frame.BorderBrush) == Tokens.Colour("InkColor"));
     });
 
-    /// In a low window the mass gives way: the one action of the page is what has to be in sight.
+    /// The mass is low, and its word is large: the room around the letters in the hole and around the
+    /// hole in the mass is one, as the eye sees it.
     [Fact]
-    public void A_low_window_has_a_low_mass() => Window.Run(() =>
+    public void The_word_of_the_last_page_stands_even_in_its_mass() => Window.Run(() =>
     {
-        using var high = new Shown(Answered);
+        using var run = new Shown(Answered);
+
+        var mass = run.Seen<Mass>().Single();
+        var head = run.Seen<Head>().Single();
+        Assert.False(head.Small);
+        Assert.InRange(mass.ActualHeight, 70, 80);
+
+        var room = Tokens.Get<double>("Space10");
+        var hole = Assert.IsType<Hole>(mass.Child);
+        var at = hole.TransformToAncestor(mass).TransformBounds(new Rect(hole.RenderSize));
+        Assert.Equal((room, room, room), (at.Left, at.Top, Math.Round(mass.ActualHeight - at.Bottom, 3)));
+        var letters = Letters(head);
+        Assert.InRange(letters.Top, -1, 1);
+        Assert.InRange(head.ActualHeight - letters.Bottom, -1, 1);
+        Assert.InRange(hole.Padding.Left + letters.Left, room - 1.5, room + 1.5);
+        Assert.InRange(hole.Padding.Right + head.ActualWidth - letters.Right, room - 1.5, room + 1.5);
+    });
+
+    /// Where the ink of a head is, in its own units.
+    private static Rect Letters(Head head)
+    {
+        const int around = 8;
+        var picture = new System.Windows.Media.DrawingVisual();
+        using (var drawing = picture.RenderOpen())
+        {
+            drawing.DrawDrawing(System.Windows.Media.VisualTreeHelper.GetDrawing(head));
+        }
+
+        picture.Offset = new Vector(around, around);
+        var (width, height) = ((int)head.ActualWidth + 2 * around, (int)head.ActualHeight + 2 * around);
+        var shot = new System.Windows.Media.Imaging.RenderTargetBitmap(width, height, 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
+        shot.Render(picture);
+        var pixels = new byte[width * height * 4];
+        shot.CopyPixels(pixels, width * 4, 0);
+        var lit = Enumerable.Range(0, width * height).Where(at => pixels[at * 4 + 3] > 127).Select(at => (X: at % width, Y: at / width)).ToList();
+        return new Rect(new Point(lit.Min(at => at.X) - around, lit.Min(at => at.Y) - around), new Point(lit.Max(at => at.X) + 1 - around, lit.Max(at => at.Y) + 1 - around));
+    }
+
+    /// In a low window the one action of the last page is in sight.
+    [Fact]
+    public void A_low_window_shows_the_action_of_the_last_page() => Window.Run(() =>
+    {
         using var low = new Shown(Answered, 480, 360);
 
-        Assert.True(high.Seen<Mass>().Single().ActualHeight > low.Seen<Mass>().Single().ActualHeight);
         var action = low.Seen<TextBlock>().First(text => text.Text == Strings.ChecklistOpenOffice);
         Assert.True(action.TransformToAncestor(low.Panel).Transform(new Point(0, action.ActualHeight)).Y < 250);
     });

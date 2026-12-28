@@ -95,6 +95,30 @@ struct BranchChipsTests {
         }
     }
 
+    // ---- terminal-window, "startWords" ----
+
+    @Test
+    func eachReasonNotToStartHasItsWords() {
+        Strings.$spoken.withValue(.english) {
+            for row in SpecCases.json("terminal-window")["startWords"]?.arrayValue ?? [] {
+                let problem = StartProblem(rawValue: row["problem"]?.stringValue ?? "")
+                #expect(problem != nil)
+                let words = problem.map { StartWords.of($0, shell: row["shell"]?.boolValue ?? false, folder: "/work/game", program: "Codex") }
+                #expect(words?.title == row["title"]?.stringValue)
+                #expect(words?.text == row["text"]?.stringValue)
+            }
+        }
+    }
+
+    /// A session that could not start is a problem in the list too: it does not sleep.
+    @Test
+    func aSessionThatDidNotStartHasTheSignOfAStop() {
+        let sessions = TerminalSessions.empty.add(id: "a", environment: "Aiko", folder: "/work", name: "asks", now: 100)
+        let row = SessionRows.of(sessions, "Aiko", live: { _ in LiveTerminal.notStarted }).first?.rows.first
+        #expect(row.flatMap(SessionRows.sign) == .stopped)
+        #expect(row.map(SessionRows.says) == Strings.terminalRowNotStarted)
+    }
+
     // ---- checklist-keys ----
 
     @Test

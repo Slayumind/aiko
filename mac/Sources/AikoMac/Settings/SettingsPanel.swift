@@ -49,8 +49,6 @@ private struct SettingsPageColumn: View {
     private var side: CGFloat { state.firstRun ? 24 : Theme.pageGutter }
     private var bottom: CGFloat { state.firstRun ? 24 : 40 }
 
-    @State private var room = CGFloat.infinity
-
     private static let pageTop = "page top"
     private static let pageEnd = "page end"
 
@@ -73,8 +71,6 @@ private struct SettingsPageColumn: View {
                     Color.clear.frame(height: 1).id(Self.pageEnd)
                 }
                 .scrollIndicators(.automatic)
-                .environment(\.pageRoom, room)
-                .onGeometryChange(for: CGFloat.self, of: \.size.height) { room = $0 - Self.top - bottom }
                 .onChange(of: state.page) { scroller.scrollTo(Self.pageTop, anchor: .top) }
                 .onReceive(state.keys.toShow) { part in
                     // After the part is on the page with its height.

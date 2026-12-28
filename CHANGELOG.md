@@ -38,6 +38,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **The list says what each session does.** A session takes two lines: under its name is what it does or
   waits for, without the mouse. The sign at the left shows whether it is Claude or Codex. In a folder the
   sessions of Claude come first, then of Codex, then the command lines.
+- **A session that cannot start says why in place.** When Claude Code, Codex or the folder is missing, a red
+  strip under the session says what is not there, and the keys line says what you can do. In the list the
+  session has the sign `/` and "did not start". Before, the list said it was asleep.
 - **Each environment opens the session you left.** Go to another environment and back, or restart Aiko,
   and the last session you had open there is on the screen.
 - **Aiko's messages to people look the same everywhere.** When you send her to a colleague, she signs on a

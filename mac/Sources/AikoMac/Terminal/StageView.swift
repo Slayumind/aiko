@@ -2,12 +2,11 @@ import AikoKit
 import SwiftUI
 
 /// What stands in place of the terminal, the twin of ShowMain in TerminalPanel.Palette.cs: nothing
-/// when the terminal shows, a message when there is no session or the session has no terminal
-/// (D-421), and the question before every session stops.
+/// when the terminal shows or its session did not start (the red strip says why), a message when there
+/// is no session, and the question before every session stops.
 enum StageMessage: Equatable {
     case none
     case noSessions(environment: String)
-    case problem(StartProblem, shell: Bool, folder: String, program: String)
     case ask(StopQuestion)
 }
 
@@ -20,52 +19,19 @@ struct StageView: View {
             Color.clear.allowsHitTesting(false)
         case .noSessions(let environment):
             noSessions(environment)
-        case .problem(let problem, let shell, let folder, let program):
-            notStarted(problem, shell: shell, folder: folder, program: program)
         case .ask(let question):
             ask(question)
         }
     }
 
-    /// An environment with no open session (D-557, Keyline): a mass with the name of the environment
-    /// in its hole, then one quiet line of what to do and where the closed ones are. No buttons: the
-    /// keys line has the keys.
+    /// An environment with no open session (D-557, D-665): nothing is wrong, so the frame of the terminal
+    /// is quiet, with one line of what to do and where the closed ones are. No buttons: the keys line
+    /// has the keys.
     private func noSessions(_ environment: String) -> some View {
-        let head = Head(text: Strings.format(Strings.terminalEmptyTitle, environment), narrowest: true, windowWidth: state.windowWidth)
-        return page(Mass(head: head), Strings.terminalEmptyBody) { EmptyView() }
-    }
-
-    /// A page in place of the terminal: a mass with its head, one quiet text, then the pairs.
-    private func page<Pairs: View>(_ mass: Mass, _ body: String, @ViewBuilder pairs: () -> Pairs) -> some View {
-        VStack(alignment: .leading, spacing: Theme.space16) {
-            mass
-            Text(body)
-                .font(Theme.mono(Theme.textSmall))
-                .foregroundStyle(Theme.muted)
-                .fixedSize(horizontal: false, vertical: true)
-            pairs()
-        }
-        .padding(Theme.space16)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(Theme.background)
-    }
-
-    /// A session without its terminal says why and what to do about it (D-421), with the pairs of
-    /// MainKeys under the words (D-609).
-    private func notStarted(_ problem: StartProblem, shell: Bool, folder: String, program: String) -> some View {
-        let words: (title: String, body: String) = switch problem {
-        case .folderGone:
-            (Strings.format(Strings.terminalFolderGoneTitle, ShellAsk.folderName(folder)),
-             shell ? Strings.terminalFolderGoneShell : Strings.terminalFolderGoneBody)
-        case .failed:
-            (shell ? Strings.terminalShellNotStartedTitle : Strings.format(Strings.terminalNotStartedTitle, program),
-             Strings.format(Strings.terminalNotStartedBody, program))
-        case .noClaude:
-            (Strings.format(Strings.terminalNotStartedTitle, program), Strings.format(Strings.terminalNotStartedBody, program))
-        }
-        return page(Mass(head: Head(text: words.title, windowWidth: state.windowWidth)), words.body) {
-            MainPairs(actions: state.mainActions)
-        }
+        WordStripView(title: Strings.format(Strings.terminalEmptyTitle, environment), text: Strings.terminalEmptyBody, line: Theme.hairline)
+            .padding(EdgeInsets(top: 8, leading: 20, bottom: 14, trailing: 20))
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Theme.background)
     }
 
     /// Before every session stops: the red strip of every step that ends work, with what stops in
@@ -79,17 +45,6 @@ struct StageView: View {
                 .background(Theme.background)
                 .padding(.top, 24)
                 .padding(.horizontal, 20)
-        }
-    }
-}
-
-/// The pairs of the page in place of a terminal, in a row.
-struct MainPairs: View {
-    let actions: [KeyAction]
-
-    var body: some View {
-        HStack(spacing: Theme.keysPairGap) {
-            ForEach(Array(actions.enumerated()), id: \.offset) { _, action in KeyPairButton(action: action) }
         }
     }
 }

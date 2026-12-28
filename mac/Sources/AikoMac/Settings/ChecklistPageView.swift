@@ -16,10 +16,6 @@ struct ChecklistPageView: View {
     /// One item at a time, as the first run in the window shows it (D-391).
     var steps = false
 
-    /// The height the window has for the page.
-    @Environment(\.pageRoom) private var room
-    @State private var underMass: CGFloat = 0
-
     @FocusState private var namingNew: Bool
 
     var body: some View {
@@ -65,20 +61,11 @@ struct ChecklistPageView: View {
             QuietHint(model.note(of: opened)).padding(.top, 4)
             panel(for: opened).padding(.top, 10)
         } else {
-            LastPageMass(model: model, height: massHeight)
-            VStack(alignment: .leading, spacing: 0) {
-                StartAction(pair: ChecklistKeys.start(office: model.officeWanted == true)) { model.finish() }
-                    .padding(.vertical, 20)
-                done
-            }
-            .onGeometryChange(for: CGFloat.self, of: \.size.height) { underMass = $0 }
+            LastPageMass(model: model)
+            StartAction(pair: ChecklistKeys.start(office: model.officeWanted == true)) { model.finish() }
+                .padding(.vertical, 20)
+            done
         }
-    }
-
-    /// The mass has its full height when the whole last page fits with it. In a lower window it is only as
-    /// high as its words, and the one action of the page stays in sight.
-    private var massHeight: CGFloat? {
-        underMass + Mass.fullHeight <= room ? Mass.fullHeight : nil
     }
 
     // ---- the page of the settings ----
@@ -507,13 +494,13 @@ private struct StepHead: View {
 /// the person comes to the page.
 private struct LastPageMass: View {
     @ObservedObject var model: ChecklistModel
-    let height: CGFloat?
 
+    @Environment(\.settingsWidth) private var width
     @State private var open = 1.0
     @State private var tween = Tween()
 
     var body: some View {
-        Mass(head: Head(text: Strings.checklistAllSet, small: true), height: height, open: model.startsArrival ? 0 : open)
+        Mass(word: Strings.checklistAllSet, windowWidth: width, open: model.startsArrival ? 0 : open)
             .task(id: model.turn) {
                 guard model.takeArrival() else { return }
                 tween.run(Motion.screen, nil) { share in
@@ -544,18 +531,6 @@ struct ItemSign: View {
             guard now == .done else { return }
             tween.run(Motion.screen, nil) { frame = SpiceFrames.frame($0, of: Int(Theme.snapFrames)) }
         }
-    }
-}
-
-private struct PageRoomKey: EnvironmentKey {
-    static let defaultValue = CGFloat.infinity
-}
-
-extension EnvironmentValues {
-    /// The height the settings window has for a page without scrolling.
-    var pageRoom: CGFloat {
-        get { self[PageRoomKey.self] }
-        set { self[PageRoomKey.self] = newValue }
     }
 }
 

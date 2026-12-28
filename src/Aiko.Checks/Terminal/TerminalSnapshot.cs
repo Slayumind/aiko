@@ -162,9 +162,9 @@ static class TerminalSnapshot
                 Program = AgentCatalog.Find("codex")!.Program,
                 Groups = [.. view.Groups.Select((group, at) => at > 0 ? group : group with { Name = "inventory-service", Rows = [.. group.Rows.Select((row, n) => n is 0 or 2 ? row with { Agent = "codex" } : row).OrderBy(row => row.Agent.Length == 0 ? 2 : row.Agent == "codex" ? 1 : 0)] })],
             },
-            "no-claude" => view with { Problem = Aiko.Core.Terminal.StartProblem.NoClaude },
-            "start-failed" => view with { Problem = Aiko.Core.Terminal.StartProblem.Failed, ProblemCode = 2 },
-            "folder-gone" => view with { Problem = Aiko.Core.Terminal.StartProblem.FolderGone },
+            "no-claude" => NotStarted(view) with { Problem = Aiko.Core.Terminal.StartProblem.NoClaude },
+            "start-failed" => NotStarted(view) with { Problem = Aiko.Core.Terminal.StartProblem.Failed, ProblemCode = 2 },
+            "folder-gone" => NotStarted(view) with { Problem = Aiko.Core.Terminal.StartProblem.FolderGone },
             "ask-quit" => view with { Ask = StopAsk(Aiko.Core.Terminal.StopReason.Quit) },
             // "frame-stopped": the program of the chosen session stopped; Enter starts it again.
             "frame-stopped" => view with { Stopped = true },
@@ -403,10 +403,23 @@ static class TerminalSnapshot
         };
     }
 
-    /// The quick pick of a folder for a new session (D-350), on made up folders.
+    /// The row of the open session, as the host gives it when its program did not start.
+    private static TerminalView NotStarted(TerminalView view)
+    {
+        var problem = Aiko.Core.Terminal.LiveTerminal.NotStarted;
+        return view with
+        {
+            Groups = [.. view.Groups.Select(group => group with
+            {
+                Rows = [.. group.Rows.Select(row => row.Id == view.SessionId ? row with { State = Aiko.Core.Terminal.RowState.Stopped, Line = problem.Line } : row)],
+            })],
+        };
+    }
+
     private static AskView StopAsk(Aiko.Core.Terminal.StopReason reason) =>
         Aiko.Core.Terminal.StopQuestion.For(reason) is var question ? new AskView(question.Title, question.Body, question.Stop, question.Keep) : null!;
 
+    /// The quick pick of a folder for a new session (D-350), on made up folders.
     private static PaletteView Folders() =>
         new(Strings.TerminalPickFolderHint, Strings.TerminalPickFolderKeys, _ =>
         [
