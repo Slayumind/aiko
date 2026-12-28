@@ -92,9 +92,11 @@ public static class EnvironmentEdits
         Find(settings, environment) is null ? settings : settings with { DefaultEnvironment = environment };
 
     /// An environment as the setup answers make it. What the setup does not ask about, such as the
-    /// Office and the accounts of other agents, stays from the environment that was there.
+    /// Office, stays from the environment that was there. connected: the accounts of other agents the
+    /// person signed in to during the setup, by agent; they come beside the ones that were there.
     public static AikoEnvironment FromSetup(
-        AikoEnvironment? before, string name, string folder, string? command, IReadOnlyList<string> projects, bool meetsAiko)
+        AikoEnvironment? before, string name, string folder, string? command, IReadOnlyList<string> projects, bool meetsAiko,
+        IReadOnlyDictionary<string, string>? connected = null)
     {
         var kept = before ?? new AikoEnvironment(name, [folder]);
         return kept with
@@ -105,12 +107,25 @@ public static class EnvironmentEdits
             ProjectFolders = projects,
             // "Later" never turns off what is on.
             Persona = kept.Persona || meetsAiko,
+            AgentFolders = connected is { Count: > 0 } ? Beside(kept.AgentFolders, connected) : kept.AgentFolders,
         };
     }
 
     /// The account of an agent beside Claude Code: its folder, kept once the person has signed in.
     public static EnvironmentSettings Connect(EnvironmentSettings settings, string environment, string agent, string folder) =>
-        Change(settings, environment, e => e with { AgentFolders = new Dictionary<string, string>(e.AgentFolders) { [agent] = folder } });
+        Change(settings, environment, e => e with { AgentFolders = Beside(e.AgentFolders, new Dictionary<string, string> { [agent] = folder }) });
+
+    /// The folders that were there with the new ones; a new one takes the place of the old one of its agent.
+    private static Dictionary<string, string> Beside(IReadOnlyDictionary<string, string> kept, IReadOnlyDictionary<string, string> connected)
+    {
+        var folders = new Dictionary<string, string>(kept);
+        foreach (var (agent, folder) in connected)
+        {
+            folders[agent] = folder;
+        }
+
+        return folders;
+    }
 
     /// The agent of new conversations. Claude is stored as none, so the file stays as short as it was.
     public static EnvironmentSettings SetDefaultAgent(EnvironmentSettings settings, string environment, string agent) =>

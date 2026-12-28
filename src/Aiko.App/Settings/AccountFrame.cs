@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using Aiko.Core;
 using Aiko.Core.Series;
 
 namespace Aiko.App;
@@ -18,6 +19,7 @@ sealed class AccountFrame : ContentControl
     private readonly ContentControl _pair = new() { Focusable = false, VerticalAlignment = VerticalAlignment.Top };
     private readonly ContentControl _sign = new() { Focusable = false, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 0, Tokens.Get<double>("Space6"), 0) };
     private readonly TextBlock _state = Value();
+    private readonly PairLine _foot;
 
     public AccountFrame()
     {
@@ -25,17 +27,26 @@ sealed class AccountFrame : ContentControl
         HorizontalContentAlignment = HorizontalAlignment.Stretch;
         _rows.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(NameWidth) });
         _rows.ColumnDefinitions.Add(new ColumnDefinition());
-        _frame.Content = new StackPanel
-        {
-            Children = { _rows, new PairLine { Margin = new Thickness(0, Tokens.Get<double>("Space10"), 0, 0), Children = { _said, _pair } } },
-        };
+        _foot = new PairLine { Margin = new Thickness(0, Tokens.Get<double>("Space10"), 0, 0), Children = { _said, _pair } };
+        _frame.Content = new StackPanel { Children = { _rows, _foot } };
         Content = _frame;
+        ShowFoot();
     }
 
-    /// The words in the line of the frame.
-    public string Caption
+    /// Whose account it is, in the line of the frame: the sign of the agent and «аккаунт Claude».
+    public AgentDescription Agent
     {
-        set => _frame.Title = new TextBlock { Text = value, Style = SettingsStyles.Of("QuietHint") };
+        set
+        {
+            var caption = new StackPanel { Orientation = Orientation.Horizontal };
+            if (AgentSign.BeforeName(value.Id, "Muted") is { } sign)
+            {
+                caption.Children.Add(sign);
+            }
+
+            caption.Children.Add(new TextBlock { Text = string.Format(Strings.SectionAccountOf, value.Name), Style = SettingsStyles.Of("QuietHint") });
+            _frame.Title = caption;
+        }
     }
 
     /// The words of the state, as they are now.
@@ -48,7 +59,11 @@ sealed class AccountFrame : ContentControl
     public FrameworkElement? Offer
     {
         get => (FrameworkElement?)_pair.Content;
-        set => _pair.Content = value;
+        set
+        {
+            _pair.Content = value;
+            ShowFoot();
+        }
     }
 
     /// A row «name value»; the value is filled by the page.
@@ -57,6 +72,16 @@ sealed class AccountFrame : ContentControl
         var value = Value();
         Put(name, value);
         return value;
+    }
+
+    /// The value of a row; with nothing to say the row is not drawn.
+    public void Fill(TextBlock value, string words)
+    {
+        value.Text = words;
+        foreach (var part in _rows.Children.Cast<UIElement>().Where(part => Grid.GetRow(part) == Grid.GetRow(value)))
+        {
+            part.Visibility = words.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+        }
     }
 
     /// The row of the sign-in: its state is a sign, as in every row (D-552), then the words.
@@ -80,7 +105,12 @@ sealed class AccountFrame : ContentControl
     {
         _said.Text = words;
         _said.Foreground = Tokens.Brush(tone);
+        ShowFoot();
     }
+
+    /// The line of the words and the pair takes its room only with one of them there.
+    private void ShowFoot() =>
+        _foot.Visibility = _said.Text.Length > 0 || Offer is not null ? Visibility.Visible : Visibility.Collapsed;
 
     private void Put(string name, UIElement value)
     {

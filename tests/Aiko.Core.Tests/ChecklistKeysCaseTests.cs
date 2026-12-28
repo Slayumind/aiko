@@ -60,6 +60,18 @@ public class ChecklistKeysCaseTests
     }
 
     [Fact]
+    public void The_step_of_the_accounts_names_who_can_wait_and_who_is_connected()
+    {
+        foreach (var row in SpecCases.Json("checklist-keys").GetProperty("accounts").EnumerateArray())
+        {
+            IReadOnlyList<AgentDescription> Agents(string name) => [.. row.GetProperty(name).EnumerateArray().Select(id => AgentCatalog.Find(id.GetString()!)!)];
+            var claude = row.GetProperty("claude").GetBoolean();
+            Assert.Equal(row.GetProperty("note").GetString(), ChecklistKeys.AccountsNote(claude, Agents("later")));
+            Assert.Equal(row.GetProperty("status").GetString(), ChecklistKeys.AccountsStatus(claude, Agents("connected")));
+        }
+    }
+
+    [Fact]
     public void A_verb_starts_with_a_small_letter()
     {
         foreach (var row in SpecCases.Json("checklist-keys").GetProperty("verbs").EnumerateArray())

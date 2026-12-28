@@ -73,6 +73,12 @@ sealed class ChecklistRow : UserControl
         }
     }
 
+    /// The quiet words under the name of the step, where the step has words of its own.
+    public string Note
+    {
+        set => _note.Text = value;
+    }
+
     /// The head of the step is set letter by letter: another step came to the page.
     public void TypeHead() => Spice.Type(_head);
 

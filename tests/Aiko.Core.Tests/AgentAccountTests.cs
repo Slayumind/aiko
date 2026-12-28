@@ -70,6 +70,8 @@ public class AgentAccountTests
             Assert.Equal(row.GetProperty("hint").GetString(), line.Hint);
             Assert.Equal(row.GetProperty("action").GetString(), line.Action.ToString(), ignoreCase: true);
             Assert.Equal(row.GetProperty("key").GetString(), line.Pair?.Key);
+            Assert.Equal(row.GetProperty("key").GetString(), line.Named?.Key);
+            Assert.Equal(row.GetProperty("named").GetString(), line.Named?.Verb);
         }
     }
 
@@ -119,6 +121,21 @@ public class AgentAccountTests
         Assert.True(after.DirectMode && after.Persona);
         Assert.Equal([@"C:\p"], after.ProjectFolders);
         Assert.True(EnvironmentEdits.FromSetup(null, "New", @"C:\n", null, [], meetsAiko: true).Persona);
+    }
+
+    /// The first run writes nothing before its last page, so an account connected there comes with the
+    /// other answers.
+    [Fact]
+    public void An_account_connected_in_the_setup_is_kept_beside_the_ones_that_were_there()
+    {
+        var before = new AikoEnvironment("Work", [@"C:\h\.claude"]) { AgentFolders = new Dictionary<string, string> { ["somebody"] = @"C:\s" } };
+        var connected = new Dictionary<string, string> { [Codex.Id] = @"C:\h\.codex-work" };
+
+        var after = EnvironmentEdits.FromSetup(before, "Work", @"C:\h\.claude", null, [], meetsAiko: false, connected);
+        var fresh = EnvironmentEdits.FromSetup(null, "Work", @"C:\h\.claude", null, [], meetsAiko: false, connected);
+
+        Assert.Equal((@"C:\s", @"C:\h\.codex-work"), (after.AgentFolders["somebody"], after.AgentFolders[Codex.Id]));
+        Assert.Equal(["claude", "codex"], fresh.Agents);
     }
 
     [Fact]

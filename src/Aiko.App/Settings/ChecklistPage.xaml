@@ -58,25 +58,12 @@
         <StackPanel>
           <TextBlock Style="{StaticResource RowHint}" Text="{x:Static core:Strings.Env1Lead}" />
 
-          <StackPanel x:Name="FirstSignedOut" Margin="0,10,0,0">
-            <Grid>
-            <Grid.ColumnDefinitions>
-              <ColumnDefinition Width="*" />
-              <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
-            <TextBlock Style="{StaticResource RowName}" Text="{x:Static core:Strings.Env1Empty}" />
-            <ContentControl x:Name="FirstPairs" Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Top" Focusable="False" />
-          </Grid>
-            <TextBlock x:Name="FirstWaiting" Style="{StaticResource RowHint}" Margin="0,10,0,0" Visibility="Collapsed"
-                       Text="{x:Static core:Strings.LoginHow}" />
-            <TextBlock Style="{StaticResource RowNote}" Margin="0,8,0,0" TextWrapping="Wrap" TextTrimming="None"
-                       Text="{x:Static core:Strings.LoginNever}" />
-          </StackPanel>
+          <local:AccountFrame x:Name="FirstClaude" Margin="0,20,0,0" />
 
-          <StackPanel x:Name="FirstSignedIn" Margin="0,10,0,0">
-            <TextBlock Style="{StaticResource RowName}" Text="{x:Static core:Strings.Env1Found}" />
-            <TextBlock x:Name="FirstAccountLine" Style="{StaticResource RowNote}" Margin="0,4,0,0" />
-            <TextBlock Text="{x:Static core:Strings.NameInAiko}" Style="{StaticResource SectionLabel}" Margin="0,10,0,4" />
+          <!-- Once Claude Code is signed in: the agents beside it, which can wait, and the name. -->
+          <StackPanel x:Name="FirstSignedIn">
+            <StackPanel x:Name="FirstAgents" />
+            <TextBlock Text="{x:Static core:Strings.NameInAiko}" Style="{StaticResource SectionLabel}" Margin="0,14,0,4" />
             <TextBox x:Name="FirstName" Style="{StaticResource NameBox}" TextChanged="OnNamesChanged" />
           </StackPanel>
         </StackPanel>

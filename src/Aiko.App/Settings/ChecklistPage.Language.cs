@@ -10,6 +10,7 @@ sealed record ChecklistAnswers
 {
     public ChecklistItem? Opened { get; init; }
     public string FirstName { get; init; } = "";
+    public IReadOnlyDictionary<string, string> AgentFolders { get; init; } = AikoEnvironment.NoFolders;
     public string? SecondFolder { get; init; }
     public string SecondName { get; init; } = "";
     public bool SecondSkipped { get; init; }
@@ -61,10 +62,11 @@ public partial class ChecklistPage
         LanguagePicked?.Invoke(Answers());
     }
 
-    private ChecklistAnswers Answers() => new()
+    internal ChecklistAnswers Answers() => new()
     {
         Opened = _opened,
         FirstName = FirstName.Text,
+        AgentFolders = new Dictionary<string, string>(_agentFolders),
         SecondFolder = _secondFolder,
         SecondName = SecondName.Text,
         SecondSkipped = _secondSkipped,

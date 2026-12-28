@@ -673,8 +673,8 @@
   [
     "WizardWelcome",
     [
-      "Aiko is a window for your Claude Code sessions. An environment is one Claude account with its own project folders.",
-      "Aiko — окно для твоих сессий Claude Code. Среда — это один аккаунт Claude со своими папками проектов."
+      "Aiko is a window for your Claude Code and Codex sessions. An environment is a set of accounts with its own project folders.",
+      "Aiko — окно для твоих сессий Claude Code и Codex. Среда — это набор аккаунтов со своими папками проектов."
     ]
   ],
   [
@@ -715,8 +715,8 @@
   [
     "ItemAccount",
     [
-      "Account",
-      "Аккаунт"
+      "Accounts",
+      "Аккаунты"
     ]
   ],
   [
@@ -869,8 +869,8 @@
   [
     "InstallLeadSessions",
     [
-      "Claude Code is not on this computer yet. The sessions in Aiko are Claude Code, so it comes first.",
-      "Claude Code на этом компьютере пока нет. Сессии в Aiko — это он, поэтому начнём с него."
+      "Claude Code is not on this computer yet. Aiko does not work without it, so it comes first. Codex is on the next step.",
+      "Claude Code на этом компьютере пока нет. Без него Aiko не работает, поэтому начнём с него. Codex — на следующем шаге."
     ]
   ],
   [
@@ -923,20 +923,6 @@
     ]
   ],
   [
-    "Env1Empty",
-    [
-      "This folder has no account yet.",
-      "В этой папке ещё нет аккаунта."
-    ]
-  ],
-  [
-    "Env1Found",
-    [
-      "This folder already has an account.",
-      "В этой папке уже есть аккаунт."
-    ]
-  ],
-  [
     "SignIn",
     [
       "Sign in",
@@ -946,8 +932,8 @@
   [
     "LoginHow",
     [
-      "Aiko opened Claude Code in a new window. Sign in there, and Aiko moves on by itself.",
-      "Aiko открыла Claude Code в новом окне. Войди там — дальше Aiko всё сделает сама."
+      "Aiko opened Claude Code in a new window. Sign in there, and Aiko will notice by itself.",
+      "Aiko открыла Claude Code в новом окне. Войди там, и Aiko сама это увидит."
     ]
   ],
   [
@@ -1303,8 +1289,8 @@
   [
     "AccountKept",
     [
-      "The sign-in stays in the {0} folder of this environment. Aiko does not read or copy it.",
-      "Вход остаётся в папке {0} этой среды. Aiko его не читает и не копирует."
+      "The sign-in stays in this folder. Aiko does not read or copy it.",
+      "Вход остаётся в этой папке. Aiko его не читает и не копирует."
     ]
   ],
   [
@@ -2535,8 +2521,8 @@
   [
     "MeetAikoLead",
     [
-      "Aiko can talk in your Claude Code sessions in her own voice. She brings her skills and a small memory about you. In code and commits she stays quiet.",
-      "Aiko может отвечать в твоих сессиях Claude Code своим голосом. С ней приходят её навыки и небольшая память о тебе. В коде и коммитах она молчит."
+      "Aiko can talk in your sessions in her own voice. She brings her skills and a small memory about you. In code and commits she stays quiet.",
+      "Aiko может отвечать в твоих сессиях своим голосом. С ней приходят её навыки и небольшая память о тебе. В коде и коммитах она молчит."
     ]
   ],
   [
@@ -5633,6 +5619,48 @@
     [
       "step {0} of {1} · can be skipped",
       "шаг {0} из {1} · можно пропустить"
+    ]
+  ],
+  [
+    "ChecklistStepAgentLater",
+    [
+      "step {0} of {1} · {2} can be connected later",
+      "шаг {0} из {1} · {2} можно подключить позже"
+    ]
+  ],
+  [
+    "ChecklistStepPlain",
+    [
+      "step {0} of {1}",
+      "шаг {0} из {1}"
+    ]
+  ],
+  [
+    "ChecklistConnectAgent",
+    [
+      "connect {0}",
+      "подключить {0}"
+    ]
+  ],
+  [
+    "ChecklistSignInAgent",
+    [
+      "sign in to {0}",
+      "войти в {0}"
+    ]
+  ],
+  [
+    "ChecklistSignInAgentAgain",
+    [
+      "sign in to {0} again",
+      "войти в {0} заново"
+    ]
+  ],
+  [
+    "ChecklistInstallAgent",
+    [
+      "how to install {0}",
+      "как установить {0}"
     ]
   ],
   [

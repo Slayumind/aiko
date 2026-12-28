@@ -3,6 +3,7 @@ using System.Runtime.Versioning;
 using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Media;
+using System.Windows.Threading;
 using Aiko.App;
 using Aiko.Core;
 using Aiko.Core.Terminal;
@@ -51,6 +52,10 @@ static class Program
         if (args is [var first, ..] && first.StartsWith("--snapshot", StringComparison.Ordinal))
         {
             Motion.TurnOff();
+
+            // No application runs here, so an answer that a page waits for would come back on another
+            // thread, and WPF would stop the program.
+            SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext());
         }
 
         // The icon sheets draw the rings in the colours of the tokens, which WPF reads from the resources

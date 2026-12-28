@@ -79,9 +79,9 @@ sealed class AgentPlus : StackPanel
     {
         // The sign of the agent, the chosen one in ink; its name is in the tip.
         var tip = string.Format(Strings.TerminalNewSessionWith, agent.Name);
-        if (Glyph.Has("agent-" + agent.Id))
+        if (AgentSign.Icon(agent.Id) is { } sign)
         {
-            return Widgets.IconAction("agent-" + agent.Id, tip, () => picked(agent.Id), ActionSize.Row, tone: chosen ? "Ink" : "Muted");
+            return Widgets.IconAction(sign, tip, () => picked(agent.Id), ActionSize.Row, tone: chosen ? "Ink" : "Muted");
         }
 
         var button = Word(Text(agent.Name, "TextTiny", chosen ? "Ink" : "Muted", FontWeights.Normal));

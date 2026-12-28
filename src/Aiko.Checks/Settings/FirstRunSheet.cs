@@ -58,8 +58,13 @@ static class FirstRunSheet
             File.Delete(credentials);
             Draw("03-signed-out", null, ChecklistItem.FirstAccount);
             File.WriteAllText(credentials, "{}");
-            Draw("04-signed-in", null, ChecklistItem.FirstAccount);
+            foreach (var stage in new[] { AccountStage.NotConnected, AccountStage.Waiting, AccountStage.Connected, AccountStage.NotInstalled, AccountStage.NotFinished })
+            {
+                SettingsScene.AgentStage = stage;
+                Draw($"04-signed-in-{stage}", null, ChecklistItem.FirstAccount);
+            }
 
+            SettingsScene.AgentStage = AccountStage.NotConnected;
             Draw("05-second", null, ChecklistItem.SecondEnvironment);
             Draw("06-second-new", new ChecklistAnswers { Creating = true, NewName = "Studio" }, ChecklistItem.SecondEnvironment);
             Draw("07-access", null, ChecklistItem.Access);

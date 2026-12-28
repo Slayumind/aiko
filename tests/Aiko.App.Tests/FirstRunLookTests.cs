@@ -269,6 +269,112 @@ public sealed class FirstRunLookTests : IDisposable
         }
     });
 
+    // ---- the accounts, step 2 (AIKO-721) ----
+
+    [Fact]
+    public void Before_the_sign_in_the_step_speaks_of_Claude_alone() => Window.Run(() =>
+    {
+        File.Delete(Credentials);
+        using var run = new Shown(new ChecklistAnswers { Opened = ChecklistItem.FirstAccount });
+
+        var frame = Assert.Single(run.Seen<AccountFrame>());
+        Assert.Equal((Strings.StateSignInNeeded, Strings.LoginNever), (frame.State, frame.Said));
+        Assert.Equal(["Enter", "↑↓", "G"], run.Page.Line.Select(action => action.Pair.Key));
+        Assert.Contains(run.Seen<TextBlock>(), text => text.Text == ChecklistKeys.AccountsNote(false, []));
+        Assert.Empty(run.Seen<TextBox>());
+    });
+
+    /// Before, the page jumped to the next step at once, and nobody saw the name or the other agents.
+    [Fact]
+    public void After_the_sign_in_the_step_stays_and_Enter_leads_on() => WithAgent(AccountStage.NotConnected, () =>
+    {
+        File.Delete(Credentials);
+        using var run = new Shown(new ChecklistAnswers { Opened = ChecklistItem.FirstAccount });
+
+        File.WriteAllText(Credentials, "{}");
+        run.Page.ClaudeSignedIn();
+        run.Panel.UpdateLayout();
+
+        var step = run.Page.StepRows.Single(row => row.Opened);
+        Assert.Equal((ChecklistItem.FirstAccount, ItemState.Done, AgentCatalog.Claude.Name), (step.Item, step.State, step.Status));
+        Assert.Equal(2, run.Seen<AccountFrame>().Count());
+        Assert.Single(run.Seen<TextBox>());
+        Assert.Equal(Strings.KeysNext, run.Page.Line[0].Pair.Verb);
+
+        run.Press(Key.Enter);
+        Assert.Equal(ChecklistItem.SecondEnvironment, run.Page.StepRows.Single(row => row.Opened).Item);
+    });
+
+    /// The answers of the first run stand in the keys line, so the frame has no pair of its own.
+    [Fact]
+    public void Every_stage_of_an_agent_has_its_pair_in_the_keys_line()
+    {
+        foreach (var stage in Enum.GetValues<AccountStage>())
+        {
+            WithAgent(stage, () =>
+            {
+                using var run = new Shown(new ChecklistAnswers { Opened = ChecklistItem.FirstAccount });
+                var line = AccountLine.Of(stage, Agent);
+                var frame = run.Seen<AccountFrame>().Last();
+
+                Assert.Equal((line.State, true), (frame.State, frame.Offer is null));
+                string[] own = line.Named is { } pair ? [pair.Verb] : [];
+                Assert.Equal([Strings.KeysNext, .. own, Strings.KeysChecklistStep, Strings.KeysLanguage], run.Page.Line.Select(action => action.Pair.Verb));
+
+                var connected = stage is AccountStage.Connected;
+                Assert.Equal(ChecklistKeys.AccountsStatus(true, connected ? [Agent] : []), run.Page.StepRows.Single(row => row.Opened).Status);
+                Assert.Contains(run.Seen<TextBlock>(), text => text.Text == ChecklistKeys.AccountsNote(true, connected ? [] : [Agent]));
+            });
+        }
+    }
+
+    /// Nothing is written before the last page: the account waits among the answers, also through a
+    /// change of the language, and comes into environment 1.
+    [Fact]
+    public void An_account_connected_in_the_first_run_comes_into_the_environment() => WithAgent(AccountStage.Connected, () =>
+    {
+        var folder = Path.Combine(_home.Root, Agent.ConfigFolder + "-main");
+        using var run = new Shown(WithSecond() with { Opened = ChecklistItem.Place });
+        run.Page.KeepAccount(Agent.Id, folder);
+        Assert.False(SettingsStore.LoadEnvironments().HasEnvironments);
+
+        using var again = new Shown(run.Page.Answers());
+        var built = again.Page.BuildSettings().Environments;
+
+        Assert.Equal(folder, built[0].AgentFolders[Agent.Id]);
+        Assert.Empty(built[1].AgentFolders);
+        Assert.Equal(ChecklistKeys.AccountsStatus(true, [Agent]), again.Page.StepRows.Single(row => row.Item == ChecklistItem.FirstAccount).Status);
+    });
+
+    /// The folder is made by the name of the environment, so it follows the name as it is typed.
+    [Fact]
+    public void The_folder_of_an_agent_follows_the_name() => WithAgent(AccountStage.NotConnected, () =>
+    {
+        using var run = new Shown(new ChecklistAnswers { Opened = ChecklistItem.FirstAccount });
+
+        run.Seen<TextBox>().Single().Text = "Studio";
+
+        Assert.Contains(Window.All<TextBlock>(run.Seen<AccountFrame>().Last()), text => text.Text.EndsWith(Agent.ConfigFolder + "-studio", StringComparison.Ordinal));
+    });
+
+    private static AgentDescription Agent => AgentCatalog.All.First(agent => agent.Account is not null);
+
+    private string Credentials => ClaudeInstall.CredentialsPathIn(ThisComputer.Platform, Path.Combine(_home.Root, ClaudeConfigFolder.DefaultFolderName));
+
+    /// The account of every agent at this stage; no program is asked.
+    private static void WithAgent(AccountStage stage, Action test)
+    {
+        SettingsScene.AgentStage = stage;
+        try
+        {
+            Window.Run(test);
+        }
+        finally
+        {
+            SettingsScene.AgentStage = null;
+        }
+    }
+
     /// Every answer given, with a second environment that is signed in.
     private ChecklistAnswers WithSecond()
     {
