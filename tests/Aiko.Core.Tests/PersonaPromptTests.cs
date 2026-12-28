@@ -71,7 +71,7 @@ public class PersonaPromptTests
     {
         var guardrails = GuardrailsOf(temperament);
 
-        Assert.Contains(":aiko-chibi: **Aiko, Alex's agent**", guardrails);
+        Assert.Contains(":aiko-neutral-mask: **Aiko, Alex's agent**", guardrails);
         Assert.Contains("a line of its own", guardrails);
         Assert.Contains("Never put the text in a quote block", guardrails);
         Assert.Contains("Only in your first message to someone", guardrails);
