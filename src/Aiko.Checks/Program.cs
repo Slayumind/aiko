@@ -3,6 +3,7 @@ using System.Runtime.Versioning;
 using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Media;
+using System.Windows.Threading;
 using Aiko.App;
 using Aiko.Core;
 using Aiko.Core.Terminal;
@@ -51,6 +52,10 @@ static class Program
         if (args is [var first, ..] && first.StartsWith("--snapshot", StringComparison.Ordinal))
         {
             Motion.TurnOff();
+
+            // No application runs here, so an answer that a page waits for would come back on another
+            // thread, and WPF would stop the program.
+            SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext());
         }
 
         // The icon sheets draw the rings in the colours of the tokens, which WPF reads from the resources
@@ -673,7 +678,7 @@ static class Program
             // --snapshot-wizard out.png Commands | Done | Start [width] [height]
             var name = args.Length > 2 ? args[2] : "";
             ChecklistAnswers? answers = name is "Done" or "Start"
-                ? new ChecklistAnswers { Access = true, Commands = false, FoldersVisited = true, Persona = true, Office = name == "Done", Stats = false, PlaceSeen = true, SecondSkipped = true, Place = 1 }
+                ? new ChecklistAnswers { Access = true, Commands = false, FoldersVisited = true, Persona = true, Office = name == "Done", Stats = false, AccountsSeen = true, PlaceSeen = true, SecondSkipped = true, Place = 1 }
                 : null;
             var checklist = new SettingsPanel(SettingsPanel.ChecklistPageKey, firstRun: true, answers);
             if (answers is null && Enum.TryParse<ChecklistItem>(name, true, out var open))

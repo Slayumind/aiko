@@ -59,6 +59,9 @@ public struct LiveTerminal: Sendable, Equatable {
         self.activity = activity
         self.line = line
     }
+
+    /// The program of the session could not start (StartProblem): a problem of the row, not a sleep.
+    public static var notStarted: LiveTerminal { LiveTerminal(activity: .exited, line: Strings.terminalRowNotStarted) }
 }
 
 public struct SessionRow: Sendable, Equatable {
@@ -169,8 +172,8 @@ public enum SessionRows {
     /// command line says what it is: its sign and its name say the rest.
     /// Rows: spec/cases/terminal-window, "says".
     public static func says(_ row: SessionRow) -> String {
-        if row.kind == .shell { return Strings.terminalRowShell }
         if !row.line.isEmpty { return row.line }
+        if row.kind == .shell { return Strings.terminalRowShell }
         return switch row.state {
         case .working: Strings.terminalEventThinking
         case .waiting: Strings.terminalEventAsksQuestion

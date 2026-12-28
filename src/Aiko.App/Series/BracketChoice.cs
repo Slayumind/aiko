@@ -47,6 +47,18 @@ sealed class BracketChoice : WrapPanel
         }
     }
 
+    /// The sign before each word, in the tone of the word, as the sign of an agent before its name.
+    /// Null for a word with none.
+    public Func<int, string, GlyphMark?>? Sign
+    {
+        get;
+        init
+        {
+            field = value;
+            Show(Chosen);
+        }
+    }
+
     public int Chosen { get; private set; }
 
     /// A word other than the chosen one was clicked: its place in Words; -1 when a choice that
@@ -85,7 +97,7 @@ sealed class BracketChoice : WrapPanel
 
     private FrameworkElement Word(int at, bool chosen)
     {
-        var text = Option(Words[at], chosen, _size);
+        var text = Drawn(at, chosen);
         if (TakesKeyboard)
         {
             return Stop(at, chosen, text);
@@ -108,9 +120,29 @@ sealed class BracketChoice : WrapPanel
         return back;
     }
 
+    /// The word with its sign inside the brackets: «[✳ Claude]».
+    private FrameworkElement Drawn(int at, bool chosen)
+    {
+        if (Sign?.Invoke(at, Tone(chosen)) is not { } sign)
+        {
+            return Option(Words[at], chosen, _size);
+        }
+
+        TextBlock Part(string words) => Widgets.Text(words, _size, Tone(chosen), FontWeights.Normal);
+        var row = new StackPanel { Orientation = Orientation.Horizontal };
+        if (chosen)
+        {
+            row.Children.Add(Part("["));
+        }
+
+        row.Children.Add(sign);
+        row.Children.Add(Part(chosen ? Words[at] + "]" : Words[at]));
+        return row;
+    }
+
     /// The word as a button. The words are drawn anew after a pick, so the keyboard goes to the new
     /// word in the same place.
-    private Button Stop(int at, bool chosen, TextBlock text)
+    private Button Stop(int at, bool chosen, FrameworkElement text)
     {
         return Widgets.TextStop(text, Words[at], chosen ? null : Pick);
 

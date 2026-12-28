@@ -303,6 +303,38 @@ public sealed class EnvironmentPageTests : IDisposable
         }
     }
 
+    /// Every account and every word of the choice has the sign of its agent (AIKO-721). The sign is in the
+    /// tone of its word and inside the brackets of the chosen one.
+    [Fact]
+    public void Every_agent_of_the_page_has_its_sign()
+    {
+        var agent = AgentCatalog.All.First(found => found.Account is not null);
+        SettingsStore.SaveEnvironments(EnvironmentEdits.Connect(SettingsStore.LoadEnvironments(), "Work", agent.Id, Folder("-agent")));
+        SettingsScene.AgentStage = AccountStage.Connected;
+        try
+        {
+            OnPage(page =>
+            {
+                foreach (var frame in Window.All<AccountFrame>(page))
+                {
+                    var caption = (FrameworkElement)Window.All<TitledFrame>(frame).Single().Title!;
+                    Assert.Single(Window.All<GlyphMark>(caption));
+                }
+
+                var choice = (BracketChoice)page.DefaultAgent.Content;
+                var words = choice.Children.Cast<FrameworkElement>()
+                    .Select(word => (Text: string.Concat(Window.All<TextBlock>(word).Select(text => text.Text)), Sign: Window.All<GlyphMark>(word).Single()))
+                    .ToList();
+                Assert.Equal(["[Claude]", agent.Name], words.Select(word => word.Text));
+                Assert.Equal([Tokens.Colour("InkColor"), Tokens.Colour("MutedColor")], words.Select(word => ((System.Windows.Media.SolidColorBrush)word.Sign.Brush!).Color));
+            });
+        }
+        finally
+        {
+            SettingsScene.AgentStage = null;
+        }
+    }
+
     [Fact]
     public void The_Office_goes_and_comes_back_with_its_tick() => OnPage(page =>
     {

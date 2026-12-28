@@ -2,29 +2,26 @@ import AikoKit
 import SwiftUI
 
 /// A mass (Keyline .kx-mass): a flat field of Pulse with a grain of square points and its lower right
-/// corner cut at 45 degrees, for an empty screen or a front page. Its head stands in a hole at the lower
-/// left. The twin of Theme/Mass.cs.
+/// corner cut at 45 degrees. Aiko has one, on the last page of the first run (D-665): it is a feast,
+/// never a message, and a problem is a strip of its state. It says one word in a hole and is low, with
+/// the same room around the letters and around the hole. The twin of Theme/Mass.cs.
 struct Mass: View {
-    /// The height of a mass with a head on it (Mass.FullHeight).
-    static let fullHeight: CGFloat = 200
+    let word: String
 
-    let head: Head
-
-    /// Nil is as high as the head with its room.
-    var height: CGFloat? = Mass.fullHeight
+    /// The width of the window, for the size of the word.
+    var windowWidth: CGFloat = 1000
 
     /// The open share from the left edge, while the mass opens.
     var open: Double = 1
 
     var body: some View {
-        head
+        // A letter brings some room of its own at its sides, so the sides of the hole have holeInset.
+        Head(text: word, trimmed: true, windowWidth: windowWidth)
             .padding(.horizontal, Theme.holeInset)
-            .padding(.top, Theme.space10)
-            .padding(.bottom, Theme.holeInsetShort)
+            .padding(.vertical, Theme.space10)
             .background(Theme.onPulse)
-            .padding(Theme.space16)
+            .padding(Theme.space10)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .frame(minHeight: height, alignment: .bottomLeading)
             .background {
                 ZStack {
                     CutCorner(cut: Theme.cut).fill(Theme.pulse)

@@ -53,14 +53,18 @@ public partial class EnvironmentPage : UserControl, IKeyedPage, IHeadedPage
         _unbind.Confirmed += UnbindChosen;
         UnbindHost.Content = _unbind;
         SetUpPair.Content = Keys.Pair(SettingsKeys.SetUpCommands, () => ChecklistRequested?.Invoke(ChecklistItem.Commands));
-        Claude.Caption = string.Format(Strings.SectionAccountOf, AgentCatalog.Claude.Name);
+        Claude.Agent = AgentCatalog.Claude;
         _email = Claude.Row(Strings.EmailLabel);
         _plan = Claude.Row(Strings.PlanLabel);
         Claude.StateRow(Strings.AccountStateLabel);
         _folderLine = Claude.Row(Strings.AccountFolderLabel);
         foreach (var agent in AgentCatalog.All.Where(agent => agent.Account is not null))
         {
-            var block = new AgentAccountBlock(agent, Keys, _editor, () => Current);
+            // Asked for again by the folder: the name may have changed while the person was in the browser.
+            var account = new AgentConnection(agent, () => _editor.Current, () => Current, (environment, kept) =>
+                _editor.Commit(EnvironmentEdits.Connect(_editor.Current, environment.Name, agent.Id, kept), $"connected an account of {agent.Id}"));
+            var block = new AgentAccountBlock(account, Keys);
+            account.Look();
             _agents.Add(block);
             AgentAccounts.Children.Add(block);
         }
@@ -146,6 +150,7 @@ public partial class EnvironmentPage : UserControl, IKeyedPage, IHeadedPage
         }
 
         ShowCommandNote(CommandProblem.None);
+        _agents.ForEach(block => block.ShowFolder());
         FillDefaultAgent(environment);
         FillBound(environment, two);
         FillOffice(environment, settings);
@@ -174,7 +179,7 @@ public partial class EnvironmentPage : UserControl, IKeyedPage, IHeadedPage
             return;
         }
 
-        var choice = new BracketChoice(names, chosen) { TakesKeyboard = true };
+        var choice = new BracketChoice(names, chosen) { TakesKeyboard = true, Sign = (at, tone) => AgentSign.BeforeName(agents[at].Id, tone) };
         choice.Picked += at => _editor.Commit(
             EnvironmentEdits.SetDefaultAgent(_editor.Current, Current?.Name ?? environment.Name, agents[at].Id), "changed the agent of new conversations");
         DefaultAgent.Content = choice;

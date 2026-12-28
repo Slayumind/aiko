@@ -92,6 +92,9 @@ extension TerminalHost {
         if exitedAt[id] != nil {
             return LiveTerminal(activity: .exited, line: "")
         }
+        if problems[id] != nil {
+            return .notStarted
+        }
         guard terminals[id] != nil else { return nil }
 
         // A question of the guard holds the session until it is answered or expires: typing into

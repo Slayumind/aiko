@@ -16,32 +16,21 @@ struct HooksStripView: View {
     let strip: HooksStrip
 
     var body: some View {
-        TitledFrame(
-            padding: EdgeInsets(top: 4, leading: 0, bottom: 10, trailing: 0),
-            line: strip.ask == .later ? Theme.hairline : Theme.caution
-        ) {
-            Text(HooksWords.title(strip.ask, strip.agent))
-                .font(Theme.mono(Theme.textSmall))
-                .foregroundStyle(Theme.ink)
-        } aside: {
-            EmptyView()
-        } content: {
-            Text(HooksWords.text(strip.ask, strip.agent))
-                .font(Theme.mono(Theme.textSmall))
-                .foregroundStyle(Theme.muted)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 14)
-        }
+        WordStripView(
+            title: HooksWords.title(strip.ask, strip.agent), text: HooksWords.text(strip.ask, strip.agent),
+            line: strip.ask == .later ? Theme.hairline : Theme.caution)
     }
 }
 
-/// The one strip over the input: the question of the guard comes first, then the review of the hooks.
+/// The one strip over the input: a session with no program has nothing else to say; then the question of
+/// the guard comes first, then the review of the hooks.
 struct InputStripView: View {
     @ObservedObject var state: TerminalState
 
     var body: some View {
-        if state.guardStrip != nil {
+        if let words = state.problemStrip {
+            WordStripView(title: words.title, text: words.text, line: Theme.destructive)
+        } else if state.guardStrip != nil {
             GuardStripView(state: state)
         } else if let hooks = state.hooksStrip {
             HooksStripView(strip: hooks)

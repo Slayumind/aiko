@@ -6,6 +6,9 @@ public struct ChecklistWords: Sendable, Equatable {
     /// The name of environment 2, as typed. Empty while there is no second environment.
     public var secondName = ""
 
+    /// The agents beside Claude Code whose accounts are connected.
+    public var connected: [AgentDescription] = []
+
     /// The launch commands in the fields, in order.
     public var commands: [String] = []
 
@@ -74,7 +77,7 @@ public enum ChecklistLayout {
         case .install:
             return done ? Strings.stateInstalled : Strings.stateWaiting
         case .firstAccount:
-            return done ? Strings.stateConnected : Strings.stateSignInNeeded
+            return ChecklistKeys.accountsStatus(claudeSignedIn: done, connected: words.connected)
         case .secondEnvironment:
             return done ? words.secondName : ""
         case .access:

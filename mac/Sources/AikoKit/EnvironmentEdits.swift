@@ -138,9 +138,11 @@ public enum EnvironmentEdits {
     }
 
     /// An environment as the setup answers make it. What the setup does not ask about, such as the
-    /// Office and the accounts of other agents, stays from the environment that was there.
+    /// Office, stays from the environment that was there. connected: the accounts of other agents the
+    /// person signed in to during the setup, by agent; they come beside the ones that were there.
     public static func fromSetup(
-        _ before: AikoEnvironment?, name: String, folder: String, command: String?, projects: [String], meetsAiko: Bool
+        _ before: AikoEnvironment?, name: String, folder: String, command: String?, projects: [String], meetsAiko: Bool,
+        connected: [String: String] = [:]
     ) -> AikoEnvironment {
         var environment = before ?? AikoEnvironment(name, [folder])
         environment.name = name
@@ -149,6 +151,7 @@ public enum EnvironmentEdits {
         environment.projectFolders = projects
         // "Later" never turns off what is on.
         environment.persona = environment.persona || meetsAiko
+        environment.agentFolders.merge(connected) { _, new in new }
         return environment
     }
 

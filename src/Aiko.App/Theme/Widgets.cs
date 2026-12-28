@@ -49,7 +49,7 @@ internal static class Widgets
 
     /// A word that is a stop of the keyboard on a page: Space or Enter does what a click does, and the
     /// focus stands around the word. With no click it only stands, as the chosen word of a choice.
-    internal static Button TextStop(TextBlock text, string name, Action? click)
+    internal static Button TextStop(FrameworkElement text, string name, Action? click)
     {
         var button = new Button { Content = text, Template = Bare(), Cursor = click is null ? Cursors.Arrow : Cursors.Hand, FocusVisualStyle = FocusRing() };
         System.Windows.Automation.AutomationProperties.SetName(button, name);

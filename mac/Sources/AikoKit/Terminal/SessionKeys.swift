@@ -48,6 +48,8 @@ public enum ListMode: String, Sendable, Equatable, CaseIterable {
     case guarding = "Guarding"
     /// The open session asks to review the hooks of Aiko in its agent.
     case hooks = "Hooks"
+    /// The open session has no program: MainKeys.notStarted stands first, then the keys left here.
+    case notStarted = "NotStarted"
 }
 
 /// One pair of the keys line and what it does.
@@ -65,7 +67,6 @@ public struct SessionKey: Sendable, Equatable {
 /// list, then the keys of the input of the chosen session. The twin of SessionKeys.cs: the keys are
 /// named with Cmd, where Windows names Ctrl. Rows: spec/cases/terminal-window, "keys".
 public enum SessionKeys {
-
     /// The keys line at the bottom of the window. hasSession: the environment has a chosen
     /// session; without one only a new session and the search are left. folded: the list is
     /// folded away, so Cmd+B unfolds it. input: the kind of the chosen session while its program
@@ -98,12 +99,14 @@ public enum SessionKeys {
                 SessionKey(.save, KeyPair(InputMap.key(.open), Strings.keysSave)),
                 SessionKey(.cancel, KeyPairs.cancel),
             ]
+        case .notStarted:
+            return [closePair, findPair, toggle(folded)]
         case .browse where !hasSession:
             return [newPair, findPair, toggle(folded)]
         case .browse:
             return [
                 newPair,
-                SessionKey(.close, KeyPair(InputMap.key(.closeSession), Strings.keysClose, tone: .danger)),
+                closePair,
             ] + (agentsRename ? [] : [SessionKey(.rename, KeyPair(InputMap.key(.rename), Strings.keysRename))])
                 + (input.map(Self.input) ?? []) + [findPair, toggle(folded)]
         }
@@ -130,6 +133,8 @@ public enum SessionKeys {
 
     /// A new agent: the key of «to session» on every screen (D-565, D-589, D-595).
     private static var newPair: SessionKey { SessionKey(.new, KeyPair(InputMap.key(.toSession), Strings.keysNewAgent)) }
+
+    private static var closePair: SessionKey { SessionKey(.close, KeyPair(InputMap.key(.closeSession), Strings.keysClose, tone: .danger)) }
 
     private static var findPair: SessionKey { SessionKey(.find, KeyPairs.search) }
 }

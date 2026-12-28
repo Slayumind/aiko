@@ -67,6 +67,8 @@ public enum ListMode
     /// The open session asks to review the hooks of Aiko in its agent.
     Hooks,
 
+    /// The open session has no program: MainKeys.NotStarted stands first, then the keys left here.
+    NotStarted,
 }
 
 /// One pair of the keys line and what it does.
@@ -77,7 +79,6 @@ public sealed record SessionKey(SessionKeyAction Action, KeyPair Pair);
 /// names Cmd. Rows: spec/cases/terminal-window, "keys".
 public static class SessionKeys
 {
-
     /// The keys line at the bottom of the window. hasSession: the environment has a chosen
     /// session; without one only a new session and the search are left. folded: the list is
     /// folded away, so Ctrl+B unfolds it. input: the kind of the chosen session while its program
@@ -108,11 +109,12 @@ public static class SessionKeys
             new(SessionKeyAction.Save, new KeyPair(InputMap.Key(InputAction.Open), Strings.KeysSave)),
             new(SessionKeyAction.Cancel, KeyPairs.Cancel),
         ],
+        ListMode.NotStarted => [Close, Find, Toggle(folded)],
         _ when !hasSession => [New, Find, Toggle(folded)],
         _ =>
         [
             New,
-            new(SessionKeyAction.Close, new KeyPair(InputMap.Key(InputAction.CloseSession), Strings.KeysClose, KeyTone.Danger)),
+            Close,
             .. agentsRename ? Array.Empty<SessionKey>() : [new(SessionKeyAction.Rename, new KeyPair(InputMap.Key(InputAction.Rename), Strings.KeysRename))],
             .. input is { } kind ? Input(kind) : [],
             Find,
@@ -139,6 +141,8 @@ public static class SessionKeys
 
     /// A new agent: the key of «to session» on every screen (D-565, D-589, D-595).
     private static SessionKey New => new(SessionKeyAction.New, new KeyPair(InputMap.Key(InputAction.ToSession), Strings.KeysNewAgent));
+
+    private static SessionKey Close => new(SessionKeyAction.Close, new KeyPair(InputMap.Key(InputAction.CloseSession), Strings.KeysClose, KeyTone.Danger));
 
     private static SessionKey Find => new(SessionKeyAction.Find, KeyPairs.Search);
 }

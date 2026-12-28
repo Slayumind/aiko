@@ -16,10 +16,6 @@ struct ChecklistPageView: View {
     /// One item at a time, as the first run in the window shows it (D-391).
     var steps = false
 
-    /// The height the window has for the page.
-    @Environment(\.pageRoom) private var room
-    @State private var underMass: CGFloat = 0
-
     @FocusState private var namingNew: Bool
 
     var body: some View {
@@ -28,10 +24,14 @@ struct ChecklistPageView: View {
         }
         .onAppear {
             if let opened = model.opened { model.open(opened) }
+            model.lookAtAgents()
             showOpened()
         }
         .onChange(of: model.opened) { showOpened() }
-        .onDisappear { if !steps { model.close() } }
+        .onDisappear {
+            if !steps { model.stopWaiting() }
+            model.stopLookingAtAgents()
+        }
     }
 
     /// In the settings the items stand under each other: the open one comes into sight, as it may be
@@ -58,23 +58,14 @@ struct ChecklistPageView: View {
             if opened == .install || opened == .firstAccount { welcome }
 
             StepHead(model: model, title: ChecklistLayout.title(opened))
-            QuietHint(ChecklistKeys.stepNote(opened)).padding(.top, 4)
+            QuietHint(model.note(of: opened)).padding(.top, 4)
             panel(for: opened).padding(.top, 10)
         } else {
-            LastPageMass(model: model, height: massHeight)
-            VStack(alignment: .leading, spacing: 0) {
-                StartAction(pair: ChecklistKeys.start(office: model.officeWanted == true)) { model.finish() }
-                    .padding(.vertical, 20)
-                done
-            }
-            .onGeometryChange(for: CGFloat.self, of: \.size.height) { underMass = $0 }
+            LastPageMass(model: model)
+            StartAction(pair: ChecklistKeys.start(office: model.officeWanted == true)) { model.finish() }
+                .padding(.vertical, 20)
+            done
         }
-    }
-
-    /// The mass has its full height when the whole last page fits with it. In a lower window it is only as
-    /// high as its words, and the one action of the page stays in sight.
-    private var massHeight: CGFloat? {
-        underMass + Mass.fullHeight <= room ? Mass.fullHeight : nil
     }
 
     // ---- the page of the settings ----
@@ -204,23 +195,32 @@ struct ChecklistPageView: View {
 
     // ---- environment 1 ----
 
+    /// The accounts (AIKO-721): Claude Code, which Aiko needs, and once it is signed in, the agents beside
+    /// it, which can wait, and the name of the environment. On the first run the pairs stand in the keys
+    /// line.
     private var firstAccount: some View {
         VStack(alignment: .leading, spacing: 0) {
             Control.rowHint(Strings.env1Lead)
 
-            if model.firstSignedIn {
-                Control.rowName(Strings.env1Found).padding(.top, 10)
-                Control.rowNote(model.firstAccountLine).padding(.top, 4)
-                Control.sectionLabel(Strings.nameInAiko).padding(.top, 10).padding(.bottom, 4)
-                NameField(text: $model.firstName, onCommit: model.fillCommandFields)
-            } else {
-                lead(model.answers(of: .firstAccount)) { Control.rowName(Strings.env1Empty) }.padding(.top, 10)
-                if let problem = model.firstProblem {
-                    Control.rowHint(problem).padding(.top, 10)
-                } else if model.firstWaiting {
-                    Control.rowHint(Strings.loginHow).padding(.top, 10)
+            AccountFrame(
+                agent: AgentCatalog.claude, rows: model.claudeRows, said: model.claudeSaid,
+                tone: model.claudeOpened == nil ? Theme.quietText : model.claudeOpened == true ? Theme.muted : Theme.caution,
+                offers: !steps && !model.firstSignedIn
+            ) {
+                if !steps {
+                    ForEach(Array(model.answers(of: .firstAccount).enumerated()), id: \.offset) { _, answer in
+                        PagePair(answer.pair, answer.run)
+                    }
                 }
-                note(Strings.loginNever).padding(.top, 8)
+            }
+            .padding(.top, Theme.space20)
+
+            if model.firstSignedIn {
+                ForEach(model.agents, id: \.agent.id) { account in
+                    AgentAccountBlock(account: account, folder: account.folder, keys: steps ? nil : state.keys)
+                }
+                Control.sectionLabel(Strings.nameInAiko).padding(.top, 14).padding(.bottom, 4)
+                NameField(text: $model.firstName, onCommit: model.fillCommandFields)
             }
         }
     }
@@ -494,13 +494,13 @@ private struct StepHead: View {
 /// the person comes to the page.
 private struct LastPageMass: View {
     @ObservedObject var model: ChecklistModel
-    let height: CGFloat?
 
+    @Environment(\.settingsWidth) private var width
     @State private var open = 1.0
     @State private var tween = Tween()
 
     var body: some View {
-        Mass(head: Head(text: Strings.checklistAllSet, small: true), height: height, open: model.startsArrival ? 0 : open)
+        Mass(word: Strings.checklistAllSet, windowWidth: width, open: model.startsArrival ? 0 : open)
             .task(id: model.turn) {
                 guard model.takeArrival() else { return }
                 tween.run(Motion.screen, nil) { share in
@@ -531,18 +531,6 @@ struct ItemSign: View {
             guard now == .done else { return }
             tween.run(Motion.screen, nil) { frame = SpiceFrames.frame($0, of: Int(Theme.snapFrames)) }
         }
-    }
-}
-
-private struct PageRoomKey: EnvironmentKey {
-    static let defaultValue = CGFloat.infinity
-}
-
-extension EnvironmentValues {
-    /// The height the settings window has for a page without scrolling.
-    var pageRoom: CGFloat {
-        get { self[PageRoomKey.self] }
-        set { self[PageRoomKey.self] = newValue }
     }
 }
 

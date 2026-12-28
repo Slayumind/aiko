@@ -14,9 +14,7 @@ namespace Aiko.App;
 /// agent may be asking something else. Put off, a quiet line says what is missing.
 sealed partial class TerminalPanel
 {
-    private readonly TitledFrame _hooksFrame = new() { Padding = new Thickness(14, 8, 14, 10), Margin = new Thickness(Tokens.Get<double>("Space20"), Tokens.Get<double>("Space14"), Tokens.Get<double>("Space20"), 0), Visibility = Visibility.Collapsed };
-    private readonly TextBlock _hooksTitle = Widgets.Text("", "TextSmall", "Ink", FontWeights.Normal);
-    private readonly TextBlock _hooksText = Widgets.Text("", "TextSmall", "Muted", FontWeights.Normal);
+    private readonly WordStrip _hooksStrip = new();
     private HooksAsk _hooks;
     private string? _hooksOf;
 
@@ -38,15 +36,12 @@ sealed partial class TerminalPanel
         _hooksHold = ask == HooksAsk.Asking;
         if (ask == HooksAsk.None)
         {
-            _hooksFrame.Visibility = Visibility.Collapsed;
+            _hooksStrip.Hide();
         }
         else
         {
-            PutHooksFrame();
-            _hooksFrame.Line = Tokens.Brush(ask == HooksAsk.Later ? "Hairline" : "Caution");
-            _hooksTitle.Text = string.Format(HooksWords.Title(ask), agent);
-            _hooksText.Text = string.Format(HooksWords.Text(ask), agent);
-            _hooksFrame.Visibility = Visibility.Visible;
+            PutStrip(_hooksStrip.Frame);
+            _hooksStrip.Say(string.Format(HooksWords.Title(ask), agent), string.Format(HooksWords.Text(ask), agent), ask == HooksAsk.Later ? "Hairline" : "Caution");
         }
 
         if (_view is { } view)
@@ -58,20 +53,6 @@ sealed partial class TerminalPanel
         {
             Dispatcher.BeginInvoke(() => Keyboard.Focus(_sessionKeys), DispatcherPriority.Input);
         }
-    }
-
-    private void PutHooksFrame()
-    {
-        if (_hooksFrame.Parent is not null || _terminalSide is not DockPanel side)
-        {
-            return;
-        }
-
-        _hooksText.TextWrapping = TextWrapping.Wrap;
-        _hooksFrame.Title = _hooksTitle;
-        _hooksFrame.Content = _hooksText;
-        DockPanel.SetDock(_hooksFrame, Dock.Bottom);
-        side.Children.Insert(side.Children.IndexOf(_terminalFrame), _hooksFrame);
     }
 
     /// Enter and Esc answer the strip while it holds the keys, before the terminal sees them.

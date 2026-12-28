@@ -26,6 +26,7 @@ public sealed class FirstRunLookTests : IDisposable
         Persona = true,
         Office = true,
         Stats = false,
+        AccountsSeen = true,
         PlaceSeen = true,
     };
 
@@ -71,14 +72,55 @@ public sealed class FirstRunLookTests : IDisposable
         Assert.Contains(run.Seen<PixelBorder>(), frame => frame.IsAncestorOf(action) && frame.BorderThickness.Left > 0 && Colour(frame.BorderBrush) == Tokens.Colour("InkColor"));
     });
 
-    /// In a low window the mass gives way: the one action of the page is what has to be in sight.
+    /// The mass is low, and its word is large: the room around the letters in the hole and around the
+    /// hole in the mass is one, as the eye sees it.
     [Fact]
-    public void A_low_window_has_a_low_mass() => Window.Run(() =>
+    public void The_word_of_the_last_page_stands_even_in_its_mass() => Window.Run(() =>
     {
-        using var high = new Shown(Answered);
+        using var run = new Shown(Answered);
+
+        var mass = run.Seen<Mass>().Single();
+        var head = run.Seen<Head>().Single();
+        Assert.False(head.Small);
+        Assert.InRange(mass.ActualHeight, 70, 80);
+
+        var room = Tokens.Get<double>("Space10");
+        var hole = Assert.IsType<Hole>(mass.Child);
+        var at = hole.TransformToAncestor(mass).TransformBounds(new Rect(hole.RenderSize));
+        Assert.Equal((room, room, room), (at.Left, at.Top, Math.Round(mass.ActualHeight - at.Bottom, 3)));
+        var letters = Letters(head);
+        Assert.InRange(letters.Top, -1, 1);
+        Assert.InRange(head.ActualHeight - letters.Bottom, -1, 1);
+        Assert.InRange(hole.Padding.Left + letters.Left, room - 1.5, room + 1.5);
+        Assert.InRange(hole.Padding.Right + head.ActualWidth - letters.Right, room - 1.5, room + 1.5);
+    });
+
+    /// Where the ink of a head is, in its own units.
+    private static Rect Letters(Head head)
+    {
+        const int around = 8;
+        var picture = new System.Windows.Media.DrawingVisual();
+        using (var drawing = picture.RenderOpen())
+        {
+            drawing.DrawDrawing(System.Windows.Media.VisualTreeHelper.GetDrawing(head));
+        }
+
+        picture.Offset = new Vector(around, around);
+        var (width, height) = ((int)head.ActualWidth + 2 * around, (int)head.ActualHeight + 2 * around);
+        var shot = new System.Windows.Media.Imaging.RenderTargetBitmap(width, height, 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
+        shot.Render(picture);
+        var pixels = new byte[width * height * 4];
+        shot.CopyPixels(pixels, width * 4, 0);
+        var lit = Enumerable.Range(0, width * height).Where(at => pixels[at * 4 + 3] > 127).Select(at => (X: at % width, Y: at / width)).ToList();
+        return new Rect(new Point(lit.Min(at => at.X) - around, lit.Min(at => at.Y) - around), new Point(lit.Max(at => at.X) + 1 - around, lit.Max(at => at.Y) + 1 - around));
+    }
+
+    /// In a low window the one action of the last page is in sight.
+    [Fact]
+    public void A_low_window_shows_the_action_of_the_last_page() => Window.Run(() =>
+    {
         using var low = new Shown(Answered, 480, 360);
 
-        Assert.True(high.Seen<Mass>().Single().ActualHeight > low.Seen<Mass>().Single().ActualHeight);
         var action = low.Seen<TextBlock>().First(text => text.Text == Strings.ChecklistOpenOffice);
         Assert.True(action.TransformToAncestor(low.Panel).Transform(new Point(0, action.ActualHeight)).Y < 250);
     });
@@ -269,6 +311,136 @@ public sealed class FirstRunLookTests : IDisposable
         }
     });
 
+    // ---- the accounts, step 2 (AIKO-721) ----
+
+    [Fact]
+    public void Before_the_sign_in_the_step_speaks_of_Claude_alone() => Window.Run(() =>
+    {
+        File.Delete(Credentials);
+        using var run = new Shown(new ChecklistAnswers { Opened = ChecklistItem.FirstAccount });
+
+        var frame = Assert.Single(run.Seen<AccountFrame>());
+        Assert.Equal((Strings.StateSignInNeeded, Strings.LoginNever), (frame.State, frame.Said));
+        Assert.Equal(["Enter", "↑↓", "G"], run.Page.Line.Select(action => action.Pair.Key));
+        Assert.Contains(run.Seen<TextBlock>(), text => text.Text == ChecklistKeys.AccountsNote(false, []));
+        Assert.Empty(run.Seen<TextBox>());
+    });
+
+    /// Before, the page jumped to the next step at once, and nobody saw the name or the other agents.
+    [Fact]
+    public void After_the_sign_in_the_step_stays_and_Enter_leads_on() => WithAgent(AccountStage.NotConnected, () =>
+    {
+        File.Delete(Credentials);
+        using var run = new Shown(new ChecklistAnswers { Opened = ChecklistItem.FirstAccount });
+
+        File.WriteAllText(Credentials, "{}");
+        run.Page.ClaudeSignedIn();
+        run.Panel.UpdateLayout();
+
+        var step = run.Page.StepRows.Single(row => row.Opened);
+        Assert.Equal((ChecklistItem.FirstAccount, ItemState.Done, AgentCatalog.Claude.Name), (step.Item, step.State, step.Status));
+        Assert.Equal(2, run.Seen<AccountFrame>().Count());
+        Assert.Single(run.Seen<TextBox>());
+        Assert.Equal(Strings.KeysNext, run.Page.Line[0].Pair.Verb);
+
+        run.Press(Key.Enter);
+        Assert.Equal(ChecklistItem.SecondEnvironment, run.Page.StepRows.Single(row => row.Opened).Item);
+    });
+
+    /// Claude Code was signed in before Aiko came: the step still opens, as Codex can be connected on it.
+    /// Shown once, it does not come back, also in another language.
+    [Fact]
+    public void Somebody_signed_in_already_starts_with_the_accounts() => WithAgent(AccountStage.NotConnected, () =>
+    {
+        using var run = new Shown(null);
+        Assert.Equal(ChecklistItem.FirstAccount, run.Page.StepRows.Single(row => row.Opened).Item);
+
+        run.Press(Key.Enter);
+        Assert.Equal(ChecklistItem.SecondEnvironment, run.Page.StepRows.Single(row => row.Opened).Item);
+
+        using var again = new Shown(run.Page.Answers());
+        again.Press(Key.Right);
+        Assert.Equal(ChecklistItem.Access, again.Page.StepRows.Single(row => row.Opened).Item);
+    });
+
+    [Fact]
+    public void With_every_account_connected_the_step_is_passed() => WithAgent(AccountStage.Connected, () =>
+    {
+        using var run = new Shown(null);
+
+        Assert.Equal(ChecklistItem.SecondEnvironment, run.Page.StepRows.Single(row => row.Opened).Item);
+    });
+
+    /// The answers of the first run stand in the keys line, so the frame has no pair of its own.
+    [Fact]
+    public void Every_stage_of_an_agent_has_its_pair_in_the_keys_line()
+    {
+        foreach (var stage in Enum.GetValues<AccountStage>())
+        {
+            WithAgent(stage, () =>
+            {
+                using var run = new Shown(new ChecklistAnswers { Opened = ChecklistItem.FirstAccount });
+                var line = AccountLine.Of(stage, Agent);
+                var frame = run.Seen<AccountFrame>().Last();
+
+                Assert.Equal((line.State, true), (frame.State, frame.Offer is null));
+                string[] own = line.Named is { } pair ? [pair.Verb] : [];
+                Assert.Equal([Strings.KeysNext, .. own, Strings.KeysChecklistStep, Strings.KeysLanguage], run.Page.Line.Select(action => action.Pair.Verb));
+
+                var connected = stage is AccountStage.Connected;
+                Assert.Equal(ChecklistKeys.AccountsStatus(true, connected ? [Agent] : []), run.Page.StepRows.Single(row => row.Opened).Status);
+                Assert.Contains(run.Seen<TextBlock>(), text => text.Text == ChecklistKeys.AccountsNote(true, connected ? [] : [Agent]));
+            });
+        }
+    }
+
+    /// Nothing is written before the last page: the account waits among the answers, also through a
+    /// change of the language, and comes into environment 1.
+    [Fact]
+    public void An_account_connected_in_the_first_run_comes_into_the_environment() => WithAgent(AccountStage.Connected, () =>
+    {
+        var folder = Path.Combine(_home.Root, Agent.ConfigFolder + "-main");
+        using var run = new Shown(WithSecond() with { Opened = ChecklistItem.Place });
+        run.Page.KeepAccount(Agent.Id, folder);
+        Assert.False(SettingsStore.LoadEnvironments().HasEnvironments);
+
+        using var again = new Shown(run.Page.Answers());
+        var built = again.Page.BuildSettings().Environments;
+
+        Assert.Equal(folder, built[0].AgentFolders[Agent.Id]);
+        Assert.Empty(built[1].AgentFolders);
+        Assert.Equal(ChecklistKeys.AccountsStatus(true, [Agent]), again.Page.StepRows.Single(row => row.Item == ChecklistItem.FirstAccount).Status);
+    });
+
+    /// The folder is made by the name of the environment, so it follows the name as it is typed.
+    [Fact]
+    public void The_folder_of_an_agent_follows_the_name() => WithAgent(AccountStage.NotConnected, () =>
+    {
+        using var run = new Shown(new ChecklistAnswers { Opened = ChecklistItem.FirstAccount });
+
+        run.Seen<TextBox>().Single().Text = "Studio";
+
+        Assert.Contains(Window.All<TextBlock>(run.Seen<AccountFrame>().Last()), text => text.Text.EndsWith(Agent.ConfigFolder + "-studio", StringComparison.Ordinal));
+    });
+
+    private static AgentDescription Agent => AgentCatalog.All.First(agent => agent.Account is not null);
+
+    private string Credentials => ClaudeInstall.CredentialsPathIn(ThisComputer.Platform, Path.Combine(_home.Root, ClaudeConfigFolder.DefaultFolderName));
+
+    /// The account of every agent at this stage; no program is asked.
+    private static void WithAgent(AccountStage stage, Action test)
+    {
+        SettingsScene.AgentStage = stage;
+        try
+        {
+            Window.Run(test);
+        }
+        finally
+        {
+            SettingsScene.AgentStage = null;
+        }
+    }
+
     /// Every answer given, with a second environment that is signed in.
     private ChecklistAnswers WithSecond()
     {
@@ -300,7 +472,7 @@ public sealed class FirstRunLookTests : IDisposable
     {
         private readonly HwndSource _source;
 
-        public Shown(ChecklistAnswers answers, int width = 1000, int height = 612)
+        public Shown(ChecklistAnswers? answers, int width = 1000, int height = 612)
         {
             Panel = new SettingsPanel(SettingsPanel.ChecklistPageKey, firstRun: true, answers);
             _source = new HwndSource(new HwndSourceParameters("first run", width, height) { WindowStyle = 0 })

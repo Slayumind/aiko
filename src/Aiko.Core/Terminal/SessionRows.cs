@@ -55,6 +55,9 @@ public sealed record LiveTerminal(TerminalActivity Activity, string Line)
 {
     /// When the terminal came to its activity, in seconds since 1970; zero when nothing is known.
     public long Since { get; init; }
+
+    /// The program of the session could not start (StartProblem): a problem of the row, not a sleep.
+    public static LiveTerminal NotStarted => new(TerminalActivity.Exited, Strings.TerminalRowNotStarted);
 }
 
 public sealed record SessionRow(string Id, string Name, RowState State, string Line, long LastUsed)
@@ -132,8 +135,8 @@ public static class SessionRows
     /// command line says what it is: its sign and its name say the rest.
     /// Rows: spec/cases/terminal-window, "says".
     public static string Says(SessionRow row) =>
-        row.Kind == SessionKind.Shell ? Strings.TerminalRowShell
-        : row.Line.Length > 0 ? row.Line
+        row.Line.Length > 0 ? row.Line
+        : row.Kind == SessionKind.Shell ? Strings.TerminalRowShell
         : row.State switch
         {
             RowState.Working => Strings.TerminalEventThinking,

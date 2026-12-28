@@ -32,6 +32,11 @@ public enum ItemState: Sendable, Equatable {
 public struct WizardFacts: Sendable, Equatable {
     public var claudeInstalled = false
     public var firstSignedIn = false
+
+    /// An agent beside Claude Code has no account here yet, and the step that offers one was not shown
+    /// (AIKO-721).
+    public var offersAgent = false
+
     public var secondSignedIn = false
     public var secondSkipped = false
     public var accessGranted: Bool?
@@ -115,9 +120,13 @@ public enum WizardChecklist {
         }
     }
 
-    /// The first item that can be done now. Nil when nothing is left to do.
+    /// The first item that can be done now. Nil when nothing is left to do. The accounts open once even
+    /// with Claude Code signed in, while another agent can be connected there: passed in silence, the
+    /// step would tell nobody of it.
     public static func nextToOpen(_ facts: WizardFacts) -> ChecklistItem? {
-        order.first { stateOf($0, facts) == .open }
+        order.first {
+            stateOf($0, facts) == .open || ($0 == .firstAccount && facts.claudeInstalled && facts.offersAgent)
+        }
     }
 
     /// "3 of 7 done". A skipped item counts as done: it has an answer.

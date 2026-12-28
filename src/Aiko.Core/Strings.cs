@@ -128,13 +128,13 @@ public static class Strings
             ["SettingsWriteFailed"] = ("Aiko couldn't write the Claude Code settings file. Try again.", "Aiko не смогла записать файл настроек Claude Code. Попробуй ещё раз."),
             ["SettingsBridgeUnknown"] = ("Aiko can't find its bridge program.", "Aiko не нашла свою программу-посредник."),
             ["ChecklistTitle"] = ("Set up Aiko", "Настройка Aiko"),
-            ["WizardWelcome"] = ("Aiko is a window for your Claude Code sessions. An environment is one Claude account with its own project folders.", "Aiko — окно для твоих сессий Claude Code. Среда — это один аккаунт Claude со своими папками проектов."),
+            ["WizardWelcome"] = ("Aiko is a window for your Claude Code and Codex sessions. An environment is a set of accounts with its own project folders.", "Aiko — окно для твоих сессий Claude Code и Codex. Среда — это набор аккаунтов со своими папками проектов."),
             ["ChecklistCount"] = ("{0} of {1} done", "готово {0} из {1}"),
             ["GroupFirst"] = ("environment 1", "среда 1"),
             ["GroupSecond"] = ("environment 2", "среда 2"),
             ["GroupShared"] = ("shared", "общее"),
             ["ItemInstall"] = ("Install Claude Code", "Установить Claude Code"),
-            ["ItemAccount"] = ("Account", "Аккаунт"),
+            ["ItemAccount"] = ("Accounts", "Аккаунты"),
             ["ItemSecond"] = ("Pick or create", "Выбрать или создать"),
             ["ItemCommands"] = ("Launch commands", "Команды запуска"),
             ["ItemFolders"] = ("Project folders", "Папки проектов"),
@@ -156,7 +156,7 @@ public static class Strings
             ["CopyFailed"] = ("Could not copy: another program holds the clipboard. Try again.", "Не вышло скопировать: буфер занят другой программой. Попробуй ещё раз."),
             ["Later"] = ("Later", "Позже"),
             ["InstallFound"] = ("Claude Code is already on this computer.", "Claude Code уже есть на этом компьютере."),
-            ["InstallLeadSessions"] = ("Claude Code is not on this computer yet. The sessions in Aiko are Claude Code, so it comes first.", "Claude Code на этом компьютере пока нет. Сессии в Aiko — это он, поэтому начнём с него."),
+            ["InstallLeadSessions"] = ("Claude Code is not on this computer yet. Aiko does not work without it, so it comes first. Codex is on the next step.", "Claude Code на этом компьютере пока нет. Без него Aiko не работает, поэтому начнём с него. Codex — на следующем шаге."),
             ["InstallRun"] = ("Install Claude Code", "Установить Claude Code"),
             ["InstallCopy"] = ("Copy the command", "Скопировать команду"),
             ["InstallHowButton"] = ("{key:open} opens PowerShell with the command {0}. Aiko notices when the install is over.", "{key:open} откроет PowerShell с командой {0}. Aiko заметит, когда установка закончится."),
@@ -164,10 +164,8 @@ public static class Strings
             ["InstallHow"] = ("Open PowerShell, paste the command and press Enter. Aiko notices when it's done.", "Открой PowerShell, вставь команду и нажми Enter. Aiko заметит, когда установка закончится."),
             ["WaitInstall"] = ("Waiting for Claude Code…", "Ждём Claude Code…"),
             ["Env1Lead"] = ("Environment 1 is the .claude folder. VS Code and Claude Desktop use it too.", "Среда 1 — это папка .claude. Ею же пользуются VS Code и Claude Desktop."),
-            ["Env1Empty"] = ("This folder has no account yet.", "В этой папке ещё нет аккаунта."),
-            ["Env1Found"] = ("This folder already has an account.", "В этой папке уже есть аккаунт."),
             ["SignIn"] = ("Sign in", "Войти"),
-            ["LoginHow"] = ("Aiko opened Claude Code in a new window. Sign in there, and Aiko moves on by itself.", "Aiko открыла Claude Code в новом окне. Войди там — дальше Aiko всё сделает сама."),
+            ["LoginHow"] = ("Aiko opened Claude Code in a new window. Sign in there, and Aiko will notice by itself.", "Aiko открыла Claude Code в новом окне. Войди там, и Aiko сама это увидит."),
             ["LoginNever"] = ("Aiko never sees a password or a token, only that the account is connected.", "Aiko не видит ни пароля, ни токена — только то, что аккаунт подключён."),
             ["NameInAiko"] = ("name in Aiko", "имя в Aiko"),
             ["PlanLabel"] = ("plan", "план"),
@@ -218,7 +216,7 @@ public static class Strings
             ["AccountWaiting"] = ("waiting for the sign-in", "ждёт входа"),
             ["AccountWaitingHint"] = ("The sign-in page of {0} is open in the browser. Sign in there, and Aiko will show it here.", "Страница входа {0} открылась в браузере. Войди там, и Aiko сама увидит это здесь."),
             ["AccountNotFinished"] = ("the sign-in is not finished", "вход не закончен"),
-            ["AccountKept"] = ("The sign-in stays in the {0} folder of this environment. Aiko does not read or copy it.", "Вход остаётся в папке {0} этой среды. Aiko его не читает и не копирует."),
+            ["AccountKept"] = ("The sign-in stays in this folder. Aiko does not read or copy it.", "Вход остаётся в этой папке. Aiko его не читает и не копирует."),
             ["SettingsKeyConnect"] = ("connect", "подключить"),
             ["SectionNewConversations"] = ("new conversations", "новые разговоры"),
             ["DefaultAgentTitle"] = ("Default provider", "Провайдер по умолчанию"),
@@ -394,7 +392,7 @@ public static class Strings
             ["SkillAikoResearch"] = ("Collects facts for a decision so that each one can be checked: quotes, checked links and a second look.", "Собирает факты для решения так, чтобы каждый можно было проверить: цитаты, проверенные ссылки и второй взгляд."),
             ["ItemMeetAiko"] = ("Meet Aiko", "Познакомься с Aiko"),
             ["ItemOffice"] = ("Office", "Офис"),
-            ["MeetAikoLead"] = ("Aiko can talk in your Claude Code sessions in her own voice. She brings her skills and a small memory about you. In code and commits she stays quiet.", "Aiko может отвечать в твоих сессиях Claude Code своим голосом. С ней приходят её навыки и небольшая память о тебе. В коде и коммитах она молчит."),
+            ["MeetAikoLead"] = ("Aiko can talk in your sessions in her own voice. She brings her skills and a small memory about you. In code and commits she stays quiet.", "Aiko может отвечать в твоих сессиях своим голосом. С ней приходят её навыки и небольшая память о тебе. В коде и коммитах она молчит."),
             ["MeetAikoSettings"] = ("The temperament, the mood, the skills and the memory are on the Personality page. It works in new sessions.", "Темперамент, настроение, навыки и память — на странице «Личность». Действует в новых сессиях."),
             ["OfficeStepLead"] = ("The Office is a plan you share with your agents: project decks, cards for the day and releases. An agent in a session sees the plan, takes a card and marks what's done, and you see it all in the window.", "Офис — общий план для тебя и агентов: колоды проектов, карточки на день и релизы. Агент в сессии видит план, берёт карточку и отмечает сделанное, а ты видишь всё в окне."),
             ["OfficeStepFolders"] = ("For this Aiko makes the folders {0} and lets agents use the Office tools without asking on every call. You can turn the Office off in one environment on its page.", "Для этого Aiko заведёт папки {0} и разрешит агентам инструменты Офиса без вопроса на каждый вызов. Выключить Офис в одной среде можно на её странице."),
@@ -437,6 +435,7 @@ public static class Strings
             ["TerminalRowAnswered"] = ("answered, your turn", "ответила, ждёт тебя"),
             ["TerminalRowReady"] = ("ready", "готова к работе"),
             ["TerminalRowAsleep"] = ("asleep", "спит"),
+            ["TerminalRowNotStarted"] = ("did not start", "не запустилась"),
             ["TerminalRowShell"] = ("command line", "командная строка"),
             ["TerminalTitle"] = ("Aiko", "Aiko"),
             ["TerminalStoppedLine"] = ("{0} stopped. The conversation is saved: press Enter to continue.", "{0} остановился. Разговор сохранён: нажми Enter, чтобы продолжить."),
@@ -450,9 +449,9 @@ public static class Strings
             ["TerminalStartAgain"] = ("start again", "запустить ещё раз"),
             ["TerminalOpenLog"] = ("open the log", "открыть журнал"),
             ["TerminalHowToInstall"] = ("how to install", "как установить"),
-            ["TerminalFolderGoneTitle"] = ("The folder {0} is no longer on the disk", "Папки {0} больше нет на диске"),
-            ["TerminalFolderGoneBody"] = ("The conversation is saved, but there is nowhere to start it.", "Разговор сохранён, но запустить его негде."),
-            ["TerminalFolderGoneShell"] = ("There is nowhere to open the command line.", "Командную строку негде открыть."),
+            ["TerminalFolderGoneTitle"] = ("Folder {0} not found", "Папка {0} не найдена"),
+            ["TerminalFolderGoneBody"] = ("It is no longer on the disk. The conversation is saved, but there is nowhere to start it.", "Её больше нет на диске. Разговор сохранён, но запустить его негде."),
+            ["TerminalFolderGoneShell"] = ("It is no longer on the disk. There is nowhere to open the command line.", "Её больше нет на диске. Командную строку негде открыть."),
             ["TerminalRemoveFromList"] = ("remove from the list", "убрать из списка"),
             ["TerminalWorking"] = ("working", "работает"),
             ["TerminalAsleep"] = ("asleep", "спит"),
@@ -833,8 +832,14 @@ public static class Strings
             ["ChecklistStart"] = ("start working", "начать работу"),
             ["ChecklistStepNeeded"] = ("step {0} of {1} · needed to go on", "шаг {0} из {1} · без него дальше нельзя"),
             ["ChecklistStepOptional"] = ("step {0} of {1} · can be skipped", "шаг {0} из {1} · можно пропустить"),
+            ["ChecklistStepAgentLater"] = ("step {0} of {1} · {2} can be connected later", "шаг {0} из {1} · {2} можно подключить позже"),
+            ["ChecklistStepPlain"] = ("step {0} of {1}", "шаг {0} из {1}"),
+            ["ChecklistConnectAgent"] = ("connect {0}", "подключить {0}"),
+            ["ChecklistSignInAgent"] = ("sign in to {0}", "войти в {0}"),
+            ["ChecklistSignInAgentAgain"] = ("sign in to {0} again", "войти в {0} заново"),
+            ["ChecklistInstallAgent"] = ("how to install {0}", "как установить {0}"),
             ["ChecklistFirst"] = ("first, Aiko", "сначала Aiko"),
-            ["ChecklistAllSet"] = ("All set", "Всё готово"),
+            ["ChecklistAllSet"] = ("Ready", "Готово"),
             ["ChecklistWindowLanguage"] = ("window language", "язык окна"),
             ["KeysChecklistStep"] = ("step", "шаг"),
             ["KeysStep"] = ("move", "сдвинуть"),
@@ -849,7 +854,7 @@ public static class Strings
             ["SpanDays"] = ("{0}d", "{0}д"),
             ["TerminalCloseAsk"] = ("close?", "закрыть?"),
             ["TerminalStopAndCloseAsk"] = ("stop and close?", "остановить и закрыть?"),
-            ["TerminalEmptyTitle"] = ("No agents running in {0}", "В {0} агенты не запущены"),
+            ["TerminalEmptyTitle"] = ("No agents running in {0}", "В {0} агенты не запущены"),
             ["TerminalEmptyBody"] = ("New agent: {key:toSession}, or point at a folder and press \"+\". Closed ones are in the search, {key:search}.", "Новый агент — {key:toSession}, или наведи на папку и нажми «+». Закрытые — в поиске, {key:search}."),
             ["DashScaleWeek"] = ("7 days", "7 дней"),
             ["DashScaleQuarter"] = ("90 days", "90 дней"),
@@ -1278,7 +1283,7 @@ public static class Strings
     /// Set up Aiko
     public static string ChecklistTitle => Get("ChecklistTitle");
 
-    /// Aiko is a window for your Claude Code sessions. An environment is one Claude account with...
+    /// Aiko is a window for your Claude Code and Codex sessions. An environment is a set of acco...
     public static string WizardWelcome => Get("WizardWelcome");
 
     /// {0} of {1} done
@@ -1296,7 +1301,7 @@ public static class Strings
     /// Install Claude Code
     public static string ItemInstall => Get("ItemInstall");
 
-    /// Account
+    /// Accounts
     public static string ItemAccount => Get("ItemAccount");
 
     /// Pick or create
@@ -1362,7 +1367,7 @@ public static class Strings
     /// Claude Code is already on this computer.
     public static string InstallFound => Get("InstallFound");
 
-    /// Claude Code is not on this computer yet. The sessions in Aiko are Claude Code, so it come...
+    /// Claude Code is not on this computer yet. Aiko does not work without it, so it comes first...
     public static string InstallLeadSessions => Get("InstallLeadSessions");
 
     /// Install Claude Code
@@ -1386,16 +1391,10 @@ public static class Strings
     /// Environment 1 is the .claude folder. VS Code and Claude Desktop use it too.
     public static string Env1Lead => Get("Env1Lead");
 
-    /// This folder has no account yet.
-    public static string Env1Empty => Get("Env1Empty");
-
-    /// This folder already has an account.
-    public static string Env1Found => Get("Env1Found");
-
     /// Sign in
     public static string SignIn => Get("SignIn");
 
-    /// Aiko opened Claude Code in a new window. Sign in there, and Aiko moves on by itself.
+    /// Aiko opened Claude Code in a new window. Sign in there, and Aiko will notice by itself.
     public static string LoginHow => Get("LoginHow");
 
     /// Aiko never sees a password or a token, only that the account is connected.
@@ -1548,7 +1547,7 @@ public static class Strings
     /// the sign-in is not finished
     public static string AccountNotFinished => Get("AccountNotFinished");
 
-    /// The sign-in stays in the {0} folder of this environment. Aiko does not read or copy it.
+    /// The sign-in stays in this folder. Aiko does not read or copy it.
     public static string AccountKept => Get("AccountKept");
 
     /// connect
@@ -2076,7 +2075,7 @@ public static class Strings
     /// Office
     public static string ItemOffice => Get("ItemOffice");
 
-    /// Aiko can talk in your Claude Code sessions in her own voice. She brings her skills and a ...
+    /// Aiko can talk in your sessions in her own voice. She brings her skills and a small memory...
     public static string MeetAikoLead => Get("MeetAikoLead");
 
     /// The temperament, the mood, the skills and the memory are on the Personality page. It work...
@@ -2205,6 +2204,9 @@ public static class Strings
     /// asleep
     public static string TerminalRowAsleep => Get("TerminalRowAsleep");
 
+    /// did not start
+    public static string TerminalRowNotStarted => Get("TerminalRowNotStarted");
+
     /// command line
     public static string TerminalRowShell => Get("TerminalRowShell");
 
@@ -2244,13 +2246,13 @@ public static class Strings
     /// how to install
     public static string TerminalHowToInstall => Get("TerminalHowToInstall");
 
-    /// The folder {0} is no longer on the disk
+    /// Folder {0} not found
     public static string TerminalFolderGoneTitle => Get("TerminalFolderGoneTitle");
 
-    /// The conversation is saved, but there is nowhere to start it.
+    /// It is no longer on the disk. The conversation is saved, but there is nowhere to start it.
     public static string TerminalFolderGoneBody => Get("TerminalFolderGoneBody");
 
-    /// There is nowhere to open the command line.
+    /// It is no longer on the disk. There is nowhere to open the command line.
     public static string TerminalFolderGoneShell => Get("TerminalFolderGoneShell");
 
     /// remove from the list
@@ -3393,10 +3395,28 @@ public static class Strings
     /// step {0} of {1} · can be skipped
     public static string ChecklistStepOptional => Get("ChecklistStepOptional");
 
+    /// step {0} of {1} · {2} can be connected later
+    public static string ChecklistStepAgentLater => Get("ChecklistStepAgentLater");
+
+    /// step {0} of {1}
+    public static string ChecklistStepPlain => Get("ChecklistStepPlain");
+
+    /// connect {0}
+    public static string ChecklistConnectAgent => Get("ChecklistConnectAgent");
+
+    /// sign in to {0}
+    public static string ChecklistSignInAgent => Get("ChecklistSignInAgent");
+
+    /// sign in to {0} again
+    public static string ChecklistSignInAgentAgain => Get("ChecklistSignInAgentAgain");
+
+    /// how to install {0}
+    public static string ChecklistInstallAgent => Get("ChecklistInstallAgent");
+
     /// first, Aiko
     public static string ChecklistFirst => Get("ChecklistFirst");
 
-    /// All set
+    /// Ready
     public static string ChecklistAllSet => Get("ChecklistAllSet");
 
     /// window language
@@ -3441,7 +3461,7 @@ public static class Strings
     /// stop and close?
     public static string TerminalStopAndCloseAsk => Get("TerminalStopAndCloseAsk");
 
-    /// No agents running in {0}
+    /// No agents running in {0}
     public static string TerminalEmptyTitle => Get("TerminalEmptyTitle");
 
     /// New agent: {key:toSession}, or point at a folder and press "+". Closed ones are in the se...

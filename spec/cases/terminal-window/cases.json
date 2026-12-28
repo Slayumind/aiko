@@ -1269,7 +1269,9 @@
     ["asleep", "agent", "", "TerminalRowAsleep"],
     ["stopped", "agent", "", "TerminalStopped"],
     ["read", "shell", "", "TerminalRowShell"],
-    ["asleep", "shell", "", "TerminalRowShell"]
+    ["asleep", "shell", "", "TerminalRowShell"],
+    ["stopped", "agent", "did not start", "did not start"],
+    ["stopped", "shell", "did not start", "did not start"]
   ],
   "times": [
     [
@@ -1632,6 +1634,60 @@
           "Normal"
         ]
       ]
+    },
+    {
+      "mode": "notStarted",
+      "hasSession": true,
+      "folded": false,
+      "pairs": [
+        [
+          "Close",
+          "Shift+W",
+          "Danger"
+        ],
+        [
+          "Find",
+          "Shift+K",
+          "Normal"
+        ],
+        [
+          "ToggleList",
+          "B",
+          "Normal"
+        ]
+      ]
+    }
+  ],
+  "startWords": [
+    {
+      "problem": "noClaude",
+      "shell": false,
+      "title": "Codex did not start",
+      "text": "Aiko did not find Codex on this computer."
+    },
+    {
+      "problem": "failed",
+      "shell": false,
+      "title": "Codex did not start",
+      "text": "Aiko did not find Codex on this computer."
+    },
+    {
+      "problem": "failed",
+      "shell": true,
+      "title": "The command line did not start",
+      "text": "Aiko did not find Codex on this computer."
+    },
+    {
+      "problem": "folderGone",
+      "shell": false,
+      "title": "Folder game not found",
+      "text": "It is no longer on the disk. The conversation is saved, but there is nowhere to start it."
+    },
+    {
+      "problem": "folderGone",
+      "shell": true,
+      "title": "Folder game not found",
+      "text": "It is no longer on the disk. There is nowhere to open the command line."
     }
   ],
   "mainKeys": [

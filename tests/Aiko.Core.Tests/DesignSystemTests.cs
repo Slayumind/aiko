@@ -53,6 +53,16 @@ public class DesignSystemTests
         Assert.True(capital.Count == 0, string.Join(", ", capital));
     }
 
+    /// An agent is never only a word in a list or a choice: the file that writes its name draws its sign
+    /// too (AIKO-721). A new place that names one takes AgentSign.
+    [Fact]
+    public void Every_place_that_names_an_agent_draws_its_sign()
+    {
+        var naming = Sources("*.cs").Where(path => Regex.IsMatch(WithoutComments(File.ReadAllText(path)), @"\b(?:agent|Claude|Codex)\??\.Name\b|SectionAccountOf")).ToList();
+        Assert.NotEmpty(naming);
+        Assert.Empty(naming.Where(path => !File.ReadAllText(path).Contains("AgentSign.", StringComparison.Ordinal)).Select(Name));
+    }
+
     private static bool StartsWithName(string words) => new[] { "Aiko", "Claude", "OpenAI", "Codex" }.Any(words.StartsWith);
 
     private static readonly string App = Path.Combine(SpecCases.Repository(), "src", "Aiko.App");

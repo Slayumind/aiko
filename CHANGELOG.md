@@ -10,10 +10,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
-- **Codex sessions beside Claude Code.** Connect an OpenAI account in the settings of an environment, and
-  the plus of a folder offers Claude and Codex. Codex runs in its own CLI, in the folder and the account
-  of the environment, and a closed session goes on where it stopped. Each environment has its own Codex
-  folder; your usual `.codex` is not touched.
+- **Codex sessions beside Claude Code.** Connect an OpenAI account on the first run or in the settings of an
+  environment, and the plus of a folder offers Claude and Codex. Codex runs in its own CLI, in the folder
+  and the account of the environment, and a closed session goes on where it stopped. Each environment has
+  its own Codex folder; your usual `.codex` is not touched.
 - **Codex works by the same plan and rules.** It gets the Office, the working agreement, the skills and
   Aiko's personality where it is on. The guard asks you before a `git push` from Codex too. Codex asks
   you once to allow Aiko's hooks. With the personality comes the memory, the same one Claude Code has.
@@ -21,6 +21,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   session gets the `CLAUDE.md`. Aiko's skills say what to do in Codex where it has no tool Claude Code has.
 - **The signs of a session work for Codex.** You see when it works, waits for your answer, is done or has
   run out of its limit.
+- **A sign for each agent.** Claude and Codex have a sign of their own beside their name: at their accounts,
+  in the choice of the default provider and at the plus of a folder.
 - **The limits of Codex.** An environment shows one number, of the agent closer to its limit, with the
   sign of that agent. Spend shows both agents, each with its 5-hour and weekly limit. Aiko reads this from
   the session files of Codex and never sees the token.
@@ -36,6 +38,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **The list says what each session does.** A session takes two lines: under its name is what it does or
   waits for, without the mouse. The sign at the left shows whether it is Claude or Codex. In a folder the
   sessions of Claude come first, then of Codex, then the command lines.
+- **A session that cannot start says why in place.** When Claude Code, Codex or the folder is missing, a red
+  strip under the session says what is not there, and the keys line says what you can do. In the list the
+  session has the sign `/` and "did not start". Before, the list said it was asleep.
 - **Each environment opens the session you left.** Go to another environment and back, or restart Aiko,
   and the last session you had open there is on the screen.
 - **Aiko's messages to people look the same everywhere.** When you send her to a colleague, she signs on a

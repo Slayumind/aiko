@@ -70,9 +70,9 @@ internal sealed class Head : FrameworkElement
     /// A name typed by a person, such as the title of a card, keeps its own case.
     public bool Plain { get; init; }
 
-    /// Breaks at every space, as width: min-content does: the head of an empty screen stands in a
-    /// narrow block. Words joined by a no-break space in the text stay on one line.
-    public bool Narrowest { get; init; }
+    /// As high as its capitals and as wide as its letters, as text-box: trim-both cap alphabetic does:
+    /// the room around the head is then the room the eye sees.
+    public bool Trimmed { get; init; }
 
     /// The size of the letters for a window of this width.
     public static double SizeFor(double windowWidth, bool small)
@@ -95,14 +95,21 @@ internal sealed class Head : FrameworkElement
     /// From the baseline of the last line down to the bottom of the head: a word beside the head,
     /// set on the same bottom and lifted by this much less its own room under the baseline, stands
     /// on the baseline of the head (.kx-headline, align-items: last baseline).
-    public double BelowBaseline
+    public double BelowBaseline => LineHeight - ToBaseline;
+
+    /// From the top of a line down to its baseline.
+    private double ToBaseline
     {
         get
         {
+            // As CSS does: the whole height of the face (ascent and descent) is centred in the line.
             var face = Face.Value;
-            return LineHeight - ((LineHeight - face.Height * FontSize) / 2 + face.Baseline * FontSize);
+            return (LineHeight - face.Height * FontSize) / 2 + face.Baseline * FontSize;
         }
     }
+
+    /// The room over the capitals of the first line that a trimmed head leaves out.
+    private double Over => Trimmed ? ToBaseline - Face.Value.CapsHeight * FontSize : 0;
 
     private string Shown => Plain ? Text : Text.ToUpper(CultureInfo.CurrentUICulture);
 
@@ -110,9 +117,15 @@ internal sealed class Head : FrameworkElement
     {
         var words = Shown.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         _lines.Clear();
-        _lines.AddRange(Narrowest ? words : Balance(words, available.Width));
-        var width = _lines.Count == 0 ? 0 : _lines.Max(LineWidth);
-        return new Size(width, _lines.Count * LineHeight);
+        _lines.AddRange(Balance(words, available.Width));
+        if (_lines.Count == 0)
+        {
+            return default;
+        }
+
+        // The tracking after the last letter is not a part of the word.
+        var width = _lines.Max(LineWidth) - (Trimmed ? Tokens.Get<double>("HeadTracking") * FontSize : 0);
+        return new Size(width, _lines.Count * LineHeight - (Trimmed ? Over + BelowBaseline : 0));
     }
 
     protected override void OnRender(DrawingContext dc)
@@ -199,10 +212,8 @@ internal sealed class Head : FrameworkElement
         var face = Face.Value;
         var glyphs = line.Select(letter => face.CharacterToGlyphMap.TryGetValue(letter, out var glyph) ? glyph : (ushort)0).ToList();
         var advances = line.Select(Advance).ToList();
-        // As CSS does: the whole height of the face (ascent and descent) is centred in the line,
-        // and the baseline sits on a whole pixel of the screen, so the letters stay sharp at 150 %.
-        var top = index * LineHeight + (LineHeight - face.Height * FontSize) / 2;
-        var baseline = Math.Round((top + face.Baseline * FontSize) * pixelsPerDip) / pixelsPerDip;
+        // The baseline sits on a whole pixel of the screen, so the letters stay sharp at 150 %.
+        var baseline = Math.Round((index * LineHeight + ToBaseline - Over) * pixelsPerDip) / pixelsPerDip;
         return new GlyphRun(face, 0, false, FontSize, (float)pixelsPerDip, glyphs, new Point(0, baseline),
             advances, null, null, null, null, null, null);
     }
