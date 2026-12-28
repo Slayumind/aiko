@@ -59,6 +59,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   `CLAUDE_CONFIG_DIR` named a folder Aiko does not know. Now it runs in that folder.
 - **The guard lets a rehearsal through.** `git push --dry-run` changes nothing, so it no longer stops for
   your answer.
+- **`vim` and `less` work in a command line of Aiko.** The field under the terminal took the letters and `Esc`,
+  so `q` could not close `less`. Now the field steps aside while such a program is open, and it gets every key.
+- **A click on a session of the island shows that session.** With the Office or the settings open in the window
+  it opened under them. Now they close.
 - **Space answers the question before Aiko quits.** With agents still at work, holding Space did nothing on
   Windows. Now it stops them and closes Aiko.
 
