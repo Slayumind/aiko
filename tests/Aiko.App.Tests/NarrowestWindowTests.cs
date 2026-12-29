@@ -20,7 +20,7 @@ public sealed class NarrowestWindowTests : IDisposable
 
     /// A page of the settings beside its menu, and a step of the first run beside the list of steps.
     private const double SettingsPage = 230;
-    private const double FirstRunPage = 172;
+    private const double FirstRunPage = 170;
 
     private readonly TestHome _home = new();
 
@@ -214,6 +214,56 @@ public sealed class NarrowestWindowTests : IDisposable
             var right = word.TranslatePoint(new Point(word.ActualWidth, 0), page).X;
             Assert.True(right <= FirstRunPage + 0.5, $"{Window.Words(word)} ends at {right}");
         }
+    });
+
+    /// The view and the scale of the dashboard are one group: on one line, or one under the other at the left
+    /// edge. The first used to stay at the right end of a line and the second went to the start of the next.
+    [Theory]
+    [InlineData("en", false)]
+    [InlineData("en", true)]
+    [InlineData("ru", false)]
+    [InlineData("ru", true)]
+    public void The_two_choices_of_the_dashboard_stay_together(string language, bool spend) => Window.Run(() =>
+    {
+        var before = CultureInfo.CurrentUICulture;
+        (CultureInfo.CurrentUICulture, OfficeDashboardView.TrySpend) = (new CultureInfo(language), spend);
+        try
+        {
+            var scene = Office(OfficePage.Dashboard, Stage);
+            for (var width = Stage; width <= 900; width += 4)
+            {
+                Lay(scene, width);
+                var top = Window.All<StageTop>(scene).First();
+                var choices = Window.All<BracketChoice>(top).ToList();
+                Assert.Equal(2, choices.Count);
+                var (first, second) = (choices[0].TranslatePoint(default, top), choices[1].TranslatePoint(default, top));
+                var end = second.X + choices[1].ActualWidth;
+                Assert.True(Math.Abs(first.Y - second.Y) < 0.5 || (first.X < 0.5 && second.X < 0.5), $"the choices stand at {first} and {second} of {width}");
+                Assert.True(first.X < 0.5 || Math.Abs(end - top.ActualWidth) < 0.5, $"the choices start at {first.X} and end at {end} of {top.ActualWidth}, in {width}");
+            }
+        }
+        finally
+        {
+            (CultureInfo.CurrentUICulture, OfficeDashboardView.TrySpend) = (before, false);
+        }
+    });
+
+    /// The word under the picture of the tray touched the frame of the island once the island went under it.
+    [Theory]
+    [InlineData(SettingsPage, 10)]
+    [InlineData(400, 0)]
+    public void The_two_places_of_the_window_stand_apart_on_two_lines(double width, double gap) => Window.Run(() =>
+    {
+        var page = new GeneralPage();
+        Window.Laid(page, width);
+        var (tray, island) = (page.PlaceTray, page.PlaceIsland);
+        var place = (FrameworkElement)System.Windows.Media.VisualTreeHelper.GetParent(tray);
+        var second = island.TranslatePoint(default, place).Y;
+        Assert.Equal(gap == 0 ? 0 : tray.ActualHeight + gap, second, 0.5);
+
+        // No room is left under the row, on one line or on two.
+        var under = (FrameworkElement)System.Windows.Media.VisualTreeHelper.GetChild(page.Content as DependencyObject, 4);
+        Assert.Equal(second + island.ActualHeight + under.Margin.Top, under.TranslatePoint(default, place).Y, 0.5);
     });
 
     /// The field stands in Later, past the edge of a narrow window. By the key the focus brings it into

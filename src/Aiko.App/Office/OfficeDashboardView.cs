@@ -189,14 +189,11 @@ sealed class OfficeDashboardView : OfficeView
     {
         var quiet = PlanLook.Small(words, "QuietText");
         quiet.TextWrapping = TextWrapping.Wrap;
-        var top = new StageTop { Grow = quiet, Apart = scale, Margin = OfficeParts.Head };
-        top.Children.Add(new Head { Text = title, Small = true });
-        top.Children.Add(quiet);
-        top.Children.Add(ViewChoice());
 
-        // Two choices stand twice as far apart as the other parts of the top, as in the mockup.
-        top.Children.Add(scale);
-        return top;
+        // Two choices stand twice as far apart as the other parts of the top, as in the mockup, and go to a
+        // new line together: one of them at the right edge and the other at the left read as two things.
+        var choices = new StageTop { Apart = scale, Children = { ViewChoice(), scale } };
+        return new StageTop { Grow = quiet, Margin = OfficeParts.Head, Children = { new Head { Text = title, Small = true }, quiet, choices } };
     }
 
     /// The words keep together on a line: it breaks at a dash or a point, not inside «сделано 73».

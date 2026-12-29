@@ -18,7 +18,7 @@
   -->
   <Grid x:Name="Body" Background="{StaticResource Background}" TextElement.FontFamily="{StaticResource Mono}">
     <Grid.ColumnDefinitions>
-      <ColumnDefinition x:Name="NavColumn" Width="250" />
+      <ColumnDefinition x:Name="NavColumn" />
       <ColumnDefinition Width="*" />
     </Grid.ColumnDefinitions>
     <Grid.RowDefinitions>

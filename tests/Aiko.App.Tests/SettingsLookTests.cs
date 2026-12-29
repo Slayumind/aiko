@@ -101,7 +101,8 @@ public sealed class SettingsLookTests : IDisposable
     [Fact]
     public void The_menu_gets_narrower_in_a_narrow_window() => InPanel(SettingsPanel.GeneralPageKey, panel =>
     {
-        Assert.Equal(250, panel.NavColumn.ActualWidth);
+        // As wide as the list of sessions: the settings open over it, and the line beside the two stays.
+        Assert.Equal(Aiko.Core.Series.PaneWidths.Default(Aiko.Core.Series.Pane.Sessions), panel.NavColumn.ActualWidth);
         Size(panel, 640);
         Assert.Equal(200, panel.NavColumn.ActualWidth);
     });

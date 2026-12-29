@@ -38,7 +38,8 @@ sealed class StageTop : Panel
     /// of a line it stands at the edge, as any other part.
     public FrameworkElement? Apart { get; init; }
 
-    private double Before(UIElement part) => ReferenceEquals(part, Apart) ? Across * 2 : Across;
+    /// Words with nothing in them take no gap and so no line: they only push the choices to the right edge.
+    private double Before(UIElement part) => IsWords(part) && part.DesiredSize.Width == 0 ? 0 : ReferenceEquals(part, Apart) ? Across * 2 : Across;
 
     /// The width of a line: its parts and the gaps between them.
     private double Taken(List<(UIElement Part, double Width)> parts) => parts.Sum(p => p.Width) + parts.Skip(1).Sum(p => Before(p.Part));

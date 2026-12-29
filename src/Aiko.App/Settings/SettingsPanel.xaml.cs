@@ -152,8 +152,9 @@ public partial class SettingsPanel : UserControl
     /// The width of the blocks of a page: a wider column makes lines too long to read (D-391).
     private const double PageWidth = 668;
 
-    /// The menu, and the same in a window too narrow for it: the page keeps a width that reads.
-    private const double NavWidth = 250;
+    /// The menu stands on the line of the list of sessions, so the line does not move when the settings open.
+    /// In a window too narrow for it the page keeps a width that reads.
+    private static double NavWidth => Aiko.Core.Series.PaneWidths.Default(Aiko.Core.Series.Pane.Sessions);
     private const double NarrowNavWidth = 200;
     private const double NarrowWindow = 820;
 
@@ -177,6 +178,8 @@ public partial class SettingsPanel : UserControl
     /// readable column on the left; the first run has one column in the middle and no menu.
     private void FitInWindow()
     {
+        NavColumn.Width = new GridLength(NavWidth);
+
         // The first run has the steps of the checklist in the place of the menu (AIKO-664).
         if (_firstRun)
         {
