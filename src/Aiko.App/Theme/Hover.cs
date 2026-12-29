@@ -180,6 +180,27 @@ internal static class Hover
         {
             line.SetBinding(Border.BorderBrushProperty, FollowingOf(control, Control.BorderBrushProperty, light));
         }
+
+        FollowGiven(control, light);
+    }
+
+    /// Words given to the control as an element, not as a string. WPF hands their colour down from the
+    /// control itself, past the parts of the template, so the light goes to them, and to the quieter
+    /// lines among them, directly. Their own light marks that it was done.
+    private static void FollowGiven(Control control, FrameworkElement light)
+    {
+        var given = control is HeaderedItemsControl item ? item.Header : (control as ContentControl)?.Content;
+        if (given is not FrameworkElement words || GetLight(words) is not null)
+        {
+            return;
+        }
+
+        SetLight(words, light);
+        Brighten(words, light);
+        if (words.ReadLocalValue(TextElement.ForegroundProperty) == DependencyProperty.UnsetValue)
+        {
+            words.SetBinding(TextElement.ForegroundProperty, FollowingOf(control, Control.ForegroundProperty, light));
+        }
     }
 
     private static MultiBinding FollowingOf(Control control, DependencyProperty property, FrameworkElement light) => new()

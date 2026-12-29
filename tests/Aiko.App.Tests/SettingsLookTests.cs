@@ -255,6 +255,41 @@ public sealed class SettingsLookTests : IDisposable
         Assert.All(ends, end => Assert.Equal(Tokens.Colour("MutedColor"), ((SolidColorBrush)end.BorderBrush).Color));
     });
 
+    /// A row of the menu grows one step brighter under the mouse, both of its lines, as every row of the window.
+    [Fact]
+    public void A_row_of_the_menu_lights_up_under_the_mouse() => InPanel(SettingsPanel.GeneralPageKey, panel =>
+    {
+        PointerDoor.Pump(TimeSpan.FromMilliseconds(100));
+        var row = Window.All<RadioButton>(panel.Nav).First(item => item.IsChecked != true && Window.All<TextBlock>(item).Count() == 2);
+        Assert.Equal(["MutedColor", "QuietTextColor"], Tones(row));
+
+        PointerDoor.Enter(row);
+        PointerDoor.Pump(Motion.Hover.TimeSpan + TimeSpan.FromMilliseconds(100));
+        Assert.Equal(["InkColor", "MutedColor"], Tones(row));
+    });
+
+    /// Words given as an element light up with their control, as a string does.
+    [Theory]
+    [InlineData("Slot", "QuietTextColor", "MutedColor")]
+    [InlineData("Tick", "MutedColor", "InkColor")]
+    public void Words_given_as_an_element_light_up_with_their_control(string style, string rest, string lit) => Window.Run(() =>
+    {
+        var words = new TextBlock { Text = "garden" };
+        ContentControl control = style == "Tick" ? new CheckBox() : new Button();
+        control.Style = (Style)OfficeParts.Controls[style];
+        control.Content = words;
+        using var source = new System.Windows.Interop.HwndSource(new System.Windows.Interop.HwndSourceParameters("garden") { Width = 400, Height = 200, WindowStyle = 0 }) { RootVisual = control };
+        PointerDoor.Pump(TimeSpan.FromMilliseconds(100));
+        Assert.Equal(Tokens.Colour(rest), ((SolidColorBrush)words.Foreground).Color);
+
+        PointerDoor.Enter(control);
+        PointerDoor.Pump(Motion.Hover.TimeSpan + TimeSpan.FromMilliseconds(100));
+        Assert.Equal(Tokens.Colour(lit), ((SolidColorBrush)words.Foreground).Color);
+    });
+
+    private static List<string> Tones(DependencyObject part) =>
+        [.. Window.All<TextBlock>(part).Select(text => new[] { "InkColor", "MutedColor", "QuietTextColor" }.FirstOrDefault(tone => Tokens.Colour(tone) == ((SolidColorBrush)text.Foreground).Color) ?? text.Foreground.ToString(System.Globalization.CultureInfo.InvariantCulture))];
+
     private static void InPanel(string page, Action<SettingsPanel> test) => Window.Run(() =>
     {
         var panel = new SettingsPanel(page);
