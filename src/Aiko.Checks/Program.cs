@@ -60,6 +60,12 @@ static class Program
         {
             Motion.TurnOff();
 
+            // The heads follow the width of the window, and a picture has none.
+            if (double.TryParse(Environment.GetEnvironmentVariable("AIKO_TRY_WIDTH"), System.Globalization.CultureInfo.InvariantCulture, out var shown))
+            {
+                Head.WidthForSnapshot = shown;
+            }
+
             // No application runs here, so an answer that a page waits for would come back on another
             // thread, and WPF would stop the program.
             SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext());

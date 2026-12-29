@@ -147,6 +147,30 @@ public sealed class NarrowestWindowTests : IDisposable
         Assert.Equal(Visibility.Collapsed, mail.Visibility);
     });
 
+    /// A head is one word on most pages, and a word has no second line to go to.
+    [Theory]
+    [InlineData("en")]
+    [InlineData("ru")]
+    public void The_head_of_every_settings_page_fits(string language) => Window.Run(() =>
+    {
+        var (culture, wide) = (CultureInfo.CurrentUICulture, Head.WidthForSnapshot);
+        try
+        {
+            CultureInfo.CurrentUICulture = new CultureInfo(language);
+            Head.WidthForSnapshot = WindowPlace.MinWidth;
+            foreach (var words in new[] { Strings.NavGeneral, Strings.NavPersonality, Strings.NavPrivacy, Strings.NavTerminal })
+            {
+                var head = new Head { Text = words };
+                head.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+                Assert.InRange(head.DesiredSize.Width, 1, SettingsPage);
+            }
+        }
+        finally
+        {
+            (CultureInfo.CurrentUICulture, Head.WidthForSnapshot) = (culture, wide);
+        }
+    });
+
     /// The letters of a head follow the width of its window, so the page stands in a real one.
     [Theory]
     [InlineData("en")]

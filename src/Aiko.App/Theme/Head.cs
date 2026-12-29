@@ -88,7 +88,10 @@ internal sealed class Head : FrameworkElement
         return Math.Round(narrow + (wide - narrow) * share);
     }
 
-    private double FontSize => SizeFor(_window?.ActualWidth ?? WideWindow, Small);
+    /// The width of the window that a picture shows: a part drawn with no window has nothing to follow.
+    internal static double WidthForSnapshot { get; set; } = WideWindow;
+
+    private double FontSize => SizeFor(_window?.ActualWidth ?? WidthForSnapshot, Small);
 
     private double LineHeight => FontSize * Tokens.Get<double>("HeadShare");
 
