@@ -12,7 +12,7 @@ public enum ChecklistItem
     MeetAiko,
     Office,
     Privacy,
-    Place,
+    Startup,
 }
 
 public enum ItemState
@@ -59,9 +59,9 @@ public sealed record WizardFacts
     /// "don't" is what happens until it is.
     public bool? StatsWanted { get; init; }
 
-    /// The person has seen where Aiko lives. The place has an answer from the start (the tray), so
-    /// it is never missing, but it counts as done only once it was shown (D-421).
-    public bool PlaceSeen { get; init; }
+    /// The person has seen how Aiko starts and updates. Both have an answer from the start, so it is
+    /// never missing, but it counts as done only once it was shown (D-421).
+    public bool StartupSeen { get; init; }
 }
 
 /// Which checklist item is ready, blocked or done, and which one opens next.
@@ -72,9 +72,8 @@ public static class WizardChecklist
 {
     public static readonly IReadOnlyList<ChecklistItem> Order = Enum.GetValues<ChecklistItem>();
 
-    /// Project folders can be left empty, the persona can wait, and where Aiko shows already has an
-    /// answer: the tray.
-    public static bool IsOptional(ChecklistItem item) => item is ChecklistItem.ProjectFolders or ChecklistItem.MeetAiko or ChecklistItem.Place;
+    /// Project folders can be left empty, the persona can wait, and how Aiko starts already has an answer.
+    public static bool IsOptional(ChecklistItem item) => item is ChecklistItem.ProjectFolders or ChecklistItem.MeetAiko or ChecklistItem.Startup;
 
     public static ItemState StateOf(ChecklistItem item, WizardFacts facts) => item switch
     {
@@ -109,7 +108,7 @@ public static class WizardChecklist
         // the personality, which the item above has just offered.
         ChecklistItem.Privacy => Answered(facts.FirstSignedIn, facts.StatsWanted),
 
-        ChecklistItem.Place => facts.PlaceSeen ? ItemState.Done : ItemState.Open,
+        ChecklistItem.Startup => facts.StartupSeen ? ItemState.Done : ItemState.Open,
 
         _ => ItemState.Locked,
     };

@@ -5,12 +5,11 @@ using Aiko.Core.Terminal;
 
 namespace Aiko.App;
 
-/// The one owner of everything Aiko shows: the icon in the tray or the island at the edge of the
-/// screen, the card, the settings window and the first run wizard. All of them show the same
-/// numbers and the user swaps between the two places at will, so one class decides who is told
-/// what and when.
+/// The one owner of everything Aiko shows: the icon in the tray, and the terminal window with its
+/// taskbar button, the settings and the first run in it. All of them show the same numbers, so one
+/// class decides who is told what and when.
 ///
-/// The parts do the work: TrayIcon and TrayMenu, IslandHost, ShellNumbers for what the
+/// The parts do the work: TrayIcon and TrayMenu, TerminalHost, ShellNumbers for what the
 /// numbers are, StartupChores for what is put right at every start. This class only connects them.
 /// The Windows version below is what TrayIcon needs; the reason is written there.
 [SupportedOSPlatform("windows10.0.17763")]
@@ -20,7 +19,6 @@ sealed class AikoShell : IDisposable
     private readonly SnapshotWatcher _watcher = new();
     private readonly ShellNumbers _numbers;
     private readonly TrayIcon _tray;
-    private readonly IslandHost _island;
 
     /// The face of Aiko: at rest, and for two seconds after an event (D-211, D-673).
     private TrayMoodPlayer? _mood;
@@ -34,10 +32,6 @@ sealed class AikoShell : IDisposable
     /// Set by --try-shell. A check draws the real shell and must leave the machine as it found it.
     private bool _changingNothing;
 
-    /// The place a check asked for. It holds until the check asks for another one, so a settings
-    /// window that closes in the middle does not put Aiko back where the settings say.
-    private AikoPlace? _placeForCheck;
-
     public AikoShell(Application application)
     {
         _application = application;
@@ -47,15 +41,6 @@ sealed class AikoShell : IDisposable
             () => TrayText.Tooltip(_numbers.Cards(), _sessions, _updates?.NewerVersion));
         _tray.Clicked += OnIconClicked;
         _tray.MenuRequested += OnMenuRequested;
-        _island = new IslandHost(application.Dispatcher);
-        // The terminal window is the main window; the tray and the island are how it waits while it
-        // is closed (D-372). A click on either opens it, a click on "waits" opens that session.
-        _island.Clicked += OpenTerminal;
-        _island.SessionRequested += id =>
-        {
-            OpenTerminal();
-            _terminal?.OpenSession(id);
-        };
     }
 
     /// With changingNothing the start skips everything that writes or asks the network: the repair
@@ -65,7 +50,6 @@ sealed class AikoShell : IDisposable
     public void Show(bool changingNothing = false, bool withWindows = false)
     {
         _changingNothing = changingNothing;
-        _island.ChangingNothing = changingNothing;
         if (!changingNothing)
         {
             // Before the window opens: a pin left with a picture by a crash.
@@ -97,7 +81,7 @@ sealed class AikoShell : IDisposable
             _updates = updates;
         }
 
-        ApplyPlace();
+        ShowTrayUnlessOnTaskbar();
         FollowDirectMode();
 
         // Worth a line each: if the limits never arrive, the shell we guessed and the folders we
@@ -191,18 +175,8 @@ sealed class AikoShell : IDisposable
 
     // ---- doors for --try-shell: the check drives the shell through these and nothing else ----
 
-    /// The tray icon or the island, as the check asks and whatever the settings say. Nothing is saved.
-    public void ShowPlaceForCheck(AikoPlace place)
-    {
-        _placeForCheck = place;
-        ApplyPlace();
-    }
-
     /// A left click on the tray icon, as a person makes it.
     public void ClickIconForCheck() => OnIconClicked();
-
-    /// A click on the island, away from the mark of "waits".
-    public void ClickIslandForCheck() => _island.ClickForCheck();
 
     /// The terminal window is open.
     public bool TerminalShownForCheck => _terminal is not null;
@@ -220,8 +194,6 @@ sealed class AikoShell : IDisposable
         }
     }
 
-    public IslandWindow? IslandForCheck => _island.Window;
-
     /// The settings are open: in the terminal window, or in a window of their own before the first
     /// environment.
     public bool SettingsShownForCheck => _terminal is { SettingsOpen: true } || _firstRun is { IsVisible: true };
@@ -230,7 +202,7 @@ sealed class AikoShell : IDisposable
     public bool FirstRunForCheck => _firstRun is not null;
 
     /// The settings go back to the session, and the terminal window closes: while it is open the
-    /// island stays away (D-310), and the next steps of the check need it.
+    /// tray icon stays away (D-410), and the next steps of the check need it.
     public void CloseSettingsForCheck()
     {
         _firstRun?.Close();
@@ -255,7 +227,7 @@ sealed class AikoShell : IDisposable
     public void CancelMenuForCheck() => _tray.PostForCheck(Windows.Win32.PInvoke.WM_CANCELMODE, 0);
 
     /// After an error that repeats (CrashGuard): the first run closes, and the terminal window
-    /// steps aside. The tray and the island stay, and so do the sessions of the terminal (D-351).
+    /// steps aside. The tray icon stays, and so do the sessions of the terminal (D-351).
     public void CloseWindows()
     {
         _firstRun?.Close();
@@ -272,7 +244,6 @@ sealed class AikoShell : IDisposable
 
         _firstRun?.Close();
         _terminal?.Close();
-        _island.Close();
 
         _tray.Dispose();
     }
@@ -288,36 +259,14 @@ sealed class AikoShell : IDisposable
         }
     }
 
-    /// Tray or island, whichever the settings say. Called again after the settings window or the
-    /// wizard closes, so a change takes effect at once.
-    private void ApplyPlace()
-    {
-        var settings = SettingsStore.Load();
-
-        if ((_placeForCheck ?? settings.Place) == AikoPlace.Island)
-        {
-            _tray.Remove();
-            _island.Show(_numbers.Cards(), settings.Island);
-        }
-        else
-        {
-            _island.Close();
-            ShowTrayUnlessOnTaskbar();
-        }
-    }
-
     /// The window has a button on the taskbar, shown or minimized (D-410). The button draws what the
-    /// tray icon and the island draw, so both step aside until the window is closed.
+    /// tray icon draws, so the icon steps aside until the window is closed.
     private bool _windowOnTaskbar;
 
     private void FollowTerminal(bool onTaskbar)
     {
         _windowOnTaskbar = onTaskbar;
-        _island.FollowTerminal(onTaskbar);
-        if ((_placeForCheck ?? SettingsStore.Load().Place) == AikoPlace.Tray)
-        {
-            ShowTrayUnlessOnTaskbar();
-        }
+        ShowTrayUnlessOnTaskbar();
     }
 
     /// Windows keeps an icon the person moved out of the overflow in its place when it comes back
@@ -340,28 +289,24 @@ sealed class AikoShell : IDisposable
     {
         _mood?.OnLimits(_numbers.Limits());
         _tray.Update();
-        _island.Update(_numbers.Cards());
         _terminal?.LimitsChanged();
     }
 
     private FaceNow _face;
 
-    /// Another face (D-211, D-673), on the tray icon, the island and the taskbar button of the open
-    /// window (D-417). The ones that are not shown keep it for later.
+    /// Another face (D-211, D-673), on the tray icon and the taskbar button of the open window (D-417).
+    /// The one that is not shown keeps it for later.
     private void OnFaceChanged(FaceNow face)
     {
         _face = face;
-        _island.ShowFace(face.Face);
         _tray.ShowFace(face.Face);
         _terminal?.Button.ShowFace(face);
     }
 
-    /// The counts of the sessions on the island and the tray (D-409), as a number and in the words of
-    /// the tooltip.
+    /// The counts of the sessions on the tray (D-409), as a number and in the words of the tooltip.
     private void ShowSessions(SessionCounts counts)
     {
         _sessions = counts;
-        _island.ShowSessions(counts);
         _tray.ShowBadge(counts.Badge);
         _tray.Update();
     }
@@ -402,20 +347,9 @@ sealed class AikoShell : IDisposable
         }
     }
 
-    /// Called after every change in the settings window, so only a real move between the tray and
-    /// the island takes the icon down or puts it up.
+    /// Called after every change in the settings.
     private void FollowSettings()
     {
-        var island = (_placeForCheck ?? SettingsStore.Load().Place) == AikoPlace.Island;
-        if (island != _island.IsShown)
-        {
-            ApplyPlace();
-        }
-        else if (island)
-        {
-            _island.FollowFullScreen();
-        }
-
         FollowDirectMode();
         _terminal?.Follow(SettingsStore.LoadEnvironments());
         _numbers.NoteWhereWeHaveNoAccess();
@@ -491,8 +425,8 @@ sealed class AikoShell : IDisposable
         terminal.OnTaskbarChanged += FollowTerminal;
         terminal.NoticeAsked += PlayNotice;
         terminal.SessionsChanged += ShowSessions;
-        // Changes apply at once (D-179): the tray or the island, direct mode and our access follow
-        // each one while the settings are still open.
+        // Changes apply at once (D-179): direct mode and our access follow each one while
+        // the settings are still open.
         terminal.SettingsChanged += FollowSettings;
         terminal.SettingsClosed += FollowSettings;
         terminal.QuitAsked += Quit;

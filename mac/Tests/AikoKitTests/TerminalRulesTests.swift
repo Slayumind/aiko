@@ -88,8 +88,7 @@ struct TerminalRulesTests {
         }
     }
 
-    /// Chips and the island draw the marks the most important first: / ? ~, then * works (D-584,
-    /// D-587).
+    /// Chips draw the marks the most important first: / ? ~, then * works (D-584, D-587).
     @Test
     func marksGoRedThenYellowThenGreenThenWorking() {
         let all = SessionCounts(working: 1, waiting: 1, done: 1, stopped: 1, firstWaiting: nil)

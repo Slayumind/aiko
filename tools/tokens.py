@@ -26,9 +26,10 @@ ROOT = os.path.dirname(HERE)
 XAML = os.path.join(ROOT, "src", "Aiko.App", "Theme", "Tokens.xaml")
 SWIFT = os.path.join(ROOT, "mac", "Sources", "AikoMac", "Theme.swift")
 
-# Values of keyline that no part of Aiko draws with: the break of a word, which keyline keeps for a number
-# that crosses a step. The limits have no such number in Aiko since the rings went (D-673).
-LEFT_OUT = ("ShiftSmall", "GlitchFrames")
+# Values of keyline that no part of Aiko draws with. The break of a word: keyline keeps it for a number that
+# crosses a step, and the limits have no such number in Aiko since the rings went (D-673). The cut corners of
+# a small plate at the edge of the screen: Aiko has none since the island went (D-674).
+LEFT_OUT = ("ShiftSmall", "GlitchFrames", "CutSmall")
 
 BEGIN = "BEGIN tools/tokens.py: do not edit by hand"
 END = "END tools/tokens.py"

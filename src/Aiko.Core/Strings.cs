@@ -61,7 +61,6 @@ public static class Strings
             ["SettingsCloseTip"] = ("Close settings · {key:back}", "Закрыть настройки · {key:back}"),
             ["QuitAiko"] = ("Quit Aiko", "Выйти из Aiko"),
             ["CheckUpdatesToggle"] = ("Check for updates", "Проверять обновления"),
-            ["SectionWhenClosed"] = ("when the window is closed", "когда окно закрыто"),
             ["SectionStartupAndUpdates"] = ("startup and updates", "запуск и обновления"),
             ["SectionLanguage"] = ("language", "язык"),
             ["DirectMode"] = ("Direct mode", "Прямой режим"),
@@ -72,10 +71,6 @@ public static class Strings
             ["AccessMissingOne"] = ("One environment doesn't send its limits yet.", "Одна среда пока не передаёт лимиты."),
             ["AccessMissingMany"] = ("{0} environments don't send their limits yet.", "Сред, которые пока не передают лимиты: {0}."),
             ["AccessNoBridge"] = ("Aiko can't find its bridge program, so nothing changed.", "Aiko не нашла свою программу-посредник, поэтому ничего не изменилось."),
-            ["PlaceTray"] = ("Tray", "Трей"),
-            ["PlaceIsland"] = ("Island", "Остров"),
-            ["PlaceMenuBar"] = ("Menu bar", "Строка меню"),
-            ["HideIslandInFullScreen"] = ("Hide the island in full screen", "Прятать остров в полноэкранных окнах"),
             ["StartWithWindows"] = ("Start with Windows", "Запускать вместе с Windows"),
             ["OpenTerminalAtStartup"] = ("Open the Aiko window too", "Открывать и окно Aiko"),
             ["StartAtLogin"] = ("Start at login", "Запускать при входе"),
@@ -102,7 +97,7 @@ public static class Strings
             ["CopyDiagnostics"] = ("Copy diagnostics", "Скопировать диагностику"),
             ["EnvironmentPlainName"] = ("Main", "Основная"),
             ["WizardStepAccess"] = ("Access to the limits", "Доступ к лимитам"),
-            ["WizardStepWhere"] = ("Where to show Aiko", "Где показывать Aiko"),
+            ["WizardStepStartup"] = ("Startup and updates", "Запуск и обновления"),
             ["NotNow"] = ("Not now", "Не сейчас"),
             ["Finish"] = ("Finish", "Готово"),
             ["WizardAccessExplain"] = ("Claude Code sends its limits to a status line. Aiko adds one line to the settings file of each environment. If you already have a status line, Aiko runs it and shows what it prints.", "Claude Code отдаёт лимиты строке состояния. Aiko добавит одну строку в файл настроек каждой среды. Если у тебя уже есть своя строка состояния, Aiko запустит её и покажет её вывод."),
@@ -114,7 +109,6 @@ public static class Strings
             ["WizardUpdatesCount"] = ("With statistics on, the same request says that one copy of Aiko ran today.", "С включённой статистикой вместе с вопросом уходит, что одна копия сегодня работала."),
             ["WizardDoneTray"] = ("Close the window and Aiko stays in the tray while the agents keep working. A click on the icon brings the window back.", "Закроешь окно — Aiko останется в трее, а агенты продолжат работу. Щелчок по значку вернёт окно."),
             ["WizardDoneOverflow"] = ("Windows 11 hides the icons of new apps under the arrow by the clock. Drag Aiko onto the taskbar to see at once when an agent waits for you.", "Windows 11 прячет значки новых приложений под стрелку у часов. Перетащи Aiko на панель задач, чтобы сразу видеть, когда агент тебя ждёт."),
-            ["WizardDoneWindowIsland"] = ("Close the window and Aiko becomes an island at the top of the screen while the agents keep working. Drag it to any edge.", "Закроешь окно — Aiko встанет островом вверху экрана, а агенты продолжат работу. Перетащи её к любому краю."),
             ["WizardSummaryTitle"] = ("on Finish, Aiko", "по «Готово» Aiko"),
             ["WizardSummaryAccess"] = ("adds the limits line to Claude Code in {0}", "добавит строку лимитов в Claude Code: {0}"),
             ["WizardSummaryCommands"] = ("puts the commands {0} into PATH", "положит команды {0} в PATH"),
@@ -148,9 +142,6 @@ public static class Strings
             ["StateSignInNeeded"] = ("sign in needed", "нужно войти"),
             ["StateAdded"] = ("added", "добавлена"),
             ["StateBound"] = ("{0} bound", "привязано: {0}"),
-            ["StateTray"] = ("tray", "трей"),
-            ["StateIsland"] = ("island", "остров"),
-            ["StateMenuBar"] = ("menu bar", "строка меню"),
             ["Copied"] = ("Copied", "Скопировано"),
             ["CopyFailed"] = ("Could not copy: another program holds the clipboard. Try again.", "Не вышло скопировать: буфер занят другой программой. Попробуй ещё раз."),
             ["Later"] = ("Later", "Позже"),
@@ -510,7 +501,7 @@ public static class Strings
             ["NavVoiceOn"] = ("notifications, voice on", "уведомления, голос включён"),
             ["NavVoiceOff"] = ("notifications, voice off", "уведомления, голос выключен"),
             ["NotifyLabel"] = ("notifications", "уведомления"),
-            ["NotifyWhat"] = ("The tray icon, the taskbar button and the island show how many agents wait, have finished or stopped. A number goes when you open that session.", "Значок в трее, кнопка в панели задач и остров показывают, сколько агентов ждут, закончили или остановились. Число уходит, когда ты открываешь эту сессию."),
+            ["NotifyWhat"] = ("The tray icon and the taskbar button show how many agents wait, have finished or stopped. A number goes when you open that session.", "Значок в трее и кнопка в панели задач показывают, сколько агентов ждут, закончили или остановились. Число уходит, когда ты открываешь эту сессию."),
             ["NotifySound"] = ("A sound when an agent needs you or stops", "Звук, когда агент ждёт тебя или остановился"),
             ["ZoomLabel"] = ("window zoom", "масштаб окна"),
             ["ZoomWhat"] = ("Text, icons and the terminal change size together. In the Aiko window: C⁠t⁠r⁠l⁠+⁠= and C⁠t⁠r⁠l⁠+⁠-, and C⁠t⁠r⁠l⁠+⁠0 brings back 115%.", "Текст, значки и терминал меняются вместе. В окне Aiko — C⁠t⁠r⁠l⁠+⁠= и C⁠t⁠r⁠l⁠+⁠-, а C⁠t⁠r⁠l⁠+⁠0 возвращает 115%."),
@@ -1080,9 +1071,6 @@ public static class Strings
     /// Check for updates
     public static string CheckUpdatesToggle => Get("CheckUpdatesToggle");
 
-    /// when the window is closed
-    public static string SectionWhenClosed => Get("SectionWhenClosed");
-
     /// startup and updates
     public static string SectionStartupAndUpdates => Get("SectionStartupAndUpdates");
 
@@ -1112,18 +1100,6 @@ public static class Strings
 
     /// Aiko can't find its bridge program, so nothing changed.
     public static string AccessNoBridge => Get("AccessNoBridge");
-
-    /// Tray
-    public static string PlaceTray => Get("PlaceTray");
-
-    /// Island
-    public static string PlaceIsland => Get("PlaceIsland");
-
-    /// Menu bar
-    public static string PlaceMenuBar => Get("PlaceMenuBar");
-
-    /// Hide the island in full screen
-    public static string HideIslandInFullScreen => Get("HideIslandInFullScreen");
 
     /// Start with Windows
     public static string StartWithWindows => Get("StartWithWindows");
@@ -1203,8 +1179,8 @@ public static class Strings
     /// Access to the limits
     public static string WizardStepAccess => Get("WizardStepAccess");
 
-    /// Where to show Aiko
-    public static string WizardStepWhere => Get("WizardStepWhere");
+    /// Startup and updates
+    public static string WizardStepStartup => Get("WizardStepStartup");
 
     /// Not now
     public static string NotNow => Get("NotNow");
@@ -1238,9 +1214,6 @@ public static class Strings
 
     /// Windows 11 hides the icons of new apps under the arrow by the clock. Drag Aiko onto the t...
     public static string WizardDoneOverflow => Get("WizardDoneOverflow");
-
-    /// Close the window and Aiko becomes an island at the top of the screen while the agents kee...
-    public static string WizardDoneWindowIsland => Get("WizardDoneWindowIsland");
 
     /// on Finish, Aiko
     public static string WizardSummaryTitle => Get("WizardSummaryTitle");
@@ -1340,15 +1313,6 @@ public static class Strings
 
     /// {0} bound
     public static string StateBound => Get("StateBound");
-
-    /// tray
-    public static string StateTray => Get("StateTray");
-
-    /// island
-    public static string StateIsland => Get("StateIsland");
-
-    /// menu bar
-    public static string StateMenuBar => Get("StateMenuBar");
 
     /// Copied
     public static string Copied => Get("Copied");
@@ -2427,7 +2391,7 @@ public static class Strings
     /// notifications
     public static string NotifyLabel => Get("NotifyLabel");
 
-    /// The tray icon, the taskbar button and the island show how many agents wait, have finished...
+    /// The tray icon and the taskbar button show how many agents wait, have finished or stopped....
     public static string NotifyWhat => Get("NotifyWhat");
 
     /// A sound when an agent needs you or stops

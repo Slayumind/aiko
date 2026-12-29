@@ -8,8 +8,8 @@ namespace Aiko.App;
 ///
 /// Nothing here throws. A settings file that cannot be read means the defaults, and Aiko starts.
 ///
-/// Every file is read from the disk once per change. The window, the island, the icon and the
-/// numbers all ask for the environments on every event of the status line; a copy is kept with the
+/// Every file is read from the disk once per change. The window, the icon and the numbers
+/// all ask for the environments on every event of the status line; a copy is kept with the
 /// time and the length of the file it came from, and only a file that changed is read again.
 static class SettingsStore
 {
@@ -27,7 +27,7 @@ static class SettingsStore
     public static void Save(AppSettings settings) => Write(SettingsFile, settings.ToJson());
 
     /// One change to the settings, made to what the file holds now, and the result. A copy read
-    /// earlier may be old: the terminal window, the island and the settings window each change their
+    /// earlier may be old: the terminal window and the settings window each change their
     /// own fields, and a save of an old copy would put back what another one changed.
     public static AppSettings Change(Func<AppSettings, AppSettings> change)
     {

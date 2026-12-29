@@ -316,7 +316,7 @@ public class DesignSystemTests
     [Fact]
     public void Every_drawn_line_stands_on_whole_pixels()
     {
-        NoneMatch(@"<Border\b[^>]*\b(BorderThickness=""(?!0"")|Height=""1""|Width=""1"")", Sources("*.xaml"), Path.Combine("Island", "IslandPanel.xaml"));
+        NoneMatch(@"<Border\b[^>]*\b(BorderThickness=""(?!0"")|Height=""1""|Width=""1"")", Sources("*.xaml"));
         NoneMatch(@"new Border\s*\{[^}]*\b(BorderThickness\s*=|Height\s*=\s*1\b|Width\s*=\s*1\b)", Sources("*.cs"));
 
         // A line is a Rule: a filled box of 1 unit is 1 or 2 pixels thick at 125% by where it falls.

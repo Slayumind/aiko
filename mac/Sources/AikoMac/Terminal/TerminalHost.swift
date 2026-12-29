@@ -48,7 +48,7 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
     var activities: [String: TerminalActivity] = [:]
     var sessionCounts = SessionCounts.none
 
-    /// The counts changed: the menu bar icon, the Dock icon and the island show them.
+    /// The counts changed: the menu bar icon and the Dock icon show them.
     var onSessionsChanged: ((SessionCounts) -> Void)?
 
     /// A session started to wait and the sound is due (D-375): the shell plays it.
@@ -698,10 +698,10 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
     var loaderShownForCheck: Bool { loader?.superview != nil }
 
     /// Puts the window where a saved place says and tells where it stands, from the top left.
-    func placeForCheck(_ saved: WindowPlace?) -> Box? {
+    func placeForCheck(_ saved: WindowPlace?) -> ScreenArea? {
         guard let window else { return nil }
         place(window, saved)
-        return Screens.box(window.frame)
+        return Screens.area(window.frame)
     }
 
     var settingsPanelForCheck: String {
@@ -785,19 +785,16 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
     /// The room of every screen without the menu bar and the Dock, counted from the top left as the
     /// core counts it (Screens).
     static func screens() -> [ScreenArea] {
-        NSScreen.screens.map {
-            let box = Screens.box($0.visibleFrame)
-            return ScreenArea(left: box.x, top: box.y, width: box.width, height: box.height)
-        }
+        NSScreen.screens.map { Screens.area($0.visibleFrame) }
     }
 
     /// The window remembers where it stood, as on Windows: closed or with Aiko quitting, it opens
     /// there again, on any screen that still has it.
     func rememberPlace() {
         guard let window, window.isVisible else { return }
-        let box = Screens.box(window.frame)
+        let area = Screens.area(window.frame)
         sessions = sessions.placed(WindowPlace(
-            left: box.x, top: box.y, width: box.width, height: box.height, maximized: window.isZoomed))
+            left: area.left, top: area.top, width: area.width, height: area.height, maximized: window.isZoomed))
         save()
     }
 }

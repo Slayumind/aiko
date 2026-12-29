@@ -6,9 +6,6 @@ import AppKit
 /// shortcuts of text editing through the main menu: with no Edit menu there is no Cut, Copy, Paste
 /// or Select All in any field. Windows has them in the text box itself, so nothing like this is
 /// needed there.
-///
-/// The menu also answers how tall the menu bar is, which is the one number that tells the island
-/// where the top of the screen ends (RESEARCH, 2026-09-18).
 @MainActor
 enum AppMenu {
     static func install() {

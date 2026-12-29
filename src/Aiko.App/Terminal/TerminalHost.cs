@@ -278,8 +278,8 @@ sealed partial class TerminalHost
     /// A newer version is out, or not any more: the dot on the gear follows (D-391).
     public void ShowUpdate(bool newer) => _panel.ShowUpdateDot(newer);
 
-    /// Raised after every change in the settings, so the tray, the island and direct mode follow it
-    /// at once (D-179).
+    /// Raised after every change in the settings, so the tray and direct mode follow it at once
+    /// (D-179).
     public event Action? SettingsChanged;
 
     /// The settings went back to the session.
@@ -933,7 +933,7 @@ sealed partial class TerminalHost
     private void Draw(bool evenHidden = false)
     {
         // A hidden window with programs running is drawn again when it is shown. Until then only
-        // the counts of the tray and the island follow the sessions.
+        // the counts of the tray follow the sessions.
         if (!evenHidden && !_window.IsVisible)
         {
             Notice();
@@ -972,8 +972,8 @@ sealed partial class TerminalHost
         _officeScene?.SessionsChanged();
     }
 
-    /// How many sessions wait, ended a turn, stopped and work (D-364, D-409): for the island and the
-    /// tray. Raised when it changes; the taskbar button takes its sign here.
+    /// How many sessions wait, ended a turn, stopped and work (D-364, D-409): for the tray.
+    /// Raised when it changes; the taskbar button takes its sign here.
     public event Action<SessionCounts>? SessionsChanged;
 
     private SessionCounts _counts = SessionCounts.None;
@@ -1028,23 +1028,6 @@ sealed partial class TerminalHost
             && !SessionCounts.StoppedIsNews(_exited.GetValueOrDefault(id), _seenAt.GetValueOrDefault(id))
             ? TerminalActivity.Idle
             : activity;
-    }
-
-    /// A click on the mark of "waits" on the island: the window comes forward on its session, and the
-    /// settings or the Office that stood over it close.
-    public void OpenSession(string id)
-    {
-        CloseSettings();
-        CloseOffice();
-        Activate();
-        if (_sessions.Find(id) is not { } session)
-        {
-            return;
-        }
-
-        _sessions = _sessions.Opened(id);
-        Save();
-        Change(_model.ToEnvironment(session.Environment, _sessions).ToSession(id, _sessions));
     }
 
     private TerminalView View()

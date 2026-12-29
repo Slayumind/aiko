@@ -2,7 +2,7 @@ import AikoKit
 import AppKit
 
 /// Turns the shapes of FaceArt into AppKit drawing (D-211, D-669). Vector all the way, so one face
-/// serves an 18 point island, the icons and a picture in a window.
+/// serves an 18 point icon, the Dock and a picture in a window.
 ///
 /// The twin of Faces/FaceDrawing.cs on Windows. WPF reads the path data itself; here the core reads
 /// it (SvgPath) and this only draws.

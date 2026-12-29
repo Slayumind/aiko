@@ -19,8 +19,7 @@ final class DockIcon {
     /// of the screen.
     private static let step: TimeInterval = 1.0 / 30
 
-    /// The face being played, shared with the menu bar icon and the island: Aiko is in one place at
-    /// a time.
+    /// The face being played, shared with the menu bar icon: Aiko is in one place at a time.
     var faces: FacePlay?
 
     /// Who waits for the person (D-409).

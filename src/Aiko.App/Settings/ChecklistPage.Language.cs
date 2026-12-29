@@ -28,8 +28,7 @@ sealed record ChecklistAnswers
     public bool? Office { get; init; }
     public bool? Stats { get; init; }
     public bool AccountsSeen { get; init; }
-    public bool PlaceSeen { get; init; }
-    public int Place { get; init; }
+    public bool StartupSeen { get; init; }
     public bool RunAtStartup { get; init; }
     public bool CheckUpdates { get; init; }
 }
@@ -85,8 +84,7 @@ public partial class ChecklistPage
         Office = _officeWanted,
         Stats = _statsWanted,
         AccountsSeen = _accountsSeen,
-        PlaceSeen = _placeSeen,
-        Place = _placeChoice.Chosen,
+        StartupSeen = _startupSeen,
         RunAtStartup = RunAtStartup.IsChecked == true,
         CheckUpdates = CheckUpdates.IsChecked == true,
     };
@@ -121,8 +119,7 @@ public partial class ChecklistPage
         _officeWanted = answers.Office;
         _statsWanted = answers.Stats;
         _accountsSeen = answers.AccountsSeen;
-        _placeSeen = answers.PlaceSeen;
-        _placeChoice.Show(answers.Place);
+        _startupSeen = answers.StartupSeen;
         RunAtStartup.IsChecked = answers.RunAtStartup;
         CheckUpdates.IsChecked = answers.CheckUpdates;
 

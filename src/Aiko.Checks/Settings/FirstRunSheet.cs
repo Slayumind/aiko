@@ -22,7 +22,7 @@ static class FirstRunSheet
         Office = true,
         Stats = false,
         AccountsSeen = true,
-        PlaceSeen = true,
+        StartupSeen = true,
     };
 
     public static void Write(string folder)
@@ -74,8 +74,8 @@ static class FirstRunSheet
             Draw("10-meet", two with { Persona = null }, ChecklistItem.MeetAiko);
             Draw("11-office", two with { Office = null }, ChecklistItem.Office);
             Draw("12-privacy", two with { Stats = null }, ChecklistItem.Privacy);
-            Draw("13-place", two with { Place = 1 }, ChecklistItem.Place);
-            Draw("14-end-office", two with { Place = 1 }, null);
+            Draw("13-startup", two, ChecklistItem.Startup);
+            Draw("14-end-office", two, null);
             Draw("15-end", Answered with { Office = false }, null);
         }
     }

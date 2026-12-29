@@ -130,7 +130,6 @@ struct DiagnosticsTextTests {
         var facts = DiagnosticsFacts()
         facts.version = "0.3.0+1a2b3c4"
         facts.system = "macOS 15.7.9"
-        facts.place = .island
         facts.language = .russian
         facts.startsAtLogin = true
         facts.environments = 2
@@ -143,7 +142,6 @@ struct DiagnosticsTextTests {
         #expect(DiagnosticsText.build(facts) == """
             Aiko 0.3.0+1a2b3c4
             macOS 15.7.9
-            shown in: the island
             language: Русский
             starts at login: yes
             checks for updates: no
@@ -156,12 +154,8 @@ struct DiagnosticsTextTests {
     }
 
     @Test
-    func theMenuBarAndTheSystemLanguageAreSpelledForAPerson() {
-        var facts = DiagnosticsFacts()
-        facts.place = .tray
-
-        let lines = DiagnosticsText.build(facts).components(separatedBy: "\n")
-        #expect(lines[2] == "shown in: the menu bar")
-        #expect(lines[3] == "language: the one macOS uses")
+    func theSystemLanguageIsSpelledForAPerson() {
+        let lines = DiagnosticsText.build(DiagnosticsFacts()).components(separatedBy: "\n")
+        #expect(lines[2] == "language: the one macOS uses")
     }
 }

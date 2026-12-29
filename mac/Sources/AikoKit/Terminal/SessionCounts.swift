@@ -81,8 +81,8 @@ public struct SessionMark: Sendable, Equatable {
     }
 }
 
-/// How many sessions wait, ended a turn, stopped and work (D-364, D-409), and the waiting session a
-/// click on the mark of the island opens. A count stays until the person opens the session, like an
+/// How many sessions wait, ended a turn, stopped and work (D-364, D-409), and the first session
+/// that waits. A count stays until the person opens the session, like an
 /// unread chat in a messenger. Rows: spec/cases/notices. The twin of SessionCounts.cs.
 public struct SessionCounts: Sendable, Equatable {
     public let working: Int
@@ -104,7 +104,7 @@ public struct SessionCounts: Sendable, Equatable {
     public var isEmpty: Bool { working == 0 && waiting == 0 && done == 0 && stopped == 0 }
 
     /// Every sign with its number, the most important first (D-584, D-587): / stopped, ? asks you,
-    /// ~ free, then * works. Chips and the island draw them in this order and hide a zero.
+    /// ~ free, then * works. Chips draw them in this order and hide a zero.
     public var marks: [SessionMark] {
         [SessionMark(.asksYou, waiting), SessionMark(.yourTurn, done), SessionMark(.stopped, stopped)]
             .stableSorted { StateSigns.tone($0.sign) > StateSigns.tone($1.sign) }

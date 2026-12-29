@@ -54,6 +54,14 @@ static class Window
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool LockSetForegroundWindow(uint code);
 
+    /// The thread forgets what the person at the computer holds: WPF takes no Space as a press while the
+    /// left button of the mouse is down or Alt is held.
+    public static void NothingHeld() => SetKeyboardState(new byte[256]);
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool SetKeyboardState(byte[] keys);
+
     /// Gives the element a place, so its children exist and have sizes.
     public static T Laid<T>(T element, double width = 620)
         where T : FrameworkElement

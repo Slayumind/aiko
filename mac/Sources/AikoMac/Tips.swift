@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-/// The tip of every window of Aiko: the island, the terminal window and the settings. The twin of
+/// The tip of every window of Aiko: the terminal window and the settings. The twin of
 /// Theme/ToolTip.xaml and Tips.cs on Windows: the look of the right-click menu, the dark ground, one line,
 /// square corners, the small mono text. A tip of the system would look like another app.
 ///
@@ -12,8 +12,7 @@ enum Tips {
     /// How long the pointer rests before the tip shows: the hover time of the system on Windows.
     static let delay: TimeInterval = 0.4
 
-    /// The zoom of the terminal window: a tip over it takes it too, as on Windows (PopupZoom). The
-    /// island has none.
+    /// The zoom of the terminal window: a tip over it takes it too, as on Windows (PopupZoom).
     static var windowZoom: CGFloat = 1
 
     private static var window: NSPanel?

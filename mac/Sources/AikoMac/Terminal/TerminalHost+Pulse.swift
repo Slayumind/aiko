@@ -3,7 +3,7 @@ import AppKit
 
 /// What the sessions do (D-352, D-360, D-364, D-409): the title Claude Code sets, its last hook
 /// event and what the person typed make the mark and the second line of a row; the counts go to
-/// the menu bar icon, the island and the Dock, and a session that starts to wait plays the sound.
+/// the menu bar icon and the Dock, and a session that starts to wait plays the sound.
 /// The twin of the same part of TerminalHost.cs.
 extension TerminalHost {
     /// Milliseconds since 1970, as the events count time.
@@ -182,15 +182,5 @@ extension TerminalHost {
             return .idle
         }
         return activity
-    }
-
-    /// A click on the mark of "waits" on the island: the window comes forward on its session.
-    func openSession(_ id: String) {
-        closeSettings()
-        closeOffice()
-        show()
-        guard let session = sessions.find(id) else { return }
-        model = model.toEnvironment(session.environment, sessions).toSession(id, sessions)
-        draw()
     }
 }

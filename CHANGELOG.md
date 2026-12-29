@@ -31,17 +31,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - **Aiko has a new look.** The window has a black ground, large headings and thin lines in place of
   frames and shadows. In the Plan one part of the bar is one card, so you see how full a day is. The
-  settings, the first run, the island and the tray icon follow the same look.
+  settings, the first run and the tray icon follow the same look.
 - **Aiko has a new face and a new icon.** The face is a drawing of her porcelain mask, one for each state: she is
   free, works, waits for you, is done, has failed, is near a limit or out of it. The same face is the icon of
   the app, in place of the white ring. It has no square under it: a black line goes around the head, so you see
   it on a dark and on a light bar. On the first run and on the Personality page she now shows twelve moods.
-- **Aiko's face stands where the limit rings were.** Before, the tray, the menu bar of the Mac, the button of the
-  window and the island drew a ring for a limit, and the face came for two seconds. Now the face is there all the
-  time. With the personality on she looks tired as soon as one of your limits is at 75%, and sleeps when no
-  agent has room left. The numbers are in the tooltip, on the environments of the window and on the Dashboard.
-- **The island is smaller and keeps still.** It holds the face and the sessions that wait, and no longer opens
-  under the mouse or by itself when a limit grows.
+- **Aiko's face stands where the limit rings were.** Before, the tray, the menu bar of the Mac and the button of
+  the window drew a ring for a limit, and the face came for two seconds. Now the face is there all the time.
+  With the personality on she looks tired as soon as one of your limits is at 75%, and sleeps when no agent has
+  room left. The numbers are in the tooltip, on the environments of the window and on the Dashboard.
 - **Settings are words and keys.** An action is written with its key beside it instead of a button, and
   a choice, such as the language, is a row of words with the chosen one in brackets. The OpenAI key and the speech model are removed
   with `Del`, as everything else; `K` saves the key and `M` downloads the model.
@@ -58,6 +56,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   explains who she is only to people who do not know her yet, and talks as loud as you set in Aiko.
 - **The Office finds a number in any environment.** The agent opens a card or a release by its number
   even when it belongs to another environment, and says which one.
+
+### Removed
+
+- **The island at the edge of the screen is gone.** It repeated what the icon and the window show. If you had it
+  on, Aiko moves to the tray by itself, or to the menu bar on the Mac, and your other settings stay as they are.
+  Windows 11 may put a new icon under the arrow by the clock: drag it out once, and it stays in sight.
 
 ### Fixed
 
@@ -88,8 +92,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   the steps of the first run stayed as they were, while every other row of the window grows brighter.
 - **The Mac window rests when nothing happens.** The dots of a starting session went on drawing out of sight
   after the session had started, and took a few percent of a processor all the time. Now they go away.
-- **A click on a session of the island shows that session.** With the Office or the settings open in the window
-  it opened under them. Now they close.
 - **Space answers the question before Aiko quits.** With agents still at work, holding Space did nothing on
   Windows. Now it stops them and closes Aiko.
 - **`Shift+←→` moves a release you opened whole.** The keys line named the key, but nothing happened. The line

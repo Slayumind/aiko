@@ -160,8 +160,8 @@ enum Theme {
 
 
 
-    /// The same tokens for the parts Aiko draws by hand: the island is an NSView, not SwiftUI,
-    /// because it answers a drag by hand and draws a face in its own steps, and the editor is AppKit text.
+    /// The same tokens for the parts Aiko draws by hand: the editor and the
+    /// blocks of the command line are AppKit, not SwiftUI.
     static var nsBackground: NSColor { nsColour(Swatch.background) }
     static var nsInk: NSColor { nsColour(Swatch.ink) }
     static var nsMuted: NSColor { nsColour(Swatch.muted) }
@@ -169,7 +169,6 @@ enum Theme {
     static var nsHairline: NSColor { nsColour(Swatch.hairline) }
     static var nsDestructive: NSColor { nsColour(Swatch.destructive) }
     static var nsCaution: NSColor { nsColour(Swatch.caution) }
-    static var nsScrim: NSColor { nsColour(Swatch.scrim) }
     static var nsBarTrack: NSColor { nsColour(Swatch.barTrack) }
 
     /// The sixteen colours of the terminal, the twin of TerminalColors.Ansi: black, red, green, yellow,
@@ -252,7 +251,6 @@ enum Theme {
     static let headShare: Double = 1.1
     /// The cut corner of a mass, at 45 degrees: one size on every mass, whatever its width and height. CutSmall: the free corners of a small plate at the edge of the screen.
     static let cut: CGFloat = 24
-    static let cutSmall: CGFloat = 8
     /// The grain of a mass: the period of its square points, and how much of Background they add.
     static let grain: CGFloat = 4
     static let grainShare: Double = 0.16

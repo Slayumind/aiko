@@ -4,7 +4,7 @@
              xmlns:local="clr-namespace:Aiko.App"
              xmlns:core="clr-namespace:Aiko.Core;assembly=Aiko.Core">
 
-  <!-- Everything that is not about one environment: where Aiko lives, startup, language, access. -->
+  <!-- Everything that is not about one environment: startup, updates, language, access. -->
   <UserControl.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
@@ -15,33 +15,6 @@
 
   <StackPanel>
     <local:Head x:Name="Heading" x:FieldModifier="private" Text="{x:Static core:Strings.NavGeneral}" />
-
-    <!-- The terminal window is the main window: the tray and the island are how Aiko waits while it is
-         closed (D-372, D-394). Each answer is a small picture of a screen, so it is seen and not read. -->
-    <TextBlock Text="{x:Static core:Strings.SectionWhenClosed}" Style="{StaticResource BlockLabel}" />
-    <!-- 10 between the two where they stand one under the other, and nothing under the row itself. -->
-    <WrapPanel Margin="0,0,0,-10">
-      <RadioButton x:Name="PlaceTray" Style="{StaticResource PlaceCard}" Tag="{x:Static core:Strings.PlaceTray}"
-                   GroupName="Place" Margin="0,0,20,10" Checked="OnPlaceChanged">
-        <Grid VerticalAlignment="Bottom">
-          <Border Height="9" Background="{StaticResource BarTrack}" />
-          <Rectangle Width="5" Height="5" Fill="{StaticResource Positive}"
-                     HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0" />
-        </Grid>
-      </RadioButton>
-
-      <RadioButton x:Name="PlaceIsland" Style="{StaticResource PlaceCard}" Tag="{x:Static core:Strings.PlaceIsland}"
-                   GroupName="Place" Margin="0,0,0,10" Checked="OnPlaceChanged">
-        <Border Width="40" Height="9" Background="{StaticResource BarTrack}"
-                HorizontalAlignment="Center" VerticalAlignment="Top" />
-      </RadioButton>
-    </WrapPanel>
-
-    <!-- Only worth showing when Aiko lives in the island; in the tray it changes nothing. -->
-    <local:RevealPanel x:Name="IslandOnly">
-      <CheckBox x:Name="HideInFullScreen" Style="{StaticResource PageTick}" Content="{x:Static core:Strings.HideIslandInFullScreen}" Margin="0,14,0,4"
-                Checked="OnHideChanged" Unchecked="OnHideChanged" />
-    </local:RevealPanel>
 
     <TextBlock Text="{x:Static core:Strings.SectionStartupAndUpdates}" Style="{StaticResource BlockLabel}" />
     <CheckBox x:Name="RunAtStartup" Style="{StaticResource PageTick}" Content="{x:Static core:Strings.StartWithWindows}"

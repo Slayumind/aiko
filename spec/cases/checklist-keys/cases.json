@@ -26,7 +26,7 @@
     { "item": "Install", "note": "step 1 of 10 · needed to go on" },
     { "item": "FirstAccount", "note": "step 2 of 10 · needed to go on" },
     { "item": "Office", "note": "step 8 of 10 · can be skipped" },
-    { "item": "Place", "note": "step 10 of 10 · can be skipped" }
+    { "item": "Startup", "note": "step 10 of 10 · can be skipped" }
   ],
   "accounts": [
     { "claude": false, "connected": [], "later": ["codex"], "note": "step 2 of 10 · needed to go on", "status": "sign in needed" },

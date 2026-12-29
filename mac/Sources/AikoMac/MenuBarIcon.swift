@@ -11,7 +11,7 @@ final class MenuBarIcon: NSResponder {
     /// Where the words come from. Set by the shell before the icon is added.
     var tooltip: () -> String = { "" }
 
-    /// The face being played, shared with the island: Aiko is in one place at a time.
+    /// The face being played, shared with the Dock icon: Aiko is in one place at a time.
     var faces: FacePlay?
 
     /// A left click on the icon.
@@ -65,7 +65,7 @@ final class MenuBarIcon: NSResponder {
     }
 
     /// Where the menu bar put our icon, in screen points. Empty before the menu bar has placed it,
-    /// and while Aiko lives on the island instead.
+    /// and while the window is open.
     var frame: NSRect? {
         guard let frame = statusItem?.button?.window?.frame, frame.width > 0 else { return nil }
         return frame

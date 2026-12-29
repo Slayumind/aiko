@@ -132,7 +132,7 @@ extension TerminalHost {
     /// middle of the first screen otherwise (WindowPlace.fit, the same rule as on Windows).
     func place(_ window: NSWindow, _ saved: WindowPlace?) {
         let place = WindowPlace.fit(saved, Self.screens())
-        window.setFrame(Screens.rect(Box(place.left, place.top, place.width, place.height)), display: false)
+        window.setFrame(Screens.rect(place), display: false)
         if place.maximized != window.isZoomed {
             window.zoom(nil)
         }

@@ -16,8 +16,8 @@ public readonly record struct FaceBlend(AikoFace From, AikoFace To, double Share
         : new FaceBlend(Share < 0.5 ? From : To, next, 0);
 }
 
-/// The way from one face to another (D-211, D-673): one fade over MotionScreen, for the tray, the taskbar
-/// button and the island.
+/// The way from one face to another (D-211, D-673): one fade over MotionScreen, for the tray and
+/// the taskbar button.
 public static class TrayFaceMotion
 {
     /// The tray icon is a picture Windows is handed whole, so its fade is a few pictures in a row.

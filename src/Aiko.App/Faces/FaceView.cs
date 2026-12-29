@@ -5,7 +5,7 @@ using Aiko.Core;
 
 namespace Aiko.App;
 
-/// The face of Aiko in a window: the island and the chip of the agents. It turns to another face by the
+/// The face of Aiko in a window, on the chip of the agents. It turns to another face by the
 /// fade of the tray icon (TrayFaceMotion). A window follows the screen's own frames, and only while the
 /// fade is playing.
 sealed class FaceView : FrameworkElement

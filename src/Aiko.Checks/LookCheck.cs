@@ -10,14 +10,11 @@ using Aiko.Core;
 namespace Aiko.Checks;
 
 /// --try-look report.txt: layout faults of the new look that a snapshot of one moment can miss.
-/// A style of the window must reach what a frame holds, a frame must close the gap of a label that
-/// went away, and the island must keep the size of its content in any window.
+/// A style of the window must reach what a frame holds, and a frame must close the gap of a label that
+/// went away.
 [System.Runtime.Versioning.SupportedOSPlatform("windows10.0.17763")]
 static class LookCheck
 {
-    private const double IslandMaxWidth = 400;
-    private const double IslandMaxHeight = 100;
-
     public static int Run(string reportPath)
     {
         var application = AppLook.Install(new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown });
@@ -34,10 +31,6 @@ static class LookCheck
         CheckTerminalBar(Check);
         CheckBarsAtEdge(Check);
         CheckGlitchClock(Check);
-        CheckIsland(Check);
-        CheckIslandEdge(Check, ScreenEdge.Left);
-        CheckIslandEdge(Check, ScreenEdge.Top);
-        CheckIslandHeights(Check);
         CheckCrispLines(Check);
         CheckRuleThickness(Check);
         CheckTitleEdge(Check);
@@ -324,66 +317,5 @@ static class LookCheck
                 lineRow == bottom - 1 && Down(lineRow - 1) < 0x20,
                 $"bottom {bottom}, rows {string.Join(" ", Enumerable.Range(bottom - 4, 6).Select(y => Down(y).ToString("x2")))}");
         }
-    }
-
-    /// Along a side the island is a little taller, so it looks as high as along the top.
-    private static void CheckIslandHeights(Action<string, bool, string> check)
-    {
-        double Height(ScreenEdge edge)
-        {
-            var panel = new IslandPanel();
-            panel.StandAt(edge);
-            panel.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-            return panel.DesiredSize.Height;
-        }
-
-        var (top, side) = (Height(ScreenEdge.Top), Height(ScreenEdge.Left));
-        check("the island is 2 units taller along a side", side - top == 2, $"{top:0} and {side:0}");
-    }
-
-    /// Docked, the island is solid up to the screen: no strip of the desktop shows between them.
-    private static void CheckIslandEdge(Action<string, bool, string> check, ScreenEdge edge)
-    {
-        var panel = new IslandPanel();
-        panel.StandAt(edge);
-        var window = Offscreen(panel);
-        window.Width = double.NaN;
-        window.Height = double.NaN;
-        window.SizeToContent = SizeToContent.WidthAndHeight;
-        window.Show();
-        window.UpdateLayout();
-
-        var (width, height) = ((int)Math.Ceiling(panel.ActualWidth), (int)Math.Ceiling(panel.ActualHeight));
-        var bitmap = new RenderTargetBitmap(width, height, 96, 96, PixelFormats.Pbgra32);
-        bitmap.Render(panel);
-        var pixel = new byte[4];
-        var at = edge == ScreenEdge.Left ? new Int32Rect(0, height / 2, 1, 1) : new Int32Rect(width / 2, 0, 1, 1);
-        bitmap.CopyPixels(at, pixel, 4, 0);
-        window.Close();
-        check($"the island touches the {edge} edge", pixel[3] == 255, $"alpha {pixel[3]}");
-    }
-
-    private static void CheckIsland(Action<string, bool, string> check)
-    {
-        var island = new IslandWindow();
-        island.Show(CardSnapshot.Example(), IslandPosition.Default);
-        island.UpdateLayout();
-        var (width, height) = (island.ActualWidth, island.ActualHeight);
-        island.Close();
-        check("the island is as small as its content", width < IslandMaxWidth && height < IslandMaxHeight, $"{width:0}x{height:0}");
-
-        // The panel once stood in a large window: its shape must not hold that size.
-        var panel = new IslandPanel();
-        panel.StandAt(ScreenEdge.Top);
-        var window = Offscreen(panel);
-        window.Width = 1200;
-        window.Height = 700;
-        window.Show();
-        window.UpdateLayout();
-        panel.StandAt(ScreenEdge.Top);
-        panel.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-        var size = panel.DesiredSize;
-        window.Close();
-        check("the shape of the island does not keep a larger size", size.Width < IslandMaxWidth && size.Height < IslandMaxHeight, $"{size.Width:0}x{size.Height:0}");
     }
 }

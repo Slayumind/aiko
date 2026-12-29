@@ -15,7 +15,7 @@ static class FirstRunCheck
 {
     private static readonly ChecklistAnswers Answered = new()
     {
-        Opened = ChecklistItem.Place,
+        Opened = ChecklistItem.Startup,
         SecondSkipped = true,
         Access = true,
         Commands = false,
@@ -24,7 +24,7 @@ static class FirstRunCheck
         Office = true,
         Stats = false,
         AccountsSeen = true,
-        PlaceSeen = true,
+        StartupSeen = true,
     };
 
     public static int Run(string reportPath)
@@ -52,9 +52,9 @@ static class FirstRunCheck
             return taken;
         }
 
-        Check("the page opens at the step it is given", Open() == "Place", Open() ?? "none");
+        Check("the page opens at the step it is given", Open() == "Startup", Open() ?? "none");
         Check("↑ goes a step back", Press(Key.Up) && Open() == "Privacy", Open() ?? "none");
-        Check("↓ goes a step on", Press(Key.Down) && Open() == "Place", Open() ?? "none");
+        Check("↓ goes a step on", Press(Key.Down) && Open() == "Startup", Open() ?? "none");
         Check("the line starts with Enter", page.Line[0].Pair.Key == "Enter", page.Line[0].Pair.Verb);
         Check("Enter with every answer in place comes to the last page", Press(Key.Enter) && Open() is null, Open() ?? "the last page");
 
@@ -78,7 +78,7 @@ static class FirstRunCheck
         other.Leave();
         narrow.Close();
 
-        Check("↑ leads back from the last page", Press(Key.Up) && Open() == "Place", Open() ?? "none");
+        Check("↑ leads back from the last page", Press(Key.Up) && Open() == "Startup", Open() ?? "none");
         var nav = Tree.Walk(panel).OfType<RadioButton>().Last();
         var scroll = Tree.Walk(panel).OfType<ScrollViewer>().First(view => Tree.Walk(view).Contains(nav));
         Check("the list of steps scrolls when the window is low", scroll.ScrollableHeight > 0, $"{scroll.ScrollableHeight:0}");
@@ -131,7 +131,7 @@ static class FirstRunCheck
         var list = Tree.Walk(still).OfType<ChecklistPage>().Single();
         list.StepBy(1);
         quiet.UpdateLayout();
-        Check("with motion off the head of the next step is whole at once", Tree.Walk(list).OfType<Head>().Any(head => head.IsVisible && head.Text == Strings.WizardStepWhere));
+        Check("with motion off the head of the next step is whole at once", Tree.Walk(list).OfType<Head>().Any(head => head.IsVisible && head.Text == Strings.WizardStepStartup));
         list.StepBy(1);
         quiet.UpdateLayout();
         Check("with motion off the mass of the last page is whole at once", Tree.Walk(list).OfType<Mass>().Single() is { IsVisible: true, Clip: null });

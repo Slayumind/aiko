@@ -11,7 +11,7 @@ public enum ChecklistItem: Sendable, Equatable, CaseIterable {
     case meetAiko
     case office
     case privacy
-    case place
+    case startup
 }
 
 public enum ItemState: Sendable, Equatable {
@@ -56,9 +56,9 @@ public struct WizardFacts: Sendable, Equatable {
     /// "don't" is what happens until it is.
     public var statsWanted: Bool?
 
-    /// The person has seen where Aiko lives. The place has an answer from the start (the tray), so
-    /// it is never missing, but it counts as done only once it was shown (D-421).
-    public var placeSeen = false
+    /// The person has seen how Aiko starts and updates. Both have an answer from the start, so it is
+    /// never missing, but it counts as done only once it was shown (D-421).
+    public var startupSeen = false
 
     public init() {}
 }
@@ -70,10 +70,10 @@ public struct WizardFacts: Sendable, Equatable {
 public enum WizardChecklist {
     public static let order = ChecklistItem.allCases
 
-    /// Project folders can be left empty, the persona can wait, and where Aiko shows already has an
-    /// answer: the tray.
+    /// Project folders can be left empty, the persona can wait, and how Aiko starts already has an
+    /// answer.
     public static func isOptional(_ item: ChecklistItem) -> Bool {
-        item == .projectFolders || item == .meetAiko || item == .place
+        item == .projectFolders || item == .meetAiko || item == .startup
     }
 
     public static func stateOf(_ item: ChecklistItem, _ facts: WizardFacts) -> ItemState {
@@ -115,8 +115,8 @@ public enum WizardChecklist {
         case .privacy:
             return answered(facts.firstSignedIn, facts.statsWanted)
 
-        case .place:
-            return facts.placeSeen ? .done : .open
+        case .startup:
+            return facts.startupSeen ? .done : .open
         }
     }
 

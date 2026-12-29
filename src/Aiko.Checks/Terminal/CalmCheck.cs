@@ -32,7 +32,7 @@ static class CalmCheck
         Office = true,
         Stats = false,
         AccountsSeen = true,
-        PlaceSeen = true,
+        StartupSeen = true,
     };
 
     /// One action on a surface: a name for the report and what it does.
@@ -147,12 +147,6 @@ static class CalmCheck
             new("the next step of the first run", () => Key(System.Windows.Input.Key.Down)),
             new("the last page of the first run", () => Key(System.Windows.Input.Key.Enter)));
         firstRun.Leave();
-
-        var island = new IslandPanel();
-        island.StandAt(ScreenEdge.Top);
-        await On(new Border { Width = 400, Height = 100, Background = Tokens.Brush("Background"), Child = island },
-            new("another face comes to the island", () => island.ShowFace(AikoFace.Done)),
-            new("the calm face comes back", () => island.ShowFace(AikoFace.Fresh)));
 
         Directory.Delete(copy, recursive: true);
         return result;

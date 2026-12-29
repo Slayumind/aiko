@@ -11,7 +11,7 @@ public class JsonTextTests
 {
     [Theory]
     [InlineData("{}")]
-    [InlineData("""{ "place": "Island" }""")]
+    [InlineData("""{ "language": "Russian" }""")]
     [InlineData("  { }  ")]
     public void A_settings_file_is_an_object(string json)
     {
@@ -42,7 +42,7 @@ public class JsonTextTests
     [Fact]
     public void Half_a_file_from_a_power_cut_is_not_an_object()
     {
-        var whole = AppSettings.Default with { Place = AikoPlace.Island };
+        var whole = AppSettings.Default with { Language = AikoLanguage.Russian };
         var half = whole.ToJson()[..20];
 
         Assert.False(JsonText.IsObject(half));
@@ -65,11 +65,11 @@ public class JsonTextTests
     [Fact]
     public void A_file_written_before_the_version_existed_still_reads()
     {
-        var old = """{ "place": "Island", "runAtStartup": false }""";
+        var old = """{ "language": "Russian", "runAtStartup": false }""";
 
         var settings = AppSettings.FromJson(old);
 
-        Assert.Equal(AikoPlace.Island, settings.Place);
+        Assert.Equal(AikoLanguage.Russian, settings.Language);
         Assert.False(settings.RunAtStartup);
     }
 }

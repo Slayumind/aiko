@@ -249,24 +249,6 @@ public sealed class NarrowestWindowTests : IDisposable
         }
     });
 
-    /// The word under the picture of the tray touched the frame of the island once the island went under it.
-    [Theory]
-    [InlineData(SettingsPage, 10)]
-    [InlineData(400, 0)]
-    public void The_two_places_of_the_window_stand_apart_on_two_lines(double width, double gap) => Window.Run(() =>
-    {
-        var page = new GeneralPage();
-        Window.Laid(page, width);
-        var (tray, island) = (page.PlaceTray, page.PlaceIsland);
-        var place = (FrameworkElement)System.Windows.Media.VisualTreeHelper.GetParent(tray);
-        var second = island.TranslatePoint(default, place).Y;
-        Assert.Equal(gap == 0 ? 0 : tray.ActualHeight + gap, second, 0.5);
-
-        // No room is left under the row, on one line or on two.
-        var under = (FrameworkElement)System.Windows.Media.VisualTreeHelper.GetChild(page.Content as DependencyObject, 4);
-        Assert.Equal(second + island.ActualHeight + under.Margin.Top, under.TranslatePoint(default, place).Y, 0.5);
-    });
-
     /// Beside «change» three letters of the release were left. Now the name is whole at every width, and the
     /// two share a line only where both fit.
     [Theory]

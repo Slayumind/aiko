@@ -78,9 +78,9 @@ public class CodexSessionTests
         Assert.Equal("the subject", ClaudeTitle.Parse("✳ the subject", AgentCatalog.Claude)?.SessionName);
     }
 
-    /// From the hook and the title to the sign the tab of the environment and the island draw.
+    /// From the hook and the title to the sign the tab of the environment draws.
     [Fact]
-    public void The_tab_and_the_island_show_what_Codex_does()
+    public void The_tab_shows_what_Codex_does()
     {
         var wrong = new List<string>();
         foreach (var row in Cases.GetProperty("signs").EnumerateArray())

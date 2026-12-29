@@ -21,7 +21,7 @@ final class AikoDelegate: NSObject, NSApplicationDelegate {
         }
 
         // The self test is asked for by a variable, or by an argument: `open Aiko.app --args
-        // --try-drag` is the only way to pass anything to an app that is opened, not run.
+        // --try-dock` is the only way to pass anything to an app that is opened, not run.
         let asked = selfTestAskedFor()
 
         Theme.registerFonts()
@@ -33,7 +33,7 @@ final class AikoDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    /// `--try-settings general` and `--try-wizard commands` take a value; the island doors take
+    /// `--try-settings general` and `--try-wizard commands` take a value; other doors take
     /// none. A value that starts with a dash belongs to the next door, not to this one.
     private func selfTestAskedFor() -> (what: String, value: String?)? {
         if let asked = ProcessInfo.processInfo.environment["AIKO_MAC_SELF_TEST"], !asked.isEmpty {

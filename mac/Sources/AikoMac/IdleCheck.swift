@@ -31,11 +31,6 @@ enum IdleCheck {
             }
             host.closeSettings()
 
-            let island = IslandWindow()
-            island.show([], at: .default)
-            await still("the island", host)
-            island.close()
-
             let probe = Tween()
             probe.run(60, nil) { _ in host.window?.contentView?.needsDisplay = true }
             let moving = await spent()

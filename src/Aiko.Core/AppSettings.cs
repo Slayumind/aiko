@@ -4,13 +4,6 @@ using Aiko.Core.Terminal;
 
 namespace Aiko.Core;
 
-/// Where Aiko sits: down by the clock, or in a small island at the edge of the screen.
-public enum AikoPlace
-{
-    Tray,
-    Island,
-}
-
 public enum AikoLanguage
 {
     /// Follow Windows. The other two are a deliberate choice by the user.
@@ -30,13 +23,13 @@ public sealed record AppSettings
     /// 3 split the counting off the update check. A file of schema 2 reads as "not asked, not
     /// sending": the consent given to the old single switch covered a smaller thing than 0.2.1
     /// sends, so it is asked again rather than carried over.
+    /// Up to 0.8 a file of schema 3 also held the island: place, island and hideIslandInFullScreen
+    /// (D-674). They are read past, so whoever had the island gets the tray, and the next save drops them.
     public const int CurrentSchema = 3;
 
     public static readonly AppSettings Default = new();
 
     public int SchemaVersion { get; init; } = CurrentSchema;
-
-    public AikoPlace Place { get; init; } = AikoPlace.Tray;
 
     /// On by default: a tray app that has to be started by hand is no use (decided 2026-09-12).
     public bool RunAtStartup { get; init; } = true;
@@ -60,13 +53,6 @@ public sealed record AppSettings
     public bool MemoryShown { get; init; }
 
     public AikoLanguage Language { get; init; } = AikoLanguage.System;
-
-    /// Games, video and presentations take the whole screen, and the island would sit on top.
-    public bool HideIslandInFullScreen { get; init; } = true;
-
-    /// Where the island was left. Kept as an edge and a share along it, so it survives a change
-    /// of screen size.
-    public IslandPosition Island { get; init; } = IslandPosition.Default;
 
     /// The checklist opens once on "Meet Aiko" for people who update from 0.1 (D-200).
     public bool MeetAikoShown { get; init; }

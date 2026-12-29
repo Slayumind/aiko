@@ -77,8 +77,8 @@ enum ShellCheck {
             try? await Task.sleep(for: .milliseconds(300))
             check("a click in less leaves the keyboard with it", program())
             host.openSettings(at: .general)
-            if let session = host.model.sessionId { host.openSession(session) }
-            check("the sign of the session closes the settings, and less has the keyboard again", await until(3) { program() })
+            host.closeSettings()
+            check("the settings close, and less has the keyboard again", await until(3) { program() })
             press("q", code: 12)
             check("q ends less, and the blocks and the editor are back", await until(5) { typing() })
 

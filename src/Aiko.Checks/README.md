@@ -13,7 +13,6 @@ a window of Aiko stands on top. A click or a key can land in the window of someb
 | Check | What it does |
 |---|---|
 | `--try-settings` | clicks in the settings and presses real keys |
-| `--try-island` | drags the island to the left edge |
 
 ## Costs money or limits
 
@@ -42,18 +41,16 @@ The check writes to the folder or the file in its arguments. Give it a copy.
 
 ## Seen on the screen
 
-The mouse stays free, but a window or the island shows for a moment. Those with a star can also
+The mouse stays free, but a window shows for a moment. Those with a star can also
 take the keyboard from the person: a key they press may go to the check.
 
 | Check | What is seen |
 |---|---|
-| `--try-shell` * | the whole app: an icon in the tray, the window, the menu, the island |
+| `--try-shell` * | the whole app: an icon in the tray, the window, the menu |
 | `--try-stop` * | the window of the terminal, several times |
 | `--try-full-screen` * | the window with a command line where less and vim run, for about ten seconds |
 | `--try-keyline` * | a window on top, in the corner |
 | `--try-ground` | a window in the corner, red for a moment |
-| `--try-landing` | an island that goes to the bottom edge |
-| `--try-slot` | the place of a landing at the bottom, for three seconds |
 
 ## Off the screen, but takes the keyboard or the clipboard
 

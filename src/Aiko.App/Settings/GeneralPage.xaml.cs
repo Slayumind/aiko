@@ -95,11 +95,6 @@ public partial class GeneralPage : UserControl, IKeyedPage, IHeadedPage
     {
         _filling = true;
 
-        PlaceTray.IsChecked = _settings.Place == AikoPlace.Tray;
-        PlaceIsland.IsChecked = _settings.Place == AikoPlace.Island;
-        HideInFullScreen.IsChecked = _settings.HideIslandInFullScreen;
-        IslandOnly.IsOpen = _settings.Place == AikoPlace.Island;
-
         // The switch shows what Windows actually holds, not what our file remembers: the person may
         // have removed the entry elsewhere.
         RunAtStartup.IsChecked = Startup.IsEnabled();
@@ -125,16 +120,6 @@ public partial class GeneralPage : UserControl, IKeyedPage, IHeadedPage
         _settings = SettingsStore.Change(change);
         Saved?.Invoke();
     }
-
-    private void OnPlaceChanged(object sender, RoutedEventArgs e)
-    {
-        // A setting that changes nothing should not look as if it does.
-        IslandOnly.IsOpen = PlaceIsland.IsChecked == true;
-        Save(settings => settings with { Place = PlaceIsland.IsChecked == true ? AikoPlace.Island : AikoPlace.Tray });
-    }
-
-    private void OnHideChanged(object sender, RoutedEventArgs e) =>
-        Save(settings => settings with { HideIslandInFullScreen = HideInFullScreen.IsChecked == true });
 
     /// Startup is a key in the registry, not a line in our file, so this one writes to Windows.
     private void OnStartupChanged(object sender, RoutedEventArgs e)
@@ -201,7 +186,6 @@ public partial class GeneralPage : UserControl, IKeyedPage, IHeadedPage
             Environment.NewLine,
             $"Aiko {AppVersion.WithCommit()}",
             $"Windows {Environment.OSVersion.Version}",
-            $"shown in: {(_settings.Place == AikoPlace.Island ? "the island" : "the tray")}",
             $"language: {LanguageName(_settings.Language)}",
             $"starts with Windows: {YesNo(Startup.IsEnabled())}",
             $"checks for updates: {YesNo(_settings.CheckUpdates)}",

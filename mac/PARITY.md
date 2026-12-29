@@ -5,7 +5,7 @@ case has a Swift case with the same name and the same numbers. Test counts below
 methods: one `[Theory]` with five `[InlineData]` rows counts as five, and so does the Swift
 `@Test(arguments:)` that mirrors it. `dotnet test` prints cases; `swift test` prints methods, not
 cases. The cases the Swift side does not have are named at the bottom; the ones it has and Windows
-does not belong to the island and the settings window, which sit in `Aiko.App` on Windows where no
+does not belong to the settings window, which sits in `Aiko.App` on Windows where no
 test can reach them.
 
 `ParityMapTests` in `Aiko.Core.Tests` keeps this map true to the disk: every file it names must
@@ -35,7 +35,6 @@ a row cannot change in one core and stay as it was in the other. See `spec/cases
 | UninstallPlan.cs | UninstallPlan.swift | 89 | 89 | the two folders Aiko may delete, the guard that refuses every other path, and the memory file that may stay: when it is worth keeping, that it stays when nobody could be asked, and the guard for emptying the folder around it |
 | UpdateGate.cs, UpdateKey.cs | UpdateGate.swift, UpdateKey.swift | 15 | 15 | the key is one file, `update-public-key.pem`: Windows embeds it, `tools/update-key.py` writes the Swift copy, and a case in each suite fails if the two drift apart |
 | CubicBezier.cs | CubicBezier.swift | 9 | 9 | |
-| IslandPlacement.cs | IslandPlacement.swift | 23 | 23 | |
 | TrayFaceMotion.cs | TrayFaceMotion.swift | 7 | 7 | the way from one face to another (`FaceBlend`): the tray of Windows takes it as eight pictures, the Mac draws every step |
 | TrayMood.cs | TrayMood.swift | 7 | 6 | which face an event brings, the one at rest and the next look at the limits (D-673) are in `spec/cases/tray-mood/`; `hasFace` takes the environments, as on Windows. The order of the faces is D-584 on both (a stop above a question, `importance`) |
 | SessionActivity.cs | SessionActivity.swift | 6 | 6 | what a hook means and what a broken record reads as are in `spec/cases/hook-events/` |
@@ -82,8 +81,8 @@ a row cannot change in one core and stay as it was in the other. See `spec/cases
 | AikoMarketplace.cs | AikoMarketplace.swift | — | — | its cases sit in PluginPlanTests and SkillPluginTests |
 | Strings.cs | Strings.swift | — | 3 | both are made by `tools/strings.py` from `tools/strings.json`, so a text is written once. The app, the checks and the XAML of Windows read the core table too (D-422) |
 | CardText.cs, CardModel.cs, TrayText.cs | CardText.swift, CardModel.swift, TrayText.swift | 8 | 41 | CardWordsTests on both sides: the words of the limits, the blocks of every environment and the tooltip of the icon (D-422). Rows in `spec/cases/card-words`, read in both languages, with the short name and the countdown of the open header |
-| AppSettings.cs | AppSettings.swift | 17 | 19 | the zoom of the terminal window and the sound of "waits" are in both; their C# cases sit in WindowZoomTests and NoticesTests |
-| WizardChecklist.cs | WizardChecklist.swift | 17 | 17 | the project folders are put off when the person went on with none bound, and done with one bound; `PlaceSeen`: the step "Place" is open until the person has seen it, and it is optional (D-421) |
+| AppSettings.cs | AppSettings.swift | 19 | 21 | the zoom of the terminal window and the sound of "waits" are in both; their C# cases sit in WindowZoomTests and NoticesTests |
+| WizardChecklist.cs | WizardChecklist.swift | 17 | 17 | the project folders are put off when the person went on with none bound, and done with one bound; `StartupSeen`: the step "Startup" is open until the person has seen it, and it is optional (D-421) |
 | CredentialFile.cs | CredentialFile.swift | 10 | 10 | `TryParse` with an out parameter is `parse`, which answers nil |
 | MemoryFact.cs, MemoryFile.cs | MemoryFact.swift, MemoryFile.swift | 65 | 65 | an entry Aiko cannot use goes back into the file as it was written, which Swift reads with `JsonRawText`; the file is the same in both cores apart from the line ends |
 | MemoryRules.cs, MemoryEdits.cs | MemoryRules.swift, MemoryEdits.swift | 44 | 44 | what may be a key, when a key is found and how long a fact may be are in `spec/cases/memory-keys/` and `memory-limits/`; lengths are UTF-16 units in both |
@@ -155,12 +154,10 @@ Swift they are part of AikoKit and have cases of their own:
 
 | C# file | Swift file | C# cases | Swift cases | Notes |
 |---|---|---|---|---|
-| Theme/Spice.cs | SpiceFrames.swift | — | 8 | the frames of Snap, Cut and Type: the landing moves the window (IslandWindow.swift), Cut opens the mass of the last page of the first run and Type sets the head of its step (ChecklistPageView.swift) |
+| Theme/Spice.cs | SpiceFrames.swift | — | 8 | the frames of Snap, Cut and Type: Cut opens the mass of the last page of the first run and Type sets the head of its step (ChecklistPageView.swift) |
 | Theme/Motion.cs | Motion.swift | — | — | the durations and the curves of every motion; the three times come from the tokens `MotionPress`, `MotionScreen` and `MotionHover` |
-| Island/IslandPanel.xaml.cs | IslandLayout.swift | — | 17 | the size of the island, its line per edge, its cut corners, the open contour of the slot where it lands, the same room around the face on every side, which keeps the face still when the docked side loses its line, and the marks of the sessions in its row (12 after the face, 10 apart). IslandLookTests measure the same numbers on the panel of Windows |
-| Island/IslandWindow.xaml.cs | IslandDrag.swift | — | 7 | the 3 point threshold and the grip kept as a share of the size |
 | Settings/SettingsPanel.xaml(.cs) | SettingsNav.swift | — | 10 | the page keys, the order of the menu, the small line under each title, and the body height a screen allows |
-| Settings/ChecklistPage.xaml(.cs) | ChecklistLayout.swift | — | 8 | the one order of the ten items (D-421), the three group labels and the word beside each header |
+| Settings/ChecklistPage.xaml(.cs) | ChecklistLayout.swift | — | 7 | the one order of the ten items (D-421), the three group labels and the word beside each header |
 | GeneralPage.xaml.cs (OnCopyDiagnostics) | DiagnosticsText.swift | — | 2 | the lines of the bug report, English in every language as on Windows |
 
 Helpers with no file of their own in the C# core:
@@ -253,10 +250,9 @@ AikoKit decided, and it answers the mouse.
 | AikoShell.cs | AikoShell.swift | the one owner that connects the parts below and decides who is told what |
 | Tray/TrayIcon.cs | MenuBarIcon.swift | the icon itself: the picture, the tooltip, the clicks and the mouse over it |
 | Tray/TrayMenu.cs | MenuBarMenu.swift | the menu of the icon; both answer with a `TrayCommand` |
-| Island/IslandHost.cs | IslandHost.swift | the island window, hiding behind a full screen window, saving where it was dragged |
 | ShellNumbers.cs | ShellNumbers.swift | the limits of every environment and what the tooltip says of them; Windows also brings in direct mode |
 | StartupChores.cs | StartupChores.swift | what is put right at every start; Windows also repairs status lines and clears old activity files |
-| Aiko.Checks/ShellCheck.cs (`--try-shell`) | the self tests in AikoShell.swift, IslandCheck.swift, SettingsCheck.swift | checks that drive the real shell without writing anything. One difference is left: on a machine that is not set up, the Mac self test still opens the checklist by itself, and the Windows check opens no page |
+| Aiko.Checks/ShellCheck.cs (`--try-shell`) | the self tests in AikoShell.swift, SettingsCheck.swift | checks that drive the real shell without writing anything. One difference is left: on a machine that is not set up, the Mac self test still opens the checklist by itself, and the Windows check opens no page |
 | FaceIcon.cs | StatusIcon.swift | the face alone as an icon (D-673), or the number of those who wait; no ground comes with it on either bar |
 | Theme/Tokens.xaml | Theme.swift | the tokens of the new look (D-435) and the one font, Geist Mono, as SwiftUI and AppKit values from one set of numbers |
 | Theme/Rule.cs, FloatingPanel.cs, TitledFrame.cs, LimitBar.cs, PixelMark.cs | ThemeParts.swift | the shared parts of the new look: the rule, the floating panel, the frame with a caption in its line and the hand-made marks. The bar of a limit is drawn on Windows alone; the Mac has the flat bars of the series |
@@ -272,21 +268,15 @@ AikoKit decided, and it answers the mouse.
 | Terminal/LimitTint.cs, LimitSteps.cs | Terminal/LimitTint.swift | the colours of the steps of a limit, yellow, orange and red (D-537, D-613): the name on its tab, the frame and its title, the texts of the session list in three shades, sleeping sessions quiet (D-538); `WindowSignals.NearLimit` and `SessionRows.Quiet` decide, cases in `window-signal` and `terminal-window`. Windows fades shared brushes, the Mac animates the colours with `limitTint` over Motion.unfold |
 | SnapshotWatcher.cs | SnapshotWatch.swift | watches the snapshots folder; a `DispatchSource` in place of `FileSystemWatcher` |
 | Theme/Hover.cs | HoverLight.swift | the one hover (D-540): words, icons and lines one step brighter over Motion.Hover (240 ms), no ground; `Hover.Brighten` binds the colours under a lit element, `Lit` resolves them from the environment `hoverLit` |
-| Island/IslandWindow.xaml.cs | IslandWindow.swift | the island's window: where it goes, the drag and the landing |
 | BadgeDrawing.cs | BadgePaint.swift | the sign of the sessions (D-409): while somebody waits their number takes the whole tray or menu bar icon, a flat square in the colour of the most important state; on the taskbar button and on the Dock icon it is a flat square in the corner. The tooltip says it in words; on the Mac the menu of the Dock icon says it too (`AikoShell.dockMenu`) |
-| Island/IslandPanel.xaml(.cs) | IslandView.swift | draws the island: the chrome, the face and the marks of the sessions; a click on the mark of "waits" opens that session |
-| Island/IslandSlot.cs | IslandSlot.swift | the slot where the island lands: an open contour of Ink on Scrim |
-| Island/IslandShape.cs | IslandPaint.swift | the paths of the island and its slot with the cut corners; the points come from IslandLayout |
-| Aiko.Checks/Island/IslandCheck.cs | IslandCheck.swift | the self test doors: `--try-drag`, `--try-slot`, `--try-face` |
-| Faces/FaceView.cs, Tray/TrayFaceAnimator.cs | FacePlay.swift | the way from one face to another, once for the island, the menu bar and the Dock |
+| — | IconCheck.swift | the self test door `--try-face-icon`: how many pictures a face on its way gives the menu bar icon. Windows hands the tray eight, and TrayFaceMotion counts them |
+| Faces/FaceView.cs, Tray/TrayFaceAnimator.cs | FacePlay.swift | the way from one face to another, once for the menu bar and the Dock |
 | Faces/FaceDrawing.cs | FacePaint.swift | turns the shapes of FaceArt into AppKit drawing |
 | Tray/TrayMoodPlayer.cs | MoodPlay.swift, MoodCheck.swift | the face Aiko has now: at rest by the limits, two seconds after an event by the event. Two short timers: the end of a moment, and a look at the limits while she is tired. MoodPlayerTests on Windows and `--try-mood` on the Mac hold the same steps |
 | Tray/ActivityWatcher.cs | ActivityWatch.swift | watches the session files the bridge writes |
-| UpdateWatch.cs | UpdateWatch.swift | the daily version check and count: first two minutes after the start, then once a day. Windows uses a `DispatcherTimer`; the Mac uses `NSBackgroundActivityScheduler`, because a plain timer does not count the hours a MacBook sleeps. The answer goes into the tooltip of the icon and the island |
-| FullScreenWatch.cs | FullScreenWatch.swift | says when a window owns the screen; macOS has no foreground event, so it looks at what is in front when the space or the front app changes |
+| UpdateWatch.cs | UpdateWatch.swift | the daily version check and count: first two minutes after the start, then once a day. Windows uses a `DispatcherTimer`; the Mac uses `NSBackgroundActivityScheduler`, because a plain timer does not count the hours a MacBook sleeps. The answer goes into the tooltip of the icon |
 | — | Screens.swift | AppKit counts screen points from the bottom left, the core from the top left: the turn happens here and nowhere else |
-| — | Tween.swift | one short animation on a timer that exists only while something moves. WPF has `CompositionTarget.Rendering`; AppKit cannot animate a window that changes its whole shape every frame |
-| TaskbarOrder.cs | — | window levels do the same work: the island and its slot sit at `.statusBar`, and the island is ordered over the slot (WindowOrder.swift) |
+| — | Tween.swift | one short animation on a timer that exists only while something moves. WPF has `CompositionTarget.Rendering`; SwiftUI and AppKit animate a view, but not a drawing in steps of our own, as a face on its way to another one |
 | SettingsStore.cs, ClaudeAccounts.cs | Store.swift | reads the settings, the environments and the plan of an account |
 | Log.cs | Log.swift | the same file, the same line format |
 | Uninstall.cs | Uninstall.swift | putting everything back on the way out. Windows is called by the installer's hook and then removes the program with `Update.exe uninstall`; macOS has no uninstaller, so the app does the work itself, moves its own bundle to the Bin and quits. Both carry the answer about the memory from the settings page to `UninstallPlan`; the Windows hook has no window and passes "nobody was asked", and macOS has no such path |
@@ -295,19 +285,19 @@ AikoKit decided, and it answers the mouse.
 | Series/OpenQuestion.cs | Series/OpenQuestion.swift | the question before a delete or a close holds the window until it is answered: a press beside it, Tab and every key but the held one and Esc change nothing. Windows listens at the class of the window and, for a terminal, in WindowKeys; macOS watches the presses with a local monitor while a question is in sight and asks first in `keyDown`. The question and the lines that answer it say where they are with `AnswerSpot`. The buttons of the window, moving it by the title bar, the scroll bars and the key that stops a dictation work on both, and a question scrolled away comes back with the first press it keeps; Cmd+Q, Cmd+H and Cmd+M stay with macOS, the keys with Alt with Windows |
 | Settings/PageKeys.cs, Settings/PairLine.cs | Settings/PageKeys.swift | the pairs at the right of a block, or under its words where these would have less than 240, their keys while they are on the page, and the red question under its block answered by Space held (D-558). The window hands every key down on both |
 | Settings/TerminalPage.xaml(.cs) | Settings/TerminalPageView.swift | the zoom of the window, the sound of a question and voice input. Who recognises is a choice in brackets, and only the model or the key of the chosen one is under it (VoiceSectionView.swift) |
-| Settings/SavedMark.cs, Theme/Controls.xaml, Theme/RevealPanel.cs, Theme/SlotFrame.cs | Settings/SettingsControls.swift | the tick of a yes or no with what it does under its name (`Ticks.What` is `Tick.under`), its focus, its key and its words for a screen reader, the card of a place, the fields, the chip, the open contour of a slot, the head of a page, the "Saved" mark that lands at the right end of the keys line, and the box of a warning |
+| Settings/SavedMark.cs, Theme/Controls.xaml, Theme/RevealPanel.cs, Theme/SlotFrame.cs | Settings/SettingsControls.swift | the tick of a yes or no with what it does under its name (`Ticks.What` is `Tick.under`), its focus, its key and its words for a screen reader, the fields, the chip, the open contour of a slot, the head of a page, the "Saved" mark that lands at the right end of the keys line, and the box of a warning |
 | Settings/EnvironmentsEditor.cs | Settings/SettingsState.swift | what the window is looking at, and every change written through one place |
 | Settings/EnvironmentPage.xaml(.cs) | Settings/EnvironmentPageView.swift | one environment, in one column: the accounts, the name, the command, the bound folders with the switch for every other folder (D-398), and removal |
 | Settings/PersonalityPage.xaml(.cs), ChibiFace.cs | Settings/PersonalityPageView.swift | the face of Aiko that changes only when a page asks it to (D-656); one tick per environment for all of Aiko (her character, her skills and her memory), the memory block, the face, the temperament, the sample answer and the list of skills |
 | Settings/MemoryBlock.cs | Settings/MemoryBlockView.swift, MemoryBlockModel.swift | the memory under the sample: quotas, facts with their actions as words, the two forms, the warnings, the foot and the erase question. The model keeps what is open and what is typed, and has the snapshot door `AIKO_TRY_MEMORY` |
 | Settings/MemoryStore.cs | Settings/MemoryStore.swift | the memory file for the window: the bridge's lock file, read again, change, write in one step |
 | Settings/PrivacyPage.xaml(.cs) | Settings/PrivacyPageView.swift | the two consents and the list of fields that would be sent |
-| Settings/GeneralPage.xaml(.cs) | Settings/GeneralPageView.swift | where Aiko shows, startup, the update line, the language, access, diagnostics, starting over. The update line is one state and one action from `UpdateBlock`, with the percent in place of the pair while a download runs; `AIKO_TRY_UPDATE` draws it at a stage for a snapshot. The time of the last answer is `UpdateRun.lastAnswered` in AikoHttp.swift, and a newer version it named (`UpdateRun.lastInfo`) stands on the page at once. The switch "open the terminal window too" under the start with the system is in both. The titles of the notes of a newer version stand under its line (D-397), `ReleaseNotesRun` on both |
+| Settings/GeneralPage.xaml(.cs) | Settings/GeneralPageView.swift | startup, the update line, the language, access, diagnostics, starting over. The update line is one state and one action from `UpdateBlock`, with the percent in place of the pair while a download runs; `AIKO_TRY_UPDATE` draws it at a stage for a snapshot. The time of the last answer is `UpdateRun.lastAnswered` in AikoHttp.swift, and a newer version it named (`UpdateRun.lastInfo`) stands on the page at once. The switch "open the terminal window too" under the start with the system is in both. The titles of the notes of a newer version stand under its line (D-397), `ReleaseNotesRun` on both |
 | Settings/ChecklistPage.xaml(.cs), ChecklistPage.Accounts.cs, ChecklistRow.cs, Terminal/FirstRunHost.cs | Settings/ChecklistPageView.swift, ChecklistModel.swift, SettingsPanel.swift | the ten items, their bodies, the summary before Finish, and the first run in the window one step at a time with the answers in the keys line (D-391, D-394, D-421, D-616). A new language keeps the answers: the model outlives the views on the Mac, ChecklistAnswers carries them on Windows. Enter on the install opens Terminal with the official command, as Windows opens PowerShell |
 | Aiko.Checks/Settings/SettingsCheck.cs | Settings/SettingsCheck.swift | the self test doors `--try-settings` and `--try-wizard` |
-| Aiko.Checks `--snapshot-terminal` by state | LookCheck.swift (`--try-look`), mac/Scripts/check-plates.sh | the window in every state with a chosen item, as pictures; `AIKO_TRY_VIEW=rest` draws the other screens and the first run, `AIKO_TRY_WIDTH` another width; tools/check-plates.py measures on both that a plate reaches the edge of its place. The measures of Aiko.Checks/LookCheck.cs (frames, scroll bars, lines) have no twin on the Mac yet. `rest` also measures that a head ends on its baseline, as HeadBaselineTests.cs, and SmallLook.swift draws the menu bar icon on a dark and a light bar, the Dock icon and the island |
-| Aiko.Checks/Terminal/CalmCheck.cs (`--try-calm`) | CalmCheck.swift (`--try-calm`), mac/Scripts/check-calm.sh | with motion off every action stands at its end at once: two pictures after each, the same to the pixel; both walk the Office, the settings, the first run and the island |
-| Aiko.Checks/Terminal/IdleCheck.cs (`--try-idle`) | IdleCheck.swift (`--try-idle`), mac/Scripts/check-calm.sh | a window at rest takes almost no processor time: eight screens and the island on the Mac, one part of the window at a time on Windows; both see a view that moves on purpose |
+| Aiko.Checks `--snapshot-terminal` by state | LookCheck.swift (`--try-look`), mac/Scripts/check-plates.sh | the window in every state with a chosen item, as pictures; `AIKO_TRY_VIEW=rest` draws the other screens and the first run, `AIKO_TRY_WIDTH` another width; tools/check-plates.py measures on both that a plate reaches the edge of its place. The measures of Aiko.Checks/LookCheck.cs (frames, scroll bars, lines) have no twin on the Mac yet. `rest` also measures that a head ends on its baseline, as HeadBaselineTests.cs, and SmallLook.swift draws the menu bar icon on a dark and a light bar and the Dock icon |
+| Aiko.Checks/Terminal/CalmCheck.cs (`--try-calm`) | CalmCheck.swift (`--try-calm`), mac/Scripts/check-calm.sh | with motion off every action stands at its end at once: two pictures after each, the same to the pixel; both walk the Office, the settings and the first run |
+| Aiko.Checks/Terminal/IdleCheck.cs (`--try-idle`) | IdleCheck.swift (`--try-idle`), mac/Scripts/check-calm.sh | a window at rest takes almost no processor time: eight screens on the Mac, one part of the window at a time on Windows; both see a view that moves on purpose |
 | Aiko.Checks/PointerDoor.cs (`AIKO_TRY_HOVER`, `AIKO_TRY_FOCUS`) | LookCheck.swift (the same names, `1`) | the answer to the mouse and the focus ring in a picture. Windows asks for one part by its words, the Mac draws all of them at once, because SwiftUI takes no made-up mouse |
 | Settings/AccountFrame.cs | Settings/AccountFrame.swift | the frame of an account in the settings and on the first run: the sign and the name of the agent, its rows, its quiet words and its pair |
 | Settings/EdgeList.cs, Settings/FieldPair.cs, Settings/NameLine.cs | Settings/EdgeRow.swift | the rows of a list on a settings page, whose ground reaches both edges of the page, a word that is a stop of the keyboard (`Widgets.TextStop`), the fields side by side, and a name with its words beside it |
@@ -341,7 +331,7 @@ AikoKit decided, and it answers the mouse.
 | Office/OfficeReleasePage.cs, OfficeReleaseView.cs | Office/ReleasePage.swift | the release or goal (D-515, D-553), in the panel, whole in the main zone (D-595), and as a new release with its fields empty: the month, the waves (D-592), the goal, the criteria, the cards, and for a shipped one the summary and the feed |
 | Terminal/TerminalHost.Office.cs (StartForCard, StartForRelease), the first message of StartIn | Terminal/TerminalHost+Office.swift, `start(in:kind:prompt:)` in TerminalHost.swift | a session for a card or a release in the first folder of its deck, linked to it at once (D-481, D-497) |
 | Aiko.Checks/Office/OfficeSnapshot.cs (`--snapshot-office`) | Office/OfficeCheck.swift (`--try-office`) | the Office of two environments with made-up decks, in a temporary folder, or copies of folders named in AIKO_TRY_OFFICE. With a screen named, a picture: plan, month, card, release, whole, deck, months, adding, week, quarter, day, spend, search, archive, newdeck, light, work. With no value a run with real keys and mouse events over every screen. `--try-settings env1` shows the Office block of AIKO_TRY_OFFICE |
-| Theme/ToolTip.xaml, Theme/Tips.cs | Tips.swift | the tip of every window, the island too: the dark ground, a hairline, square corners, the small text, one line or wrapped in 320. The icon of the menu bar keeps the tip of the system, as the tray icon of Windows does |
+| Theme/ToolTip.xaml, Theme/Tips.cs | Tips.swift | the tip of every window: the dark ground, a hairline, square corners, the small text, one line or wrapped in 320. The icon of the menu bar keeps the tip of the system, as the tray icon of Windows does |
 | Terminal/TerminalWindow.cs, WorkAreas.cs | Terminal/TerminalHost+Window.swift, Screens.swift | where the window stands on all screens: the place it was closed at, kept while a screen still has it, by the rule of WindowPlace in the core |
 | Aiko.Checks/Terminal/SiteSnapshot.cs (`--snapshot-site`) | Terminal/SiteCheck.swift (`--try-site`) | the window on made-up projects for the pictures of the page of Aiko; both read the same scene.json and Office folders |
 | Theme/Controls.xaml, ThinScrollBar | Terminal/ThinScroller.swift | the thin scroll bar of the terminal. Elsewhere the Mac takes the overlay bar of the system |
@@ -374,19 +364,19 @@ AikoKit decided, and it answers the mouse.
 
 Where it differs from Windows:
 
-- **No card** (D-399, D-425): the menu bar icon and the island open the terminal window, as the
-  tray icon and the island do on Windows. While the window is open Aiko has a Dock icon, the twin of
+- **No card** (D-399, D-425): the menu bar icon opens the terminal window, as the
+  tray icon does on Windows. While the window is open Aiko has a Dock icon, the twin of
   the button on the taskbar, and the menu bar icon steps aside, as the tray icon does (D-410). The Dock icon shows the same
   face (`DockIcon`).
 - **The cross** in the settings is a system symbol. The gear is the path of the user's own icon set,
   the same as in Tokens.xaml on Windows (BarMarks.swift).
 - **The face is drawn, not handed over.** Windows gives the tray a picture, so a transition there is
-  eight pictures; macOS draws the menu bar icon itself, so the island and the icon play the
+  eight pictures; macOS draws the menu bar icon itself, so the icon and the Dock play the
   same smooth steps from one `FacePlay`.
 - **Proof that it starts.** `AIKO_MAC_SELF_TEST=1` draws the icon, writes what it shows and quits
   after three seconds. `--try-terminal` opens the terminal window with a command line in a
-  temporary folder and saves nothing. The island has its own doors: `--try-drag` drags it to the left
-  edge with the slot of the landing, as `--try-island` on Windows, and `--try-face` plays a face. The Windows app has `--snapshot` as well, which saves a picture;
+  temporary folder and saves nothing. `--try-face-icon` plays a face on the
+  menu bar icon. The Windows app has `--snapshot` as well, which saves a picture;
   over SSH a picture shows only the wallpaper, so nothing here draws one.
 
 - **The settings have two doors of their own.** `--try-settings <page>` opens the terminal window

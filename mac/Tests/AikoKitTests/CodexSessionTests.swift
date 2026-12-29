@@ -77,9 +77,9 @@ struct CodexSessionTests {
         #expect(ClaudeTitle.parse("\u{2733} the subject", AgentCatalog.claude)?.sessionName == "the subject")
     }
 
-    /// From the hook and the title to the sign the tab of the environment and the island draw.
+    /// From the hook and the title to the sign the tab of the environment draws.
     @Test
-    func theTabAndTheIslandShowWhatCodexDoes() throws {
+    func theTabShowsWhatCodexDoes() throws {
         let codex = try Self.codex()
         #expect(!Self.rows("signs").isEmpty)
         for row in Self.rows("signs") {
