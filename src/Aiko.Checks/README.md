@@ -71,16 +71,16 @@ No window on the screen, nothing taken from the person.
 
 | Check | |
 |---|---|
-| `--try-activity` | `--try-claude` |
-| `--try-column` | `--try-commands` |
-| `--try-crash-guard` | `--try-first-run-sheet` |
-| `--try-idle` | `--try-island-moves` |
-| `--try-office-store` | `--try-pixel-circle` |
-| `--try-pty` | `--try-rename` |
-| `--try-row-close` | `--try-shell-blocks` |
-| `--try-steady` | `--try-stopped` |
-| `--try-surface-leak` | `--try-tab` |
-| `--try-voice` | |
+| `--try-activity` | `--try-calm` |
+| `--try-claude` | `--try-column` |
+| `--try-commands` | `--try-crash-guard` |
+| `--try-first-run-sheet` | `--try-idle` |
+| `--try-island-moves` | `--try-office-store` |
+| `--try-pixel-circle` | `--try-pty` |
+| `--try-rename` | `--try-row-close` |
+| `--try-shell-blocks` | `--try-steady` |
+| `--try-stopped` | `--try-surface-leak` |
+| `--try-tab` | `--try-voice` |
 
 ## Doors in the window
 

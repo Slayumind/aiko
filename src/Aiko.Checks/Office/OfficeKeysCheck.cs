@@ -124,11 +124,6 @@ static class OfficeKeysCheck
             {
                 Directory.Delete(copy, recursive: true);
             }
-            if (Held.Count > 0)
-            {
-                report.Add("  keys held by the person during the check: " + string.Join(", ", Held));
-            }
-
             File.WriteAllLines(reportPath, report);
             application.Shutdown();
         };
@@ -256,7 +251,7 @@ static class OfficeKeysCheck
         Press(Key.C, window);
         await Task.Delay(300);
         check("C opens the field of a comment in the panel", Keyboard.FocusedElement is TextBox { AcceptsReturn: true } comment && Ancestors(comment).Contains(Split(scene)!.Panel));
-        Press(Key.Escape);
+        Press(Key.Escape, window);
         await Task.Delay(200);
 
         Keyboard.ClearFocus();
@@ -405,30 +400,7 @@ static class OfficeKeysCheck
         element.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left) { RoutedEvent = UIElement.MouseLeftButtonUpEvent });
     }
 
-    private static readonly List<string> Held = [];
-
-    /// The key to the element that has the keyboard, the preview first, as a real press goes.
-    /// A modifier the person at the computer holds now would turn Esc into another key: the press
-    /// counts it, and the report says it.
-    private static void Press(Key key, UIElement? nowhere = null)
-    {
-        if (Keyboard.Modifiers != ModifierKeys.None)
-        {
-            Held.Add($"{key} with {Keyboard.Modifiers}");
-        }
-
-        if ((Keyboard.FocusedElement as UIElement ?? nowhere) is not UIElement target || PresentationSource.FromVisual(target) is not { } source)
-        {
-            return;
-        }
-
-        var preview = new KeyEventArgs(Keyboard.PrimaryDevice, source, 0, key) { RoutedEvent = Keyboard.PreviewKeyDownEvent };
-        target.RaiseEvent(preview);
-        if (!preview.Handled)
-        {
-            target.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, source, 0, key) { RoutedEvent = Keyboard.KeyDownEvent });
-        }
-    }
+    private static void Press(Key key, UIElement nowhere) => KeyDoor.Press(key, ModifierKeys.None, nowhere);
 
     /// The words of a text, with the runs it is made of.
     private static string Words(TextBlock text) =>
