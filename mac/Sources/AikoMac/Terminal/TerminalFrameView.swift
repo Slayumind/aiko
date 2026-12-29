@@ -23,11 +23,7 @@ struct TerminalFrameView: View {
     var body: some View {
         if shown, let row {
             TitledFrame(padding: EdgeInsets(), line: LimitTint.line(state.limitStep)) {
-                // The title and the release beside it in the medium weight, as the mockups of the series.
-                GlitchName(text: row.name, size: Theme.textSmall, tone: LimitTint.name(state.limitStep), weight: .medium,
-                           whole: true, glitches: state.glitches)
-                    .frame(maxWidth: 360, alignment: .leading)
-                    .allowsHitTesting(false)
+                title(row)
             } aside: {
                 aside
             } content: {
@@ -35,6 +31,21 @@ struct TerminalFrameView: View {
             }
             .limitTint(state.limitStep)
         }
+    }
+
+    /// The name of the session and, quiet after it, the agent that runs it, so two agents side by side
+    /// are told apart. When the line is short the name is cut and the agent stays whole.
+    private func title(_ row: SessionRow) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: Theme.space6) {
+            // The title and the release beside it in the medium weight, as the mockups of the series.
+            GlitchName(text: row.name, size: Theme.textSmall, tone: LimitTint.name(state.limitStep), weight: .medium,
+                       whole: true, glitches: state.glitches)
+                .frame(maxWidth: 360, alignment: .leading)
+            if row.kind != .shell {
+                SmallText(state.program, Theme.quietText).fixedSize()
+            }
+        }
+        .allowsHitTesting(false)
     }
 
     /// The frame stands only around a terminal: a message in place of it has none.

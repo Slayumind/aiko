@@ -22,7 +22,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **The signs of a session work for Codex.** You see when it works, waits for your answer, is done or has
   run out of its limit.
 - **A sign for each agent.** Claude and Codex have a sign of their own beside their name: at their accounts,
-  in the choice of the default provider and at the plus of a folder.
+  in the choice of the default provider and at the plus of a folder. The top line of a session says its
+  agent in words, after the name of the session.
 - **The limits of Codex.** An environment shows one number, of the agent closer to its limit, with the
   sign of that agent. Spend shows both agents, each with its 5-hour and weekly limit. Aiko reads this from
   the session files of Codex and never sees the token.
@@ -85,6 +86,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   account frames broke in the middle, and a count could lose its last letters. The icons of the decks in the
   search stand in one line now, and the two choices of the Dashboard keep together. The release of a card and
   the line about the voice in the menu of the settings are read whole.
+- **A deck says that it goes on past the edge.** In a narrow window the columns of the Plan, a deck and the
+  Dashboard scroll sideways, and nothing showed it. Now a thin line stands at the edge that has more.
 - **The field of a new card is always in sight.** In a narrow window it opened past the edge. Now the deck
   moves to it.
 - **A key in a sentence stays in one piece.** On Windows a line could end with "Ctrl" and the next one began

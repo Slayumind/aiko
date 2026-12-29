@@ -95,22 +95,17 @@ struct TitledFrame<Title: View, Aside: View, Content: View>: View {
                 }
             }
             .overlay(alignment: .topLeading) {
-                // A title wider than the frame is cut before its corner.
-                ViewThatFits(in: .horizontal) {
-                    title().fixedSize()
-                    title().lineLimit(1).truncationMode(.tail).fixedSize(horizontal: false, vertical: true)
-                }
-                .onGeometryChange(for: CGSize.self, of: \.size) { titleSize = $0 }
-                .padding(.trailing, Self.titleLeft * 2)
-                .offset(x: Self.titleLeft)
-            }
-            .overlay(alignment: .topTrailing) {
-                // An empty label is measured as 10 by 10 and would cut the line.
-                if Aside.self != EmptyView.self {
-                    aside()
-                        .fixedSize()
-                        .onGeometryChange(for: CGSize.self, of: \.size) { asideSize = $0 }
-                        .offset(x: -Self.titleLeft)
+                FrameLabels(left: Self.titleLeft, gap: Self.gap) {
+                    title()
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                        .onGeometryChange(for: CGSize.self, of: \.size) { titleSize = $0 }
+                    // An empty label is measured as 10 by 10 and would cut the line.
+                    if Aside.self != EmptyView.self {
+                        aside()
+                            .onGeometryChange(for: CGSize.self, of: \.size) { asideSize = $0 }
+                            .onDisappear { asideSize = .zero }
+                    }
                 }
             }
     }
@@ -139,6 +134,37 @@ struct TitledFrame<Title: View, Aside: View, Content: View>: View {
         path.addRect(CGRect(x: 0, y: top, width: 1, height: bottom - top + 1))
         path.addRect(CGRect(x: right, y: top, width: 1, height: bottom - top + 1))
         return path
+    }
+}
+
+/// The title at the left end of the top line of a frame and the second label, if there is one, at its
+/// right end. Each stands in the middle of the band of the taller one, so the two read on one line.
+private struct FrameLabels: Layout {
+    let left: CGFloat
+    let gap: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let sizes = proposals(subviews, proposal.width ?? .infinity).enumerated().map { subviews[$0.offset].sizeThatFits($0.element) }
+        let own = sizes.map(\.width).reduce(2 * left, +) + (sizes.count > 1 ? 2 * gap : 0)
+        return CGSize(width: proposal.width ?? own, height: sizes.map(\.height).max() ?? 0)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        for (at, room) in proposals(subviews, bounds.width).enumerated() {
+            let size = subviews[at].sizeThatFits(room)
+            let x = at == 0 ? bounds.minX + left : bounds.maxX - left - size.width
+            subviews[at].place(at: CGPoint(x: x, y: bounds.minY + ((bounds.height - size.height) / 2).rounded()), proposal: room)
+        }
+    }
+
+    /// The room of each label: whole while both fit, else shared (frameTitleWidth).
+    private func proposals(_ subviews: Subviews, _ width: CGFloat) -> [ProposedViewSize] {
+        let whole = subviews.map { $0.sizeThatFits(.unspecified).width }
+        let title = whole.first ?? 0, aside = whole.count > 1 ? whole[1] : 0
+        let room = max(0, width - 2 * left - (whole.count > 1 ? 2 * gap : 0))
+        guard title + aside > room else { return whole.map { _ in .unspecified } }
+        let first = CGFloat(frameTitleWidth(title: Double(title), aside: Double(aside), room: Double(room)))
+        return [first, max(0, room - first)].prefix(whole.count).map { ProposedViewSize(width: $0, height: nil) }
     }
 }
 

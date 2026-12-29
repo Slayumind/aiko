@@ -38,6 +38,11 @@ enum LookCheck {
             await picture(host, folder, "sessions")
             agents(host)
             await picture(host, folder, "agents")
+            frame(host)
+            await picture(host, folder, "frame")
+            // The release is gone: its gap in the line closes.
+            host.state.officeLine = nil
+            await picture(host, folder, "frame-alone")
 
             var pages: [(String, SettingsPage)] = [
                 ("general", .general), ("terminal", .terminal), ("personality", .personality), ("privacy", .privacy),
@@ -155,6 +160,15 @@ enum LookCheck {
         host.draw()
         // After the drawing: it takes the agents of the environment, and here there may be only one.
         host.state.agentChoices = [AgentCatalog.claude] + AgentCatalog.all.filter { $0.id != AgentCatalog.claudeId }
+    }
+
+    /// The top line of the terminal of an agent that works on a release: the name of the session, the agent
+    /// and the release beside it. The names are long, so a narrow window shows what is cut. Only the state
+    /// is set: no program of the agent starts.
+    private static func frame(_ host: TerminalHost) {
+        host.state.chosen = "look-1"
+        host.state.program = AgentCatalog.find("codex")?.program ?? ""
+        host.state.officeLine = (SessionLine(OfficeCheckData.deck, 1, nil, "Garden Planner App for spring", 2, 5), nil)
     }
 
     /// The words of Aiko in a terminal with no program: leaned, though the font of the window has no

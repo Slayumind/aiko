@@ -57,7 +57,8 @@ static class SiteSnapshot
         return
         [
             new(scene.Environments[0], true, counts, Limit(scene.Limits[0])),
-            new(scene.Environments[1], false, SessionCounts.None, Limit(scene.Limits[1])),
+            // No agent of the second environment is open, so its limit does not count and is not shown.
+            new(scene.Environments[1], false, SessionCounts.None, null),
         ];
     }
 
@@ -118,12 +119,11 @@ static class SiteSnapshot
     {
         OfficeSnapshot.OpenDoors();
         var now = DateTimeOffset.Now;
-        var limits = scene.Environments.Zip(scene.Limits).ToDictionary(
-            pair => pair.First,
-            pair => new LimitSnapshot(pair.First, LimitSource.StatusLine, now, [new LimitWindow(LimitKind.FiveHour, pair.Second, now.AddMinutes(70.5))]));
+        var open = scene.Environments[0];
+        var limit = new LimitSnapshot(open, LimitSource.StatusLine, now, [new LimitWindow(LimitKind.FiveHour, scene.Limits[0], now.AddMinutes(70.5))]);
         var tabs = Tabs(scene);
         var office = OfficeSnapshot.Scene(Path.Combine(folder, "office-personal"), Path.Combine(folder, "office-work"), OfficePage.Plan, null,
-            new OfficeLive(name => [new AgentLimit(AgentCatalog.ClaudeId, limits[name])], () => tabs[0].Sessions), (scene.Environments[0], scene.Environments[1]));
+            new OfficeLive(name => name == open ? [new AgentLimit(AgentCatalog.ClaudeId, limit)] : [], () => tabs[0].Sessions), (scene.Environments[0], scene.Environments[1]));
         var panel = Panel();
         panel.Show(new TerminalView(tabs, OfficePage.Plan, Groups(scene), scene.Environments[0], null, null, MainView.NoSessions, null, null, now)
         {
