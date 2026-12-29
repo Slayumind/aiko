@@ -200,7 +200,7 @@ struct PlanScreenView: View {
             ? (Strings.planTakenForWeek, OfficeLook.cards(count) + (scene.stores.count > 1 ? " · " + Strings.planBothEnvironments : ""))
             : (Strings.planReleasesAndGoals, "\(count) · " + Strings.format(Strings.planMonthAndOn, OfficeLook.month(ahead: 0)))
         return HStack(alignment: .firstTextBaseline, spacing: 14) {
-            Text(words.0).font(Theme.mono(Theme.textBody, weight: .medium)).foregroundStyle(Theme.ink).lineLimit(1).layoutPriority(1)
+            Text(words.0).font(Theme.mono(Theme.textBody, weight: .medium)).foregroundStyle(Theme.ink).lineLimit(1).fixedSize()
             SmallText(words.1, Theme.quietText, size: Theme.textBody, cut: true)
             Spacer(minLength: 0)
             BracketChoice(words: [Strings.planScaleDay, Strings.planScaleMonth], chosen: screen.scale == .day ? 0 : 1) { at in
