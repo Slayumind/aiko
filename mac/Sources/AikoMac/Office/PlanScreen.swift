@@ -280,7 +280,7 @@ struct PlanScreenView: View {
                     ) {
                         row(item, lit: lit, selected: screen.pick != nil && lit)
                     }
-                    .id(key)
+                    .followed(key)
                 }
             }
             .veiled(scene.lit != nil && scene.lit?.code != group.deck)

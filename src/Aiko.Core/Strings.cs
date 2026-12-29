@@ -960,7 +960,7 @@ public static class Strings
             ["DeckScaleDay"] = ("day", "день"),
             ["DeckScaleMonth"] = ("month", "месяц"),
             ["DeckMonthEmpty"] = ("Empty. Drag a release here.", "Пусто. Перетащи сюда релиз."),
-            ["DeckReleaseLine"] = ("criteria {0} of {1} · cards {2} of {3}", "критерии {0} из {1} · карточки {2} из {3}"),
+            ["DeckReleaseLine"] = ("criteria {0} of {1} · cards {2} of {3}", "критерии {0} из {1} · карточки {2} из {3}"),
             ["DeckReleaseShipped"] = ("shipped {0}", "выпущен {0}"),
             ["KeysRename"] = ("rename", "переименовать"),
             ["KeysWindow"] = ("window", "окно"),
@@ -3778,7 +3778,7 @@ public static class Strings
     /// Empty. Drag a release here.
     public static string DeckMonthEmpty => Get("DeckMonthEmpty");
 
-    /// criteria {0} of {1} · cards {2} of {3}
+    /// criteria {0} of {1} · cards {2} of {3}
     public static string DeckReleaseLine => Get("DeckReleaseLine");
 
     /// shipped {0}
