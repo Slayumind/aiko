@@ -192,7 +192,8 @@ private struct CutRow: View {
 }
 
 /// The limits of the agents of one environment: «Claude  5ч  31%  2ч 10м», the week under it. The numbers
-/// stand at the right, one under another.
+/// stand at the right, one under another. A row with only a note stands outside the columns: a wide
+/// note in three of them would take the room of the name.
 private struct AccountRows: View {
     let accounts: [AccountView]
 
@@ -200,9 +201,9 @@ private struct AccountRows: View {
         Grid(alignment: .trailing, horizontalSpacing: 8, verticalSpacing: 0) {
             ForEach(Array(accounts.enumerated()), id: \.offset) { _, account in
                 if account.windows.isEmpty {
-                    GridRow {
+                    HStack(spacing: 8) {
                         name(account)
-                        SmallText(account.note, Theme.quietText).fixedSize().gridCellColumns(3)
+                        SmallText(account.note, Theme.quietText).fixedSize()
                     }
                 }
                 ForEach(Array(account.windows.enumerated()), id: \.offset) { at, window in
@@ -214,10 +215,7 @@ private struct AccountRows: View {
                     }
                 }
                 if !account.windows.isEmpty, !account.note.isEmpty {
-                    GridRow {
-                        Color.clear.frame(height: 0)
-                        SmallText(account.note, Theme.quietText).fixedSize().gridCellColumns(3)
-                    }
+                    SmallText(account.note, Theme.quietText).fixedSize()
                 }
             }
         }

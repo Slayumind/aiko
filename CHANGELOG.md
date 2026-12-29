@@ -65,6 +65,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   your answer.
 - **`vim` and `less` work in a command line of Aiko.** The field under the terminal took the letters and `Esc`,
   so `q` could not close `less`. Now the field steps aside while such a program is open, and it gets every key.
+- **The Mac window fits at its narrowest.** The panel of a new deck, the question before quitting and the
+  Personality page went past the edge, and words in the account frames broke in the middle. Selected text in a
+  field is no longer the blue of the system: it has the same ground as in the terminal.
 - **A click on a session of the island shows that session.** With the Office or the settings open in the window
   it opened under them. Now they close.
 - **Space answers the question before Aiko quits.** With agents still at work, holding Space did nothing on

@@ -49,9 +49,10 @@ struct PersonalityPageView: View {
     /// can do.
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: Theme.space14) {
-                ChibiFace(mood: mood)
-                PageHead(title: Strings.navPersonality)
+            // Where the head has no room beside the face, it stands under it.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: Theme.space14) { face }
+                VStack(alignment: .leading, spacing: Theme.space10) { face }
             }
 
             Control.blockLabel(Strings.sectionWhereAikoIsOn)
@@ -79,6 +80,11 @@ struct PersonalityPageView: View {
             .opacity(aikoIsOnSomewhere ? 1 : Theme.offOpacity)
             QuietHint(Strings.skillsWhere).padding(.top, Theme.space14)
         }
+    }
+
+    @ViewBuilder private var face: some View {
+        ChibiFace(mood: mood)
+        PageHead(title: Strings.navPersonality)
     }
 
     // ---- where Aiko is on ----

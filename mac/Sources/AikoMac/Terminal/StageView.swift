@@ -41,7 +41,7 @@ struct StageView: View {
         ZStack(alignment: .top) {
             Theme.scrim
             HoldStrip(hold: state.stopHold, words: question.body, caption: question.title)
-                .frame(width: 420)
+                .frame(maxWidth: 420)
                 .background(Theme.background)
                 .padding(.top, 24)
                 .padding(.horizontal, 20)
