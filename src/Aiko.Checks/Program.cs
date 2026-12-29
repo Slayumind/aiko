@@ -552,7 +552,7 @@ static class Program
         // The terminal window at rest draws nothing: --try-idle report.txt [part of --snapshot-terminal]
         if (args is ["--try-idle", var idleReport, ..])
         {
-            Environment.Exit(IdleCheck.Run(idleReport, args.Length > 2 ? args[2] : null));
+            Environment.Exit(IdleCheck.Run(idleReport, args.Length > 2 ? args[2] : null, args[Math.Min(3, args.Length)..]));
             return;
         }
 
