@@ -15,7 +15,7 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
     let state = TerminalState()
     var window: NSWindow?
     let stage = NSView()
-    var sessions = Store.terminal()
+    var sessions: TerminalSessions
     var model: TerminalWindowModel
     var terminals: [String: LocalProcessTerminalView] = [:]
 
@@ -79,7 +79,7 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
     var quitting = false
 
     /// Set by a self test: nothing is written to terminal.json.
-    var changingNothing = false
+    var changingNothing: Bool
 
     /// The limits of an environment, as the menu bar icon has them: the percentage of its tab.
     let limitsOf: (String) -> LimitSnapshot?
@@ -206,11 +206,13 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
     /// Voice input of the editor (D-313, D-354), made with the window.
     var voice: VoiceDictation?
 
-    init(limitsOf: @escaping (String) -> LimitSnapshot?, agentLimits: AgentLimitsWatch) {
+    init(limitsOf: @escaping (String) -> LimitSnapshot?, agentLimits: AgentLimitsWatch, keepsNothing: Bool) {
         self.limitsOf = limitsOf
         self.agentLimits = agentLimits
+        changingNothing = keepsNothing
         followed = Store.environments()
-        model = TerminalWindowModel.opened(Store.terminal(), followed.environments.map(\.name))
+        sessions = keepsNothing ? .empty : Store.terminal()
+        model = TerminalWindowModel.opened(sessions, followed.environments.map(\.name))
         super.init()
         state.onEnvironment = { [weak self] name in self?.toEnvironment(name) }
         state.onChoose = { [weak self] id in self?.choose(id) }
