@@ -423,6 +423,10 @@ enum OfficeCheckData {
                 let number = store.change {
                     OfficeCards.add($0, code, title, now, .owner, description: "What it gives.\n- [x] The idea is clear\n- [ ] The card is drawn", release: release)
                 }.number
+                // The first card serves a criterion of its release, so its page names both.
+                if let number, let release, title == titles[0].0, let first = store.office.findRelease(release)?.criteria.first {
+                    store.change { OfficeCards.setRelease($0, number, release, .owner, criterion: first.id) }
+                }
                 if let number { store.change { OfficeCards.move($0, number, when == .done ? .today : when, now) } }
                 if let number, when == .done {
                     store.change { OfficeCards.setChecklistItem($0, number, Checklist.items($0.findCard(number)?.description ?? "").last?.index ?? 0, true) }

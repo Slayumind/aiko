@@ -209,12 +209,11 @@ private struct NavItemView: View {
                 .truncationMode(.tail)
 
             if let note = item.note {
-                // The second line says quietly what is inside (D-558).
+                // What is inside, quietly (D-558). It wraps: its last word says whether the voice is on.
                 Text(note)
                     .font(Theme.mono(Theme.textSmall))
                     .foregroundStyle(Lit(Theme.quietText))
-                    .lineLimit(1)
-                    .truncationMode(.tail)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .padding(.horizontal, Theme.pageGutter)
