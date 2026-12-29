@@ -67,6 +67,16 @@ public sealed class EnvironmentPageTests : IDisposable
         Assert.True(page.SuggestionPanel.IsOpen);
     });
 
+    /// A name with nothing beside it says nothing, so an account that is not known shows neither row.
+    [Fact]
+    public void An_unknown_email_or_plan_has_no_row() => OnPage(page =>
+    {
+        var names = Window.All<TextBlock>(page.Claude).Where(text => text.Visibility == Visibility.Visible).Select(text => text.Text).ToList();
+        Assert.DoesNotContain(Strings.EmailLabel, names);
+        Assert.DoesNotContain(Strings.PlanLabel, names);
+        Assert.Contains(Strings.AccountFolderLabel, names);
+    });
+
     /// Esc is the key of the window: the page leaves it alone, and the window closes the settings. What
     /// was typed is applied on the way out (D-179).
     [Fact]
