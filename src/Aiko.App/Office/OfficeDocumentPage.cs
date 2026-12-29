@@ -46,6 +46,9 @@ abstract class OfficeDocumentPage : Grid
     /// The page was opened from the words of another one (D-644): Esc goes back to it.
     public bool Followed { get; set; }
 
+    /// The page stands whole in the main zone, with no list beside it (D-595).
+    public bool Whole { get; init; }
+
     /// The card or the release of the page, for a screen that moves it along its row; null for a page
     /// of something else.
     public virtual OfficeWork? Work => null;
@@ -210,7 +213,7 @@ abstract class OfficeDocumentPage : Grid
     /// The pairs of the keys line now, from the core.
     protected abstract IReadOnlyList<DocumentKey> Keys();
 
-    private IReadOnlyList<DocumentKey> Pairs() => Followed ? DocumentKeys.Followed(Keys()) : Keys();
+    private IReadOnlyList<DocumentKey> Pairs() => Whole ? DocumentKeys.Whole(Keys()) : Followed ? DocumentKeys.Followed(Keys()) : Keys();
 
     /// A name in the words of the page was clicked (D-644): a card or a decision opens in this panel,
     /// a file in the editor.

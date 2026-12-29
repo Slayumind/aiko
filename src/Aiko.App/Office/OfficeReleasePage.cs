@@ -96,6 +96,9 @@ sealed class OfficeReleasePage : OfficeDocumentPage
 
     private bool New => _number is null;
 
+    /// A new release has no row to move along yet.
+    public override OfficeWork? Work => _number is { } number ? new(Store, WorkKind.Release, number) : null;
+
     private bool Area => Store.Office.FindDeck(_release?.Deck ?? _deck ?? "")?.Kind == DeckKind.Area;
 
     /// A new release shows null until it is made, then its number.

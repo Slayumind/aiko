@@ -174,6 +174,11 @@ public static class DocumentKeys
     public static IReadOnlyList<DocumentKey> Followed(IReadOnlyList<DocumentKey> keys) =>
         [.. keys.Select(key => key.Action == DocumentAction.Close ? key with { Pair = key.Pair with { Verb = Strings.SearchKeyBack } } : key)];
 
+    /// The pairs of a release whole in the main zone (D-595): no list stands beside it, so there is no
+    /// neighbour to step to, and Esc goes back.
+    public static IReadOnlyList<DocumentKey> Whole(IReadOnlyList<DocumentKey> keys) =>
+        [.. Followed(keys).Where(key => key.Action != DocumentAction.Neighbor)];
+
     private static IReadOnlyList<DocumentKey> Asking =>
         [new(KeyPairs.HoldToDelete, DocumentAction.DeleteForever), new(KeyPairs.Cancel, DocumentAction.Cancel)];
 
