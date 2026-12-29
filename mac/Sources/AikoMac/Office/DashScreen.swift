@@ -292,7 +292,7 @@ struct DashScreenView: View {
         GeometryReader { zone in
             let inner = zone.size.width - Theme.pageGutter * 2
             let width = max(inner, CGFloat(count) * least + CGFloat(max(0, count - 1)) * gap)
-            ScrollView(.horizontal, showsIndicators: false) {
+            SidewaysScroll(viewport: zone.size.width, extent: width + Theme.pageGutter * 2) {
                 HStack(alignment: .bottom, spacing: gap) { columns(Double(zone.size.height)) }
                     .frame(width: width, height: zone.size.height - Theme.space20 - Theme.space12, alignment: .bottomLeading)
                     .padding(.top, Theme.space20)

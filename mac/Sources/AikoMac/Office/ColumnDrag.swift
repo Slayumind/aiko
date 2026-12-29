@@ -368,7 +368,10 @@ struct BoardStage<Head: View, Rows: View, Face: View>: View {
                     .frame(width: room.size.width, alignment: .leading)
                     .clipped()
                 Rule()
-                GeometryReader { below in scroll(column, below.size) }
+                GeometryReader { below in
+                    scroll(column, below.size)
+                        .scrollEdges(offset: -scrolled, viewport: below.size.width, extent: width + 2 * Theme.pageGutter)
+                }
             }
         }
     }
