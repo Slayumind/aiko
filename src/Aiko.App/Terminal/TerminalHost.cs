@@ -748,7 +748,7 @@ sealed partial class TerminalHost
             return;
         }
 
-        TerminalLog.Exited(session.Environment, session.Kind == SessionKind.Shell, code);
+        TerminalLog.Exited(session.Environment, AgentIn(session), code);
         if (session.Kind == SessionKind.Shell)
         {
             CloseSession(id);
