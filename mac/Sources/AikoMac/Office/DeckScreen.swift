@@ -265,7 +265,7 @@ struct DeckScreenView: View {
             let key = DeckScreen.groupKey(column, group)
             groupHead(board, group)
                 .modifier(ColumnPlace(column: at, line: ColumnLine(key: key, id: nil), drag: screen.drag))
-                .id(group.release.map { "release:\($0.number)" } ?? key)
+                .followed(group.release.map { "release:\($0.number)" } ?? key)
             ForEach(group.cards, id: \.card.number) { card in
                 let lit = DeckSelection.lit(screen.pick, card)
                 let key = "card:\(card.card.number)"
@@ -275,7 +275,7 @@ struct DeckScreenView: View {
                 ) {
                     row(card, lit: lit, selected: screen.pick != nil && lit)
                 }
-                .id(key)
+                .followed(key)
             }
         }
         if !column.shipped.isEmpty {
@@ -368,7 +368,7 @@ struct DeckScreenView: View {
                 .simultaneousGesture(TapGesture(count: 2).onEnded {
                     if let store = screen.store { scene.openWhole(store, number) }
                 })
-                .id(key)
+                .followed(key)
             }
         } face: { id in
             if let row = screen.months.flatMap(\.rows).first(where: { $0.release.number == id }) { release(row, inAir: true) }

@@ -71,6 +71,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   the first run and the head of the Personality page went past the edge, words in the account frames broke in the
   middle, and a count could lose its last letters. The icons of the decks in the search stand in one line now.
 - **Selected text in a field has the ground of the terminal.** It was the blue of the system.
+- **The Mac window rests when nothing happens.** The dots of a starting session went on drawing out of sight
+  after the session had started, and took a few percent of a processor all the time. Now they go away.
 - **A click on a session of the island shows that session.** With the Office or the settings open in the window
   it opened under them. Now they close.
 - **Space answers the question before Aiko quits.** With agents still at work, holding Space did nothing on

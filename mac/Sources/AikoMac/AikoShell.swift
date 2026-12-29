@@ -343,6 +343,11 @@ final class AikoShell {
             return
         }
 
+        if what == "idle" {
+            IdleCheck.run(terminal)
+            return
+        }
+
         if what == "site" {
             SiteCheck.run(terminal, value ?? "plan")
             return

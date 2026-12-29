@@ -1,5 +1,6 @@
 import AikoKit
 import AppKit
+import SwiftUI
 
 /// --try-look <folder>: the window in every state with a chosen item, each one written to the folder
 /// as a picture for tools/check-plates.py, which measures that a plate reaches the edge of its place.
@@ -8,22 +9,21 @@ import AppKit
 ///
 /// AIKO_TRY_VIEW=rest draws the other screens instead, for a look by eye: the questions of the list, the
 /// rest of the Office and the steps of the first run. AIKO_TRY_WIDTH gives the window another width.
+/// AIKO_TRY_HOVER=1 draws everything that answers the mouse as if the mouse were on it, and
+/// AIKO_TRY_FOCUS=1 every focus ring: one picture shows all of a screen, and the mouse of the person
+/// stays free.
 @MainActor
 enum LookCheck {
+    /// What AIKO_TRY_HOVER and AIKO_TRY_FOCUS ask for. Both are off outside this check.
+    private(set) static var everythingHovered = false
+    private(set) static var everythingFocused = false
+
     static func run(_ host: TerminalHost, _ folder: String) {
-        let offices = OfficeCheckData.make()
-        host.changingNothing = true
-        host.officeFoldersForCheck = offices
-        host.sessions = TerminalSessions.fromJson(nil)
-        let environments = Store.environments().environments
-        host.model = TerminalWindowModel.opened(host.sessions, environments.map(\.name))
-        host.zoomForCheck = 1
-        host.show()
-        host.applyZoom()
         let asked = ProcessInfo.processInfo.environment
-        let width = asked["AIKO_TRY_WIDTH"].flatMap(Double.init) ?? 1180
-        host.window?.setContentSize(NSSize(width: width, height: 760))
-        host.followWidth()
+        everythingHovered = asked["AIKO_TRY_HOVER"] == "1"
+        everythingFocused = asked["AIKO_TRY_FOCUS"] == "1"
+        let offices = open(host, width: asked["AIKO_TRY_WIDTH"].flatMap(Double.init) ?? 1180)
+        let environments = Store.environments().environments
 
         Task { @MainActor in
             host.closeSettings()
@@ -74,9 +74,27 @@ enum LookCheck {
         }
     }
 
+    /// The window with an Office that is made up and no sessions, saving nothing. Gives back the folders
+    /// of the Office, for the check to remove at its end.
+    static func open(_ host: TerminalHost, width: Double = 1180) -> [String] {
+        let offices = OfficeCheckData.make()
+        host.changingNothing = true
+        host.officeFoldersForCheck = offices
+        host.sessions = TerminalSessions.fromJson(nil)
+        host.model = TerminalWindowModel.opened(host.sessions, Store.environments().environments.map(\.name))
+        host.zoomForCheck = 1
+        host.show()
+        host.applyZoom()
+        host.window?.setContentSize(NSSize(width: width, height: 760))
+        host.followWidth()
+        return offices
+    }
+
     private static func rest(_ host: TerminalHost, _ folder: String) async {
         await picture(host, folder, "empty")
         voice(folder)
+        heads()
+        write(SmallLook(), folder, "small")
         _ = host.startForCheck(in: NSTemporaryDirectory())
         agents(host)
         host.askClose()
@@ -114,7 +132,7 @@ enum LookCheck {
 
     /// Sessions of both agents in every state, with the plus open into the signs of the agents. The open
     /// session stays the command line, so no agent starts.
-    private static func agents(_ host: TerminalHost) {
+    static func agents(_ host: TerminalHost) {
         guard let open = host.model.session(host.sessions) else { return }
         let rows: [(String, String, TerminalActivity, TerminalEvent?)] = [
             ("Sort the seeds by month", "claude", .working, TerminalEvent(kind: .editing, detail: "seeds.json", at: 0)),
@@ -148,6 +166,33 @@ enum LookCheck {
         let italic = NSFontManager.shared.convert(terminal.font, toHaveTrait: .italicFontMask)
         let leans = CTFontGetMatrix(italic).c > 0 || NSFontManager.shared.traits(of: italic).contains(.italicFontMask)
         Log.write("self test: look \(leans ? "ok" : "FAIL") the italics of a terminal lean")
+    }
+
+    /// The capitals of a head end on the baseline at every size of the product: Head.belowBaseline from
+    /// the bottom, within a point. The twin of HeadBaselineTests on Windows. Д, Щ, Ц and Q have a tail
+    /// under the line, so the words have none of them.
+    private static func heads() {
+        let room: CGFloat = 40
+        for (width, small) in [(1000, true), (1000, false), (748, false), (320, false)] as [(CGFloat, Bool)] {
+            let size = Head.size(forWindow: width, small: small)
+            let view = NSHostingView(rootView: Head(text: "НЕНЕ HEAD", small: small, windowWidth: width).padding(room).background(Theme.background))
+            view.frame = NSRect(origin: .zero, size: view.fittingSize)
+            guard let drawn = view.bitmapImageRepForCachingDisplay(in: view.bounds) else {
+                Log.write("self test: look FAIL no picture of a head of \(Int(size))")
+                continue
+            }
+            view.cacheDisplay(in: view.bounds, to: drawn)
+            let scale = CGFloat(drawn.pixelsHigh) / view.bounds.height
+            let inked = (0..<drawn.pixelsHigh).filter { y in
+                (0..<drawn.pixelsWide).contains { (drawn.colorAt(x: $0, y: y)?.brightnessComponent ?? 0) > 0.5 }
+            }
+            let height = view.bounds.height - 2 * room
+            let baseline = height - Head.belowBaseline(size)
+            let top = inked.first.map { CGFloat($0) / scale - room } ?? -1
+            let bottom = inked.last.map { CGFloat($0 + 1) / scale - room } ?? -1
+            let stands = abs(bottom - baseline) <= 1 && top >= 0 && bottom <= height
+            Log.write("self test: look \(stands ? "ok" : "FAIL") a head of \(Int(size)) ends at \(bottom), its baseline is at \(baseline)")
+        }
     }
 
     private static func picture(_ host: TerminalHost, _ folder: String, _ name: String) async {

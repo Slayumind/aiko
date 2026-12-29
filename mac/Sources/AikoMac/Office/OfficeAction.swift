@@ -38,9 +38,7 @@ struct OfficeAction: View {
         }
         .buttonStyle(.plain)
         .lit(false)
-        .onHover { inside in
-            withAnimation(Motion.curve(Motion.standard, Motion.hover)) { hovering = inside }
-        }
+        .onHoverFading { hovering = $0 }
         .tip(tip)
     }
 }

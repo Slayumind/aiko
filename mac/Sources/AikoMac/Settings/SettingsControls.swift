@@ -66,6 +66,7 @@ extension View {
         onHover { inside in
             withAnimation(Motion.curve(Motion.standard, Motion.hover)) { set(inside) }
         }
+        .onAppear { if LookCheck.everythingHovered { set(true) } }
     }
 
     /// A hairline frame on the edge of the view, square as every frame of the new look.
@@ -180,7 +181,7 @@ extension View {
     /// that fills the gap. The twin of Widgets.FocusRing.
     func focusRing(_ focused: Bool) -> some View {
         overlay {
-            if focused {
+            if focused || LookCheck.everythingFocused {
                 ZStack {
                     Rectangle().strokeBorder(Theme.background, lineWidth: Theme.focusGap).padding(Theme.ruleLine - Theme.focusRing)
                     Rectangle().strokeBorder(Theme.ink, lineWidth: Theme.ruleLine).padding(-Theme.focusRing)

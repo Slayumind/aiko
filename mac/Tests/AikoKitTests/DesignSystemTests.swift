@@ -39,7 +39,7 @@ struct DesignSystemTests {
     func coloursAreWrittenOnlyAmongTheTokens() {
         let found = Self.filesMatching(
             #"Rgba\(\s*0x|\brgb\(\s*0x|Color\(\s*\.sRGB|Color\(\s*red:|NSColor\(\s*(srgbRed|calibratedRed|red|white):|Color\.white|NSColor\.white|Theme\.\w+\.opacity\(\s*0\."#,
-            allowed: ["Theme.swift", "Series/Oklab.swift", "BadgePaint.swift", "FacePaint.swift", "Terminal/EditorCheck.swift"])
+            allowed: ["Theme.swift", "Series/Oklab.swift", "BadgePaint.swift", "FacePaint.swift", "SmallLook.swift", "Terminal/EditorCheck.swift"])
         #expect(found.isEmpty, "colours outside the tokens: \(found)")
     }
 

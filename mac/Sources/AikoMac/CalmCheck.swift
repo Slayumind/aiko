@@ -2,7 +2,7 @@ import AikoKit
 import AppKit
 
 /// --try-calm: with motion off every action shows the end of its change at once. After each action the
-/// window draws itself twice, right away and when any motion would be over, and the two pictures are the
+/// window draws itself twice, at its first change and when any motion would be over, and the two pictures are the
 /// same to the pixel. The same actions go first with motion on, and there most of the pairs must differ:
 /// a check that sees no motion would pass on anything. The Office is made up and nothing is saved. The
 /// twin of --try-calm on Windows.
@@ -15,19 +15,13 @@ enum CalmCheck {
 
     private struct Step {
         let name: String
+        /// Where the change is seen, when it is not the window.
+        var on: NSView?
         let act: @MainActor () -> Void
     }
 
     static func run(_ host: TerminalHost) {
-        let offices = OfficeCheckData.make()
-        host.changingNothing = true
-        host.officeFoldersForCheck = offices
-        host.sessions = TerminalSessions.fromJson(nil)
-        host.model = TerminalWindowModel.opened(host.sessions, Store.environments().environments.map(\.name))
-        host.zoomForCheck = 1
-        host.show()
-        host.applyZoom()
-        host.window?.setContentSize(NSSize(width: 1180, height: 760))
+        let offices = LookCheck.open(host)
 
         Task { @MainActor in
             if Motion.reduceMotion {
@@ -53,17 +47,32 @@ enum CalmCheck {
         host.closeSettings()
         host.openOffice(at: OfficePlace(.plan))
         try? await Task.sleep(for: over)
+        let island = IslandWindow()
+        island.show(ringsForCheck, at: .default)
+        defer { island.close() }
         var result: [(name: String, pixels: Int)] = []
-        for step in steps(host) {
+        for step in steps(host) + steps(island) {
+            guard let view = step.on ?? host.window?.contentView else { continue }
+            let before = pixels(view)
             step.act()
-            // One frame: Esc closes a panel in the next turn of the main queue, after the drawing.
-            try? await Task.sleep(for: frame)
-            let first = pixels(host)
+            let first = await firstChange(view, from: before)
             try? await Task.sleep(for: over)
-            let last = pixels(host)
+            let last = pixels(view)
             result.append((step.name, different(first, last)))
         }
         return result
+    }
+
+    /// The picture one frame after the first change. The change itself may come some frames later on a busy
+    /// Mac, and that is no motion: a check that took the first frame failed beside a build.
+    private static func firstChange(_ view: NSView, from before: [Data]) async -> [Data] {
+        let start = ContinuousClock.now
+        repeat {
+            try? await Task.sleep(for: frame)
+        } while pixels(view) == before && ContinuousClock.now - start < over
+        // Esc closes a panel in the next turn of the main queue, after the drawing.
+        try? await Task.sleep(for: frame)
+        return pixels(view)
     }
 
     /// The screens of the Office by their keys, as a person walks them, then the column and the settings.
@@ -100,14 +109,34 @@ enum CalmCheck {
             open("the page of the window", .terminal),
             open("the page of the privacy", .privacy),
             open("the page of the first settings", .general),
+            Step(name: "the first run") { host.openSettings(at: .checklist, item: .access).firstRun = true },
+            Step(name: "the next step of the first run") { OfficeCheck.press("↓", host) },
+            Step(name: "the last page of the first run") { host.openSettings(at: .checklist).checklist?.showDoneForCheck() },
         ]
     }
 
-    /// The window drawn by itself, one piece of data for a row of pixels. The caret of a field blinks by itself, with
+    private static func steps(_ island: IslandWindow) -> [Step] {
+        let view = island.viewForCheck
+        return [
+            Step(name: "the island opens", on: view) { island.unfold(true) },
+            Step(name: "the island closes", on: view) { island.unfold(false) },
+        ]
+    }
+
+    /// Made-up numbers of two environments, for the rings of the island.
+    static var ringsForCheck: [CardState] {
+        let now = Date()
+        return [("Main", 31), ("Work", 93)].map { name, percent in
+            let window = LimitWindow(kind: .fiveHour, percent: percent, resetsAt: now.addingTimeInterval(7800))
+            return .from(LimitSnapshot(environment: name, source: .statusLine, receivedAt: now, windows: [window]), now)
+        }
+    }
+
+    /// The view drawn by itself, one piece of data for a row of pixels. The caret of a field blinks by itself, with
     /// motion and without, so it is not drawn.
-    private static func pixels(_ host: TerminalHost) -> [Data] {
-        (host.window?.firstResponder as? NSTextView)?.insertionPointColor = .clear
-        guard let view = host.window?.contentView, let drawn = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { return [] }
+    private static func pixels(_ view: NSView) -> [Data] {
+        (view.window?.firstResponder as? NSTextView)?.insertionPointColor = .clear
+        guard let drawn = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { return [] }
         view.cacheDisplay(in: view.bounds, to: drawn)
         guard let bytes = drawn.bitmapData, drawn.bitsPerPixel == 32 else { return [] }
         return (0..<drawn.pixelsHigh).map { Data(bytes: bytes + $0 * drawn.bytesPerRow, count: drawn.pixelsWide * 4) }
