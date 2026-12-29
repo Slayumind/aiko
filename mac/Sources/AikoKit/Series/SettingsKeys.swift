@@ -6,8 +6,9 @@ import Foundation
 /// pages only draw and wire them. The twin of SettingsKeys.cs.
 public enum SettingsKeys {
     /// The keys line of the settings: Esc closes them. While a question is open: the held answer
-    /// in red and Esc.
-    public static func line(asking: String?) -> [KeyPair] {
+    /// in red and Esc. While something of the page can be cancelled, Esc does that first.
+    public static func line(asking: String?, canCancel: Bool = false) -> [KeyPair] {
+        if asking == nil && canCancel { return [KeyPairs.cancel] }
         guard let asking else { return [KeyPair(InputMap.key(.back), Strings.settingsKeysClose)] }
         return [KeyPairs.held(asking), KeyPairs.cancel]
     }
@@ -51,6 +52,12 @@ public enum SettingsKeys {
         KeyPair(InputMap.key(.signIn), signedIn ? Strings.settingsKeySignInAgain : Strings.settingsKeySignIn)
     }
 
+    /// The account of an agent beside Claude Code: connect, sign in, or sign in again.
+    public static func agentAccount(_ verb: String) -> KeyPair { KeyPair(InputMap.key(.agentAccount), verb) }
+
+    /// The page of an agent that is not on this computer.
+    public static var howToInstall: KeyPair { KeyPair(InputMap.key(.howToInstall), Strings.terminalHowToInstall) }
+
     public static var addFolder: KeyPair { KeyPair(InputMap.key(.new), Strings.settingsKeyAddFolder) }
 
     /// Unbinding the chosen folder: red, it asks first.
@@ -74,16 +81,17 @@ public enum SettingsKeys {
 
     // ---- the window ----
 
-    /// The one action of the voice model: stop a download, remove a model that is here, or download.
+    /// The one action of the voice model: stop a download, remove a model that is here with Del, as
+    /// every delete (D-660), or download.
     public static func model(downloading: Bool, ready: Bool) -> KeyPair {
         if downloading { return KeyPair(InputMap.key(.voiceModel), Strings.settingsKeyStopModel) }
-        if ready { return KeyPair(InputMap.key(.voiceModel), Strings.settingsKeyRemoveModel, tone: .danger) }
+        if ready { return KeyPair(InputMap.key(.delete), Strings.settingsKeyRemoveModel, tone: .danger) }
         return KeyPair(InputMap.key(.voiceModel), Strings.settingsKeyDownloadModel)
     }
 
-    /// The OpenAI key: saved from the field, or removed once it is stored.
+    /// The OpenAI key: saved from the field, or removed with Del once it is stored.
     public static func openAiKey(stored: Bool) -> KeyPair {
-        stored ? KeyPair(InputMap.key(.openAiKey), Strings.settingsKeyRemoveKey, tone: .danger) : KeyPair(InputMap.key(.openAiKey), Strings.settingsKeySaveKey)
+        stored ? KeyPair(InputMap.key(.delete), Strings.settingsKeyRemoveKey, tone: .danger) : KeyPair(InputMap.key(.openAiKey), Strings.settingsKeySaveKey)
     }
 
     // ---- the personality ----

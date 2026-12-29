@@ -29,19 +29,12 @@ static class Motion
 
     // Waits and rhythms, not motions.
 
-    /// A card that opens when the mouse rests on something waits as long as a tip, so it does not
-    /// jump out while the mouse only passes by (D-541).
-    public static readonly TimeSpan TipDelay = TimeSpan.FromMilliseconds(800);
-
     /// The beat of the dots while a terminal starts, and the delay from one dot to the next.
     public static readonly Duration LoaderBeat = new(TimeSpan.FromMilliseconds(1200));
     public static readonly TimeSpan LoaderDot = TimeSpan.FromMilliseconds(200);
 
     /// One frame of a hold that fills (D-589), about 60 a second.
     public static readonly TimeSpan HoldFrame = TimeSpan.FromMilliseconds(16);
-
-    /// What the island waits for after its own motion ends before it reads the mouse again.
-    public static readonly TimeSpan IslandSettle = TimeSpan.FromMilliseconds(60);
 
     /// The tilt of a dragged copy, the distance that starts a drag and the pale place it left: the
     /// same for the rows of sessions and the cards of the Office.
@@ -60,8 +53,6 @@ static class Motion
     public static void TurnOff() => TurnedOff = true;
 
     public static IEasingFunction Standard { get; } = Freeze(new BezierEase(CubicBezier.Standard));
-
-    public static IEasingFunction Spring { get; } = Freeze(new BezierEase(CubicBezier.Spring));
 
     /// For what goes away: slow at the start and fast at the end. With Standard a fade loses most of
     /// its colour in the first third and reads as a jump.
@@ -101,8 +92,8 @@ static class Motion
         // Pressed at once; the pointer leaving undoes the look and coming back restores it, as long
         // as the button is still held (react-aria usePress).
         element.PreviewMouseLeftButtonDown += (_, _) => ScaleTo(scale, PressedScale, Press, Standard);
-        element.PreviewMouseLeftButtonUp += (_, _) => ScaleTo(scale, 1, Screen, Spring);
-        element.MouseLeave += (_, _) => ScaleTo(scale, 1, Screen, Spring);
+        element.PreviewMouseLeftButtonUp += (_, _) => ScaleTo(scale, 1, Screen, Standard);
+        element.MouseLeave += (_, _) => ScaleTo(scale, 1, Screen, Standard);
         element.MouseEnter += (_, e) =>
         {
             if (e.LeftButton == System.Windows.Input.MouseButtonState.Pressed && element.IsMouseCaptureWithin)

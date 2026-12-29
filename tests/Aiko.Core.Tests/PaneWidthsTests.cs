@@ -49,24 +49,18 @@ public class PaneWidthsTests
     }
 
     [Fact]
-    public void Ctrl_B_stands_where_the_cases_say()
+    public void Ctrl_B_says_what_it_does_to_the_column_and_belongs_to_the_window()
     {
         foreach (var row in Cases.GetProperty("toggle").EnumerateArray())
         {
-            var keys = row[0].EnumerateArray().Select(key => new KeyPair(key.GetString()!, "")).ToList();
-            var line = PaneWidths.WithToggle(keys, row[1].GetBoolean());
-            var expected = row[2].EnumerateArray().ToList();
-            Assert.Equal(expected.Count, line.Count);
-            for (var i = 0; i < line.Count; i++)
-            {
-                var verb = expected[i][1].GetString();
-                Assert.True(verb is null ? line[i].Key == expected[i][0].GetString() : line[i].Key == "Ctrl+B", row.GetRawText());
-                if (verb is not null)
-                {
-                    Assert.Equal(verb == "Fold" ? Strings.KeysFold : Strings.KeysUnfold, line[i].Verb);
-                }
-            }
+            var pair = PaneWidths.Toggle(row[0].GetBoolean());
+            Assert.Equal("Ctrl+B", pair.Key);
+            Assert.Equal(row[1].GetString() == "Fold" ? Strings.KeysFold : Strings.KeysUnfold, pair.Verb);
+            Assert.True(KeyPairs.OfWindow(pair));
         }
+
+        Assert.True(KeyPairs.OfWindow(KeyPairs.Search));
+        Assert.False(KeyPairs.OfWindow(KeyPairs.Cancel));
     }
 
     [Fact]

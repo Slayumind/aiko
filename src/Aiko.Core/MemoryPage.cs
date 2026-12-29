@@ -8,10 +8,11 @@ public sealed record MemoryPageFact(MemoryFact Fact, int Length)
 {
     public bool TooLong => !MemoryRules.Fits(Length);
 
-    /// The quiet words beside the keys (D-634), only what stands out: a conclusion of Aiko, and the
-    /// useful days a recent fact has. Empty for the rest.
+    /// The quiet words under a fact (D-634), only what stands out: a pinned one, a conclusion of Aiko,
+    /// and the useful days a recent fact has. Empty for the rest.
     public string Marks => string.Join(" · ", new[]
     {
+        Fact.Pinned ? Strings.MemoryPinned : null,
         Fact.Inferred ? Strings.MemoryInferred : null,
         Fact.UsefulDays.Count > 0 ? string.Format(CultureInfo.CurrentCulture, Strings.MemoryUseful, Fact.UsefulDays.Count, MemoryRules.UsefulDaysToKeep) : null,
     }.OfType<string>());

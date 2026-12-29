@@ -2,9 +2,8 @@ import AikoKit
 import AppKit
 import SwiftUI
 
-/// One environment (D-177). The account on the left, as Claude Code knows it. What Aiko calls the
-/// environment on the right: its name, its command and the folders bound to it, which are bound and
-/// unbound here (D-374, D-398).
+/// One environment (D-177), in one column. First its accounts: Claude Code and the agents beside it.
+/// Then what Aiko calls it, the folders bound to it, its Office, and its removal at the end.
 ///
 /// The twin of Settings/EnvironmentPage.xaml(.cs).
 struct EnvironmentPageView: View {
@@ -17,8 +16,11 @@ struct EnvironmentPageView: View {
     @StateObject private var unbind = SettingsQuestion(Strings.settingsKeyRemoveBinding)
     @StateObject private var remove = SettingsQuestion(Strings.settingsKeyRemoveEnvironment)
     @State private var toTrash = false
-    /// The bound folder Del unbinds: the first one until another is chosen.
+    /// The bound folder Del unbinds. None until one is chosen, and then Del asks about the environment.
     @State private var picked: String?
+    /// The last bound folder has just left the list. A Del pressed once more was meant for a folder, so
+    /// it asks nothing until the person goes to something else.
+    @State private var emptied = false
     @State private var waiter: Waiter?
     @State private var signedIn = false
 
@@ -34,11 +36,20 @@ struct EnvironmentPageView: View {
             if let environment {
                 title(environment)
                 note
-                columns(environment)
-                foldersAndOffice(environment)
+                account(environment)
+                defaultAgent(environment)
+                names(environment)
+                Control.blockLabel(Strings.sectionBoundFolders)
+                folders(environment)
+                OfficeOfEnvironment(state: state, environment: environment, folder: officeFolder(environment))
                 removal(environment)
             }
         }
+        .onReceive(state.keys.wentOn) { if emptied { emptied = false } }
+        // The press of the mouse and not its release: the hold on the question ends with a release.
+        .simultaneousGesture(DragGesture(minimumDistance: 0).onChanged { press in
+            if emptied, press.translation == .zero { emptied = false }
+        })
         .onAppear(perform: fill)
         .onDisappear {
             // The typed name and command are applied by the state, which outlives this view: Esc
@@ -54,34 +65,17 @@ struct EnvironmentPageView: View {
         let isDefault = state.environments.defaultEnvironmentIn(.macOS, Store.home)?.name == environment.name
         let two = state.environments.environments.count > 1
 
-        return HStack(spacing: 10) {
-            Control.pageTitle(environment.name)
-            if !plan.isEmpty { Chip(text: plan) }
-            if isDefault && two { Control.rowNote(Strings.byDefault) }
+        return StageTop {
+            PageHead(title: environment.name)
+            QuietHint([plan, isDefault && two ? Strings.byDefault : ""].filter { !$0.isEmpty }.joined(separator: " · "))
+                .stageTop(.grow)
         }
-        .padding(.trailing, 96)
     }
 
     private var note: some View {
         Reveal(isOpen: !state.note.isEmpty) {
-            HStack(alignment: .top, spacing: 8) {
-                PathMark(data: PathMark.saved, box: CGSize(width: 10, height: 8), lineWidth: Theme.iconLine, tone: Theme.positive)
-                    .padding(.top, 4)
-                Text(state.note)
-                    .font(Theme.mono(Theme.textSmall))
-                    .foregroundStyle(Theme.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .padding(.top, 10)
+            QuietHint(state.note, tone: Theme.positive).padding(.top, Theme.space10)
         }
-    }
-
-    private func columns(_ environment: AikoEnvironment) -> some View {
-        HStack(alignment: .top, spacing: 20) {
-            account(environment).frame(maxWidth: .infinity, alignment: .leading)
-            names(environment).frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .padding(.top, 18)
     }
 
     // ---- the account ----
@@ -90,43 +84,24 @@ struct EnvironmentPageView: View {
         let account = Store.account(in: folder)
 
         return VStack(alignment: .leading, spacing: 0) {
-            Control.sectionLabel(Strings.sectionAccount).padding(.bottom, 6)
-
-            VStack(alignment: .leading, spacing: 8) {
-                HStack(alignment: .firstTextBaseline, spacing: 12) {
-                    Control.rowNote(Strings.emailLabel)
-                    Text(account.email ?? "—")
-                        .font(Theme.mono(Theme.textSmall))
-                        .foregroundStyle(Theme.ink)
-                        .lineLimit(1)
-                        .truncationMode(.tail)
-                }
-
-                // The state is a sign, as in every row (D-552): [x] signed in, [ ] not yet.
-                HStack(spacing: 8) {
-                    Control.rowNote(Strings.planLabel)
-                    Chip(text: account.planLabel.isEmpty ? "—" : account.planLabel)
-                    SignMark(sign: signedIn ? .done : .open, inColumn: false)
-                    Control.rowHint(signedIn ? Strings.stateConnected : Strings.stateSignInNeeded)
-                }
-            }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 10)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Theme.blockFill)
-            .overlay(
-                Rectangle()
-                    .strokeBorder(Theme.hairline, lineWidth: Theme.iconLine))
-
-            PageLine {
-                Control.rowNote(PageText.shortPath(folder)).padding(.leading, 2)
-            } pairs: {
+            AccountFrame(
+                agent: AgentCatalog.claude,
+                rows: [
+                    AccountRow(name: Strings.emailLabel, value: account.email ?? ""),
+                    AccountRow(name: Strings.planLabel, value: account.planLabel),
+                    AccountRow(name: Strings.accountStateLabel, value: signedIn ? Strings.stateConnected : Strings.stateSignInNeeded, signedIn: signedIn),
+                    AccountRow(name: Strings.accountFolderLabel, value: PageText.shortPath(folder)),
+                ],
+                said: notOpened ? Strings.claudeDidNotOpen : opened ? Strings.claudeOpened : "",
+                tone: notOpened ? Theme.caution : Theme.muted
+            ) {
                 PagePair(SettingsKeys.signIn(signedIn: signedIn), signIn)
             }
-            .padding(.top, 6)
+            .padding(.top, 24)
 
-            Reveal(isOpen: opened || notOpened) {
-                Control.rowHint(notOpened ? Strings.claudeDidNotOpen : Strings.claudeOpened).padding(.top, 6)
+            // The accounts of the other agents (D-648, D-649).
+            ForEach(AgentCatalog.all.filter { $0.account != nil }, id: \.id) { agent in
+                EnvironmentAgentBlock(state: state, agent: agent, directory: folder)
             }
 
             // Direct mode reads the access token, and on macOS that token lives in the Keychain,
@@ -134,10 +109,33 @@ struct EnvironmentPageView: View {
             // worse than no switch, so here the page says what it means instead of offering it.
             Text(Strings.directMode)
                 .font(Theme.mono(Theme.textBody))
-                .foregroundStyle(Theme.ink)
-                .padding(.top, 14)
+                .foregroundStyle(Theme.muted)
+                .padding(.top, Theme.space20)
+            QuietHint(Strings.directModeMac).padding(.top, Theme.space2)
+        }
+    }
 
-            Control.rowHint(Strings.directModeMac).padding(.top, 6)
+    /// The agent of the conversations that start from a card, a release or a deck. With Claude alone
+    /// there is nothing to choose.
+    @ViewBuilder
+    private func defaultAgent(_ environment: AikoEnvironment) -> some View {
+        let agents = environment.agents.compactMap { AgentCatalog.find($0) }
+        if agents.count > 1 {
+            VStack(alignment: .leading, spacing: 0) {
+                Control.blockLabel(Strings.sectionNewConversations)
+                Control.rowName(Strings.defaultAgentTitle)
+                BracketChoice(
+                    words: agents.map(\.name), chosen: agents.firstIndex { $0.id == environment.defaultAgent },
+                    agents: agents.map(\.id)
+                ) { at in
+                    guard let at else { return }
+                    state.editor.commit(
+                        EnvironmentEdits.setDefaultAgent(state.environments, environment.name, agents[at].id),
+                        "changed the agent of new conversations")
+                }
+                .padding(.top, Theme.space4)
+                QuietHint(Strings.defaultAgentWhat).padding(.top, Theme.space4)
+            }
         }
     }
 
@@ -145,31 +143,30 @@ struct EnvironmentPageView: View {
 
     private func names(_ environment: AikoEnvironment) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Control.sectionLabel(Strings.nameInAiko).padding(.bottom, 6)
-            NameField(text: $state.typedName, size: Theme.textBody, onCommit: state.commitName)
-            Reveal(isOpen: state.nameProblem != .none) {
-                Text(words(state.nameProblem))
-                    .font(Theme.mono(Theme.textSmall))
-                    .foregroundStyle(Theme.caution)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 5)
-            }
-
-            Control.sectionLabel(Strings.sectionCommand).padding(.top, 16).padding(.bottom, 6)
-            NameField(text: $state.typedCommand, size: Theme.textBody,
-                      onCommit: state.commitCommand)
-
-            if state.suggestion == nil {
-                Text(words(state.commandProblem))
-                    .font(Theme.mono(Theme.textSmall))
-                    .foregroundStyle(state.commandProblem == .none ? Theme.muted : Theme.caution)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 5)
+            FieldPair {
+                VStack(alignment: .leading, spacing: 0) {
+                    Control.blockLabel(Strings.nameInAiko)
+                    NameField(text: $state.typedName, onCommit: state.commitName)
+                        .accessibilityLabel(Strings.nameInAiko)
+                    Reveal(isOpen: state.nameProblem != .none) {
+                        QuietHint(words(state.nameProblem), tone: Theme.caution).padding(.top, Theme.space4)
+                    }
+                }
+                VStack(alignment: .leading, spacing: 0) {
+                    Control.blockLabel(Strings.sectionCommand)
+                    NameField(text: $state.typedCommand, onCommit: state.commitCommand)
+                        .accessibilityLabel(Strings.sectionCommand)
+                    if state.suggestion == nil {
+                        QuietHint(words(state.commandProblem), tone: state.commandProblem == .none ? Theme.quietText : Theme.caution)
+                            .padding(.top, Theme.space4)
+                    }
+                }
             }
 
             Reveal(isOpen: state.suggestion != nil) {
-                VStack(alignment: .trailing, spacing: 6) {
-                    Control.rowHint(Strings.cmdKept)
+                PageLine {
+                    QuietHint(Strings.cmdKept)
+                } pairs: {
                     if let suggestion = state.suggestion {
                         PagePair(SettingsKeys.rename(suggestion)) {
                             state.typedCommand = suggestion
@@ -177,55 +174,43 @@ struct EnvironmentPageView: View {
                         }
                     }
                 }
-                .padding(.top, 5)
+                .padding(.top, Theme.space8)
             }
         }
     }
 
-    // ---- the bound folders and the Office, side by side (D-491, D-496) ----
-
-    private func foldersAndOffice(_ environment: AikoEnvironment) -> some View {
-        let two = state.environments.environments.count > 1
-        let isDefault = state.environments.defaultEnvironmentIn(.macOS, Store.home)?.name == environment.name
-
-        return HStack(alignment: .top, spacing: 20) {
-            VStack(alignment: .leading, spacing: 0) {
-                Control.sectionLabel(Strings.sectionBoundFolders).padding(.bottom, 6)
-                folders(environment, two: two, isDefault: isDefault)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            OfficeOfEnvironment(state: state, environment: environment, folder: officeFolder(environment))
-                .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .padding(.top, 28)
-    }
+    // ---- the bound folders ----
 
     /// The folders of this environment (D-394, D-398): the Office folder first and pinned (D-496); a
     /// folder of another environment added here moves here and says so, and one switch says which
     /// environment takes every other folder.
     @ViewBuilder
-    private func folders(_ environment: AikoEnvironment, two: Bool, isDefault: Bool) -> some View {
+    private func folders(_ environment: AikoEnvironment) -> some View {
+        let two = state.environments.environments.count > 1
+        let isDefault = state.environments.defaultEnvironmentIn(.macOS, Store.home)?.name == environment.name
         if two {
             Reveal(isOpen: !CommandFolder.isSetUp) {
-                needCommands.padding(.bottom, 8)
+                needCommands.padding(.bottom, Theme.space10)
             }
         }
         if let office = officeFolder(environment) {
-            OfficeFolderRow(path: PageText.shortPath(office)).padding(.bottom, 4)
+            EdgeRow(words: PageText.shortPath(office), aside: Strings.office).tip(Strings.officeSettingsPinnedTip)
         }
         if two {
             let bound = others(environment)
             let chosen = chosen(of: bound)
-            VStack(alignment: .leading, spacing: 4) {
-                ForEach(bound, id: \.self) { path in
-                    BoundFolderRow(
-                        path: path, chosen: path == chosen,
-                        from: moved.flatMap { RealClaude.sameFolder($0.folder, path) ? $0.from : nil }) { picked = path }
+            ForEach(bound, id: \.self) { path in
+                EdgeRow(
+                    words: PageText.shortPath(path),
+                    under: moved.flatMap { RealClaude.sameFolder($0.folder, path) ? Strings.format(Strings.folderMovedFrom, $0.from) : nil },
+                    chosen: path == chosen
+                ) {
+                    state.keys.cancel()
+                    picked = path == chosen ? nil : path
                 }
-                if bound.isEmpty && officeFolder(environment) == nil {
-                    Control.rowHint(Strings.noneBound).padding(.bottom, 2)
-                }
+                .tip(path)
             }
+            if bound.isEmpty { QuietHint(Strings.noneBound) }
 
             PagePairs {
                 PagePair(SettingsKeys.addFolder) { addFolder(to: environment) }
@@ -233,25 +218,27 @@ struct EnvironmentPageView: View {
                     PagePair(SettingsKeys.unbind) { state.keys.ask(unbind) }
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .trailing)
-            .padding(.top, 8)
+            .padding(.top, Theme.space4)
 
-            QuestionStrip(question: unbind, words: Strings.settingsUnbindAsk, names: [PageText.pathInText(chosen ?? ""), environment.name]) {
-                guard let chosen else { return }
-                picked = nil
+            QuestionStrip(question: unbind, words: Strings.settingsUnbindAsk, names: [chosen ?? "", environment.name]) {
+                guard let chosen, let at = bound.firstIndex(of: chosen) else { return }
+                // The next folder is chosen, or the one before the last: a Del pressed once more asks
+                // about a folder again and never about the whole environment.
+                let left = bound.filter { $0 != chosen }
+                picked = left.isEmpty ? nil : left[min(at, left.count - 1)]
+                emptied = left.isEmpty
                 state.editor.commit(EnvironmentEdits.unbind(state.environments, chosen), "unbound a folder")
             }
 
-            SwitchRow(title: Strings.defaultForRest, isOn: isDefault) { on in setDefault(environment, on: on) }
-                .padding(.top, 14)
+            SwitchRow(title: Strings.defaultForRest, isOn: isDefault, size: Theme.textBody) { on in setDefault(environment, on: on) }
+                .padding(.vertical, Theme.space4)
         } else {
-            Control.rowHint(Strings.format(Strings.foldersOneEnvironment, environment.name))
+            QuietHint(Strings.format(Strings.foldersOneEnvironment, environment.name))
         }
     }
 
-    /// The first folder is chosen until another one is: Del always has a folder to name.
     private func chosen(of bound: [String]) -> String? {
-        bound.first { path in picked.map { RealClaude.sameFolder($0, path) } ?? false } ?? bound.first
+        picked.flatMap { picked in bound.first { RealClaude.sameFolder($0, picked) } }
     }
 
     /// The Office folder of the environment, or the copy a self test shows instead.
@@ -267,12 +254,9 @@ struct EnvironmentPageView: View {
     }
 
     private var needCommands: some View {
-        VStack(alignment: .trailing, spacing: 6) {
-            Text(Strings.foldersNeedCommands)
-                .font(Theme.mono(Theme.textSmall))
-                .foregroundStyle(Theme.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
+        PageLine {
+            Control.rowHint(Strings.foldersNeedCommands)
+        } pairs: {
             PagePair(SettingsKeys.setUpCommands) { state.openChecklist(at: .commands) }
         }
         .padding(.horizontal, 12)
@@ -309,24 +293,24 @@ struct EnvironmentPageView: View {
             if EnvironmentEdits.canRemove(.macOS, state.environments, environment.name, Store.home) {
                 VStack(alignment: .leading, spacing: 0) {
                     // While a folder is chosen Del unbinds it, and the removal waits (D-567).
-                    let waits = chosen(of: others(environment)) != nil && state.environments.environments.count > 1
+                    let waits = emptied || (chosen(of: others(environment)) != nil && state.environments.environments.count > 1)
                     let pair = SettingsKeys.removeEnvironment
                     PageLine {
-                        EmptyView()
+                        QuietHint(Strings.removeEnvironmentWhatMac)
                     } pairs: {
                         PagePair(waits ? KeyPair(pair.key, pair.verb, tone: .closed) : pair, askToRemove)
                     }
                     QuestionStrip(question: remove, words: Strings.removeEnvironmentLine, names: [environment.command, environment.name]) {
                         removeNow(environment.name)
                     } extra: {
-                        Tick(isOn: toTrash, title: Strings.moveToTrash, under: toTrash ? Strings.trashWhy : nil) { toTrash.toggle() }
+                        Tick(isOn: toTrash, title: Strings.moveToTrash, under: Strings.trashWhy) { toTrash.toggle() }
                     }
                 }
             } else {
-                Control.rowHint(Strings.keepClaude)
+                QuietHint(Strings.keepClaude)
             }
         }
-        .padding(.top, 40)
+        .padding(.top, 24)
     }
 
     private func askToRemove() {
@@ -355,7 +339,6 @@ struct EnvironmentPageView: View {
             waiter = Waiter.forSignIn(folder) { fill() }
         }
     }
-
 
     private func removeNow(_ name: String) {
         waiter?.stop()
@@ -387,34 +370,5 @@ struct EnvironmentPageView: View {
         case .reserved: return Strings.cmdReserved
         case .taken: return Strings.cmdTaken
         }
-    }
-}
-
-/// One bound folder: its path, raised when chosen; a click chooses it. Under a folder that just came
-/// from another environment, a line that says from which.
-private struct BoundFolderRow: View {
-    let path: String
-    let chosen: Bool
-    let from: String?
-    let pick: () -> Void
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(PageText.shortPath(path))
-                .font(Theme.mono(Theme.textTiny))
-                .foregroundStyle(Theme.ink)
-                .lineLimit(1)
-                .truncationMode(.tail)
-                .tip(path)
-            if let from {
-                Control.rowHint(Strings.format(Strings.folderMovedFrom, from))
-            }
-        }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 6)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(chosen ? Theme.raised : Theme.softFill)
-        .contentShape(Rectangle())
-        .onTapGesture(perform: pick)
     }
 }

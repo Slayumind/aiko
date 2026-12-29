@@ -42,13 +42,26 @@ static class SkillShelf
         return changed;
     }
 
-    private static bool Copy(string to)
+    /// Copies the plugin into this folder for an agent that reads it with Windows PowerShell
+    /// (ShellText) and says its version; null when this build has none.
+    public static string? CopyMarked(string to)
     {
-        var files = Directory.EnumerateFiles(Source, "*", SearchOption.AllDirectories)
-            .Select(path => (Relative: Path.GetRelativePath(Source, path), Path: path))
-            .ToList();
+        if (Shipped is null)
+        {
+            return null;
+        }
 
-        var hash = SkillPlugin.ContentHash(files.Select(f => (f.Relative, File.ReadAllBytes(f.Path))));
+        Copy(to, ShellText.Marked);
+        return SkillPlugin.VersionOf(File.ReadAllText(ManifestIn(to)));
+    }
+
+    private static bool Copy(string to, Func<IEnumerable<(string Path, byte[] Content)>, IReadOnlyList<(string Path, byte[] Content)>>? shaped = null)
+    {
+        IReadOnlyList<(string Path, byte[] Content)> files = [.. Directory.EnumerateFiles(Source, "*", SearchOption.AllDirectories)
+            .Select(path => (Path.GetRelativePath(Source, path), File.ReadAllBytes(path)))];
+        files = shaped?.Invoke(files) ?? files;
+
+        var hash = SkillPlugin.ContentHash(files);
         var manifest = SkillPlugin.VersionedManifest(File.ReadAllText(ManifestIn(Source)), hash);
         var copied = ManifestIn(to);
         if (manifest is null || (File.Exists(copied) && SkillPlugin.VersionOf(File.ReadAllText(copied)) == SkillPlugin.VersionOf(manifest)))
@@ -63,11 +76,11 @@ static class SkillShelf
             Directory.Delete(temporary, recursive: true);
         }
 
-        foreach (var (relative, path) in files)
+        foreach (var (relative, content) in files)
         {
             var destination = Path.Combine(temporary, relative);
             Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
-            File.Copy(path, destination, overwrite: true);
+            File.WriteAllBytes(destination, content);
         }
 
         File.WriteAllText(ManifestIn(temporary), manifest);

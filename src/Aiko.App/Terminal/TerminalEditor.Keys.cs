@@ -22,7 +22,7 @@ sealed partial class TerminalEditor
         var line = _text.GetLineIndexFromCharacterIndex(_text.CaretIndex);
         var empty = _text.Text.Length == 0 && _draft.Pictures.Count == 0;
         return new EditorState(
-            _session?.Kind ?? SessionKind.Claude,
+            _session?.Kind ?? SessionKind.Agent,
             empty,
             line <= 0,
             line < 0 || line >= _text.LineCount - 1,
@@ -31,7 +31,7 @@ sealed partial class TerminalEditor
     }
 
     private void OnKey(object sender, KeyEventArgs e) =>
-        e.Handled = Press(e.Key == Key.System ? e.SystemKey : e.Key, Keyboard.Modifiers);
+        e.Handled = Press(e.Key == Key.System ? e.SystemKey : e.Key, InputKeys.Held);
 
     /// A key with its modifiers; true when the editor used it up. The live keys come here, and so
     /// do the keys of the check door (--try-editor), which has no keyboard.

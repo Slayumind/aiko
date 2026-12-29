@@ -1,3 +1,4 @@
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -21,7 +22,7 @@ static class SettingsCheck
             return 1;
         }
 
-        var application = Tips.Install(new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown });
+        var application = AppLook.Install(new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown });
         // The real window, not a stand-in: a drop-down list is a window of its own, and whether it
         // shows above its owner depends on the owner.
         var first = Movable(original)!;
@@ -82,10 +83,14 @@ static class SettingsCheck
 
         var moved = Core.EnvironmentEdits.Bindings(SettingsStore.LoadEnvironments())
             .Any(b => Core.RealClaude.SameFolder(b.Folder, first.Folder) && b.Environment == other);
-        var saidSo = target.BoundList.Children.OfType<Border>().Any(row => row.Child is StackPanel { Children.Count: 2 });
+        var saidSo = target.BoundList.Children.OfType<EdgeRow>().Any(row => row.Under is not null);
         moved &= saidSo;
 
         // ---- environment 2 is renamed with Enter, and its command stays ----
+        // A command stays only once the commands are installed; before that it follows the name. The home
+        // of the check starts without them.
+        Directory.CreateDirectory(CommandFolder.Folder);
+        File.WriteAllText(Path.Combine(CommandFolder.Folder, Core.CommandLinks.ShimFileName(ThisComputer.Platform)), "");
         SettingsStore.SaveEnvironments(original);
         var second = original.Second(ThisComputer.Home)!;
         var fresh = new SettingsPanel(panel.EnvironmentPage(1));
@@ -156,7 +161,7 @@ static class SettingsCheck
     /// Everything a person would notice about the environments, in one line to compare.
     private static string Describe(Core.EnvironmentSettings settings, string home) =>
         string.Join(" | ", settings.Environments.Select(e => $"{e.Name}/{e.Command}/{e.DirectMode}/{string.Join(";", e.ConfigDirectories)}/{string.Join(";", e.ProjectFolders)}"))
-        + $" | ring {settings.Ring?.Name} | default {settings.Default(home)?.Name}";
+        + $" | default {settings.Default(home)?.Name}";
 
     private static void Click(Point point)
     {

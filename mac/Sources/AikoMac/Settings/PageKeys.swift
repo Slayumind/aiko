@@ -12,12 +12,20 @@ final class PageKeys: ObservableObject {
     /// The question open now, or nil.
     @Published private(set) var asking: SettingsQuestion?
 
+    /// What Esc stops on the page before it closes the settings, as a sign-in in the browser.
+    var stop: (@MainActor () -> Void)? {
+        didSet { changed() }
+    }
+
     /// A question opened or closed: the keys line follows.
     var changed: () -> Void = {}
 
     /// A part of the page that is to come into sight: a question as it opens, the open item of the
     /// checklist.
     let toShow = PassthroughSubject<AnyHashable, Never>()
+
+    /// The person pressed a key other than Del: they went on to something else.
+    let wentOn = PassthroughSubject<Void, Never>()
 
     /// The pairs on the page now, in the order they came.
     private var bound: [PageKeyBinding] = []
@@ -54,8 +62,8 @@ final class PageKeys: ObservableObject {
 
     /// The keys line of the settings: Esc closes them, or the answers of the open question.
     func line(close: @escaping @MainActor () -> Void) -> [KeyAction] {
-        let pairs = SettingsKeys.line(asking: asking?.verb)
-        guard let asking else { return [KeyAction(pairs[0], close)] }
+        let pairs = SettingsKeys.line(asking: asking?.verb, canCancel: stop != nil)
+        guard let asking else { return [KeyAction(pairs[0], stop ?? close)] }
         return [
             KeyAction(pairs[0], { asking.hold.press() }, release: { asking.hold.release() }),
             KeyAction(pairs[1], { [weak self] in self?.cancel() }),
@@ -66,6 +74,7 @@ final class PageKeys: ObservableObject {
     /// field somebody types in; the pairs of a form answer there too.
     func keyDown(_ event: NSEvent, typing: Bool) -> Bool {
         let name = KeyNames.of(event)
+        if !event.isARepeat, name != InputMap.key(.delete) { wentOn.send() }
         if let asking {
             if name == InputMap.key(.hold) {
                 if !event.isARepeat { asking.hold.press() }
@@ -144,6 +153,9 @@ final class SettingsQuestion: ObservableObject, Identifiable {
 
     @Published private(set) var isOpen = false
 
+    /// The question waits for its answer; a strip that stays after it waits no more.
+    @Published private(set) var waits = false
+
     /// The step itself; the strip on the page says it.
     var confirmed: () -> Void = {}
 
@@ -158,15 +170,18 @@ final class SettingsQuestion: ObservableObject, Identifiable {
     func open(answered: @escaping () -> Void) {
         self.answered = answered
         isOpen = true
+        waits = true
     }
 
     func close() {
         hold.release()
         isOpen = false
+        waits = false
     }
 
     private func onConfirmed() {
         answered()
+        waits = false
         if !staysAfter { isOpen = false }
         confirmed()
     }
@@ -184,7 +199,7 @@ struct QuestionStrip<Extra: View>: View {
     var body: some View {
         let _ = question.confirmed = confirmed
         if question.isOpen {
-            HoldStrip(hold: question.hold, words: words, names: names, caption: SettingsKeys.caption(question.verb), extra: extra)
+            HoldStrip(hold: question.hold, words: words, names: names, caption: SettingsKeys.caption(question.verb), asks: question.waits, extra: extra)
                 .padding(.top, 10)
                 .padding(.bottom, 6)
                 .id(question.id)
@@ -198,25 +213,59 @@ extension QuestionStrip where Extra == EmptyView {
     }
 }
 
-/// A line of a page: the words on the left, the pairs on the right, at the top of the words.
+/// A line of a page: the words on the left, the pairs on the right, at the top of the words. The
+/// words keep a width that reads; where the page has less, the pairs stand under them. The twin of
+/// PairLine.cs.
 struct PageLine<Left: View, Pairs: View>: View {
     @ViewBuilder let left: () -> Left
     @ViewBuilder let pairs: () -> Pairs
 
     var body: some View {
-        HStack(alignment: .top, spacing: Theme.keysPairGap) {
-            left().frame(maxWidth: .infinity, alignment: .leading)
+        PairLine {
+            ZStack(alignment: .topLeading) { left() }
             PagePairs(pairs: pairs)
         }
     }
 }
 
-/// Pairs side by side, 20 apart.
+/// The words and the pairs of a line, in this order.
+private struct PairLine: Layout {
+    /// The least width the words take beside the pairs.
+    private static let wordsWidth: CGFloat = 240
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let place = place(subviews, proposal.width ?? .infinity)
+        let height = place.under ? place.words.height + place.pairs.height : max(place.words.height, place.pairs.height)
+        return CGSize(width: proposal.width ?? place.words.width + place.taken, height: height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        guard subviews.count == 2 else { return }
+        let place = place(subviews, bounds.width)
+        subviews[0].place(at: bounds.origin, proposal: ProposedViewSize(width: place.room, height: nil))
+        subviews[1].place(
+            at: place.under ? CGPoint(x: bounds.minX, y: bounds.minY + place.words.height) : CGPoint(x: bounds.maxX - place.pairs.width, y: bounds.minY),
+            proposal: ProposedViewSize(width: place.pairs.width, height: nil))
+    }
+
+    private func place(_ subviews: Subviews, _ width: CGFloat) -> (words: CGSize, pairs: CGSize, taken: CGFloat, room: CGFloat, under: Bool) {
+        guard subviews.count == 2 else { return (.zero, .zero, 0, width, false) }
+        let oneLine = subviews[1].sizeThatFits(.unspecified)
+        let taken = oneLine.width > 0 ? oneLine.width + Theme.pageGutter : 0
+        let needed = min(Self.wordsWidth, subviews[0].sizeThatFits(.unspecified).width)
+        let under = taken > 0 && width - taken < needed
+        let room = max(0, under ? width : width - taken)
+        let pairs = under ? subviews[1].sizeThatFits(ProposedViewSize(width: width, height: nil)) : oneLine
+        return (subviews[0].sizeThatFits(ProposedViewSize(width: room, height: nil)), pairs, taken, room, under)
+    }
+}
+
+/// Pairs side by side, 20 apart. A pair with no room on the line goes under it.
 struct PagePairs<Pairs: View>: View {
     @ViewBuilder let pairs: () -> Pairs
 
     var body: some View {
-        HStack(spacing: 20) { pairs() }.fixedSize()
+        Flow(gap: 20, lineGap: 0) { pairs() }
     }
 }
 

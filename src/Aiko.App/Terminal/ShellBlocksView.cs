@@ -278,7 +278,7 @@ sealed class ShellBlocksView : FrameworkElement
 
         _pointer = at;
         var overButton = button is not null;
-        var overLink = Keyboard.Modifiers.HasFlag(ModifierKeys.Control) && row is { Kind: RowKind.Output } output && LinkAt(output.Line, at.X) is not null;
+        var overLink = InputKeys.Held.HasFlag(ModifierKeys.Control) && row is { Kind: RowKind.Output } output && LinkAt(output.Line, at.X) is not null;
         Cursor = overButton || overLink ? Cursors.Hand : Cursors.Arrow;
     }
 
@@ -315,7 +315,7 @@ sealed class ShellBlocksView : FrameworkElement
             Refresh();
             e.Handled = true;
         }
-        else if (row.Kind == RowKind.Output && Keyboard.Modifiers.HasFlag(ModifierKeys.Control) && LinkAt(row.Line, at.X) is { } link)
+        else if (row.Kind == RowKind.Output && InputKeys.Held.HasFlag(ModifierKeys.Control) && LinkAt(row.Line, at.X) is { } link)
         {
             ShellLinks.Open(link, Folder);
             e.Handled = true;
@@ -647,7 +647,7 @@ sealed class ShellBlocksView : FrameworkElement
 
         var milliseconds = (block.EndedAt ?? block.StartedAt) - block.StartedAt;
         return milliseconds < 60_000
-            ? string.Format(CultureInfo.CurrentCulture, Strings.ShellSeconds, (milliseconds / 1000.0).ToString("0.0", CultureInfo.CurrentCulture))
+            ? string.Format(CultureInfo.CurrentCulture, Strings.ShellSeconds, (milliseconds / 1000.0).ToString("0.0", DateWords.Culture))
             : $"{milliseconds / 60_000}:{milliseconds / 1000 % 60:00}";
     }
 

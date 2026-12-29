@@ -11,6 +11,12 @@ public interface IKeyedPage
     PageKeys Keys { get; }
 }
 
+/// A settings page with a head of the set: it is set letter by letter when the page opens.
+interface IHeadedPage
+{
+    Head Head { get; }
+}
+
 /// The keys of one settings page (D-558). A button of the page is a pair «key action» at the right
 /// of its block: a click on the pair or its key while the page is open does the action. A red pair
 /// opens a question under its block, a red strip; while it is open the keys line of the settings
@@ -21,6 +27,17 @@ public sealed class PageKeys
 
     /// The question open now, or null.
     public SettingsQuestion? Asking { get; private set; }
+
+    /// What Esc stops on the page before it closes the settings, as a sign-in in the browser.
+    public Action? Stop
+    {
+        get;
+        set
+        {
+            field = value;
+            Changed?.Invoke();
+        }
+    }
 
     /// A question opened or closed: the keys line follows.
     public event Action? Changed;
@@ -104,7 +121,7 @@ public sealed class PageKeys
             return false;
         }
 
-        if (!_keys.TryGetValue((key, Keyboard.Modifiers), out var pairs))
+        if (!_keys.TryGetValue((key, InputKeys.Held), out var pairs))
         {
             return false;
         }
@@ -199,6 +216,7 @@ public sealed class SettingsQuestion : ContentControl
     {
         Opening?.Invoke();
         Visibility = Visibility.Visible;
+        _strip.Ask();
     }
 
     internal void Close()
@@ -242,30 +260,24 @@ static class PageLines
     public const double PairGap = 20;
 
     /// A line of a page: the words on the left, the pairs on the right, at the top of the words.
-    public static DockPanel Line(UIElement left, params FrameworkElement[] pairs)
+    public static PairLine Line(UIElement left, params FrameworkElement[] pairs)
     {
-        var line = new DockPanel { LastChildFill = true, Margin = new Thickness(0, 4, 0, 4) };
-        var right = Pairs(pairs);
-        DockPanel.SetDock(right, Dock.Right);
-        line.Children.Add(right);
         if (left is FrameworkElement words)
         {
-            words.Margin = new Thickness(0, 0, 16, 0);
             words.VerticalAlignment = VerticalAlignment.Top;
         }
 
-        line.Children.Add(left);
-        return line;
+        return new PairLine { Margin = new Thickness(0, 4, 0, 4), Children = { left, Pairs(pairs) } };
     }
 
-    /// Pairs side by side, 20 apart.
-    public static StackPanel Pairs(params FrameworkElement[] pairs)
+    /// Pairs side by side, 20 apart. A pair with no room on the line goes under it.
+    public static WrapPanel Pairs(params FrameworkElement[] pairs)
     {
-        var row = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Top };
+        var row = new WrapPanel { VerticalAlignment = VerticalAlignment.Top };
         foreach (var pair in pairs)
         {
             pair.VerticalAlignment = VerticalAlignment.Top;
-            pair.Margin = new Thickness(row.Children.Count > 0 ? PairGap : 0, 0, 0, 0);
+            pair.Margin = new Thickness(0, 0, pair == pairs[^1] ? 0 : PairGap, 0);
             row.Children.Add(pair);
         }
 
@@ -275,27 +287,16 @@ static class PageLines
     /// A tick box of a question with a quiet line under its words, as the questions had before.
     public static CheckBox Tick(string words, FrameworkElement? under = null)
     {
-        var text = new StackPanel();
-        text.Children.Add(new TextBlock { Text = words, TextWrapping = TextWrapping.Wrap, Foreground = Tokens.Brush("Ink") });
-        if (under is not null)
-        {
-            text.Children.Add(under);
-        }
-
-        return new CheckBox
-        {
-            Style = SettingsStyles.Of("Tick"),
-            Content = text,
-            Margin = new Thickness(0, 8, 0, 0),
-        };
+        var tick = new CheckBox { Style = SettingsStyles.Of("Tick"), Content = words, Margin = new Thickness(0, 8, 0, 0) };
+        Ticks.SetWhat(tick, under);
+        return tick;
     }
 
     /// A quiet line under the words of a tick box.
     public static TextBlock Under(string words) => new()
     {
         Text = words,
-        Style = SettingsStyles.Of("RowHint"),
-        Foreground = Tokens.Brush("QuietText"),
+        Style = SettingsStyles.Of("QuietHint"),
         Margin = new Thickness(0, 2, 0, 0),
     };
 }

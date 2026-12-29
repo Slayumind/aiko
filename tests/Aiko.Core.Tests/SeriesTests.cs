@@ -80,7 +80,7 @@ public class SeriesTests
         Assert.Empty(found);
     }
 
-    /// The tab, the island, the card of the limits and the rows show a session with the same sign,
+    /// The tab and the rows show a session with the same sign,
     /// because the window takes it from one table (D-580): no file of the window names the sign of
     /// a session by hand.
     [Fact]
@@ -95,7 +95,7 @@ public class SeriesTests
         Assert.Empty(found);
     }
 
-    /// Red first, then yellow, then green: the one order of tabs, the island, the tray and the sound.
+    /// Red first, then yellow, then green: the one order of tabs, the tray and the sound.
     [Fact]
     public void Signs_go_by_importance_as_the_cases_say()
     {
@@ -144,20 +144,30 @@ public class SeriesTests
             var items = row.GetProperty("items").EnumerateArray().Select(item => new BarItem(item[0].GetString()!, item[1].GetDouble())).ToList();
             var blocks = StepBars.Layout(items, row.GetProperty("free").GetInt32());
 
-            var expected = row.GetProperty("blocks").EnumerateArray().Select(block => (block[0].GetString(), block[1].GetInt32(), block[2].GetInt32()));
-            Assert.True(expected.SequenceEqual(blocks.Select(block => (block.Group, block.Width, block.Level))), row.GetProperty("name").GetString());
+            var expected = row.GetProperty("blocks").EnumerateArray().Select(block => (block[0].GetString(), block[1].GetInt32()));
+            Assert.True(expected.SequenceEqual(blocks.Select(block => (block.Group, block.Level))), row.GetProperty("name").GetString());
         }
     }
 
     [Fact]
-    public void A_block_of_a_group_names_every_item_of_it()
+    public void Thirty_items_are_thirty_divisions_of_one_item_each()
     {
         var items = Enumerable.Range(0, 30).Select(at => new BarItem(at % 2 == 0 ? "A" : "B", 1)).ToList();
 
         var blocks = StepBars.Layout(items);
 
-        Assert.Equal(Enumerable.Range(0, 15).Select(at => at * 2), blocks[0].Items);
-        Assert.False(blocks[0].Free);
+        Assert.Equal(30, blocks.Count);
+        Assert.All(blocks.Select((block, at) => (block, at)), pair => Assert.Equal(pair.at, pair.block.Item));
+    }
+
+    /// A division is always one item (Cyberlution): a block has no width and no list of items, only
+    /// the place of its item.
+    [Fact]
+    public void A_block_holds_one_item_and_no_width()
+    {
+        Assert.Null(typeof(BarBlock).GetProperty("Width"));
+        Assert.Null(typeof(BarBlock).GetProperty("Items"));
+        Assert.NotNull(typeof(BarBlock).GetProperty("Item"));
     }
 
     [Fact]

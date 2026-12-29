@@ -48,7 +48,7 @@ public static class DashSelection
     public static bool Lit(DashPick? pick, DashColumn column, BarBlock block)
     {
         var items = column.Items;
-        return block.Items.Any(at => Lit(pick, items[at]));
+        return block.Item is { } at && Lit(pick, items[at]);
     }
 
     /// How many items of a column stay lit.
@@ -72,7 +72,7 @@ public static class DashSelection
     /// What a click on a division selects: its item, or its deck when the division stands for
     /// many items of one deck (D-551).
     public static DashPick OfBlock(DashColumn column, BarBlock block) =>
-        block.Items.Count == 1 ? DashPick.OfItem(column.Items[block.Items[0]].Key) : DashPick.OfDeck(block.Group ?? "");
+        block.Item is { } at ? DashPick.OfItem(column.Items[at].Key) : DashPick.OfDeck(block.Group ?? "");
 
     /// What Enter opens: the selected card or release, nothing else.
     public static PlanKey? Openable(DashPick? pick) => pick?.Kind == DashPickKind.Item ? pick.Item : null;
@@ -102,4 +102,14 @@ public static class DashSelection
         new(InputMap.Key(InputAction.Back), Strings.KeysBackToDone),
         KeyPairs.Search,
     ];
+
+    /// The least room the columns keep beside the panel: in a narrower window a selection gives the
+    /// panel the whole stage, and Esc brings the columns back (release Cyberlution).
+    public const double LeastStage = 228;
+
+    /// Whether the panel takes the whole stage: something is selected and the room left of the
+    /// panel is under LeastStage. The room is the stage less the width the panel asks for, its saved
+    /// width or the default, before it is kept to a share of the stage (PaneWidths), as in the mockup.
+    public static bool PanelOnly(bool selected, double stage, double? saved) =>
+        selected && stage - (saved ?? PaneWidths.Default(Pane.Dashboard)) < LeastStage;
 }

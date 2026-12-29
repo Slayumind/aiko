@@ -19,21 +19,18 @@ public class EnvironmentModelTests
 
         Assert.Equal("Work", settings.First(Home)!.Name);
         Assert.Equal("Personal", settings.Second(Home)!.Name);
-        Assert.Empty(settings.Extras(Home));
     }
 
     [Fact]
-    public void A_third_environment_from_an_older_list_is_an_extra_and_the_ring_is_kept()
+    public void With_three_environments_from_an_older_list_the_first_other_one_is_the_second()
     {
-        // This machine before the two-environment rule: Personal in the ring, Main, and a dead Work.
+        // This machine before the two-environment rule: Personal, Main, and a dead Work.
         var settings = new EnvironmentSettings([
             Env("Personal", ".claude-personal"), Env("Main", ".claude"), Env("Work", ".claude-work"),
-        ])
-        { RingEnvironment = "Personal" };
+        ]);
 
         Assert.Equal("Main", settings.First(Home)!.Name);
         Assert.Equal("Personal", settings.Second(Home)!.Name);
-        Assert.Equal(["Work"], settings.Extras(Home).Select(e => e.Name));
     }
 
     [Fact]
@@ -43,7 +40,6 @@ public class EnvironmentModelTests
 
         Assert.Null(settings.First(Home));
         Assert.Null(settings.Second(Home));
-        Assert.Empty(settings.Extras(Home));
     }
 
     [Fact]

@@ -176,9 +176,14 @@ public static class GuardHook
     /// The tools whose command the hook reads.
     public const string Matcher = "Bash|PowerShell";
 
+    /// The shell behind the tool Bash: an agent that runs the shell of the system calls PowerShell by
+    /// that name on Windows, and its escapes are other ones.
+    public static GuardShell BashOf(AgentDescription agent, PlatformConventions platform) =>
+        agent.SystemShell && platform.FallbackShell.Kind == ClaudeShell.PowerShell ? GuardShell.PowerShell : GuardShell.Bash;
+
     /// The command, its folder and the shell of the tool from the hook input; null for input that
-    /// is not a call of Bash or PowerShell.
-    public static (string Command, string Folder, GuardShell Shell)? Read(string? input)
+    /// is not a call of Bash or PowerShell. bash is the shell behind the tool Bash.
+    public static (string Command, string Folder, GuardShell Shell)? Read(string? input, GuardShell bash = GuardShell.Bash)
     {
         try
         {
@@ -189,7 +194,7 @@ public static class GuardHook
 
             GuardShell? shell = root["tool_name"]?.GetValue<string>() switch
             {
-                "Bash" => GuardShell.Bash,
+                "Bash" => bash,
                 "PowerShell" => GuardShell.PowerShell,
                 _ => null,
             };
@@ -205,6 +210,14 @@ public static class GuardHook
             return null;
         }
     }
+
+    /// The output for an agent. One with hooks of its own rules takes a yes as silence: Codex reads
+    /// "allow" only together with a changed command, and "ask" as a failed hook that lets the command
+    /// run, so a command outside the terminal of Aiko is refused there.
+    public static string? Output(GuardVerdict verdict, GuardRisk? risk, AgentDescription agent) =>
+        !agent.ReviewsHooks ? Output(verdict, risk)
+            : verdict is GuardVerdict.Allowed or GuardVerdict.AllowedForSession ? null
+            : Output(verdict == GuardVerdict.AskClaude ? GuardVerdict.Refused : verdict, risk);
 
     /// The output for Claude Code; null for Pass, which prints nothing.
     public static string? Output(GuardVerdict verdict, GuardRisk? risk)
@@ -243,7 +256,7 @@ public static class GuardHook
     {
         GuardKind.Push => "git push sends the commits away; only a new commit can take them back",
         GuardKind.ResetHard => "git reset --hard drops the changes that were not committed",
-        GuardKind.Clean => "git clean -f deletes the files git does not track",
+        GuardKind.Clean => "git clean deletes the files git does not track",
         GuardKind.RemoveTree => "a recursive delete removes a whole folder",
         GuardKind.RemoveOutside => "this deletes files outside the folder of the project",
         GuardKind.Unread => "Aiko cannot read this command, so it cannot tell what it does",

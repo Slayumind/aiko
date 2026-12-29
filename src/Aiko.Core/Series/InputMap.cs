@@ -104,6 +104,8 @@ public enum InputAction
     Update,
     Access,
     SignIn,
+    AgentAccount,
+    HowToInstall,
     CopyDiagnostics,
     StartOver,
     Quit,
@@ -179,6 +181,8 @@ public static partial class InputMap
         InputAction.Update => "U",
         InputAction.Access => "L",
         InputAction.SignIn => "L",
+        InputAction.AgentAccount => "C",
+        InputAction.HowToInstall => "O",
         InputAction.CopyDiagnostics => "C",
         InputAction.StartOver => "Z",
         InputAction.Quit => "Q",
@@ -205,7 +209,12 @@ public static partial class InputMap
     /// A text with {key:search} in it, filled with the keys of the actions: a text of the window
     /// never names a key by hand, so it cannot say another key than the one that works (D-576).
     public static string Fill(string text) =>
-        KeyHole().Replace(text, hole => Enum.TryParse<InputAction>(hole.Groups[1].Value, ignoreCase: true, out var action) ? Key(action) : hole.Value);
+        KeyHole().Replace(text, hole => Enum.TryParse<InputAction>(hole.Groups[1].Value, ignoreCase: true, out var action) ? OnOneLine(Key(action)) : hole.Value);
+
+    /// A key inside a sentence: WPF ends a line before the plus, and «Ctrl» and «+Shift+K» read as two
+    /// keys. A word joiner on both sides of every sign holds them together. The Mac wraps such a key whole.
+    private static string OnOneLine(string key) =>
+        string.Concat(key.Select((letter, at) => at > 0 && !(char.IsLetterOrDigit(letter) && char.IsLetterOrDigit(key[at - 1])) ? "\u2060" + letter : letter.ToString()));
 
     [System.Text.RegularExpressions.GeneratedRegex(@"\{key:(\w+)\}")]
     private static partial System.Text.RegularExpressions.Regex KeyHole();

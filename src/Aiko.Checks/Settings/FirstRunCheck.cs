@@ -15,7 +15,7 @@ static class FirstRunCheck
 {
     private static readonly ChecklistAnswers Answered = new()
     {
-        Opened = ChecklistItem.Place,
+        Opened = ChecklistItem.Startup,
         SecondSkipped = true,
         Access = true,
         Commands = false,
@@ -23,12 +23,13 @@ static class FirstRunCheck
         Persona = true,
         Office = true,
         Stats = false,
-        PlaceSeen = true,
+        AccountsSeen = true,
+        StartupSeen = true,
     };
 
     public static int Run(string reportPath)
     {
-        var application = Tips.Install(new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown });
+        var application = AppLook.Install(new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown });
         var report = new List<string>();
         var failed = false;
         void Check(string what, bool ok, string detail = "")
@@ -51,9 +52,9 @@ static class FirstRunCheck
             return taken;
         }
 
-        Check("the page opens at the step it is given", Open() == "Place", Open() ?? "none");
+        Check("the page opens at the step it is given", Open() == "Startup", Open() ?? "none");
         Check("↑ goes a step back", Press(Key.Up) && Open() == "Privacy", Open() ?? "none");
-        Check("↓ goes a step on", Press(Key.Down) && Open() == "Place", Open() ?? "none");
+        Check("↓ goes a step on", Press(Key.Down) && Open() == "Startup", Open() ?? "none");
         Check("the line starts with Enter", page.Line[0].Pair.Key == "Enter", page.Line[0].Pair.Verb);
         Check("Enter with every answer in place comes to the last page", Press(Key.Enter) && Open() is null, Open() ?? "the last page");
 
@@ -77,7 +78,7 @@ static class FirstRunCheck
         other.Leave();
         narrow.Close();
 
-        Check("↑ leads back from the last page", Press(Key.Up) && Open() == "Place", Open() ?? "none");
+        Check("↑ leads back from the last page", Press(Key.Up) && Open() == "Startup", Open() ?? "none");
         var nav = Tree.Walk(panel).OfType<RadioButton>().Last();
         var scroll = Tree.Walk(panel).OfType<ScrollViewer>().First(view => Tree.Walk(view).Contains(nav));
         Check("the list of steps scrolls when the window is low", scroll.ScrollableHeight > 0, $"{scroll.ScrollableHeight:0}");
@@ -120,6 +121,22 @@ static class FirstRunCheck
         Check("→ in an empty name is «later»", Type(Key.Right) && steps.StepRows.First(step => step.Item == ChecklistItem.SecondEnvironment).State == ItemState.Skipped);
         naming.Leave();
         front.Close();
+
+        // With motion off every page of the first run stands whole at once.
+        Motion.TurnOff();
+        var still = new SettingsPanel(SettingsPanel.ChecklistPageKey, firstRun: true, Answered with { Opened = ChecklistItem.Privacy });
+        var quiet = new Window { Width = 900, Height = 600, Left = -4000, Top = -4000, ShowInTaskbar = false, ShowActivated = false, WindowStyle = WindowStyle.None, Content = still };
+        quiet.Show();
+        quiet.UpdateLayout();
+        var list = Tree.Walk(still).OfType<ChecklistPage>().Single();
+        list.StepBy(1);
+        quiet.UpdateLayout();
+        Check("with motion off the head of the next step is whole at once", Tree.Walk(list).OfType<Head>().Any(head => head.IsVisible && head.Text == Strings.WizardStepStartup));
+        list.StepBy(1);
+        quiet.UpdateLayout();
+        Check("with motion off the mass of the last page is whole at once", Tree.Walk(list).OfType<Mass>().Single() is { IsVisible: true, Clip: null });
+        still.Leave();
+        quiet.Close();
 
         File.WriteAllLines(reportPath, report);
         application.Shutdown();

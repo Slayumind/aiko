@@ -21,7 +21,7 @@ final class AikoDelegate: NSObject, NSApplicationDelegate {
         }
 
         // The self test is asked for by a variable, or by an argument: `open Aiko.app --args
-        // --try-island` is the only way to pass anything to an app that is opened, not run.
+        // --try-dock` is the only way to pass anything to an app that is opened, not run.
         let asked = selfTestAskedFor()
 
         Theme.registerFonts()
@@ -33,7 +33,7 @@ final class AikoDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    /// `--try-settings general` and `--try-wizard commands` take a value; the island doors take
+    /// `--try-settings general` and `--try-wizard commands` take a value; other doors take
     /// none. A value that starts with a dash belongs to the next door, not to this one.
     private func selfTestAskedFor() -> (what: String, value: String?)? {
         if let asked = ProcessInfo.processInfo.environment["AIKO_MAC_SELF_TEST"], !asked.isEmpty {
@@ -49,6 +49,8 @@ final class AikoDelegate: NSObject, NSApplicationDelegate {
 
         return nil
     }
+
+    func applicationDockMenu(_ sender: NSApplication) -> NSMenu? { shell.dockMenu() }
 
     /// With programs running in the window Aiko asks first and quits only after a yes (D-351).
     /// The end of the Mac session does not wait for that answer, as the end of a Windows session

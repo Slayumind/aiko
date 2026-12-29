@@ -1,5 +1,5 @@
 {
-  "about": "What Ctrl and a key do in the terminal window (TerminalKeys). The state is the window when the key comes; a missing field is false. Ctrl+Enter is the one key of a session (D-589): out of the Office it starts a new one, in the Office the screen hears it. plain: a key without Ctrl that the window takes before the program (TerminalKeys.Plain), only F2.",
+  "about": "What Ctrl and a key do in the terminal window (TerminalKeys). The state is the window when the key comes; a missing field is false. Ctrl+Enter is the one key of a session (D-589): out of the Office it starts a new one, in the Office the screen hears it. plain: a key without Ctrl that the window takes before the program (TerminalKeys.Plain), only F2. fullScreen: a program of a command line, such as vim or less, has the whole screen and reads the keys itself.",
   "keys": [
     { "key": "1", "shift": false, "state": {}, "action": "Agents" },
     { "key": "2", "shift": false, "state": {"inTerminal": true}, "action": "Office" },
@@ -41,12 +41,19 @@
     { "key": "Tab", "shift": true, "state": {}, "action": "PreviousSession" },
     { "key": "Space", "shift": true, "state": {}, "action": "Voice" },
     { "key": "Space", "shift": false, "state": {}, "action": "None" },
-    { "key": "K", "shift": true, "state": { "settingsOpen": true }, "action": "None" }
+    { "key": "K", "shift": true, "state": { "settingsOpen": true }, "action": "None" },
+    { "key": "Space", "shift": true, "state": { "inTerminal": true, "fullScreen": true }, "action": "None" },
+    { "key": "F", "shift": true, "state": { "inTerminal": true, "fullScreen": true }, "action": "None" },
+    { "key": "B", "shift": false, "state": { "inTerminal": true, "fullScreen": true }, "action": "ToggleList" }
   ],
   "plain": [
     { "key": "F2", "state": {}, "action": "Rename" },
     { "key": "F2", "state": { "inTerminal": true }, "action": "Rename" },
     { "key": "F2", "state": { "settingsOpen": true }, "action": "None" },
+    { "key": "F2", "state": { "inTerminal": true, "agentsKey": true }, "action": "None" },
+    { "key": "F2", "state": { "agentsKey": true }, "action": "Rename" },
+    { "key": "F2", "state": { "inTerminal": true, "fullScreen": true }, "action": "None" },
+    { "key": "F2", "state": { "fullScreen": true }, "action": "Rename" },
     { "key": "F3", "state": {}, "action": "None" },
     { "key": "Enter", "state": {}, "action": "None" }
   ]

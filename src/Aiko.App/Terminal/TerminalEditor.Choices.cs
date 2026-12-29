@@ -86,7 +86,7 @@ sealed partial class TerminalEditor
             return;
         }
 
-        _mention = _session?.Kind == SessionKind.Claude && (_text.IsKeyboardFocused || CheckWithoutFocus) ? FileMention.Query(_text.Text, _text.CaretIndex) : null;
+        _mention = _session?.Kind == SessionKind.Agent && (_text.IsKeyboardFocused || CheckWithoutFocus) ? FileMention.Query(_text.Text, _text.CaretIndex) : null;
         if (_mention is not { } mention || _session is null)
         {
             _choices.Close();

@@ -16,8 +16,9 @@ struct BranchChipsTests {
     @Test
     func theAgentsChipTakesTheFaceOfTheMostImportantState() {
         for row in Self.chips["faces"]?.arrayValue ?? [] {
-            let limits = (row["limits"]?.arrayValue ?? []).map { $0.int64Value.map { Int($0) } }
-            let face = BranchChips.face(Self.counts(row), limits, persona: row["persona"]?.boolValue ?? false)
+            func percents(_ name: String) -> [Int?] { (row[name]?.arrayValue ?? []).map { $0.int64Value.map { Int($0) } } }
+            let face = BranchChips.face(
+                Self.counts(row), rooms: percents("rooms"), fullest: percents("fullest"), persona: row["persona"]?.boolValue ?? false)
             #expect(face.map { "\($0)" } == row["face"]?.stringValue?.lowercased(), "\(row.toJsonString(escaping: .relaxed))")
         }
     }
@@ -60,7 +61,8 @@ struct BranchChipsTests {
         for row in Self.chips["fit"]?.arrayValue ?? [] {
             let fit = BranchChips.fit(
                 row["room"]?.doubleValue ?? 0, name: row["name"]?.doubleValue ?? 0, mark: row["mark"]?.doubleValue ?? 0,
-                percent: row["percent"]?.doubleValue ?? 0)
+                percent: row["percent"]?.doubleValue ?? 0, agent: row["agent"]?.doubleValue ?? 0)
+            #expect(fit.agent == (row["showAgent"]?.boolValue ?? false))
             #expect(fit.mark == row["showMark"]?.boolValue && fit.percent == row["showPercent"]?.boolValue)
         }
     }
@@ -92,6 +94,30 @@ struct BranchChipsTests {
             let expected = (row["pairs"]?.arrayValue ?? []).map { ($0.arrayValue ?? []).map { $0.stringValue ?? "" } }
             #expect(expected == pairs.map { [$0.holds ? "Space" : $0.key, $0.verb, $0.tone.rawValue] })
         }
+    }
+
+    // ---- terminal-window, "startWords" ----
+
+    @Test
+    func eachReasonNotToStartHasItsWords() {
+        Strings.$spoken.withValue(.english) {
+            for row in SpecCases.json("terminal-window")["startWords"]?.arrayValue ?? [] {
+                let problem = StartProblem(rawValue: row["problem"]?.stringValue ?? "")
+                #expect(problem != nil)
+                let words = problem.map { StartWords.of($0, shell: row["shell"]?.boolValue ?? false, folder: "/work/game", program: "Codex") }
+                #expect(words?.title == row["title"]?.stringValue)
+                #expect(words?.text == row["text"]?.stringValue)
+            }
+        }
+    }
+
+    /// A session that could not start is a problem in the list too: it does not sleep.
+    @Test
+    func aSessionThatDidNotStartHasTheSignOfAStop() {
+        let sessions = TerminalSessions.empty.add(id: "a", environment: "Aiko", folder: "/work", name: "asks", now: 100)
+        let row = SessionRows.of(sessions, "Aiko", live: { _ in LiveTerminal.notStarted }).first?.rows.first
+        #expect(row.flatMap(SessionRows.sign) == .stopped)
+        #expect(row.map(SessionRows.says) == Strings.terminalRowNotStarted)
     }
 
     // ---- checklist-keys ----
@@ -144,6 +170,24 @@ struct BranchChipsTests {
 
         for row in Self.checklist["verbs"]?.arrayValue ?? [] {
             #expect(ChecklistKeys.verb(row["words"]?.stringValue ?? "") == row["verb"]?.stringValue)
+        }
+    }
+
+    @Test
+    func theStepOfTheAccountsNamesWhoCanWaitAndWhoIsConnected() {
+        func agents(_ node: JsonNode?) -> [AgentDescription] {
+            (node?.arrayValue ?? []).compactMap { AgentCatalog.find($0.stringValue ?? "") }
+        }
+
+        let rows = Self.checklist["accounts"]?.arrayValue ?? []
+        #expect(!rows.isEmpty)
+        for row in rows {
+            let claude = row["claude"]?.boolValue ?? false
+            #expect(
+                ChecklistKeys.accountsNote(claudeSignedIn: claude, later: agents(row["later"])) == row["note"]?.stringValue)
+            #expect(
+                ChecklistKeys.accountsStatus(claudeSignedIn: claude, connected: agents(row["connected"]))
+                    == row["status"]?.stringValue)
         }
     }
 

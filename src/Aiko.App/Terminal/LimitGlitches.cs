@@ -224,12 +224,12 @@ sealed class LimitGlitches
     private static Brush Faded(Brush brush, double opacity) =>
         brush is SolidColorBrush solid ? new SolidColorBrush(solid.Color) { Opacity = opacity } : Brushes.Transparent;
 
-    /// A letter moved aside, with a violet and a yellow copy at its edges.
+    /// A letter moved aside, with a crimson and a mint copy at its edges (Keyline).
     private static Grid Slice(TextBlock block, char letter)
     {
         var shift = (letter % 2 == 0) ? 3 : -3;
         var grid = new Grid { ClipToBounds = false };
-        foreach (var (token, x) in new[] { ("DeckViolet", shift - 2), ("LimitNear", shift + 2) })
+        foreach (var (token, x) in new[] { ("Pulse", shift - 2), ("Positive", shift + 2) })
         {
             grid.Children.Add(Copy(block, letter, Tokens.Brush(token), x, 0.8));
         }

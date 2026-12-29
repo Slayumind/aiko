@@ -168,6 +168,9 @@ sealed class TerminalSurface : Grid
 
     public bool Drawn => _drawn;
 
+    /// A program of a command line has the whole screen now, such as vim or less, and reads the keys itself.
+    public bool FullScreen => _shell?.FullScreen == true;
+
     /// The blocks of a command line, null for Claude Code.
     internal ShellBlocksView? Blocks => _blocks;
 
@@ -191,6 +194,30 @@ sealed class TerminalSurface : Grid
 
     /// The height, in pixels of the screen, the control counts its rows for.
     internal double CountedHeightForCheck => _control.ActualHeight * VisualTreeHelper.GetDpi(_control).DpiScaleY;
+
+    /// The last lines of the command line, so that a check can say what stood there when it failed.
+    internal string ScreenForCheck
+    {
+        get
+        {
+            lock (_shellGate)
+            {
+                return _shell is null ? "" : string.Join(" | ", Enumerable.Range(0, _shell.Cursor.Row + 1).TakeLast(4).Select(_shell.LineText));
+            }
+        }
+    }
+
+    /// How many prompts the command line has shown.
+    internal int PromptsForCheck
+    {
+        get
+        {
+            lock (_shellGate)
+            {
+                return _shell?.Marks.Count(mark => mark.Kind == 'B') ?? 0;
+            }
+        }
+    }
 
     internal bool TerminalVisibleForCheck => _control.Visibility == Visibility.Visible;
 
@@ -389,9 +416,9 @@ sealed class TerminalSurface : Grid
     /// through for a moment (a flicker with the loader in it). With the ground drawn first, the moment
     /// shows the same dark ground as the terminal. The ground is also painted at once here, as WPF draws
     /// on a thread of its own and may be late (ChildGround, D-568).
-    /// shown runs once the control is on screen. Loaded comes after the frame is drawn and before the
-    /// input, so a focus asked for by the window right after finds the control there.
-    private void Uncover(Action? shown = null)
+    /// Loaded comes after the frame is drawn and before the input, so a focus asked for by the window
+    /// right after finds the control there.
+    private void Uncover()
     {
         if (!IsVisible || !TerminalWanted)
         {
@@ -407,7 +434,6 @@ sealed class TerminalSurface : Grid
                 // stay under the control and show each time it hides (D-568).
                 ChildGround.Paint(this, TerminalColors.Ground);
                 _control.Visibility = Visibility.Visible;
-                shown?.Invoke();
             }
         }, DispatcherPriority.Loaded);
     }
@@ -423,7 +449,7 @@ sealed class TerminalSurface : Grid
         {
             // A hidden control did not count its rows again; the program needs the real size.
             ResizeNow();
-            Uncover(() => _control.Focus());
+            Uncover();
         }
         else
         {

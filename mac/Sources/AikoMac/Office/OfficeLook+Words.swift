@@ -84,6 +84,17 @@ extension OfficeLook {
         ]
     }
 
+    /// The heads of the columns of the Plan: the month scale names its months over the counts, so
+    /// its heads are «Этот месяц», «Следующий», «Позже».
+    static func planHeads(_ scale: PlanScale) -> [String] {
+        scale == .day ? planColumns(.day) : [Strings.planHeadThisMonth, Strings.planHeadNextMonth, Strings.officeRoadmapLater]
+    }
+
+    /// The month a column of the month scale stands for, said over its count; nil for «Позже».
+    static func planMonth(_ column: Int) -> String? {
+        column < 2 ? month(ahead: column) : nil
+    }
+
     /// A number with the form of its word: one of the three formats, as the language counts.
     static func counted(_ count: Int, _ one: String, _ few: String, _ many: String) -> String {
         let form = russian ? CountForm.of(Int64(count)) : count == 1 ? .one : .many
@@ -134,15 +145,9 @@ extension OfficeLook {
 
     /// «4 дек», "Dec 4" at the right of a row: three letters of the month in both languages.
     static func rowDate(_ at: OfficeMoment) -> String {
-        let date = OfficeCalendar.day(at, on: OfficeStore.now)
-        return Strings.format(Strings.searchRowDate, date.day, DateWords.shortMonth(date.month))
+        DateWords.shortDay(OfficeCalendar.day(at, on: OfficeStore.now))
     }
 
     /// «30 ноя», "Nov 30": the day of a line of the feed of a release.
-    static func feedDay(_ date: DateOnly) -> String {
-        let month = DateWords.shortMonth(date.month)
-        return russian ? "\(date.day) \(month)" : "\(month) \(date.day)"
-    }
-
-    static func capital(_ words: String) -> String { words.prefix(1).uppercased() + words.dropFirst() }
+    static func feedDay(_ date: DateOnly) -> String { DateWords.shortDay(date) }
 }

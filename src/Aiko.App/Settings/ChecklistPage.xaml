@@ -19,7 +19,7 @@
 
   <StackPanel>
     <!-- The first run: the language of the words before anything else (D-616). -->
-    <ContentControl x:Name="LanguageHost" Focusable="False" Visibility="Collapsed" Margin="0,0,0,18" />
+    <ContentControl x:Name="LanguageHost" Focusable="False" Visibility="Collapsed" Margin="0,0,0,20" />
 
     <!-- One line on what Aiko is and what an environment is, before the first word about either (D-421). -->
     <TextBlock x:Name="Welcome" Text="{x:Static core:Strings.WizardWelcome}" Style="{StaticResource RowName}"
@@ -58,25 +58,12 @@
         <StackPanel>
           <TextBlock Style="{StaticResource RowHint}" Text="{x:Static core:Strings.Env1Lead}" />
 
-          <StackPanel x:Name="FirstSignedOut" Margin="0,10,0,0">
-            <Grid>
-            <Grid.ColumnDefinitions>
-              <ColumnDefinition Width="*" />
-              <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
-            <TextBlock Style="{StaticResource RowName}" Text="{x:Static core:Strings.Env1Empty}" />
-            <ContentControl x:Name="FirstPairs" Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Top" Focusable="False" />
-          </Grid>
-            <TextBlock x:Name="FirstWaiting" Style="{StaticResource RowHint}" Margin="0,10,0,0" Visibility="Collapsed"
-                       Text="{x:Static core:Strings.LoginHow}" />
-            <TextBlock Style="{StaticResource RowNote}" Margin="0,8,0,0" TextWrapping="Wrap" TextTrimming="None"
-                       Text="{x:Static core:Strings.LoginNever}" />
-          </StackPanel>
+          <local:AccountFrame x:Name="FirstClaude" Margin="0,20,0,0" />
 
-          <StackPanel x:Name="FirstSignedIn" Margin="0,10,0,0">
-            <TextBlock Style="{StaticResource RowName}" Text="{x:Static core:Strings.Env1Found}" />
-            <TextBlock x:Name="FirstAccountLine" Style="{StaticResource RowNote}" Margin="0,4,0,0" />
-            <TextBlock Text="{x:Static core:Strings.NameInAiko}" Style="{StaticResource SectionLabel}" Margin="0,10,0,4" />
+          <!-- Once Claude Code is signed in: the agents beside it, which can wait, and the name. -->
+          <StackPanel x:Name="FirstSignedIn">
+            <StackPanel x:Name="FirstAgents" />
+            <TextBlock Text="{x:Static core:Strings.NameInAiko}" Style="{StaticResource SectionLabel}" Margin="0,14,0,4" />
             <TextBox x:Name="FirstName" Style="{StaticResource NameBox}" TextChanged="OnNamesChanged" />
           </StackPanel>
         </StackPanel>
@@ -140,8 +127,21 @@
             <TextBlock Style="{StaticResource RowHint}" Text="{x:Static core:Strings.WizardAccessExplain}" />
             <ContentControl x:Name="AccessPairs" Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Top" Focusable="False" />
           </Grid>
-          <TextBlock Text="{x:Static core:Strings.WizardTheLine}" Style="{StaticResource SectionLabel}" Margin="0,12,0,6" />
-          <TextBox x:Name="LinePreview" Style="{StaticResource CodeBlock}" />
+          <!-- The name of the line stands in the gap of its frame, so the text inside has no frame of its own. -->
+          <local:TitledFrame Margin="0,12,0,0">
+            <local:TitledFrame.Title>
+              <TextBlock Text="{x:Static core:Strings.WizardTheLine}" Style="{StaticResource SectionLabel}" Margin="0" />
+            </local:TitledFrame.Title>
+            <local:TitledFrame.Content>
+              <TextBox x:Name="LinePreview" Style="{StaticResource CodeBlock}">
+                <TextBox.Template>
+                  <ControlTemplate TargetType="TextBox">
+                    <ScrollViewer x:Name="PART_ContentHost" />
+                  </ControlTemplate>
+                </TextBox.Template>
+              </TextBox>
+            </local:TitledFrame.Content>
+          </local:TitledFrame>
           <TextBlock Text="{x:Static core:Strings.WizardTheFiles}" Style="{StaticResource SectionLabel}" />
           <ItemsControl x:Name="FilesToChange">
             <ItemsControl.ItemTemplate>
@@ -191,18 +191,10 @@
           <StackPanel x:Name="BoundList" Margin="0,10,0,0" />
           <TextBlock x:Name="NoBinds" Style="{StaticResource RowNote}" TextWrapping="Wrap" TextTrimming="None"
                      Text="{x:Static core:Strings.NoBinds}" />
-          <!-- The same switch as on the page of the environment (D-421): on, every other folder opens in
+          <!-- The same tick as on the page of the environment (D-421): on, every other folder opens in
                environment 2. -->
-          <Grid Margin="0,14,0,0">
-            <Grid.ColumnDefinitions>
-              <ColumnDefinition Width="*" />
-              <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
-            <TextBlock Text="{x:Static core:Strings.DefaultForRest}" Style="{StaticResource RowName}" TextWrapping="Wrap"
-                       VerticalAlignment="Center" Margin="0,0,12,0" />
-            <ToggleButton x:Name="RestToSecond" Grid.Column="1" Style="{StaticResource Switch}" VerticalAlignment="Center"
-                          Checked="OnRestChanged" Unchecked="OnRestChanged" />
-          </Grid>
+          <CheckBox x:Name="RestToSecond" Style="{StaticResource Tick}" Content="{x:Static core:Strings.DefaultForRest}"
+                    Margin="0,14,0,0" Checked="OnRestChanged" Unchecked="OnRestChanged" />
           <TextBlock x:Name="ExplicitWins" Style="{StaticResource RowHint}" Margin="0,10,0,0" />
         </StackPanel>
       </local:ChecklistRow>
@@ -215,7 +207,7 @@
               <ColumnDefinition Width="Auto" />
               <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
-            <Image x:Name="MeetFace" Width="44" Height="44" Margin="0,0,12,0" VerticalAlignment="Top" />
+            <ContentControl x:Name="MeetFace" Focusable="False" Margin="0,0,12,0" VerticalAlignment="Top" />
             <StackPanel Grid.Column="1">
               <Grid>
             <Grid.ColumnDefinitions>
@@ -305,33 +297,12 @@
         </StackPanel>
       </local:ChecklistRow>
 
-      <local:ChecklistRow x:Name="PlaceRow" Item="Place" Title="{x:Static core:Strings.WizardStepWhere}">
+      <local:ChecklistRow x:Name="StartupRow" Item="Startup" Title="{x:Static core:Strings.WizardStepStartup}">
         <StackPanel>
-          <ContentControl x:Name="PlaceChoice" Focusable="False" />
-
-          <Grid Margin="0,14,0,0">
-            <Grid.ColumnDefinitions>
-              <ColumnDefinition Width="*" />
-              <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
-            <TextBlock Text="{x:Static core:Strings.StartWithWindows}" Style="{StaticResource RowName}"
-                       TextWrapping="Wrap" Margin="0,0,12,0" />
-            <ToggleButton x:Name="RunAtStartup" Grid.Column="1" Style="{StaticResource Switch}" IsChecked="True" />
-          </Grid>
-
-          <Grid Margin="0,10,0,0">
-            <Grid.ColumnDefinitions>
-              <ColumnDefinition Width="*" />
-              <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
-            <StackPanel Margin="0,0,12,0">
-              <TextBlock Text="{x:Static core:Strings.CheckUpdatesToggle}" Style="{StaticResource RowName}" />
-              <TextBlock x:Name="UpdatesWhat" Style="{StaticResource RowNote}"
-                         TextWrapping="Wrap" TextTrimming="None" />
-            </StackPanel>
-            <ToggleButton x:Name="CheckUpdates" Grid.Column="1" Style="{StaticResource Switch}"
-                          VerticalAlignment="Center" />
-          </Grid>
+          <CheckBox x:Name="RunAtStartup" Style="{StaticResource Tick}" Content="{x:Static core:Strings.StartWithWindows}"
+                    IsChecked="True" />
+          <CheckBox x:Name="CheckUpdates" Style="{StaticResource Tick}" Content="{x:Static core:Strings.CheckUpdatesToggle}"
+                    Margin="0,10,0,0" />
         </StackPanel>
       </local:ChecklistRow>
     </StackPanel>
@@ -341,19 +312,18 @@
       <StackPanel x:Name="DonePage" Margin="0,14,0,0">
         <!-- The first run ends on one clear action in the middle of the page (D-616). -->
         <StackPanel x:Name="AllSet" Visibility="Collapsed">
-          <TextBlock Text="{x:Static core:Strings.ChecklistAllSet}" Style="{StaticResource PageTitle}" FontSize="{StaticResource TextTitle}" />
-          <ContentControl x:Name="StartHost" Focusable="False" HorizontalAlignment="Left" Margin="0,18,0,22" />
+          <ContentControl x:Name="AllSetHost" Focusable="False" />
+          <ContentControl x:Name="StartHost" Focusable="False" HorizontalAlignment="Left" Margin="0,20,0,20" />
         </StackPanel>
         <Grid>
             <Grid.ColumnDefinitions>
               <ColumnDefinition Width="*" />
               <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-            <TextBlock x:Name="DoneWhere" Style="{StaticResource RowName}" TextWrapping="Wrap" />
+            <TextBlock Text="{x:Static core:Strings.WizardDoneTray}" Style="{StaticResource RowName}" TextWrapping="Wrap" />
             <ContentControl x:Name="FinishPairs" Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Top" Focusable="False" />
           </Grid>
-        <TextBlock x:Name="DoneOverflow" Style="{StaticResource RowHint}" Margin="0,8,0,0"
-                   Text="{x:Static core:Strings.WizardDoneOverflow}" />
+        <TextBlock Text="{x:Static core:Strings.WizardDoneOverflow}" Style="{StaticResource RowHint}" Margin="0,8,0,0" />
         <!-- What Finish is about to change, so nothing happens behind the person's back (D-421). -->
         <StackPanel x:Name="Summary" Margin="0,14,0,0">
           <TextBlock x:Name="SummaryTitle" Text="{x:Static core:Strings.WizardSummaryTitle}" Style="{StaticResource SectionLabel}" Margin="0,0,0,6" />

@@ -54,7 +54,7 @@ static class TerminalHookCheck
         var id = Guid.NewGuid().ToString();
         var home = ThisComputer.Home;
         var inherited = Environment.GetEnvironmentVariables().Keys.Cast<string>().ToList();
-        var plan = ClaudeLaunchPlan.For(
+        var plan = AgentLaunchPlan.For(AgentCatalog.Claude,
             new LaunchRequest(ClaudeConfigFolder.Resolve(null, home), home, "check", id, false, hooks), inherited);
         var arguments = plan.Arguments.Concat(ClaudeOfCheck.Arguments).Select(argument => argument.Contains(' ') ? $"\"{argument}\"" : argument);
         Note("hooks file: " + (plan.Arguments.Contains("--settings") ? "yes" : "no"));

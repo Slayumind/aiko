@@ -3,6 +3,7 @@ using System.Runtime.Versioning;
 using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Media;
+using System.Windows.Threading;
 using Aiko.App;
 using Aiko.Core;
 using Aiko.Core.Terminal;
@@ -11,7 +12,8 @@ namespace Aiko.Checks;
 
 /// The checks and snapshots of Aiko, apart from the product (D-420). Each one draws or drives a part
 /// of the real app and exits. The installer does not carry this program: a check may change the files
-/// it tries, and a person should never start one by chance.
+/// it tries, and a person should never start one by chance. Some take the real mouse or spend limits:
+/// README.md here says which, so read it before you start one.
 [SupportedOSPlatform("windows10.0.17763")]
 static class Program
 {
@@ -32,11 +34,21 @@ static class Program
 
         // The states a snapshot of the settings asks for (SettingsScene): AIKO_TRY_UPDATE=UpToDate,
         // Available, Downloading, Ready, CheckFailed, DownloadFailed or CannotInstall;
-        // AIKO_TRY_MEMORY_FILE=<path> draws the memory from that file; AIKO_TRY_MEMORY=open, edit, add
-        // or erase.
+        // AIKO_TRY_MEMORY_FILE=<path> draws the memory from that file; AIKO_TRY_MEMORY=open, edit, add,
+        // remove or erase.
         SettingsScene.Update = Enum.TryParse<UpdateStage>(Environment.GetEnvironmentVariable("AIKO_TRY_UPDATE"), out var stage) ? stage : null;
         SettingsScene.MemoryFile = Environment.GetEnvironmentVariable("AIKO_TRY_MEMORY_FILE");
         SettingsScene.MemoryState = Environment.GetEnvironmentVariable("AIKO_TRY_MEMORY");
+
+        // AIKO_TRY_AGENT=Waiting or another AccountStage draws the account of Codex at that stage.
+        SettingsScene.AgentStage = Enum.TryParse<AccountStage>(Environment.GetEnvironmentVariable("AIKO_TRY_AGENT"), out var account) ? account : null;
+
+        // AIKO_TRY_HOME=<folder> puts a made-up home in the place of the real one, with its accounts and the
+        // files of Aiko: a picture of the settings then shows nothing of the person at this computer.
+        if (Environment.GetEnvironmentVariable("AIKO_TRY_HOME") is { Length: > 0 } home)
+        {
+            ThisComputer.MoveTo(System.IO.Path.GetFullPath(home));
+        }
 
         // AIKO_TRY_ENVIRONMENTS=<environments.json> draws the environments and their Office folders
         // from that file; the real list is not read, and nothing is saved.
@@ -47,23 +59,27 @@ static class Program
         if (args is [var first, ..] && first.StartsWith("--snapshot", StringComparison.Ordinal))
         {
             Motion.TurnOff();
+
+            // The heads follow the width of the window, and a picture has none.
+            if (double.TryParse(Environment.GetEnvironmentVariable("AIKO_TRY_WIDTH"), System.Globalization.CultureInfo.InvariantCulture, out var shown))
+            {
+                Head.WidthForSnapshot = shown;
+            }
+
+            // No application runs here, so an answer that a page waits for would come back on another
+            // thread, and WPF would stop the program.
+            SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext());
         }
 
-        // The icon sheets draw the rings in the colours of the tokens, which WPF reads from the resources
+        // The icon sheets draw the numbers in the colours of the tokens, which WPF reads from the resources
         // of the app only once an Application exists. They open no window, so nothing else makes one.
         if (args is ["--snapshot-icon", ..])
         {
-            _ = Tips.Install(new Application());
+            _ = AppLook.Install(new Application());
         }
 
         // Draw the icon into a file and stop. Windows hides new tray icons in the overflow area,
         // so this is the only way to look at the drawing itself.
-        if (args is ["--snapshot-icon", var faceIconPath, "faces", ..])
-        {
-            IconSheet.WriteFaces(faceIconPath);
-            return;
-        }
-
         if (args is ["--snapshot-icon", var badgeIconPath, "badges", ..])
         {
             IconSheet.WriteBadges(badgeIconPath);
@@ -114,7 +130,7 @@ static class Program
         // The shared parts of the screens of the series on one sheet: --snapshot-series out.png
         if (args is ["--snapshot-series", var seriesPath, ..])
         {
-            _ = Tips.Install(new Application());
+            _ = AppLook.Install(new Application());
             SeriesSheet.Write(seriesPath);
             return;
         }
@@ -261,15 +277,8 @@ static class Program
             return;
         }
 
-        // Opens a drop-down in a small window and clicks it with the real mouse.
-        if (args is ["--try-dropdown", ..])
-        {
-            Environment.Exit(DropDownCheck.Run());
-            return;
-        }
-
-        // Starts the real shell without writing anything and walks it through the icon, the card,
-        // a face, the island and the settings window.
+        // Starts the real shell without writing anything and walks it through the icon, a face
+        // and the settings window.
         if (args is ["--try-shell", ..])
         {
             Environment.Exit(ShellCheck.Run());
@@ -297,38 +306,10 @@ static class Program
             return;
         }
 
-        // Layout faults of the new look: frames and the shape of the island.
+        // Layout faults of the new look: frames, bars and lines.
         if (args is ["--try-look", var lookReport, ..])
         {
             Environment.Exit(LookCheck.Run(lookReport));
-            return;
-        }
-
-        // Drags the island with the real mouse to the left edge and checks where it lands.
-        if (args is ["--try-island", ..])
-        {
-            Environment.Exit(IslandCheck.Run());
-            return;
-        }
-
-        // Drags an island to the bottom edge from code and holds it there, to look at the glass.
-        if (args is ["--try-glass", ..])
-        {
-            Environment.Exit(IslandCheck.TryGlass());
-            return;
-        }
-
-        // Unfolds an island at the top of the screen from code and logs its size on the way.
-        if (args is ["--try-unfold", ..])
-        {
-            Environment.Exit(IslandCheck.TryUnfold());
-            return;
-        }
-
-        // Shows the landing strip at the top of the screen for a moment, without touching the mouse.
-        if (args is ["--try-strip", ..])
-        {
-            Environment.Exit(IslandCheck.ShowStrip());
             return;
         }
 
@@ -336,13 +317,6 @@ static class Program
         if (args is ["--try-office-store", var storeReport, ..])
         {
             Environment.Exit(OfficeStoreCheck.Run(storeReport));
-            return;
-        }
-
-        // Picks a language on the General page with the real mouse, then puts the settings back.
-        if (args is ["--try-language", ..])
-        {
-            Environment.Exit(LanguageCheck.Run());
             return;
         }
 
@@ -364,10 +338,10 @@ static class Program
                 return;
             }
 
-            var terminalApp = Tips.Install(new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown });
+            var terminalApp = AppLook.Install(new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown });
             var numbers = new ShellNumbers(new SnapshotWatcher());
             numbers.ReadAccounts();
-            var terminal = new TerminalHost(environments, SettingsStore.LoadTerminal(), numbers.SnapshotFor, numbers.IconRows);
+            var terminal = new TerminalHost(environments, SettingsStore.LoadTerminal(), numbers.SnapshotFor);
             terminal.Closed += terminalApp.Shutdown;
             terminal.Show();
             terminalApp.Run();
@@ -405,10 +379,24 @@ static class Program
             return;
         }
 
+        // A started session comes back to its conversation only when it was saved: --try-stopped <report>
+        if (args is ["--try-stopped", var stoppedReport, ..])
+        {
+            Environment.Exit(StoppedCheck.Run(stoppedReport));
+            return;
+        }
+
         // No part of the window is made anew when what it shows is the same: --try-steady <report> [office folder]
         if (args is ["--try-steady", var steadyReport, ..])
         {
             Environment.Exit(SteadyRedrawCheck.Run(steadyReport, args.Length > 2 ? args[2] : null));
+            return;
+        }
+
+        // Without motion a screen stands as it ends, at once: --try-calm <report> <office folder>
+        if (args is ["--try-calm", var calmReport, var calmOffice, ..])
+        {
+            Environment.Exit(CalmCheck.Run(calmReport, calmOffice));
             return;
         }
 
@@ -433,6 +421,13 @@ static class Program
             return;
         }
 
+        // The shared parts of Keyline on the real screen: --try-keyline <report> <folder for pictures>
+        if (args is ["--try-keyline", var keylineReport, var keylinePictures, ..])
+        {
+            Environment.Exit(KeylineCheck.Run(keylineReport, keylinePictures));
+            return;
+        }
+
         // What is left under a terminal when it hides (D-568): --try-ground <report> [picture.png]
         if (args is ["--try-ground", var groundReport, ..])
         {
@@ -444,6 +439,13 @@ static class Program
         if (args is ["--try-tab", var tabReport, ..])
         {
             Environment.Exit(TerminalTabCheck.Run(tabReport));
+            return;
+        }
+
+        // Whether vim and less get every key and a click in a command line: --try-full-screen <report>
+        if (args is ["--try-full-screen", var fullScreenReport, ..])
+        {
+            Environment.Exit(FullScreenCheck.Run(fullScreenReport));
             return;
         }
 
@@ -529,7 +531,7 @@ static class Program
         // The terminal window at rest draws nothing: --try-idle report.txt [part of --snapshot-terminal]
         if (args is ["--try-idle", var idleReport, ..])
         {
-            Environment.Exit(IdleCheck.Run(idleReport, args.Length > 2 ? args[2] : null));
+            Environment.Exit(IdleCheck.Run(idleReport, args.Length > 2 ? args[2] : null, args[Math.Min(3, args.Length)..]));
             return;
         }
 
@@ -550,42 +552,10 @@ static class Program
         }
 
         // The window for the page of Aiko, on made-up projects: --snapshot-site out.png
-        // <plan | agents | guard | spend> <folder of the scene>
+        // <plan | agents> <folder of the scene>
         if (args is ["--snapshot-site", var sitePath, var siteView, var siteFolder])
         {
             SiteSnapshot.Write(sitePath, siteView, siteFolder);
-            return;
-        }
-
-        if (args is ["--snapshot-island", var islandPath, ..])
-        {
-            var edge = args.Length > 2 && Enum.TryParse<ScreenEdge>(args[2], true, out var asked)
-                ? asked
-                : ScreenEdge.Top;
-
-            // --snapshot-island out.png Left open: the island unfolded, as on a hover.
-            // --snapshot-island out.png Top face: a face in place of the rings.
-            var panel = new IslandPanel();
-            panel.Show(CardSnapshot.Example(), edge);
-            if (args is [.., "open"])
-            {
-                panel.Unfold(true, animate: false);
-            }
-
-            // --snapshot-island out.png Left sessions: one session waits, one is done, one stopped
-            // and two work (D-364, D-409).
-            if (args is [.., "sessions"])
-            {
-                panel.ShowSessions(new SessionCounts(Working: 2, Waiting: 1, Done: 1, Stopped: 1, FirstWaiting: "a2"));
-            }
-
-            if (args is [.., "face"])
-            {
-                panel.SetFace(TrayFaceMotion.At(FacePhase.FaceIn, 1), FaceDrawing.For(AikoFace.Done, FaceGround.Dark, 18));
-                panel.MarkForMeasure();
-            }
-
-            Snapshot.Write(panel, islandPath);
             return;
         }
 
@@ -623,6 +593,7 @@ static class Program
                 var view = Aiko.Core.Office.SpendBoard.View(counts, DateOnly.FromDateTime(DateTime.Now), days, null);
                 lines.Add($"{days} days: total {view.Total / 1e6:0.0} M");
                 lines.Add("  envs: " + string.Join(", ", view.Environments.Select(r => $"{r.Name} {r.Weight / 1e6:0.0}")));
+                lines.Add("  providers: " + string.Join(", ", view.Providers.Select(r => $"{r.Name} {r.Weight / 1e6:0.0}")));
                 lines.Add("  decks: " + string.Join(", ", view.Decks.Select(d => $"{d.Deck ?? "other"} {d.Weight / 1e6:0.0}")));
                 lines.Add("  releases: " + string.Join(", ", view.Releases.Select(r => $"{r.Deck}#{r.Name} {r.Weight / 1e6:0.0}")));
                 lines.Add("  skills: " + string.Join(", ", view.Skills.Select(r => $"{r.Name} {r.Weight / 1e6:0.0}")));
@@ -640,6 +611,13 @@ static class Program
             return;
         }
 
+        // Every step of the first run on a made up computer: --try-first-run-sheet <folder>
+        if (args is ["--try-first-run-sheet", var firstRunFolder])
+        {
+            FirstRunSheet.Write(firstRunFolder);
+            return;
+        }
+
         if (args is ["--snapshot-wizard", var wizardPath, ..])
         {
             // The first run as the terminal window shows it, one step at a time, at the item asked
@@ -647,7 +625,7 @@ static class Program
             // --snapshot-wizard out.png Commands | Done | Start [width] [height]
             var name = args.Length > 2 ? args[2] : "";
             ChecklistAnswers? answers = name is "Done" or "Start"
-                ? new ChecklistAnswers { Access = true, Commands = false, FoldersVisited = true, Persona = true, Office = name == "Done", Stats = false, PlaceSeen = true, SecondSkipped = true, Place = 1 }
+                ? new ChecklistAnswers { Access = true, Commands = false, FoldersVisited = true, Persona = true, Office = name == "Done", Stats = false, AccountsSeen = true, StartupSeen = true, SecondSkipped = true }
                 : null;
             var checklist = new SettingsPanel(SettingsPanel.ChecklistPageKey, firstRun: true, answers);
             if (answers is null && Enum.TryParse<ChecklistItem>(name, true, out var open))
@@ -665,14 +643,29 @@ static class Program
         if (args is ["--snapshot-settings", var settingsPath, ..])
         {
             // The page to draw: --snapshot-settings out.png general | personality | terminal | privacy |
-            // terminal-openai | env1 | env2 [tall]
-            // "tall" draws the whole page, not only the part that fits the window.
+            // terminal-openai | terminal-local | env1 | env2 [tall]
+            // "tall" draws the whole page, not only the part that fits the window. The look of the
+            // application comes first: without it the focus is the dotted frame of Windows.
+            _ = AppLook.Install(new Application());
             var page = args.Length > 2 ? args[2] : null;
-            if (page == "terminal-openai")
+            if (page is "terminal-openai" or "terminal-local")
             {
-                SettingsScene.VoiceEngine = Aiko.Core.Terminal.VoiceEngine.OpenAI;
+                SettingsScene.VoiceEngine = page == "terminal-openai" ? Aiko.Core.Terminal.VoiceEngine.OpenAI : Aiko.Core.Terminal.VoiceEngine.Local;
                 page = SettingsPanel.TerminalPageKey;
             }
+
+            // AIKO_TRY_KEY=<a made-up key> or none, AIKO_TRY_MODEL=ready | running | stopped | failed | none:
+            // the picture never depends on what this computer has.
+            SettingsScene.Key = Environment.GetEnvironmentVariable("AIKO_TRY_KEY") is { Length: > 0 } key ? (key == "none" ? "" : key) : null;
+            SettingsScene.Model = Environment.GetEnvironmentVariable("AIKO_TRY_MODEL") switch
+            {
+                "ready" => new ModelState(Ready: true, Running: false, Failed: false, Aiko.Core.Terminal.VoiceModel.Bytes),
+                "running" => new ModelState(Ready: false, Running: true, Failed: false, Aiko.Core.Terminal.VoiceModel.Bytes / 3),
+                "stopped" => new ModelState(Ready: false, Running: false, Failed: false, Aiko.Core.Terminal.VoiceModel.Bytes / 3),
+                "failed" => new ModelState(Ready: false, Running: false, Failed: true, 0),
+                "none" => new ModelState(Ready: false, Running: false, Failed: false, 0),
+                _ => null,
+            };
 
             var panel = new SettingsPanel(page switch
             {
@@ -681,7 +674,8 @@ static class Program
                 _ => page,
             });
             // The place the settings have in a terminal window of 1000 by 620, as on the mockup (D-558).
-            panel.Width = 1000;
+            // AIKO_TRY_WIDTH draws a narrower or a wider window.
+            panel.Width = double.TryParse(Environment.GetEnvironmentVariable("AIKO_TRY_WIDTH"), System.Globalization.CultureInfo.InvariantCulture, out var asked) ? asked : 1000;
             if (args is not [.., "tall"])
             {
                 panel.Height = 620 - 44;
@@ -690,6 +684,11 @@ static class Program
             if (Environment.GetEnvironmentVariable("AIKO_TRY_UNFOLD") is { Length: > 0 } unfold)
             {
                 UnfoldAll(panel, tick: unfold != "plain");
+            }
+
+            if (Environment.GetEnvironmentVariable("AIKO_TRY_PICK") is { Length: > 0 } picked)
+            {
+                PickRow(panel, picked);
             }
 
             if (Environment.GetEnvironmentVariable("AIKO_TRY_ASK") is { Length: > 0 } ask)
@@ -719,6 +718,17 @@ static class Program
         {
             questions[at].Ask();
         }
+    }
+
+    /// AIKO_TRY_PICK=<words> with --snapshot-settings: the row of a list with these words is chosen, as
+    /// a click does: a bound folder, a copy of the Office.
+    private static void PickRow(FrameworkElement page, string words)
+    {
+        page.Measure(new Size(page.Width, double.IsNaN(page.Height) ? double.PositiveInfinity : page.Height));
+        page.Arrange(new Rect(page.DesiredSize));
+        page.UpdateLayout();
+        Tree.Walk(page).OfType<EdgeRow>().FirstOrDefault(row => row.Focusable && row.Words.StartsWith(words, StringComparison.Ordinal))
+            ?.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
     }
 
     /// AIKO_TRY_UNFOLD=1 with --snapshot-settings: every folded part of the page opens, such as the
@@ -816,7 +826,7 @@ static class Program
 
         var dispatcher = System.Windows.Threading.Dispatcher.CurrentDispatcher;
         using var player = new TrayMoodPlayer(dispatcher);
-        player.FaceChanged += face => faces.Add($"{face?.ToString() ?? "rings"} {clock.Elapsed.TotalSeconds:0.0}s");
+        player.FaceChanged += face => faces.Add($"{(face.IsMoment ? face.Face : "at rest")} {clock.Elapsed.TotalSeconds:0.0}s");
         player.Follow(new EnvironmentSettings([new AikoEnvironment("probe", [folder]) { Persona = true }]));
 
         void Send(string hookEvent)

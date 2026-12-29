@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -9,8 +10,8 @@ using Aiko.Core.Series;
 namespace Aiko.App;
 
 /// The state sign left of a name (D-552, D-571): in a row it stands in quiet brackets, «[~]», in the
-/// column of marks, its character in the colour of its tone; in a count on the island and the tabs
-/// it stands alone. The word of the state is in its tip.
+/// column of marks, its character in the colour of its tone; in a count on the tabs it
+/// stands alone. The word of the state is in its tip.
 ///
 /// The characters of the font are not of one size: «*» and «~» are small, «-» is a dot. So
 /// «* ~ / -» are drawn as lines with the stem of the type, all as high as «?» and standing on the
@@ -18,7 +19,7 @@ namespace Aiko.App;
 ///
 ///     row.Children.Add(SignMark.Create(StateSign.AsksYou));             // "[?]" in Caution
 ///     row.Children.Add(SignMark.Create(StateSigns.OfWork(card.Done, card.Blocked)));
-///     var (count, number) = SignMark.Counted(StateSign.Stopped);        // "/ 2" on the island
+///     var (count, number) = SignMark.Counted(StateSign.Stopped);        // "/ 2" on a tab
 static class SignMark
 {
     /// The column of marks: as wide as three characters of the small mono type, «[x]».
@@ -67,7 +68,29 @@ static class SignMark
         return text;
     }
 
-    /// A sign with a number after it, for counts of sessions on the island and on the tabs. The sign
+    /// The sign alone on a filled square, such as a colour that is chosen: in the tone of the ground
+    /// under it, its drawing in the middle. A text would stand by its line and not by its letter.
+    public static Path On(StateSign sign, string tone, string size = "TextBody")
+    {
+        var letter = new FormattedText(
+            StateSigns.Text(sign), CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
+            new Typeface(Tokens.Mono, FontStyles.Normal, FontWeights.Medium, FontStretches.Normal), Tokens.Get<double>(size), Brushes.Black, 1)
+            .BuildGeometry(default);
+        var drawn = letter.Bounds;
+        letter.Transform = new TranslateTransform(-drawn.X, -drawn.Y);
+        return new Path
+        {
+            Data = letter,
+            Fill = Tokens.Brush(tone),
+            Width = drawn.Width,
+            Height = drawn.Height,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center,
+            IsHitTestVisible = false,
+        };
+    }
+
+    /// A sign with a number after it, for counts of sessions on the tabs. The sign
     /// stands in a square of the small icon size, so a number keeps its place for every sign.
     public static (StackPanel Row, TextBlock Number) Counted(StateSign sign)
     {
@@ -106,7 +129,7 @@ static class SignMark
                 new TextBlock
                 {
                     Text = word,
-                    Margin = new Thickness(5, 0, 0, 0),
+                    Margin = new Thickness(6, 0, 0, 0),
                     FontFamily = Tokens.Mono,
                     FontSize = Tokens.Get<double>("TextSmall"),
                     Foreground = Tokens.Brush(tone),

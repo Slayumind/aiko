@@ -10,10 +10,12 @@ namespace Aiko.Checks;
 /// dark and a light taskbar. For --snapshot-faces.
 static class FaceSheet
 {
+    private static readonly Color[] Grounds = [Color.FromRgb(0x20, 0x20, 0x20), Color.FromRgb(0xEE, 0xEE, 0xEE)];
+
     public static void Write(string path)
     {
         var rows = new StackPanel();
-        foreach (var ground in Enum.GetValues<FaceGround>())
+        foreach (var ground in Grounds)
         {
             var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 2) };
             foreach (var face in Enum.GetValues<AikoFace>())
@@ -27,16 +29,16 @@ static class FaceSheet
         Snapshot.Write(rows, path);
     }
 
-    private static Border Cell(AikoFace face, FaceGround ground)
+    private static Border Cell(AikoFace face, Color ground)
     {
         var sizes = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 6, 0, 0) };
         foreach (var size in new[] { 32, 24, 16 })
         {
-            sizes.Children.Add(Picture(face, ground, size, new Thickness(3, 0, 3, 0)));
+            sizes.Children.Add(Picture(face, size, new Thickness(3, 0, 3, 0)));
         }
 
         var cell = new StackPanel();
-        cell.Children.Add(Picture(face, ground, 104, new Thickness(0)));
+        cell.Children.Add(Picture(face, 104, new Thickness(0)));
         cell.Children.Add(sizes);
 
         return new Border
@@ -44,18 +46,15 @@ static class FaceSheet
             Width = 128,
             Padding = new Thickness(8),
             Margin = new Thickness(0, 0, 2, 0),
-            Background = new SolidColorBrush(ground == FaceGround.Dark ? Color.FromRgb(0x20, 0x20, 0x20) : Color.FromRgb(0xEE, 0xEE, 0xEE)),
+            Background = new SolidColorBrush(ground),
             Child = cell,
         };
     }
 
-    private static Image Picture(AikoFace face, FaceGround ground, int size, Thickness margin) =>
-        new()
-        {
-            Source = FaceDrawing.For(face, ground, size),
-            Width = size,
-            Height = size,
-            Margin = margin,
-            VerticalAlignment = VerticalAlignment.Center,
-        };
+    private static FaceView Picture(AikoFace face, int size, Thickness margin)
+    {
+        var view = new FaceView { Width = size, Height = size, Margin = margin, VerticalAlignment = VerticalAlignment.Center };
+        view.Show(face, animate: false);
+        return view;
+    }
 }

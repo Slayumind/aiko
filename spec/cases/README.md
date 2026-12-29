@@ -17,7 +17,7 @@ stamp, not a table (D-255).
 | `launch-command/` | the command name of an environment, and what makes a command bad (`LaunchCommand`) |
 | `shim-launch/` | which environment a start of Claude Code belongs to (`ShimLaunch`) |
 | `hook-events/` | what a hook of the persona plugin says a session is doing (`HookEvent`, `ActivityRecord`) |
-| `tray-mood/` | which face an event brings (`TrayMood`) |
+| `tray-mood/` | which face an event brings, which one Aiko has while nothing happens, which reset comes next and when she looks at the limits again by herself (`TrayMood`, `LimitSnapshot`) |
 | `snapshot-name/` | the file name one environment reports into (`SnapshotName`) |
 | `stored-file/` | what Aiko does with its own file after a read: use it, set it aside as .bad, or keep it from saves when it could not be read (`StoredFile`) |
 | `snapshot-leftovers/` | temporary files of a bridge that Aiko removes when it starts (`SnapshotLeftovers`) |
@@ -26,7 +26,12 @@ stamp, not a table (D-255).
 | `memory-long/` | the long-term memory: what moves a fact there, its places, how it stands in the context, and the facts a message brings once in a session |
 | `memory-nudge/` | which messages speak in the first person and get the memory note (`MemoryNudge`) |
 | `memory-limits/` | how long a fact may be with its meaning and keys (`MemoryRules`) |
-| `launch-plan/` | the arguments and the environment of the Claude Code a conversation starts (`ClaudeLaunchPlan`) |
+| `agent-account/` | where the program of Codex is found, the folder that keeps the sign-in of an environment, and what the settings say at every stage (`AgentAccounts`, `AccountLine`) |
+| `agent-description/` | an agent known only by its description: how it starts and comes back, what its tools do, and which descriptions are broken (`AgentDescription`, `AgentLaunchPlan`) |
+| `agent-limits/` | the limits of Codex from the file of its session, which agent is in use (D-675), which one an environment and the tooltip show, and the rows of the panel of Spend (`CodexJournal`, `LimitBadge`, `AccountView`) |
+| `agent-persona/` | which session of an agent beside Claude Code gets the persona of Aiko by its start hook (`AgentPersona`) |
+| `codex-session/` | a session of Codex: the settings its start brings, what its hooks and its title say, the sign both bring to the tab, what the guard prints for it, and whether its hooks are reviewed (`AgentLaunchPlan`, `TerminalEvent`, `TerminalPulse`, `GuardHook`, `HooksReview`) |
+| `launch-plan/` | the arguments and the environment of the Claude Code a conversation starts (`AgentLaunchPlan`) |
 | `limit-badge/` | which limit the title bar of the terminal names (`LimitBadge`) |
 | `limit-glitch/` | how often the names of an environment near its limit glitch, by step (`LimitGlitch`, D-614) |
 | `shell-ask/` | what a command line asks Claude Code and how it reads the answer, and the link under a Ctrl+click (`ShellAsk`, `ShellLink`) |
@@ -40,7 +45,7 @@ stamp, not a table (D-255).
 | `branch-chips/` | the chips of the left column of the window: the face of the Agents chip, one sign and the number of all who wait, the row of the tip, the limit in three steps from 50 %, 75 % and 90 % (D-608), what stays on a narrow chip and the words of the title bar (`BranchChips`, D-595) |
 | `card-links/` | the links in the words of a card: the cards, decisions and files they name, the cards that name this one, and the decisions of a log (`CardLinks`, `DecisionLog`, D-644) |
 | `board-step/` | ↑ and ↓ on the Plan, a deck and the dashboard: the neighbour row in the order a person reads the board (`BoardStep`, D-585) |
-| `card-words/` | the words of the limits in both languages: the name of a window, the percent, the word of a tone, the reset, the pace and how fresh the numbers are (`CardText`) |
+| `card-words/` | the words of the limits in both languages: the name of a window, the percent, the word of a tone, the reset, the pace and how fresh the numbers are (`CardText`), and who waits for the person in the tip of the icon (`TrayText`) |
 | `count-query/` | the query of the daily version check: the version only with counting off, six fields with it on (`CountQuery`) |
 | `deck-folder/` | where a session of a deck starts and which deck a folder belongs to: the first folder of the deck or the Office folder, the deepest folder wins (`OfficeRefs.SessionFolder`, `OfficeRefs.DeckOfFolder`) |
 | `claude-md-exclude/` | the line in `claudeMdExcludes` that keeps the CLAUDE.md of environment 1 out of a second environment, and how the list is patched (`ClaudeMdExclude`, `SettingsJsonPatch`) |
@@ -48,12 +53,13 @@ stamp, not a table (D-255).
 | `log-paths/` | a line for the log without full paths (`LogText`), for the logs of both platforms |
 | `file-mention/` | the files that "@" offers in the field: where the word starts, which files, in which order, what the field becomes (`FileMention`) |
 | `conversation-file/` | a conversation of Claude Code read from the start and the end of its file, for the palette of sessions (`ConversationFile`) |
+| `conversation-saved/` | whether an agent saved a conversation, by the path of its description: an empty path or id is not saved, a folder that cannot be read is unsure (`ConversationSaved`) |
 | `session-search/` | what the palette of sessions finds, in three groups (`SessionSearch`) |
 | `text-match/` | how the lists of the terminal match what is typed, and the quick pick of a folder for a new session (`TextMatch`) |
 | `terminal-title/` | what a session does, read from the title the terminal shows (`TerminalTitle`) |
 | `checklist-keys/` | the checklist of the first run in the language of the series: the sign of an item by its state, the keys line with and without every answer, and the verb of a pair from the words of a button (`ChecklistKeys`, AIKO-664) |
 | `series/` | the shared parts of the screens of the series: the state signs and their colours, the steps of brightness of a progress, the divisions of a column of a flat bar, the hold that confirms a delete or a close and its key after it (`StateSigns`, `StepBars`, `HoldToConfirm`, `SpentHold`, D-551, D-552, D-557) |
-| `face-shuffle/` | the next face of the chibi at the title of the Personality page for a roll, and how long it stays (`FaceShuffle`, D-558) |
+| `face-shuffle/` | the next mood of the chibi in the first run and on the Personality page for a roll (`FaceShuffle`, D-656, D-669) |
 | `input-map/` | one key per action on every screen: the key of each action and the actions each screen offers, no two on one key (`InputMap`, D-567) |
 | `pane-widths/` | the width of a side panel: what it shows in a window, where a drag of its line ends, the pair of Ctrl+B in the keys line and the widths kept in `terminal.json` (`PaneWidths`, `TerminalSessions`, D-560) |
 | `office-route/` | where a tool call of the Office works: the environment it names or the one of its deck, and the calls that answer from every environment (`OfficeRoute`, D-563) |
@@ -84,8 +90,8 @@ stamp, not a table (D-255).
 | `office-sessions/` | a session linked to a card or a release, the card it takes next, whether the panel at the terminal stays, and the links of closed sessions (`OfficeSessions`) |
 | `office-day-plan/` | the proposal of "plan the day" within the norms of all environments (`OfficeDayPlan`) |
 | `office-consent/` | the yes to the Office: the step «Офис» of the checklist for every environment, the switch of one environment with its parked folder, and the answer for a file from before the question (`OfficeConsent`, `OfficeFolders.Ensure`, D-601) |
-| `office-dashboard/` | the dashboard: the boards of the 7 days and the 90 days window, the summary of today, the selection, the roll and how long a thing waits (`OfficeDashboard`, `DashSelection`, `DashWaiting`, D-550) |
-| `spend-journal/` | the spend journal: the counters a log of Claude Code gives, once per answer and from the place the last reading stopped, the deck by folder and the release by the link of the session, the weight by price, the window of days and the words of a weight (`SpendReader`, `SpendJournal`, `SpendBoard`, D-556) |
+| `office-dashboard/` | the dashboard: the boards of the 7 days and the 90 days window, the summary of today, the selection, the roll, how long a thing waits and the heights of the columns on whole pixels, the panel that takes the whole stage in a narrow window, measured by the width the panel asks for (`OfficeDashboard`, `DashSelection`, `DashWaiting`, `DashHeights`, D-550) |
+| `spend-journal/` | the spend journal: the counters a log of Claude Code gives, once per answer and from the place the last reading stopped, the deck by folder and the release by the link of the session, the weight by price, the window of days, one row for each release of an environment and the words of a weight (`SpendReader`, `SpendJournal`, `SpendBoard`, D-556) |
 | `office-first-deck/` | an Office with no deck in any environment, where the column, the Plan, the dashboard and the keys line say how to make the first deck (`OfficeDecks.NoneIn`, `OfficeDecks.NewDeckPair`, D-602) |
 | `office-decks/` | the register of decks and the deck screen: counts, «сейчас», groups by release with the shipped ones folded, where a dragged card lands, the selection, Esc and the keys lines, a deck by months and the weights of the column of decks (`OfficeDecks`, `OfficeBoard`, `DeckSelection`, `DeckMonths`, `DeckWeights`, D-554, D-595) |
 | `office-plan/` | the Plan: the boards of both scales, the selection, the change of scale and the moves of a drag (`OfficePlan`, `PlanSelection`, D-549) |
@@ -96,7 +102,7 @@ stamp, not a table (D-255).
 | `office-waves/` | the waves of a release (D-592): who may add, rename, delete and mark them live, the cards laid into them and out, a deleted wave leaving its cards in the release, the groups of a release by waves (`OfficeWaves`) |
 | `deck-move/` | a deck moving to the Office of another environment: who may move it, new numbers for its cards and releases, its archive, blockers and session links (`OfficeDeckMove`) |
 | `release-feed/` | the feed of a shipped release: its done cards in the order they were done, the line of what each changed, and the draft of notes made from it (`ReleaseFeed`, AIKO-626) |
-| `command-guard/` | the commands the hook of Aiko stops before they run in any permission mode (D-594): git push, git reset --hard, git clean -f, a recursive delete and a delete outside the folder of the project, in Bash and PowerShell (`CommandGuard`) |
+| `command-guard/` | the commands the hook of Aiko stops before they run in any permission mode (D-594): git push, git reset --hard, git clean (with -f or without it), a recursive delete and a delete outside the folder of the project, in Bash and PowerShell (`CommandGuard`). A known limit: an alias from the settings files of git (`p = push` in ~/.gitconfig, then `git p`) is not stopped, because the guard does not read the settings of git |
 
 A path in these files is written for the platform the case names. Windows cases keep the
 backslashes people have on their disks today.

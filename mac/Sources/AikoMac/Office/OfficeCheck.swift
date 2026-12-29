@@ -39,7 +39,7 @@ enum OfficeCheck {
 
     // ---- the pictures ----
 
-    private static func show(_ host: TerminalHost, _ what: String, deck: String) async {
+    static func show(_ host: TerminalHost, _ what: String, deck: String) async {
         host.openOffice(at: OfficePlace(.plan))
         guard let office = host.office else {
             Log.write("self test: office FAIL no Office")
@@ -55,6 +55,9 @@ enum OfficeCheck {
         case "card": if let card { office.openCard(store, card) }
         case "release": if let release { office.go(OfficePlace(.deck, deck: deck, release: release, environment: environment)) }
         case "whole": if let release { office.openWhole(store, release) }
+        case "decision":
+            if let card { office.openCard(store, card) }
+            office.screen.page?.openLink(store.office.findDeck(deck), CardLink(.decision, "D-12", title: "D-12"))
         case "deck": office.go(OfficePlace(.deck, deck: deck, environment: environment))
         case "months":
             office.go(OfficePlace(.deck, deck: deck, environment: environment))
@@ -77,7 +80,7 @@ enum OfficeCheck {
         case "light": office.lit = DeckId(environment, deck)
         case "work":
             host.closeOffice()
-            let session = host.startForCheck(in: NSTemporaryDirectory(), kind: .claude)
+            let session = host.startForCheck(in: NSTemporaryDirectory(), kind: .agent)
             if let session, let card { store.change { OfficeSessions.linkToCard($0, session, card, OfficeStore.now) } }
             try? await Task.sleep(for: .seconds(1))
             host.officeWatch?.reload()
@@ -116,7 +119,7 @@ enum OfficeCheck {
         guard let plan = plan(office) else { return check("the Plan is the first screen", false) }
         check("the Plan is the first screen, its lens is lit", host.state.lens == .plan && plan.scale == .day)
         check("cards of both environments stand on it", Set(plan.board.rows.map(\.key.environment)).count == office.stores.count)
-        check("the keys line starts with the pair of the column", host.state.keys.first?.pair.key == InputMap.key(.togglePanel))
+        check("the keys line ends with the pair of the column", host.state.keys.last?.pair.key == InputMap.key(.togglePanel))
         press("↓", host)
         guard let first = plan.selected else { return check("↓ selects the first card", false) }
         check("↓ selects the first card, its page comes in the panel", (plan.page as? CardPage)?.number == first.number)
@@ -162,10 +165,19 @@ enum OfficeCheck {
         office.go(OfficePlace(.deck, deck: OfficeCheckData.deck, environment: home.environment))
         guard let deck = deckScreen(office) else { return check("a deck opens", false) }
         check("a deck has five columns and no lens is lit", deck.board?.columns.count == 5 && host.state.lens == nil)
+        // In the narrowest window Later stands past the edge.
+        let wide = host.window?.contentView?.bounds.size ?? .zero
+        host.window?.setContentSize(NSSize(width: 480, height: wide.height))
+        host.followWidth()
+        await beat()
         press("N", host)
         await beat()
         await beat()
-        check("N opens the field of a new card, and it has the keys", deck.adding && host.window?.firstResponder is NSText)
+        let field = host.window?.firstResponder as? NSText
+        check("N opens the field of a new card, and it has the keys", deck.adding && field != nil)
+        check("the field is in sight in a narrow window", field.map { $0.visibleRect.width > 0 && $0.visibleRect.width >= $0.bounds.width - 1 } ?? false)
+        host.window?.setContentSize(wide)
+        host.followWidth()
         deck.add("A card of the check")
         await beat()
         check("the card is made in Later", home.office.cards.last.map { $0.title == "A card of the check" && $0.when == .later } ?? false)
@@ -392,6 +404,7 @@ enum OfficeCheckData {
             deck.icon = icon
             deck.color = color
             deck.kind = kind
+            if code == Self.deck { deck.folders = [project(in: store.folder)] }
             store.change { OfficeCards.addDeck($0, deck, .owner) }
             let release = store.change {
                 OfficeReleases.add($0, code, name + " for spring", "A visitor plans the season alone and comes back for it.",
@@ -410,6 +423,10 @@ enum OfficeCheckData {
                 let number = store.change {
                     OfficeCards.add($0, code, title, now, .owner, description: "What it gives.\n- [x] The idea is clear\n- [ ] The card is drawn", release: release)
                 }.number
+                // The first card serves a criterion of its release, so its page names both.
+                if let number, let release, title == titles[0].0, let first = store.office.findRelease(release)?.criteria.first {
+                    store.change { OfficeCards.setRelease($0, number, release, .owner, criterion: first.id) }
+                }
                 if let number { store.change { OfficeCards.move($0, number, when == .done ? .today : when, now) } }
                 if let number, when == .done {
                     store.change { OfficeCards.setChecklistItem($0, number, Checklist.items($0.findCard(number)?.description ?? "").last?.index ?? 0, true) }
@@ -422,6 +439,24 @@ enum OfficeCheckData {
             }
         }
         store.leave()
+    }
+
+    /// A project with a log of decisions, for the page of one. It goes away with the Office around it.
+    private static func project(in office: String) -> String {
+        let folder = (office as NSString).appendingPathComponent("project")
+        try? FileManager.default.createDirectory(atPath: folder, withIntermediateDirectories: true)
+        let log = """
+        ## D-12 · 2026-11-18 · A bed keeps its colour all year
+
+        The colour tells the bed, not the season: a visitor finds the same bed in March and in September.
+
+        - The legend shows every colour once.
+        - Two beds that touch never have one colour.
+
+        **Replaces.** The colours by season.
+        """
+        try? log.write(toFile: (folder as NSString).appendingPathComponent("DECISIONS.md"), atomically: true, encoding: .utf8)
+        return folder
     }
 
     private static func iso(_ day: DateOnly) -> String { String(format: "%04d-%02d-%02d", day.year, day.month, day.day) }

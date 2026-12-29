@@ -55,6 +55,7 @@ static class PluginSync
     private static void Reconcile(string why, bool updatePersona)
     {
         var environments = SettingsStore.LoadEnvironments();
+        AgentPluginSync.Reconcile(environments);
 
         var folders = environments.Environments
             .SelectMany(e => e.ConfigDirectories.Select(folder => (Folder: folder, Environment: e, Desired: PluginPlan.Desired(e, SkillShelf.Skills))))
@@ -89,7 +90,7 @@ static class PluginSync
 
         var plans = folders
             .Select(p => (p.Folder, p.Desired, p.State, Hash: PersonaHash(p.Folder, p.Environment), OfficeHash: OfficeHash(p.Folder, p.Environment), RulesHash: RulesHash()))
-            .Select(p => (p.Folder, p.Hash, p.OfficeHash, p.RulesHash, Steps: StepsFor(
+            .Select(p => (p.Folder, p.State, p.Hash, p.OfficeHash, p.RulesHash, Steps: StepsFor(
                 p.Desired,
                 p.State,
                 updatePersona || IsStale(PersonaPluginOutput.SyncedFile(Folders, p.Folder), p.Hash),
@@ -111,8 +112,14 @@ static class PluginSync
         }
 
         var cli = new ClaudeCli(claude);
-        foreach (var (folder, hash, officeHash, rulesHash, steps) in plans)
+        foreach (var (folder, state, hash, officeHash, rulesHash, steps) in plans)
         {
+            // The log keeps only the name of that folder (LogText): a trace of what moved it.
+            if (state.MarketplaceFolder is { } elsewhere && steps.Any(step => step.Kind == PluginStepKind.AddMarketplace))
+            {
+                Log.Write($"plugins: the marketplace of {Path.GetFileName(folder)} stood in another place: '{elsewhere}'");
+            }
+
             var results = PluginReconciler.Apply(cli, folder, steps);
             NoteSynced(PersonaPluginOutput.SyncedFile(Folders, folder), PersonaPlugin.Name, hash, results);
             NoteSynced(OfficePlugin.SyncedFile(Folders, folder), OfficePlugin.Name, officeHash, results);
@@ -197,7 +204,7 @@ static class PluginSync
     private static void LogResults(string why, string folder, IReadOnlyList<(PluginStep Step, CliResult Result)> results)
     {
         var failed = results.Where(r => !r.Result.Succeeded).ToList();
-        Log.Write($"plugins: {why}: {Path.GetFileName(folder)}: {results.Count} steps, {failed.Count} failed"
+        Log.Write($"plugins: {why}: {Path.GetFileName(folder)}: {string.Join(", ", results.Select(r => r.Step.Kind))}, {failed.Count} failed"
             + (failed.Count > 0 ? " (" + string.Join(", ", failed.Select(r => $"{r.Step.Kind} exit {r.Result.ExitCode}{(r.Result.TimedOut ? " timeout" : "")}")) + ")" : ""));
     }
 

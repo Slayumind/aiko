@@ -7,6 +7,9 @@ struct EditorSession: Equatable {
     let kind: SessionKind
     let folder: String
     let picturesFolder: String
+    var program = AgentCatalog.claude.program
+    /// A program of the command line has the whole screen, such as vim or less: no editor stands under it.
+    var fullScreen = false
 }
 
 /// The editor under the terminal (D-354, D-362, D-369), the twin of TerminalEditor.cs: the text is
@@ -110,7 +113,7 @@ final class EditorView: NSView, NSTextViewDelegate {
     /// only while it is opened with Cmd+G.
     var wantedChanged: (() -> Void)?
 
-    var wanted: Bool { session?.kind == .shell || composing || strip }
+    var wanted: Bool { (session?.kind == .shell && session?.fullScreen == false) || composing || strip }
 
     var zoom: CGFloat = 1 {
         didSet {
@@ -272,7 +275,7 @@ final class EditorView: NSView, NSTextViewDelegate {
 
     /// The session the editor writes for. Its text and pictures come back as they were left.
     func show(_ next: EditorSession) {
-        if session?.id == next.id {
+        if session?.id == next.id, session?.fullScreen == next.fullScreen {
             session = next
             return
         }
@@ -308,7 +311,7 @@ final class EditorView: NSView, NSTextViewDelegate {
 
     /// Cmd+G in a session of Claude Code opens the editor for a long text, and closes it again.
     func compose() {
-        guard session?.kind == .claude, !dictating else { return }
+        guard session?.kind == .agent, !dictating else { return }
         composing.toggle()
         showHint()
         wantedChanged?()
@@ -430,8 +433,8 @@ final class EditorView: NSView, NSTextViewDelegate {
         let words = shell && suggestion != nil ? Strings.format(Strings.shellSuggestion, (suggestion ?? "").replacingOccurrences(of: "**", with: "* *"))
             : shell && suggestFor != nil && suggestFor == text.string ? Strings.shellSuggesting
             : shell && suggestFailedFor != nil && suggestFailedFor == text.string ? Strings.shellSuggestFailed
-            : state.composing ? Strings.terminalEditorHintCompose
-            : state.passing && state.empty ? Strings.terminalEditorHintPassing
+            : state.composing ? Strings.format(Strings.terminalEditorHintCompose, session?.program ?? "")
+            : state.passing && state.empty ? Strings.format(Strings.terminalEditorHintPassing, session?.program ?? "")
             : state.empty ? (shell ? Strings.terminalEditorHintShellEmpty : Strings.terminalEditorHintEmpty)
             : shell ? Strings.terminalEditorHintShellText
             : Strings.terminalEditorHintText

@@ -155,7 +155,8 @@ struct SharedCaseTests {
                     invokedAs: row["invokedAs"]?.stringValue ?? "",
                     workingDirectory: row["workingDirectory"]?.stringValue ?? "",
                     settings: settings,
-                    userProfile: userProfile)
+                    userProfile: userProfile,
+                    configured: row["configured"]?.stringValue)
 
                 let where_ = "\(group["name"]?.stringValue ?? ""): \(row["invokedAs"]?.stringValue ?? "")"
                 #expect(plan.environment?.name == row["environment"]?.stringValue, "\(where_)")
@@ -216,6 +217,30 @@ struct SharedCaseTests {
             let after = row["after"]?.int64Value.map(Int.init)
 
             #expect(TrayMood.forLimit(before, after) == face.map(Self.face), "\(String(describing: before)) → \(String(describing: after))")
+        }
+
+        #expect(cases["rest"]?.arrayValue?.isEmpty == false)
+        for row in cases["rest"]?.arrayValue ?? [] {
+            func percents(_ name: String) -> [Int?] { (row[name]?.arrayValue ?? []).map { $0.int64Value.map(Int.init) } }
+            let face = TrayMood.rest(percents("fullest"), percents("rooms"), persona: row["persona"]?.boolValue ?? false)
+            #expect(face == row["face"]?.stringValue.map(Self.face), "\(row.toJsonString(escaping: .relaxed))")
+        }
+
+        #expect(cases["lookAgain"]?.arrayValue?.isEmpty == false)
+        for row in cases["lookAgain"]?.arrayValue ?? [] {
+            let reset = row["resetIn"]?.doubleValue.map(now.addingTimeInterval)
+            let wait = TrayMood.lookAgainIn(reset, now)
+            #expect(wait == row["seconds"]?.doubleValue, "\(row.toJsonString(escaping: .relaxed))")
+        }
+
+        #expect(cases["nextReset"]?.arrayValue?.isEmpty == false)
+        for row in cases["nextReset"]?.arrayValue ?? [] {
+            let windows = (row["windows"]?.arrayValue ?? []).compactMap(\.arrayValue).map { window in
+                LimitWindow(
+                    kind: .fiveHour, percent: Int(window[0].int64Value ?? 0), resetsAt: now.addingTimeInterval(window[1].doubleValue ?? 0))
+            }
+            let next = LimitSnapshot(environment: "Work", source: .statusLine, receivedAt: now, windows: windows).nextReset(now)
+            #expect(next?.timeIntervalSince(now) == row["resetIn"]?.doubleValue, "\(row.toJsonString(escaping: .relaxed))")
         }
     }
 
@@ -459,7 +484,7 @@ struct SharedCaseTests {
                 firstPrompt: row["firstPrompt"]?.stringValue ?? "",
                 planning: row["planning"]?.boolValue ?? false)
 
-            let plan = ClaudeLaunchPlan.forRequest(platform, request, inheritedVariables: Self.strings(row["inherited"]))
+            let plan = AgentLaunchPlan.forRequest(platform, AgentCatalog.claude, request, inheritedVariables: Self.strings(row["inherited"]))
             let name = row["name"]?.stringValue ?? ""
 
             #expect(plan.arguments == Self.strings(row["arguments"]), "\(name)")
@@ -477,7 +502,7 @@ struct SharedCaseTests {
         }
 
         for row in cases["shells"]?.arrayValue ?? [] {
-            let plan = ClaudeLaunchPlan.forShell(
+            let plan = AgentLaunchPlan.forShell(
                 platform, configDirectory: row["configDirectory"]?.stringValue ?? "", userProfile: home,
                 inheritedVariables: Self.strings(row["inherited"]))
             let name = row["name"]?.stringValue ?? ""
@@ -533,7 +558,7 @@ struct SharedCaseTests {
 
         for row in cases["hooks"]?.arrayValue ?? [] {
             let input = row["input"]
-            let found = TerminalEvent.fromHook(input?.stringValue ?? input?.toJsonString(escaping: .relaxed), now: now)
+            let found = TerminalEvent.fromHook(input?.stringValue ?? input?.toJsonString(escaping: .relaxed), now: now, agent: AgentCatalog.claude)
             let expected = row["event"].flatMap { node -> TerminalEvent? in
                 guard let kind = kind(node) else { return nil }
                 return TerminalEvent(
@@ -658,7 +683,7 @@ struct SharedCaseTests {
             let state = row["state"]?.arrayValue ?? []
             let press = EditorKeys.press(
                 EditorState(
-                    kind: state[0].stringValue == "shell" ? .shell : .claude, empty: state[1].boolValue ?? false,
+                    kind: state[0].stringValue == "shell" ? .shell : .agent, empty: state[1].boolValue ?? false,
                     firstLine: state[2].boolValue ?? false, lastLine: state[3].boolValue ?? false, passing: state[4].boolValue ?? false,
                     composing: state.count > 5 ? state[5].boolValue ?? false : false),
                 EditorKey(rawValue: row["key"]?.stringValue ?? "") ?? .character,
@@ -906,7 +931,7 @@ struct SharedCaseTests {
         for row in SpecCases.json("terminal-sessions")["scenarios"]?.arrayValue ?? [] {
             let described = Self.sessionsDescribed(row)
 
-            for part in ["saved", "groups", "toOpen"] where row[part] != nil {
+            for part in ["saved", "groups", "toOpen", "opensOn"] where row[part] != nil {
                 #expect(
                     described[part] == row[part],
                     "\(row["name"]?.stringValue ?? ""), \(part): \(described[part]?.toJsonString(escaping: .relaxed) ?? "")")
@@ -933,7 +958,8 @@ struct SharedCaseTests {
             case "add":
                 sessions = sessions.add(
                     id: word("id"), environment: word("environment"), folder: word("folder"), name: word("name"),
-                    now: step["now"]?.int64Value ?? 0, kind: step["kind"]?.stringValue == "shell" ? .shell : .claude)
+                    now: step["now"]?.int64Value ?? 0, kind: step["kind"]?.stringValue == "shell" ? .shell : .agent,
+                    agent: step["agent"]?.stringValue ?? AgentCatalog.claudeId)
             case "rename": sessions = sessions.rename(word("id"), word("name"))
             case "titled": sessions = sessions.titled(word("id"), word("name"))
             case "reopen": sessions = sessions.reopen(word("id"), now: step["now"]?.int64Value ?? 0)
@@ -942,6 +968,7 @@ struct SharedCaseTests {
             case "started": sessions = sessions.markStarted(word("id"))
             case "used": sessions = sessions.used(word("id"), now: step["now"]?.int64Value ?? 0)
             case "opened": sessions = sessions.opened(word("id"))
+            case "shown": sessions = sessions.showing(word("environment"), sessions.toOpen(word("environment"))?.id)
             case "close": sessions = sessions.close(word("id"))
             case "moved": sessions = sessions.moved(word("id"), before: step["before"]?.stringValue)
             case "placed":
@@ -963,6 +990,10 @@ struct SharedCaseTests {
                 ])
             })),
             ("toOpen", text(sessions.toOpen(environment)?.id)),
+            ("opensOn", row["environments"].map { names in
+                let opened = TerminalWindowModel.opened(sessions, strings(names))
+                return .array([.string(opened.environment), text(opened.sessionId)])
+            } ?? .null),
         ])
     }
 
@@ -1098,6 +1129,15 @@ struct SharedCaseTests {
             #expect(SessionRows.sign(rowOf(parts))?.rawValue == parts[1].stringValue, "\(row.toJsonString(escaping: .relaxed))")
         }
 
+        for row in cases["says"]?.arrayValue ?? [] {
+            let parts = row.arrayValue ?? []
+            let old = rowOf(parts)
+            var said = SessionRow(id: old.id, name: old.name, state: old.state, line: parts[2].stringValue ?? "", lastUsed: 0)
+            said.kind = parts[1].stringValue == "shell" ? .shell : .agent
+            let word = parts[3].stringValue ?? ""
+            #expect(SessionRows.says(said) == (Strings.table[word] == nil ? word : Strings.get(word)), "\(row.toJsonString(escaping: .relaxed))")
+        }
+
         for row in cases["times"]?.arrayValue ?? [] {
             let parts = row.arrayValue ?? []
             let time = SessionRows.time(rowOf(parts, since: parts[1].int64Value ?? 0), now: parts[2].int64Value ?? 0)
@@ -1124,8 +1164,20 @@ struct SharedCaseTests {
             let mode = ListMode.allCases.first { $0.rawValue.lowercased() == row["mode"]?.stringValue?.lowercased() } ?? .browse
             let keys = SessionKeys.of(
                 mode, hasSession: row["hasSession"]?.boolValue ?? false, folded: row["folded"]?.boolValue ?? false,
-                input: row["input"]?.stringValue.map { $0 == "shell" ? SessionKind.shell : .claude })
+                input: row["input"]?.stringValue.map { $0 == "shell" ? SessionKind.shell : .agent },
+                agentsRename: row["agentsRename"]?.boolValue ?? false)
             #expect(pairs(keys) == row["pairs"], "\(row.toJsonString(escaping: .relaxed))")
+        }
+    }
+
+    @Test
+    func everyInputNamesTheKeysTheSessionTakes() {
+        func kind(_ value: JsonNode?) -> SessionKind? { value?.stringValue.map { $0 == "shell" ? .shell : .agent } }
+
+        for row in SpecCases.json("terminal-window")["inputs"]?.arrayValue ?? [] {
+            let input = SessionKeys.inputOf(
+                kind(row["kind"]), runs: row["runs"]?.boolValue ?? false, fullScreen: row["fullScreen"]?.boolValue ?? false)
+            #expect(input == kind(row["input"]), "\(row.toJsonString(escaping: .relaxed))")
         }
     }
 

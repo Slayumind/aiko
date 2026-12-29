@@ -36,6 +36,11 @@ enum SettingsCheck {
             + "fewer animations: \(Motion.reduceMotion)")
         DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
             Log.write("self test: settings panel \(shell.settingsPanelForCheck)")
+            // The head of a step is set letter by letter, and it has to end whole.
+            if state.firstRun, let opened = state.checklist?.opened {
+                let whole = StepHead.shownForCheck == ChecklistLayout.title(opened)
+                Log.write("self test: first run \(whole ? "ok" : "FAIL") the head of the step is whole [\(StepHead.shownForCheck)]")
+            }
         }
 
         if let checklist = state.checklist {

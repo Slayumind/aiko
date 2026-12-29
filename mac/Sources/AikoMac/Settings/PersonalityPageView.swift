@@ -10,6 +10,9 @@ import SwiftUI
 struct PersonalityPageView: View {
     @ObservedObject var state: SettingsState
 
+    /// Her face at the title: another one when the person changes her temperament.
+    @State private var mood = AikoMood.neutral
+
     /// A commit Aiko would write for the sample fix. It is English in every language, like any
     /// commit.
     private static let sampleCommit = "Round reset countdown to the nearest minute"
@@ -46,35 +49,42 @@ struct PersonalityPageView: View {
     /// can do.
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 10) {
-                ChibiFace(size: 26)
-                Control.pageTitle(Strings.navPersonality)
+            // Where the head has no room beside the face, it stands under it.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: Theme.space14) { face }
+                VStack(alignment: .leading, spacing: Theme.space10) { face }
             }
 
-            Control.sectionLabel(Strings.sectionWhereAikoIsOn).padding(.top, 18).padding(.bottom, 8)
+            Control.blockLabel(Strings.sectionWhereAikoIsOn)
             environments
-            Control.rowHint(Strings.aikoOnNote).padding(.top, 8)
+            QuietHint(Strings.aikoOnNote).padding(.top, Theme.space4)
 
-            Control.sectionLabel(Strings.sectionCharacter).padding(.top, 22).padding(.bottom, 8)
+            Control.blockLabel(Strings.sectionCharacter)
             // The same word in every language, with a plain gloss after it (D-421).
             BracketChoice(
                 words: [Strings.temperamentQuiet, Strings.temperamentNormal, Strings.temperamentBright, Strings.temperamentMusou],
                 chosen: Self.temperaments.firstIndex(of: state.persona.temperament)) { at in
                     if let at { pickTemperament(Self.temperaments[at]) }
                 }
-            Control.rowHint(temperamentAbout).padding(.top, 8)
+            QuietHint(temperamentAbout).padding(.top, Theme.space4)
 
-            Control.sectionLabel(Strings.sectionSampleReply).padding(.top, 22).padding(.bottom, 8)
-            sample
-            commitLine.padding(.top, 8)
+            sample.padding(.top, 24)
 
             // The memory itself: quotas, facts and what a person may do to them.
-            MemoryBlockView().padding(.top, 22)
+            MemoryBlockView()
 
-            Control.sectionLabel(Strings.format(Strings.sectionCanDo, SkillCatalog.all.count)).padding(.top, 22)
-            skills
-            Control.rowHint(Strings.skillsWhere).padding(.top, 10)
+            VStack(alignment: .leading, spacing: 0) {
+                Control.blockLabel(Strings.format(Strings.sectionCanDo, SkillCatalog.all.count))
+                skills
+            }
+            .opacity(aikoIsOnSomewhere ? 1 : Theme.offOpacity)
+            QuietHint(Strings.skillsWhere).padding(.top, Theme.space14)
         }
+    }
+
+    @ViewBuilder private var face: some View {
+        ChibiFace(mood: mood)
+        PageHead(title: Strings.navPersonality)
     }
 
     // ---- where Aiko is on ----
@@ -82,50 +92,29 @@ struct PersonalityPageView: View {
     /// One switch per environment. It turns on all of Aiko there: her character, her skills and
     /// her memory are parts of one thing and are not switched apart (D-285).
     private var environments: some View {
-        RowsBox {
-            ForEach(Array(SettingsNav.ordered(state.environments, .macOS, Store.home).enumerated()),
-                    id: \.offset) { at, environment in
-                environmentRow(environment, first: at == 0)
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(Array(SettingsNav.ordered(state.environments, .macOS, Store.home).enumerated()), id: \.offset) { _, environment in
+                environmentRow(environment)
             }
         }
     }
 
-    private func environmentRow(_ environment: AikoEnvironment, first: Bool) -> some View {
+    private func environmentRow(_ environment: AikoEnvironment) -> some View {
         let name = environment.name
         let folder = environment.configDirectories.first ?? ""
-        let plan = state.plan(of: folder)
         let ownStyle = environment.persona ? ClaudeSettingsFile.userOutputStyle(folder) : nil
 
         return VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 8) {
-                Text(name)
-                    .font(Theme.mono(Theme.textBody))
-                    .foregroundStyle(Theme.ink)
-                    .lineLimit(1)
-                if !plan.isEmpty { Chip(text: plan) }
-                Spacer(minLength: 12)
-
-                // A screen reader hears the environment, because the switch itself has no word
-                // on it.
-                AikoSwitch(isOn: environment.persona) { setPersona(name, $0) }
-                    .accessibilityElement()
-                    .accessibilityLabel(name)
-                    .accessibilityValue(environment.persona ? "1" : "0")
-                    .accessibilityAddTraits(.isToggle)
-                    .accessibilityAction { setPersona(name, !environment.persona) }
+            Tick(isOn: environment.persona, title: name, size: Theme.textBody, aside: state.plan(of: folder)) {
+                setPersona(name, !environment.persona)
             }
 
             Reveal(isOpen: ownStyle != nil) {
-                Text(Strings.format(Strings.personaOwnStyle, ownStyle ?? ""))
-                    .font(Theme.mono(Theme.textSmall))
-                    .foregroundStyle(Theme.caution)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 4)
+                QuietHint(Strings.format(Strings.personaOwnStyle, ownStyle ?? ""), tone: Theme.caution)
+                    .padding(.leading, Tick.indent)
             }
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 10)
-        .overlay(alignment: .top) { if !first { Control.hairline() } }
+        .padding(.vertical, Theme.space4)
     }
 
     private func setPersona(_ environment: String, _ on: Bool) {
@@ -146,6 +135,7 @@ struct PersonalityPageView: View {
         var next = state.persona
         next.temperament = temperament
         state.savePersona(next)
+        mood = FaceShuffle.next(mood, roll: .random(in: 0..<1))
 
         // The persona text changed, so installed plugins take it for the next session.
         PluginSync.personaChanged()
@@ -172,54 +162,35 @@ struct PersonalityPageView: View {
         }
     }
 
+    /// Her own words are leaned and quieter than the work between them, as in the terminal.
     private var sample: some View {
         let answer = reply
 
-        return VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                Spacer(minLength: 40)
-                Text(Strings.sampleQuestion)
-                    .font(Theme.mono(Theme.textBody))
-                    .foregroundStyle(Theme.ink)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 7)
-                    .background(Theme.raised)
-                    .frame(maxWidth: 380, alignment: .trailing)
+        return TitledFrame {
+            Text(Strings.sectionSampleReply)
+                .font(Theme.mono(Theme.textSmall))
+                .foregroundStyle(Theme.quietText)
+        } content: {
+            VStack(alignment: .leading, spacing: 10) {
+                chat("> " + Strings.sampleQuestion)
+                if !answer.open.isEmpty { chat(answer.open, leaned: true) }
+                chat(answer.body, Theme.ink)
+                chat(answer.close, leaned: true)
+                (Text(Strings.sampleCommit + " ").foregroundColor(Theme.quietText) + Text(Self.sampleCommit).foregroundColor(Theme.muted))
+                    .font(Theme.mono(Theme.textSmall))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, Theme.space2)
             }
-
-            if !answer.open.isEmpty {
-                chat(answer.open, Theme.voiceInk)
-            }
-            chat(answer.body, Theme.ink)
-            chat(answer.close, Theme.voiceInk)
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 10)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.background)
-        .overlay(
-            Rectangle()
-                .strokeBorder(Theme.hairline, lineWidth: Theme.iconLine))
+        .fixedSize(horizontal: false, vertical: true)
     }
 
-    /// The colour comes in rather than being set here and overridden from outside: a Text that
-    /// already has a foreground style keeps it, and her own words would come out the same grey as
-    /// the work in the middle.
-    private func chat(_ text: String, _ colour: Color) -> some View {
+    private func chat(_ text: String, _ colour: Color = Theme.muted, leaned: Bool = false) -> some View {
         Text(text)
-            .font(Theme.mono(Theme.textBody))
+            .font(leaned ? Font(Theme.leaned(Theme.monoFont(Theme.textBody)) as CTFont) : Theme.mono(Theme.textBody))
             .foregroundStyle(colour)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private var commitLine: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Control.rowHint(Strings.sampleCommit)
-            Text(Self.sampleCommit)
-                .font(Theme.mono(Theme.textSmall))
-                .foregroundStyle(Theme.ink)
-        }
     }
 
     // ---- skills ----
@@ -229,51 +200,55 @@ struct PersonalityPageView: View {
     private var skills: some View {
         VStack(alignment: .leading, spacing: 0) {
             ForEach(Array(SkillCatalog.groups.enumerated()), id: \.offset) { _, group in
-                Control.sectionLabel(
-                    "\(group.domain == .projects ? Strings.skillDomainProjects : Strings.skillDomainGames)"
-                        + " · \(group.skills.count)")
-                    .padding(.top, 12)
-                    .padding(.bottom, 2)
+                Text("\(group.domain == .projects ? Strings.skillDomainProjects : Strings.skillDomainGames) · \(group.skills.count)")
+                    .font(Theme.mono(Theme.textBody))
+                    .foregroundStyle(Theme.muted)
+                    .padding(.top, Theme.space14)
+                    .padding(.bottom, Theme.space4)
 
-                // Plain lines, no frame: the call in ink, what it does under it.
                 ForEach(group.skills, id: \.self) { skill in
-                    VStack(alignment: .leading, spacing: 2) {
+                    NameLine {
                         Control.rowName(SkillCatalog.call(skill))
-                        Control.rowHint(Self.about[skill] ?? "")
+                        QuietHint(Self.about[skill] ?? "")
                     }
-                    .padding(.vertical, 5)
+                    .padding(.vertical, Theme.space4)
                 }
             }
         }
-        .opacity(aikoIsOnSomewhere ? 1 : Theme.offOpacity)
     }
 }
 
-/// The chibi of Aiko at the title of the page (D-558): every two to three seconds it fades to another
-/// face, picked by FaceShuffle. The task runs only while the face is on the page and its window is in
-/// sight: Aiko stays invisible to the system otherwise. With motion turned off in macOS the face stays
-/// still. The twin of ChibiFace.cs.
+/// The chibi of Aiko (D-558, D-656). It is still until the page gives it another face, picked by
+/// FaceShuffle, when something about her changes: then the old one fades out and the new one in. No
+/// timer. With motion turned off in macOS the new face comes at once. The twin of ChibiFace.cs.
 struct ChibiFace: View {
-    let size: CGFloat
+    /// As tall as the head of a page, and large enough for the brows and the blush.
+    private static let size: CGFloat = 44
 
-    @State private var face = AikoFace.fresh
+    var mood = AikoMood.neutral
+
+    @State private var drawn: AikoMood?
     @State private var shown = true
 
     var body: some View {
-        FaceView(face: face, size: size)
+        FaceView(mood: drawn ?? mood, size: Self.size)
             .opacity(shown ? 1 : 0)
-            .task { await shuffle() }
+            .onAppear { if drawn == nil { drawn = mood } }
+            .task(id: mood) { await turn(to: mood) }
     }
 
-    private func shuffle() async {
-        guard !Motion.reduceMotion else { return }
-        while !Task.isCancelled {
-            try? await Task.sleep(for: .seconds(FaceShuffle.wait(roll: .random(in: 0..<1))))
-            guard !Task.isCancelled, NSApp.occlusionState.contains(.visible) else { continue }
-            withAnimation(Motion.curve(Motion.standard, FaceShuffle.fade)) { shown = false }
-            try? await Task.sleep(for: .seconds(FaceShuffle.fade))
-            face = FaceShuffle.next(face, roll: .random(in: 0..<1))
-            withAnimation(Motion.curve(Motion.standard, FaceShuffle.fade)) { shown = true }
+    private func turn(to next: AikoMood) async {
+        guard let drawn, drawn != next else { return }
+        guard !Motion.reduceMotion else {
+            self.drawn = next
+            return
         }
+        withAnimation(Motion.curve(Motion.standard, FaceShuffle.fade)) { shown = false }
+        try? await Task.sleep(for: .seconds(FaceShuffle.fade))
+
+        // One more face came on the way: its own task goes on from here.
+        guard !Task.isCancelled else { return }
+        self.drawn = next
+        withAnimation(Motion.curve(Motion.standard, FaceShuffle.fade)) { shown = true }
     }
 }

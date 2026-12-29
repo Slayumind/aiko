@@ -62,15 +62,25 @@ enum PlanLook {
     /// The room between the sign and the text of a row.
     static let signGap: CGFloat = 6
 
+    /// The step above the head of a group in a column: of a deck on the Plan, of a release in a deck.
+    static let headStep = Theme.space8
+
+    /// The step above a release by months, which has no head over it.
+    static let releaseStep = Theme.space6
+
     /// The column of signs of the lines of the panel: «16/20».
     static let lineSign: CGFloat = 40
 
     /// The room between two columns of a board.
     static let columnGap: CGFloat = 22
 
+    /// The narrowest a column of the Plan or a deck gets; past that the board scrolls sideways (D-595).
+    /// D-595 says 220; 218 lets three columns fit whole beside the column of a window of 1000, as on the mockup.
+    static let columnMin: CGFloat = 218
+
     /// Where the head of a screen stands: on the edge of the page, with the same air above and under
     /// it on every screen of the Office (D-609).
-    static let head = EdgeInsets(top: 18, leading: Theme.pageGutter, bottom: 16, trailing: Theme.pageGutter)
+    static let head = EdgeInsets(top: 20, leading: Theme.pageGutter, bottom: 16, trailing: Theme.pageGutter)
 
     /// The meta of a row: nothing for a card, «N/M» of the criteria of a release, «цель · N/M» of a
     /// goal.
@@ -104,7 +114,8 @@ enum PlanLook {
 }
 
 /// A row of any list of the series: the sign, the title that wraps and the meta on the right. What is
-/// not chosen while something else is goes under the veil (D-609).
+/// not chosen while something else is goes under the veil (D-609). under: what stands below the title
+/// in a taller row, as the line and the bar of a release by months.
 struct PlanRowView: View {
     let sign: StateSign?
     let title: String
@@ -112,19 +123,35 @@ struct PlanRowView: View {
     var meta: String?
     var lit = true
     var selected = false
+    var under: AnyView?
+    /// false in a list where no row can have a sign: its titles start at the edge of the column.
+    var signs = true
 
     var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            line
+            if let under { under.padding(.leading, signs ? SignMark.columnWidth + PlanLook.signGap : 0) }
+        }
+        .padding(.vertical, under == nil ? 0 : PlanLook.releaseStep)
+        // A chosen row stands on a plate of Raised that reaches half of the gap between two columns
+        // on both sides (D-628, Cyberlution); the words keep their places.
+        .padding(.horizontal, selected ? Theme.space10 : 0)
+        .background(selected ? Theme.raised : Color.clear)
+        .padding(.horizontal, selected ? -Theme.space10 : 0)
+        .shaded(!lit)
+        .tip(title)
+    }
+
+    private var line: some View {
         HStack(alignment: .firstTextBaseline, spacing: 0) {
-            SignCell(sign: sign)
+            if signs { SignCell(sign: sign) }
             SmallText(title, selected ? Theme.ink : done ? Theme.quietText : Theme.muted)
-                .padding(.leading, PlanLook.signGap)
+                .padding(.leading, signs ? PlanLook.signGap : 0)
                 .frame(maxWidth: .infinity, alignment: .leading)
             if let meta {
                 SmallText(meta, Theme.quietText).fixedSize().padding(.leading, PlanLook.signGap)
             }
         }
-        .shaded(!lit)
-        .tip(title)
     }
 }
 
@@ -145,10 +172,12 @@ struct SignCell: View {
 struct DeckIcon: View {
     let deck: OfficeDeck?
     var size = GlyphSize.list
+    /// The tone of «Другое». A list that names the colours of a chart gives the grey of its bar.
+    var rest = Theme.muted
 
     var body: some View {
         Group {
-            if let deck { OfficeLook.deckIcon(deck, size) } else { Glyph("box", size, Theme.muted) }
+            if let deck { OfficeLook.deckIcon(deck, size) } else { Glyph("box", size, rest) }
         }
         .alignmentGuide(.firstTextBaseline) { $0.height - 2 }
     }
@@ -174,8 +203,8 @@ struct DeckHeadView: View {
                 if let count { SmallText("\(count)", Theme.quietText).fixedSize() }
             }
         }
-        .padding(.top, 8)
-        .padding(.bottom, 3)
+        .padding(.top, PlanLook.headStep)
+        .padding(.bottom, 4)
     }
 }
 
@@ -233,14 +262,19 @@ struct PanelLine: View {
     }
 }
 
-/// The one empty state of the Office: small quiet words, at most 420 wide.
+/// The one empty state of the Office: small quiet words, at most 420 wide. step: in an empty column,
+/// what the first row of the columns beside it has above it, so the words stand on its line.
 struct EmptyWords: View {
     let text: String
+    let step: CGFloat
 
-    init(_ text: String) { self.text = text }
+    init(_ text: String, step: CGFloat = 0) {
+        self.text = text
+        self.step = step
+    }
 
     var body: some View {
-        SmallText(text, Theme.quietText).frame(maxWidth: 420, alignment: .leading)
+        SmallText(text, Theme.quietText).frame(maxWidth: 420, alignment: .leading).padding(.top, step)
     }
 }
 
@@ -252,7 +286,7 @@ struct Quote: View {
 
     var body: some View {
         SmallText(words, tone, size: size)
-            .padding(.leading, 11)
+            .padding(.leading, 12)
             .overlay(alignment: .leading) { Rule(down: true) }
     }
 }

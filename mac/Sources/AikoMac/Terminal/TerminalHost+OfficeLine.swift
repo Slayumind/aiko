@@ -12,7 +12,7 @@ extension TerminalHost {
     /// The line of the chosen session on the frame of the terminal, or none.
     func showOfficeLine() {
         state.onOfficeLineOpen = { [weak self] in self?.toggleWork() }
-        guard let session = model.session(sessions), session.kind == .claude, let store = watchedOffice(),
+        guard let session = model.session(sessions), session.kind == .agent, let store = watchedOffice(),
               let line = OfficeSessions.line(store.office, session.id) else {
             state.onOfficeLineUnlink = nil
             state.officeLine = nil
@@ -157,43 +157,22 @@ extension TerminalHost {
 
     func workKeyUp(_ event: NSEvent) -> Bool { workInKeys && state.workPage?.keyUp(event) == true }
 
-    /// The panel slides to its width or goes away; its inside keeps its width, so it is cut, not
-    /// squeezed.
+    /// The panel slides to its width or goes away.
     func placeWork(slide: Bool) {
-        guard let workRoom else { return }
         let shown = state.workPage != nil && settings == nil
-        let width = (panes.shown(.work, window: windowWidth) * zoom).rounded()
-        workInner?.constant = width
-        workDivider?.isHidden = !shown
-        move(workRoom, to: shown ? width : 0, slide: slide)
-    }
-
-    func workDividerView() -> PaneDivider {
-        PaneDivider(
-            panelOnRight: true,
-            startWidth: { [weak self] in self.map { $0.panes.shown(.work, window: $0.windowWidth) } ?? 0 },
-            dragged: { [weak self] width, dropped in self?.dragWork(width, dropped) },
-            reset: { [weak self] in
-                self?.panes.reset(.work)
-                self?.placeWork(slide: false)
-            })
+        workPane?.handle?.isHidden = !shown
+        workPane?.stand(folded: !shown, slide: slide)
     }
 
     /// Let go far to the right, the panel goes away as Esc takes it: a page has nothing to fold to.
-    private func dragWork(_ width: CGFloat, _ dropped: Bool) {
-        let drop = PaneWidths.dropped(width, window: windowWidth)
-        guard dropped else {
-            workInner?.constant = (CGFloat(drop.width) * zoom).rounded()
-            workRoom?.constant = (CGFloat(drop.width) * zoom).rounded()
-            return
-        }
-        if drop.folded {
-            closeWork()
-            focusOpenTerminal()
-        } else {
-            panes.keep(.work, drop.width)
-            placeWork(slide: false)
-        }
+    func makeWorkPane(holder: NSView, inside: NSView) -> SidePane {
+        SidePane(
+            .work, onRight: true, holder: holder, inside: inside, memory: panes, window: paneRoom,
+            place: { [weak self] in self?.placeWork(slide: false) },
+            folded: { [weak self] in
+                self?.closeWork()
+                self?.focusOpenTerminal()
+            })
     }
 
     /// A press in the panel gives it the keys, a press on the terminal takes them back: the keys line

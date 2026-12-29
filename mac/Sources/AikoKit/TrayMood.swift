@@ -22,14 +22,16 @@ public struct FaceMoment: Sendable, Equatable {
     }
 }
 
-/// Which face an event brings and how long it stays (D-199, D-211). The face is a moment, not a
-/// state: it replaces the rings for two seconds after an event and goes. Nothing is shown and no
-/// timer runs while nothing happens.
+/// Which face Aiko has at rest (D-673), and which one an event brings and for how long (D-199, D-211).
+/// An event is a moment, not a state: its face stays for two seconds, then she rests again. No timer
+/// runs while nothing happens.
 public enum TrayMood {
     public static let showFor: TimeInterval = 2
 
     public static let tiredAt = 90
     public static let asleepAt = 100
+
+    private static let lookAgainWithin: TimeInterval = 600
 
     /// A file seen for the first time with an older event in it is history, for example a session
     /// file read when Aiko starts. History brings no face.
@@ -54,6 +56,33 @@ public enum TrayMood {
         }
     }
 
+    /// How full the freest environment is, by the room of each (LimitBadge.room): Aiko is tired only
+    /// when no environment has room left (D-623). An environment without numbers counts as one with
+    /// room; nil when nothing is known anywhere. Rows: spec/cases/agent-limits, "room".
+    public static func room(_ rooms: [Int?]) -> Int? {
+        rooms.contains { $0 != nil } ? rooms.map { $0 ?? 0 }.min() : nil
+    }
+
+    /// The face while nothing happens (D-673). fullest: the limit of each environment closest to its end, of
+    /// the agents in use (LimitBadge.nearest, D-675); she is tired as soon as one of them takes a colour,
+    /// yellow at 75 %. rooms: as in room, of every agent; with no agent left to work she sleeps. Without a
+    /// persona anywhere she is calm. Rows: spec/cases/tray-mood, "rest".
+    public static func rest(_ fullest: [Int?], _ rooms: [Int?], persona: Bool) -> AikoFace {
+        guard persona else { return .fresh }
+        if (room(rooms) ?? 0) >= asleepAt { return .asleep }
+        return BranchChips.tone(fullest.compactMap { $0 }.max()) == .plain ? .fresh : .tired
+    }
+
+    /// How long Aiko waits before she looks at the limits again by herself: a limit turns over with nobody
+    /// at work, and no new number comes to say it. The face and the percent on the button both follow, so it
+    /// does not ask for a persona. nextReset: LimitSnapshot.nextReset; nil is never. A second after it, and
+    /// never longer than ten minutes: a computer that slept did not count the time. Rows:
+    /// spec/cases/tray-mood, "lookAgain".
+    public static func lookAgainIn(_ nextReset: Date?, _ now: Date) -> TimeInterval? {
+        guard let nextReset else { return nil }
+        return min(nextReset.timeIntervalSince(now) + 1, lookAgainWithin)
+    }
+
     /// The face for a limit crossing a line. Null for the first number Aiko sees: that is where the
     /// limit already was, not a change.
     public static func forLimit(_ before: Int?, _ after: Int?) -> AikoFace? {
@@ -71,12 +100,6 @@ public enum TrayMood {
 
         // The window turned over: rested again.
         return was >= tiredAt && now < tiredAt ? .fresh : nil
-    }
-
-    /// The fullest window of an environment, with a window past its reset counted as empty.
-    public static func highestPercent(_ snapshot: LimitSnapshot, _ now: Date) -> Int? {
-        guard snapshot.hasData else { return nil }
-        return snapshot.windows.map { snapshot.statusAt(now, $0.kind)?.percent ?? 0 }.max()
     }
 
     /// What is on the icon after an event. A face that asks for the person, or says something went

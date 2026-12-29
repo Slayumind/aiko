@@ -56,7 +56,7 @@ sealed partial class TerminalEditor
         var newNotice = notice != VoiceNotice.None && notice != _shownNotice;
         _shownNotice = notice;
         _notice.Visibility = notice == VoiceNotice.None ? Visibility.Collapsed : Visibility.Visible;
-        if (newNotice && !Wanted && _session?.Kind == SessionKind.Claude)
+        if (newNotice && !Wanted && _session?.Kind == SessionKind.Agent)
         {
             Compose();
         }

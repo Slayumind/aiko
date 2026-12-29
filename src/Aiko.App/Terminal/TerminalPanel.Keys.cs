@@ -35,17 +35,32 @@ sealed partial class TerminalPanel
     /// The pairs of the keys line for what the list is busy with now.
     private void ShowKeys(TerminalView view)
     {
+        // The question before the agents stop stands in place of the page: only its answers.
+        if (view.Ask is not null)
+        {
+            if (_keysGate.Changed(_askStrip))
+            {
+                _sessionKeys.Show([.. _mainPairs]);
+            }
+
+            return;
+        }
+
         // The question of the guard comes first: the agent stands until it is answered (D-594).
         var mode = Guarding && view.Main == MainView.Terminal ? ListMode.Guarding
             : _closing is not null ? ListMode.Closing
             : _renaming is not null ? ListMode.Renaming
+            : view.Main != MainView.Terminal ? ListMode.Browse
+            : _hooksHold ? ListMode.Hooks
+            : view.Problem is not null ? ListMode.NotStarted
             : ListMode.Browse;
         var hasSession = view.SessionId is not null && view.Main == MainView.Terminal;
 
-        // The keys of the input stand while the program of the session takes text.
-        var input = hasSession && !view.Stopped ? view.Shell ? SessionKind.Shell : SessionKind.Claude : (SessionKind?)null;
+        // The keys of the input stand while the program of the session takes text: not when it
+        // stopped, and not when it did not start.
+        var input = SessionKeys.InputOf(view.Shell ? SessionKind.Shell : SessionKind.Agent, hasSession && !view.Stopped && view.Problem is null, view.FullScreen);
         var work = WorkInKeys;
-        if (!_keysGate.Changed(mode, hasSession, view.ListFolded, input, Strings.Language, work, _workKeys))
+        if (!_keysGate.Changed(mode, hasSession, ColumnFolded(view), input, view.ProgramRenames, Strings.Language, work, _workKeys, view.Problem, view.SessionId))
         {
             return;
         }
@@ -56,7 +71,8 @@ sealed partial class TerminalPanel
             return;
         }
 
-        _sessionKeys.Show([.. SessionKeys.For(mode, hasSession, view.ListFolded, input).Select(KeyActionOf)]);
+        var window = SessionKeys.For(mode, hasSession, ColumnFolded(view), input, view.ProgramRenames).Select(KeyActionOf);
+        _sessionKeys.Show([.. mode == ListMode.NotStarted ? ProblemPairs(view) : [], .. window]);
     }
 
     private KeyAction KeyActionOf(SessionKey key) => key.Action switch
@@ -70,12 +86,19 @@ sealed partial class TerminalPanel
         SessionKeyAction.AllowOnce => new KeyAction(key.Pair, () => Answer(GuardReply.Once)),
         SessionKeyAction.AllowSession => new KeyAction(key.Pair, () => Answer(GuardReply.Session)),
         SessionKeyAction.Refuse => new KeyAction(key.Pair, () => Answer(GuardReply.Refuse)),
+        SessionKeyAction.ShowHooks => new KeyAction(key.Pair, () => AnswerHooks(show: true)),
+        SessionKeyAction.HooksLater => new KeyAction(key.Pair, () => AnswerHooks(show: false)),
         SessionKeyAction.Later => new KeyAction(key.Pair, () => KeysBackAsked?.Invoke()),
         _ => new KeyAction(key.Pair, () => KeyAsked?.Invoke(key.Action)),
     };
 
     /// For the snapshot: the keys line as it is drawn now, to find a pair in it.
     internal FrameworkElement KeysLineForCheck => _sessionKeys;
+
+    /// Whether the keys line has a pair with this verb now.
+    internal bool KeysLineSaysForCheck(string verb) => _sessionKeys.PairsForCheck.Any(pair => pair.Verb == verb);
+
+    internal bool PageHasKeysForCheck => _mainPairs.Count > 0 && _sessionKeys.IsKeyboardFocused;
 
     /// For --try-row-close: the press and the release of a held pair, as the mouse does them.
     internal static void PressPairForCheck(FrameworkElement pair, bool down) =>

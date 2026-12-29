@@ -34,6 +34,13 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
     var guardTop: NSLayoutConstraint?
     var guardRoom: NSLayoutConstraint?
     var guardHeight: CGFloat = 0
+
+    /// The review of the hooks in an agent (TerminalHost+Hooks.swift): where it stands in each running
+    /// session, what it is about, the question on its way, and whether the strip holds the keys.
+    var hooksAsk: [String: HooksAsk] = [:]
+    var hooksAbout: [String: HooksAbout] = [:]
+    var hooksChecks: [String: Task<Void, Never>] = [:]
+    var hooksHold = false
     var titles: [String: ClaudeTitle] = [:]
     var lastEvents: [String: TerminalEvent] = [:]
     var seenAt: [String: Int64] = [:]
@@ -41,11 +48,15 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
     var activities: [String: TerminalActivity] = [:]
     var sessionCounts = SessionCounts.none
 
-    /// The Dock badge asked macOS for leave once in this run; macOS keeps the answer.
-    var askedToBadge = false
-
-    /// The counts changed: the menu bar icon and the island show them.
+    /// The counts changed: the menu bar icon and the Dock icon show them.
     var onSessionsChanged: ((SessionCounts) -> Void)?
+
+    /// An agent came into use or out of it: its first session started, or its last one ended. The menu bar
+    /// and the buttons then show other limits (D-675).
+    var onAgentsInUseChanged: (() -> Void)?
+
+    /// The agents in use at the last drawing, each as its environment and its id.
+    var agentsInUse: Set<[String]> = []
 
     /// A session started to wait and the sound is due (D-375): the shell plays it.
     var onSound: ((StateSign) -> Void)?
@@ -69,6 +80,7 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
 
     /// The limits of an environment, as the menu bar icon has them: the percentage of its tab.
     let limitsOf: (String) -> LimitSnapshot?
+    let agentLimits: AgentLimitsWatch
 
     /// The width of the menu of the settings, and of the column before any drag.
     static let listWidth: CGFloat = 252
@@ -82,11 +94,10 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
             self.save()
         })
 
-    /// The room of the column, and Cmd+B opened it in a narrow window, where it is folded by itself.
-    var columnRoom: NSLayoutConstraint?
+    /// The left column, and Cmd+B opened it in a narrow window, where it is folded by itself.
+    var columnPane: SidePane?
     var narrow = false
     var narrowShown = false
-    var columnDivider: NSView?
     var holderWatch: NSObjectProtocol?
 
     /// The buttons are being placed: the frame change this makes is not an answer to wait for.
@@ -100,12 +111,12 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
     var loader: NSView?
     weak var loaderFor: NSView?
 
-    /// The views that follow the zoom of the window, and the two sizes of AppKit that grow with it.
+    /// The views that follow the zoom of the window, and the height of the bar, which grows with it.
     var zoomFollowers: [(CGFloat) -> Bool] = []
 
     /// For --try-terminal: whether each zoomed view that is still there sees its room.
     var zoomChecks: [() -> Bool?] = []
-    var zoomedSizes: (bar: NSLayoutConstraint, list: NSLayoutConstraint)?
+    var barRoom: NSLayoutConstraint?
     var bar: NSView?
 
     /// The column of sessions, for a self test that drags a row in it.
@@ -141,13 +152,11 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
     var officeWatchChange: AnyCancellable?
 
     /// The card or release at the right of the terminal (D-590): its host, the session it belongs to,
-    /// its view and room, and the watch of the mouse that gives it the keys.
+    /// its view and panel, and the watch of the mouse that gives it the keys.
     var work: SessionWork?
     var workSession: String?
     var workView: NSView?
-    var workRoom: NSLayoutConstraint?
-    var workInner: NSLayoutConstraint?
-    var workDivider: NSView?
+    var workPane: SidePane?
     var workMouseWatch: Any?
 
     /// The first message of a new session for Claude Code, until its terminal starts (D-484, D-497).
@@ -194,8 +203,9 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
     /// Voice input of the editor (D-313, D-354), made with the window.
     var voice: VoiceDictation?
 
-    init(limitsOf: @escaping (String) -> LimitSnapshot?) {
+    init(limitsOf: @escaping (String) -> LimitSnapshot?, agentLimits: AgentLimitsWatch) {
         self.limitsOf = limitsOf
+        self.agentLimits = agentLimits
         followed = Store.environments()
         model = TerminalWindowModel.opened(Store.terminal(), followed.environments.map(\.name))
         super.init()
@@ -203,7 +213,7 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
         state.onChoose = { [weak self] id in self?.choose(id) }
         state.onMove = { [weak self] id, before in self?.move(id, before: before) }
         state.onDragEnded = { [weak self] in self?.draw() }
-        state.onNew = { [weak self] folder, kind in self?.start(in: folder, kind: kind) }
+        state.onNew = { [weak self] folder, kind, agent in self?.start(in: folder, kind: kind, agent: agent) }
         state.onSearch = { [weak self] in self?.openSearch() }
         state.onSettings = { [weak self] in self?.toggleSettings() }
         state.onLens = { [weak self] page in self?.openOffice(at: OfficePlace(page)) }
@@ -211,6 +221,10 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
         wireSessionActions()
         wirePulse()
         wireGuard()
+        agentLimits.runsHere = { [weak self] environment, agent in self?.agentsInUseNow().contains([environment, agent]) ?? false }
+        for environment in followed.environments {
+            agentLimits.read(environment)
+        }
     }
 
     var isShown: Bool { window?.isVisible == true }
@@ -226,6 +240,7 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
 
     /// New numbers arrived: the tabs show them.
     func limitsChanged() {
+        endsOnTheLimit()
         state.tabs = tabs()
         if window?.isVisible == true {
             showOfficeLine()
@@ -293,13 +308,18 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
     }
 
     /// A new session in a folder, in the environment of the window. The first message, when there
-    /// is one, goes to Claude Code as its prompt. Gives the id of the session.
+    /// is one, goes to the agent as its prompt. agent is the one picked at the plus; nil is the agent
+    /// of the environment (D-648). Gives the id of the session.
     @discardableResult
-    func start(in folder: String, kind: SessionKind, prompt: String = "", planning: Bool = false) -> String {
+    func start(
+        in folder: String, kind: SessionKind, prompt: String = "", planning: Bool = false, agent: String? = nil
+    ) -> String {
+        let environment = Store.environments().environments.first { $0.name == model.environment }
         let id = UUID().uuidString.lowercased()
         let name = SessionName.defaultName(folder, taken: sessions.namesIn(model.environment, folder))
         sessions = sessions.add(
-            id: id, environment: model.environment, folder: folder, name: name, now: Self.now(), kind: kind)
+            id: id, environment: model.environment, folder: folder, name: name, now: Self.now(), kind: kind,
+            agent: agent ?? environment?.defaultAgent ?? AgentCatalog.claudeId)
         if !prompt.isEmpty {
             firstPrompts[id] = prompt
         }
@@ -334,6 +354,9 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
         state.environments = environments
         state.environment = model.environment
         state.chosen = model.sessionId
+        state.agentChoices = Self.agents(of: shownEnvironment)
+        state.program = model.session(sessions).map { Self.agentOf($0).program } ?? AgentCatalog.claude.program
+        keepShown()
 
         // A question or a message takes the place of the terminals rather than covering them. The
         // terminal is started first, so a session that cannot start says why at once.
@@ -359,6 +382,8 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
         if let closing = state.closing, closing != model.sessionId || state.stage != .none {
             dropQuestion()
         }
+        showProblem(for: model.session(sessions))
+        showHooks(for: shown == nil ? nil : model.session(sessions))
         showGuard(for: shown == nil ? nil : model.session(sessions))
         showEditor(for: model.session(sessions), terminal: shown)
         markSeen()
@@ -412,18 +437,27 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
     }
 
     /// What stands in place of the terminal: the question before stopping first, then the empty
-    /// environment, then why the chosen session has no terminal (D-421).
+    /// environment.
     func stageMessage() -> StageMessage {
         if let stopping {
             return .ask(StopQuestion.of(stopping.reason))
         }
-        guard model.view(sessions) == .terminal, let session = model.session(sessions) else {
-            return .noSessions(environment: model.environment)
+        return model.view(sessions) == .terminal ? .none : .noSessions(environment: model.environment)
+    }
+
+    /// Why the chosen session has no terminal (D-421); nil when it runs or something stands in its place.
+    var problem: StartProblem? {
+        guard state.stage == .none else { return nil }
+        return model.session(sessions).flatMap { problems[$0.id] }
+    }
+
+    private func showProblem(for session: TerminalSession?) {
+        let words = session.flatMap { session in
+            problem.map { StartWords.of($0, shell: session.kind == .shell, folder: session.folder, program: Self.agentOf(session).program) }
         }
-        if let problem = problems[session.id] {
-            return .problem(problem, shell: session.kind == .shell, folder: session.folder)
+        if words != state.problemStrip {
+            state.problemStrip = words
         }
-        return .none
     }
 
     /// The tabs: each environment with the limit closer to its end (D-355) and the sessions that want
@@ -431,11 +465,15 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
     func tabs() -> [TabItem] {
         let now = Date()
         return Store.environments().environments.map { environment in
-            let badge = limitsOf(environment.name).flatMap { LimitBadge.forSnapshot($0, now) }
+            let agents = limitsOfAgents(environment)
+            let selected = environment.name == model.environment
+            let session = selected ? model.session(sessions) : nil
             return TabItem(
                 name: environment.name,
-                selected: environment.name == model.environment,
-                limit: badge,
+                selected: selected,
+                limit: LimitBadge.nearest(agents, now),
+                open: LimitBadge.open(agents, session?.kind == .agent ? session.map { Self.agentOf($0).id } : nil, now),
+                room: LimitBadge.room(agents, now),
                 sessions: SessionCounts(
                     working: working(environment.name),
                     waiting: SessionRows.waiting(sessions, environment.name) { [weak self] id in self?.live(id) },
@@ -443,6 +481,19 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
                     stopped: SessionRows.stopped(sessions, environment.name) { [weak self] id in self?.live(id) },
                     firstWaiting: nil))
         }
+    }
+
+    /// What is known of the limits of every agent of an environment, the agent of the environment first.
+    func limitsOfAgents(_ environment: AikoEnvironment) -> [AgentLimit] {
+        agentLimits.all(environment, limitsOf(environment.name))
+    }
+
+    /// A session of an agent beside Claude Code did something: its file may hold a new limit.
+    func readLimits(of id: String) {
+        guard let session = sessions.find(id), session.kind == .agent, session.agent != AgentCatalog.claudeId,
+              let environment = Store.environments().environments.first(where: { $0.name == session.environment })
+        else { return }
+        agentLimits.read(environment)
     }
 
     private func working(_ environment: String) -> Int {
@@ -457,6 +508,7 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
         if let running = terminals[session.id] {
             return running
         }
+        guard problems[session.id] == nil else { return nil }
 
         guard FileManager.default.fileExists(atPath: session.folder) else {
             problems[session.id] = .folderGone
@@ -468,8 +520,9 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
         let config = environment.configDirectories.first ?? ClaudeConfigFolder.resolve(.macOS, nil, Store.home)
         let executable: String
         let arguments: [String]
-        let plan: ClaudeLaunchPlan
+        let plan: AgentLaunchPlan
         var shell: ShellLaunch?
+        var review: HooksAbout?
         switch session.kind {
         case .shell:
             let launch = ShellLaunch.find()
@@ -478,35 +531,42 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
             arguments = launch.arguments
             plan = .forShell(.macOS, configDirectory: config, userProfile: Store.home,
                              inheritedVariables: ProcessEnvironment.inheritedNames)
-        case .claude:
-            guard let claude = ClaudeLauncher.findClaude() else {
+        case .agent:
+            // Claude Code keeps its account in the folder of the environment; the others in their own.
+            let agent = Self.agentOf(session)
+            let home = agent.account == nil ? config : environment.agentFolders[agent.id]
+            let program = agent.account == nil ? ClaudeLauncher.findClaude() : AgentSignIn.find(agent)
+            guard let home, let program else {
                 problems[session.id] = .noClaude
                 return nil
             }
-            executable = claude
+            executable = program
             // After /clear the session goes on in a new conversation. One that was never saved is
             // not there to come back to, so the session keeps the one it has.
             var conversation = TerminalEvents.lastConversation(session.id)
             if conversation.isEmpty { conversation = session.conversation }
-            if !conversation.isEmpty, !Self.conversationOnDisk(config, conversation) {
+            if !conversation.isEmpty, !Self.conversationOnDisk(agent, home, conversation) {
                 conversation = ""
             }
-            plan = .forRequest(
-                .macOS,
-                LaunchRequest(
-                    configDirectory: config, userProfile: Store.home, environmentName: session.environment,
-                    sessionId: session.id, started: session.started, hooksFile: TerminalEvents.hooksFile(),
-                    onDisk: Self.conversationOnDisk(config, conversation.isEmpty ? session.id : conversation),
-                    conversationId: conversation, picturesFolder: Store.folders.picturesFolder(session.id),
-                    firstPrompt: firstPrompts.removeValue(forKey: session.id) ?? "",
-                    planning: planning.remove(session.id) != nil),
-                inheritedVariables: ProcessEnvironment.inheritedNames)
+            let request = LaunchRequest(
+                configDirectory: home, userProfile: Store.home, environmentName: session.environment,
+                sessionId: session.id, started: session.started, hooksFile: TerminalEvents.hooksFile(),
+                onDisk: Self.conversationOnDisk(agent, home, agent.conversationOf(session.id, conversation)),
+                conversationId: conversation, picturesFolder: Store.folders.picturesFolder(session.id),
+                firstPrompt: firstPrompts.removeValue(forKey: session.id) ?? "",
+                planning: planning.remove(session.id) != nil,
+                bridgePath: BridgePath.current() ?? "", account: config, office: environment.officeFolder != nil,
+                persona: environment.persona)
+            plan = .forRequest(.macOS, agent, request, inheritedVariables: ProcessEnvironment.inheritedNames)
             arguments = plan.arguments
+            review = HooksAbout(
+                agent: agent, account: home, folder: session.folder,
+                arguments: AgentLaunchPlan.hooksArguments(.macOS, agent, request))
         }
 
         let view = AikoTerminalView(frame: stage.bounds)
         view.processDelegate = self
-        if session.kind == .claude, Store.environments().environments.first(where: { $0.name == session.environment })?.persona == true {
+        if session.kind == .agent, Store.environments().environments.first(where: { $0.name == session.environment })?.persona == true {
             view.tint = Self.voiceTint()
         }
         wire(view, session.id)
@@ -515,6 +575,10 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
         }
         view.nativeBackgroundColor = Theme.nsBackground
         view.nativeForegroundColor = Theme.nsInk
+        view.selectedTextBackgroundColor = Theme.nsBarTrack
+        view.installColors(Theme.terminalAnsi.map {
+            SwiftTerm.Color(red8: UInt16($0.red), green8: UInt16($0.green), blue8: UInt16($0.blue))
+        })
         view.font = Self.terminalFont()
         view.startProcess(
             executable: executable,
@@ -523,11 +587,15 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
             execName: nil,
             currentDirectory: session.folder)
         terminals[session.id] = view
+        if let review {
+            askHooks(session.id, review)
+        }
+        let resumed = session.started && (arguments.contains("--resume") || arguments.contains("resume"))
         sessions = sessions.markStarted(session.id).used(session.id, now: Self.now())
         save()
         TerminalLog.started(
-            environment: session.environment, shell: session.kind == .shell,
-            resumed: plan.arguments.contains("--resume"))
+            environment: session.environment, agent: Self.agentIn(session),
+            resumed: resumed)
         return view
     }
 
@@ -563,7 +631,7 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
             guard let self, !self.quitting, let id = self.terminals.first(where: { $0.value === source })?.key,
                   let session = self.sessions.find(id) else { return }
             TerminalLog.exited(
-                environment: session.environment, shell: session.kind == .shell, exitCode: exitCode.map(Int.init))
+                environment: session.environment, agent: Self.agentIn(session), exitCode: exitCode.map(Int.init))
             if session.kind == .shell {
                 self.closeSession(id)
                 return
@@ -620,7 +688,7 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
         followWidth()
     }
 
-    var listWidthForCheck: CGFloat { columnRoom?.constant ?? -1 }
+    var listWidthForCheck: CGFloat { columnPane?.room.constant ?? -1 }
 
     /// The page of the open settings, or nil when they are closed.
     var settingsPageForCheck: SettingsPage? { settings?.page }
@@ -632,13 +700,13 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
     func closedForCheck(_ id: String) -> Bool { sessions.find(id)?.closed == true }
 
     /// Whether the loader stands over the terminal now.
-    var loaderShownForCheck: Bool { loader.map { !$0.isHidden && $0.superview != nil } ?? false }
+    var loaderShownForCheck: Bool { loader?.superview != nil }
 
     /// Puts the window where a saved place says and tells where it stands, from the top left.
-    func placeForCheck(_ saved: WindowPlace?) -> Box? {
+    func placeForCheck(_ saved: WindowPlace?) -> ScreenArea? {
         guard let window else { return nil }
         place(window, saved)
-        return Screens.box(window.frame)
+        return Screens.area(window.frame)
     }
 
     var settingsPanelForCheck: String {
@@ -656,7 +724,7 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
         let top = content.frame.height
         let rooms = zoomChecks.compactMap { $0() }
         return "zoom \(Int((zoom * 100).rounded())) %, views seeing their room \(rooms.filter { $0 }.count) of \(rooms.count), bar \(Int(top - barFrame.maxY))..\(Int(top - barFrame.minY)), "
-            + "close button middle \(Int(top - button.midY)), list \(Int(columnRoom?.constant ?? -1))"
+            + "close button middle \(Int(top - button.midY)), list \(Int(columnPane?.room.constant ?? -1))"
     }
 
     /// Each row of the list with its state, and what stands in place of the terminal.
@@ -679,23 +747,37 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
 
     // ---- small parts ----
 
+    /// The environment and the session on screen are the ones to come back to: back in this environment,
+    /// and when Aiko starts again. Written only when they change.
+    private func keepShown() {
+        let shown = sessions.showing(model.environment, model.session(sessions)?.id)
+        if shown != sessions {
+            sessions = shown
+            save()
+        }
+    }
+
     func save() {
         if !changingNothing {
             Store.saveTerminal(sessions)
         }
     }
 
-    /// Whether Claude Code saved the conversation: it writes the file only after the first message,
-    /// and a session closed before one has nothing to resume. Unsure means yes, as on Windows.
-    static func conversationOnDisk(_ config: String, _ id: String) -> Bool {
-        let projects = TranscriptPath.projectsFolder(.macOS, config)
-        guard let folders = try? FileManager.default.contentsOfDirectory(atPath: projects) else {
-            // No folder yet: nothing saved. A folder that cannot be read: unsure.
-            return FileManager.default.fileExists(atPath: projects)
-        }
-        return folders.contains {
-            FileManager.default.fileExists(atPath: (projects as NSString)
-                .appendingPathComponent($0).appending("/" + TranscriptPath.fileName(id)))
+    /// The agents of an environment for the plus: its own first.
+    static func agents(of environment: AikoEnvironment?) -> [AgentDescription] {
+        guard let environment else { return [AgentCatalog.claude] }
+        let all = environment.agents.compactMap(AgentCatalog.find)
+        return all.filter { $0.id == environment.defaultAgent } + all.filter { $0.id != environment.defaultAgent }
+    }
+
+    /// Whether the agent saved the conversation (ConversationSaved). It writes the file only after the
+    /// first message, so a session closed before one has nothing to resume. Only names are looked at.
+    static func conversationOnDisk(_ agent: AgentDescription, _ config: String, _ id: String) -> Bool {
+        ConversationSaved.onDisk(agent.saved, config, id) { path in
+            var isFolder: ObjCBool = false
+            guard FileManager.default.fileExists(atPath: path, isDirectory: &isFolder), isFolder.boolValue else { return nil }
+            guard let names = try? FileManager.default.contentsOfDirectory(atPath: path) else { return .unreadable }
+            return FolderLook(names)
         }
     }
 
@@ -708,19 +790,16 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
     /// The room of every screen without the menu bar and the Dock, counted from the top left as the
     /// core counts it (Screens).
     static func screens() -> [ScreenArea] {
-        NSScreen.screens.map {
-            let box = Screens.box($0.visibleFrame)
-            return ScreenArea(left: box.x, top: box.y, width: box.width, height: box.height)
-        }
+        NSScreen.screens.map { Screens.area($0.visibleFrame) }
     }
 
     /// The window remembers where it stood, as on Windows: closed or with Aiko quitting, it opens
     /// there again, on any screen that still has it.
     func rememberPlace() {
         guard let window, window.isVisible else { return }
-        let box = Screens.box(window.frame)
+        let area = Screens.area(window.frame)
         sessions = sessions.placed(WindowPlace(
-            left: box.x, top: box.y, width: box.width, height: box.height, maximized: window.isZoomed))
+            left: area.left, top: area.top, width: area.width, height: area.height, maximized: window.isZoomed))
         save()
     }
 }

@@ -17,7 +17,6 @@ struct EnvironmentEditsTests {
 
         return EnvironmentSettings(
             [aiko, Self.env("Work", ".claude-work", #"C:\Users\someone\Desktop\kodiaks"#)],
-            ringEnvironment: "Aiko",
             defaultEnvironment: "Work")
     }
 
@@ -52,11 +51,10 @@ struct EnvironmentEditsTests {
     }
 
     @Test
-    func theRingAndTheDefaultFollowARenamedEnvironment() {
+    func theDefaultFollowsARenamedEnvironment() {
         var settings = EnvironmentEdits.rename(twoEnvironments(), "Work", "Job", commandsInstalled: true).settings
         settings = EnvironmentEdits.rename(settings, "Aiko", "Personal", commandsInstalled: true).settings
 
-        #expect(settings.ringEnvironment == "Personal")
         #expect(settings.defaultEnvironment == "Job")
         #expect(settings.environments[0].command == "aiko")
     }
@@ -158,16 +156,6 @@ struct EnvironmentEditsTests {
         #expect(EnvironmentEdits.setDefault(settings, "Gone") == settings)
     }
 
-    @Test
-    func aNewFolderGoesToTheEnvironmentThatIsNotTheDefault() {
-        var settings = twoEnvironments()
-
-        #expect(EnvironmentEdits.forNewBinding(.windows, settings, Self.home)?.name == "Aiko")
-
-        settings.defaultEnvironment = nil
-        #expect(EnvironmentEdits.forNewBinding(.windows, settings, Self.home)?.name == "Work")
-    }
-
     // ---- direct mode and removing ----
 
     @Test
@@ -205,14 +193,10 @@ struct EnvironmentEditsTests {
 
     @Test
     func removingAnEnvironmentTakesItsBindingsAndTheDefaultWithIt() {
-        var before = twoEnvironments()
-        before.ringEnvironment = "Work"
-
-        let settings = EnvironmentEdits.remove(.windows, before, "Work", Self.home)
+        let settings = EnvironmentEdits.remove(.windows, twoEnvironments(), "Work", Self.home)
 
         #expect(settings.environments.map(\.name) == ["Aiko"])
         #expect(settings.defaultEnvironment == nil)
-        #expect(settings.ringEnvironment == nil)
         #expect(settings.defaultEnvironmentIn(.windows, Self.home)?.name == "Aiko")
         #expect(EnvironmentEdits.bindings(settings).count == 1)
     }

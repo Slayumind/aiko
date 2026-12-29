@@ -4,10 +4,10 @@ namespace Aiko.Core.Series;
 /// it is done, from 0 to 1.
 public sealed record BarItem(string Group, double Progress);
 
-/// One division of a flat bar as drawn. Items are the places in the list of items it stands for:
-/// one, or every item of its group when the column has too many. Free is a place of the norm
-/// nobody took; it has no group and no items. Width counts in divisions.
-public sealed record BarBlock(string? Group, int Width, int Level, IReadOnlyList<int> Items)
+/// One division of a flat bar as drawn: always one item (Cyberlution), so it has no width. Item is
+/// the place of that item in the list of items. Free is a place of the norm nobody took; it has no
+/// group and no item.
+public sealed record BarBlock(string? Group, int Level, int? Item)
 {
     public bool Free => Group is null;
 }
@@ -19,9 +19,6 @@ public static class StepBars
     /// The steps: 0, 25, 50, 75 and 100 %.
     public const int Levels = 5;
 
-    /// More divisions than this in a column, and it shows one division per group (D-551).
-    public const int MostDivisions = 24;
-
     /// The step of a progress from 0 to 1: the last quarter it has reached, so only a whole thing
     /// is at 100 %.
     public static int Level(double progress) =>
@@ -32,35 +29,12 @@ public static class StepBars
     /// The step in percent, 0 to 100.
     public static int Percent(int level) => Math.Clamp(level, 0, Levels - 1) * 100 / (Levels - 1);
 
-    /// The divisions of a column: one per item in the order given, then one per free place. When
-    /// they are more than MostDivisions, one division per group in the order the groups first come,
-    /// as wide as its count and as bright as its mean progress, and one wide free division.
-    public static IReadOnlyList<BarBlock> Layout(IReadOnlyList<BarItem> items, int free = 0)
-    {
-        free = Math.Max(0, free);
-        if (items.Count + free <= MostDivisions)
-        {
-            return
-            [
-                .. items.Select((item, at) => new BarBlock(item.Group, 1, Level(item.Progress), [at])),
-                .. Enumerable.Repeat(0, free).Select(_ => new BarBlock(null, 1, 0, [])),
-            ];
-        }
-
-        var blocks = items
-            .Select((item, at) => (item, at))
-            .GroupBy(pair => pair.item.Group, StringComparer.Ordinal)
-            .Select(group => new BarBlock(
-                group.Key,
-                group.Count(),
-                Level(group.Average(pair => pair.item.Progress)),
-                [.. group.Select(pair => pair.at)]))
-            .ToList();
-        if (free > 0)
-        {
-            blocks.Add(new BarBlock(null, free, 0, []));
-        }
-
-        return blocks;
-    }
+    /// The divisions of a column: one per item in the order given, then one per free place. A
+    /// division is always one item: in a full column the divisions grow thin, they never merge
+    /// (Keyline, release Cyberlution; it replaces the merge of D-551).
+    public static IReadOnlyList<BarBlock> Layout(IReadOnlyList<BarItem> items, int free = 0) =>
+    [
+        .. items.Select((item, at) => new BarBlock(item.Group, Level(item.Progress), at)),
+        .. Enumerable.Repeat(0, Math.Max(0, free)).Select(_ => new BarBlock(null, 0, null)),
+    ];
 }

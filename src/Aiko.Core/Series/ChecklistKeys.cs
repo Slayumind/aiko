@@ -36,11 +36,13 @@ public static class ChecklistKeys
 
     /// The keys line while a field of the step is typed in: only the keys that still act there. The
     /// letters go into the name, so G, N and O leave the line; → moves the caret, so «later» stays only
-    /// while the field is empty. ↑↓ and Enter always lead on: a field is never a dead end.
+    /// while the field is empty. Esc cancels there too. ↑↓ and Enter always lead on: a field is never a
+    /// dead end.
     public static IReadOnlyList<KeyPair> InField(IReadOnlyList<KeyPair> line, bool empty) =>
     [
         .. line.Where(pair => pair.Key == InputMap.Key(InputAction.Open)
             || pair.Key == InputMap.Key(InputAction.Pick)
+            || pair.Key == InputMap.Key(InputAction.Back)
             || empty && pair.Key == InputMap.Key(InputAction.Later)),
     ];
 
@@ -58,6 +60,23 @@ public static class ChecklistKeys
         item is ChecklistItem.Install or ChecklistItem.FirstAccount ? Strings.ChecklistStepNeeded : Strings.ChecklistStepOptional,
         (int)item + 1,
         WizardChecklist.Order.Count);
+
+    /// The note of the step of the accounts: the one of Claude Code is needed, the others can wait, and
+    /// the note names the ones not connected yet.
+    public static string AccountsNote(bool claudeSignedIn, IReadOnlyList<AgentDescription> later) =>
+        !claudeSignedIn ? StepNote(ChecklistItem.FirstAccount)
+        : string.Format(
+            CultureInfo.InvariantCulture,
+            later.Count > 0 ? Strings.ChecklistStepAgentLater : Strings.ChecklistStepPlain,
+            (int)ChecklistItem.FirstAccount + 1,
+            WizardChecklist.Order.Count,
+            string.Join(", ", later.Select(agent => agent.Name)));
+
+    /// The answer of that step in the list: who is connected, «Claude и Codex».
+    public static string AccountsStatus(bool claudeSignedIn, IReadOnlyList<AgentDescription> connected) =>
+        claudeSignedIn
+            ? string.Join(Strings.OfficeStepAnd, connected.Prepend(AgentCatalog.Claude).Select(agent => agent.Name))
+            : Strings.StateSignInNeeded;
 
     /// The main answer of an item: Enter.
     public static KeyPair Answer(string words) => InputMap.Pair(InputAction.Open, Verb(words));

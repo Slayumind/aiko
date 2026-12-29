@@ -24,6 +24,9 @@ sealed class Waiter : IDisposable
     public static Waiter ForClaude(Action installed) =>
         Start(() => ClaudeLauncher.FindClaude() is not null, installed);
 
+    public static Waiter ForAgent(AgentDescription agent, Action installed) =>
+        Start(() => AgentSignIn.Find(agent) is not null, installed);
+
     /// Only that the credentials file exists is checked; it is never opened.
     public static Waiter ForSignIn(string configFolder, Action signedIn) =>
         Start(() => File.Exists(ClaudeInstall.CredentialsPathIn(ThisComputer.Platform, configFolder)), signedIn);

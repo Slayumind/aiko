@@ -41,12 +41,12 @@ sealed record OfficePlace(OfficePage Page, string? Deck = null, int? Release = n
         : Release is not { } release || (selected is { Kind: WorkKind.Release } && selected.Number == release);
 }
 
-/// What the Office sees of the window around it: the latest limits of an environment by its name,
-/// for the column of decks and the dashboard (D-595), and how many agents wait, for the dashboard
-/// (D-615). The scene of a check has none.
-sealed record OfficeLive(Func<string, Aiko.Core.LimitSnapshot?> Limits, Func<SessionCounts> Sessions)
+/// What the Office sees of the window around it: the latest limits of the agents of an environment by
+/// its name, for the column of decks and the dashboard (D-595), and how many agents wait, for the
+/// dashboard (D-615). The scene of a check has none.
+sealed record OfficeLive(Func<string, IReadOnlyList<Aiko.Core.Terminal.AgentLimit>> Limits, Func<SessionCounts> Sessions)
 {
-    public static readonly OfficeLive None = new(_ => null, () => SessionCounts.None);
+    public static readonly OfficeLive None = new(_ => [], () => SessionCounts.None);
 }
 
 /// One screen of the Office. It draws itself from the stores of the scene, and draws itself again
@@ -175,8 +175,18 @@ abstract class OfficeView
     }
 
     /// The row selected by a step comes into sight once the screen is drawn.
-    protected static void IntoSight(FrameworkElement? row) =>
-        row?.Dispatcher.BeginInvoke(() => row.BringIntoView(), System.Windows.Threading.DispatcherPriority.Loaded);
+    protected static void IntoSight(FrameworkElement? row, ScrollViewer board) =>
+        row?.Dispatcher.BeginInvoke(() => WithGutters(row, board), System.Windows.Threading.DispatcherPriority.Loaded);
+
+    /// Brings a part of the board into sight with the gutters of the page at its sides: by the part alone, a
+    /// stage as narrow as a column stopped with its words at the very edge. Where both gutters have no room the
+    /// left one stays whole. The plate of a chosen row reaches out of its column, into the gutters.
+    protected static void WithGutters(FrameworkElement part, ScrollViewer board)
+    {
+        var left = OfficeParts.Gutter + part.Margin.Left;
+        var right = Math.Max(0, Math.Min(OfficeParts.Gutter + part.Margin.Right, board.ViewportWidth - part.ActualWidth - left));
+        part.BringIntoView(new Rect(-left, 0, left + part.ActualWidth + right, part.ActualHeight));
+    }
 
     /// The page for the panel now, drawn again from the store when it is kept.
     protected OfficeDocumentPage? PanelPage()
@@ -247,14 +257,25 @@ abstract class OfficeView
         Refresh();
     }
 
-    /// The keys line while a page is in the panel: its pairs (mock-go) after the pair of the column;
+    /// The keys line while a page is in the panel: its pairs (mock-go) and the pair of the column;
     /// a release in the panel also opens whole with Enter (D-595).
     protected IReadOnlyList<KeyAction>? PageKeys(OfficeDocumentPage? page) => page switch
     {
         null => null,
-        OfficeReleasePage when Selected is { Kind: WorkKind.Release } => Scene.WithColumn([.. page.KeyActions.Take(1), new KeyAction(new Aiko.Core.Series.KeyPair(Aiko.Core.Series.InputMap.Key(Aiko.Core.Series.InputAction.Open), Aiko.Core.Strings.KeysWhole), OpenWhole), .. page.KeyActions.Skip(1)]),
-        _ => Scene.WithColumn(page.KeyActions),
+        { Deleting: true } => page.KeyActions,
+        OfficeReleasePage when Selected is { Kind: WorkKind.Release } => Scene.WithColumn(WithWhole(page.KeyActions)),
+        _ => Scene.KeysOf(page),
     };
+
+    /// Enter in the panel opens the release whole (PageKey), so it stands in place of the Enter of the
+    /// page itself: «to the deck» of a shipped release or a reached goal is on the whole page.
+    private List<KeyAction> WithWhole(IReadOnlyList<KeyAction> actions)
+    {
+        var whole = new KeyAction(Aiko.Core.Series.InputMap.Pair(Aiko.Core.Series.InputAction.Open, Aiko.Core.Strings.KeysWhole), OpenWhole);
+        var keys = actions.Where(action => action.Pair.Key != whole.Pair.Key).ToList();
+        keys.Insert(1, whole);
+        return keys;
+    }
 
     /// Enter on a selected release: it opens whole in the main zone (D-595).
     protected void OpenWhole()
@@ -274,7 +295,7 @@ abstract class OfficeView
             return false;
         }
 
-        if (InputKeys.IsKey(e.Key, Aiko.Core.Series.InputAction.Back) && Keyboard.Modifiers == ModifierKeys.None)
+        if (InputKeys.IsKey(e.Key, Aiko.Core.Series.InputAction.Back) && InputKeys.Held == ModifierKeys.None)
         {
             if (!page.CloseQuestion())
             {
@@ -285,13 +306,13 @@ abstract class OfficeView
         }
 
         if (page is OfficeReleasePage && Selected is { Kind: WorkKind.Release } && InputKeys.IsKey(e.Key, Aiko.Core.Series.InputAction.Open)
-            && Keyboard.Modifiers == ModifierKeys.None && e.OriginalSource is not System.Windows.Controls.Primitives.TextBoxBase)
+            && InputKeys.Held == ModifierKeys.None && e.OriginalSource is not System.Windows.Controls.Primitives.TextBoxBase)
         {
             OpenWhole();
             return true;
         }
 
-        return page.PressKey(InputKeys.Pressed(e), Keyboard.Modifiers, e.IsRepeat, typing: false);
+        return page.PressKey(InputKeys.Pressed(e), InputKeys.Held, e.IsRepeat, typing: false);
     }
 
     private void CloseDraft()
@@ -300,7 +321,8 @@ abstract class OfficeView
         Refresh();
     }
 
-    private OfficeDocumentPage Wired(OfficeDocumentPage page)
+    /// The page tells the screen of its keys and its steps.
+    protected OfficeDocumentPage Wired(OfficeDocumentPage page)
     {
         page.KeysChanged += DrawKeys;
         page.Stepped += Step;
@@ -358,7 +380,7 @@ sealed class OfficeScene : Border, IDocumentHost
         _frame.Children.Add(_trouble);
         _stack.Children.Add(_frame);
         _switch = new Crossfade(_stack);
-        _layer = new DeckPanelLayer(_stack, this);
+        _layer = new DeckPanelLayer(_stack, this, () => ScreenKeys);
         Child = _stack;
         _legend.Picked += deck => Go(new OfficePlace(OfficePage.Deck, deck.Code, Environment: deck.Environment));
         _legend.Lit += deck => _view?.Light(deck);
@@ -440,6 +462,9 @@ sealed class OfficeScene : Border, IDocumentHost
     internal void LightForCheck(Aiko.Core.Office.DeckId? deck) => _view?.Light(deck);
 
     /// A new deck in an environment, the others to choose from: the «+» at its name in the column.
+    /// The keys line of the screen shown now; null before the first screen.
+    internal KeysLine? ScreenKeys => _view?.Keys;
+
     public void NewDeck(OfficeStore store) => _layer.Open(new OfficeNewDeckPanel([store, .. Stores.Where(other => other != store)]));
 
     /// The column of decks: the legend of the screen (D-595). The window puts it in its left column.
@@ -454,7 +479,7 @@ sealed class OfficeScene : Border, IDocumentHost
 
     public Action ColumnToggle { get; set; } = () => { };
 
-    /// The pairs of a screen as a keys line, the pair of the column first.
+    /// The pairs of a screen as a keys line, the pair of the column last.
     public IReadOnlyList<KeyAction> Keys(IReadOnlyList<Aiko.Core.Series.KeyPair> pairs, Func<Aiko.Core.Series.KeyPair, KeyAction> act) =>
         WithColumn(NoDecks ? [NewDeckKey, .. pairs.Select(act)] : [.. pairs.Select(act)]);
 
@@ -482,20 +507,23 @@ sealed class OfficeScene : Border, IDocumentHost
 
     private string? _notice;
 
-    /// A keys line made elsewhere, as the one of a card in the panel, with the pair of the column first.
+    /// The keys line of a page: the pair of the column last, and only the answers while it asks.
+    public IReadOnlyList<KeyAction> KeysOf(OfficeDocumentPage page) => page.Deleting ? page.KeyActions : WithColumn(page.KeyActions);
+
+    /// A keys line made elsewhere, as the one of a card in the panel, with the pair of the column last.
     public IReadOnlyList<KeyAction> WithColumn(IReadOnlyList<KeyAction> actions) =>
-        [new KeyAction(Aiko.Core.Series.PaneWidths.WithToggle([], ColumnFolded())[0], ColumnToggle), .. actions];
+        [.. actions, new KeyAction(Aiko.Core.Series.PaneWidths.Toggle(ColumnFolded()), ColumnToggle)];
 
     /// The column of decks again: the weights of the screen and the deck that is open. The screens
     /// call it when what they weigh changed: a scale, a window, a change of the files.
     public void ShowLegend() =>
-        _legend.Show(Stores, _view?.Weights, Place.Page == OfficePage.Deck && Place.Deck is { } deck ? new Aiko.Core.Office.DeckId(StoreOf(Place.Environment).Environment.Name, deck) : null, LimitPercent, NoDecks ? NewDeckKey : null);
+        _legend.Show(Stores, _view?.Weights, Place.Page == OfficePage.Deck && Place.Deck is { } deck ? new Aiko.Core.Office.DeckId(StoreOf(Place.Environment).Environment.Name, deck) : null, LimitOf, NoDecks ? NewDeckKey : null);
 
-    /// The fullest window of an environment in percent, null without numbers.
-    public int? LimitPercent(string environment) =>
-        Live.Limits(environment) is { } snapshot ? Aiko.Core.Terminal.LimitBadge.For(snapshot, DateTimeOffset.Now)?.Percent : null;
+    /// The limit of an environment, as its chip shows it; null without numbers.
+    public Aiko.Core.Terminal.LimitBadge? LimitOf(string environment) =>
+        Aiko.Core.Terminal.LimitBadge.Nearest(Live.Limits(environment), DateTimeOffset.Now);
 
-    /// The column of the window folded or came back: the first pair of the keys line says it.
+    /// The column of the window folded or came back: its pair in the keys line says it.
     public void KeysChanged() => _view?.RefreshKeys();
 
     /// The sessions of the window changed: a screen whose rows carry the sign of a session draws
@@ -525,7 +553,7 @@ sealed class OfficeScene : Border, IDocumentHost
     /// What the screen says of the window around it: the limits of the environments, and on the
     /// dashboard who waits for the person (D-615).
     private string Around() =>
-        string.Join(",", Stores.Select(store => LimitPercent(store.Environment.Name)))
+        string.Join(",", Stores.Select(store => LimitOf(store.Environment.Name) is { } limit ? limit.Agent + limit.Percent : ""))
         + (Place.Page == OfficePage.Dashboard && Live.Sessions() is { Waiting: > 0 } sessions ? $";{sessions.Waiting} {sessions.FirstWaiting}" : "");
 
     public bool CanGoBack => _back.Count > 0;

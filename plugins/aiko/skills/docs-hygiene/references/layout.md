@@ -14,7 +14,7 @@ A project may make a rule stricter, but it never keeps a second file for the sam
 | `docs/DESIGN.md` | design system and voice of the texts | edited as decisions are made | 300 |
 | `docs/CHANGELOG.md` | 3 to 8 lines per version; the "why" lives in commit bodies | new entries on top | none |
 | `docs/reference/` | archive: research, old reports and release notes, copies of outside texts | read when needed | none |
-| `docs/artifact/` | the source of the project's claude.ai artifacts, the only copy you edit | edited, then published | none |
+| `docs/artifact/` | the source of the project's claude.ai artifacts, the only copy you edit | edited, then published; from Codex only edited | none |
 
 PRODUCT, RESEARCH and DESIGN are created when there is something to put in them.
 

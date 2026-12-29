@@ -9,7 +9,10 @@ extension TerminalHost {
     func showLoader(over terminal: AikoTerminalView?) {
         guard let terminal, !terminal.drawn else {
             terminal?.alphaValue = 1
-            loader?.isHidden = true
+            // Taken away and not hidden: the dots of a hidden view kept drawing on every frame.
+            loader?.removeFromSuperview()
+            loader = nil
+            loaderFor = nil
             return
         }
 
@@ -29,7 +32,6 @@ extension TerminalHost {
             ])
             loaderFor = terminal
         }
-        loader.isHidden = false
     }
 
     private func makeLoader() -> NSView {

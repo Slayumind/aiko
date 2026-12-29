@@ -19,19 +19,23 @@ enum StoppedCheck {
             let gone = await until(5) { shell.map { host.sessions.find($0)?.closed ?? true } ?? false }
             check("a command line that ends leaves the list", gone)
 
-            guard ClaudeLauncher.findClaude() != nil, let id = host.startForCheck(in: folder, kind: .claude) else {
+            guard ClaudeLauncher.findClaude() != nil, let id = host.startForCheck(in: folder, kind: .agent) else {
                 Log.write("self test: stopped SKIP Claude Code: it is not installed")
                 finish(host)
                 return
             }
             let ready = await until(30) { ClaudeScreen.ready(host.screenForCheck) }
             check("Claude Code is ready", ready)
+            // Its limit counts only while it runs (D-675).
+            let place = host.sessions.find(id)?.environment ?? ""
+            check("a session that runs makes its agent count", host.agentLimits.runsHere?(place, AgentCatalog.claudeId) == true)
             host.openTerminal()?.send(txt: "\u{03}")
             try? await Task.sleep(for: .milliseconds(400))
             host.openTerminal()?.send(txt: "\u{03}")
             let stopped = await until(5) { host.stopped }
             check("Claude Code that ends shows the bar in place of the editor",
                   stopped && host.editor.isHidden && host.live(id)?.activity == .exited && host.sessions.find(id) != nil)
+            check("a session that ended does not", host.agentLimits.runsHere?(place, AgentCatalog.claudeId) == false)
             check("Enter is the key of the bar", host.state.mainActions.map(\.pair.key) == ["Enter"])
             await stress(host)
 

@@ -98,6 +98,8 @@ final class DeckScreen: OfficeScreen {
         guard board != nil else { return }
         rescale(.day)
         adding = true
+        // The field stands in Later, which a narrow window has past its edge.
+        follow = Self.newCard
     }
 
     /// Enter makes the card at the end of the backlog, and the field stays for the next one.
@@ -107,9 +109,14 @@ final class DeckScreen: OfficeScreen {
         scene?.change(store) { OfficeCards.add($0, deck, title, OfficeStore.now, .owner) }
     }
 
-    func stopAdding() { adding = false }
+    func stopAdding() {
+        adding = false
+        if follow == Self.newCard { follow = nil }
+    }
 
     // ---- the drag ----
+
+    static let newCard = "new"
 
     static func key(_ pick: DeckPick) -> String { (pick.kind == .card ? "card:" : "release:") + "\(pick.number)" }
 
@@ -181,8 +188,7 @@ final class DeckScreen: OfficeScreen {
 }
 
 struct DeckScreenView: View {
-    /// The narrowest a column of the row gets before the board scrolls sideways (mock-hz).
-    private static let least: CGFloat = 240
+    private static let least = PlanLook.columnMin
 
     @ObservedObject var screen: DeckScreen
     @ObservedObject var scene: OfficeScene
@@ -202,27 +208,29 @@ struct DeckScreenView: View {
     }
 
     /// «[icon] Aiko  продукт · 85 карточек · Harness for two 14 из 28» and «[день] месяц» at the right
-    /// (D-595). The release of this month selects it, as a click on its row does, and keeps its name;
-    /// the words before it give way first.
+    /// (D-595). The release of this month selects it, as a click on its row does. A long name is cut
+    /// first; the words, the release and the scale keep their letters (StageTop).
     private var head: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 0) {
-            DeckIcon(deck: scene.deck(screen.deck))
-            Text(screen.board?.deck.name ?? screen.deck)
-                .font(Theme.mono(Theme.textBody, weight: .medium)).foregroundStyle(Theme.ink).lineLimit(1)
-                .padding(.leading, 8)
-                .layoutPriority(2)
+        StageTop {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                DeckIcon(deck: scene.deck(screen.deck))
+                Text(screen.board?.deck.name ?? screen.deck)
+                    .font(Theme.mono(Theme.textBody, weight: .medium)).foregroundStyle(Theme.ink)
+                    .lineLimit(1).truncationMode(.tail)
+            }
+            .stageTop(.cut)
             if let board = screen.board {
                 SmallText((board.area ? Strings.decksArea : Strings.decksProduct) + " · " + OfficeLook.cards(board.total),
                           Theme.quietText, size: Theme.textBody, cut: true)
-                    .padding(.leading, 14)
-                if let now = screen.now { nowRelease(now).layoutPriority(1) }
+                    .stageTop(.grow)
+                if let now = screen.now { nowRelease(now) }
             }
-            Spacer(minLength: 14)
             BracketChoice(words: [Strings.deckScaleDay, Strings.deckScaleMonth], chosen: screen.scale == .day ? 0 : 1) { at in
                 screen.rescale(at == 1 ? .month : .day)
             }
             .fixedSize()
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(PlanLook.head)
         .emptyClick { screen.select(nil) }
     }
@@ -231,7 +239,6 @@ struct DeckScreenView: View {
         let selected = screen.pick == .ofRelease(release.number)
         return ClickRow(click: { screen.select(.ofRelease(release.number)) }) {
             HStack(alignment: .firstTextBaseline, spacing: 0) {
-                SmallText(" · ", Theme.quietText, size: Theme.textBody).fixedSize()
                 SmallText(BracketChoice.bracketed(release.name, selected), selected ? Theme.ink : Theme.muted, size: Theme.textBody, cut: true)
                 SmallText(" " + ProgressWords.of(release.criteria, \.done), Theme.quietText, size: Theme.textBody).fixedSize()
             }
@@ -245,9 +252,9 @@ struct DeckScreenView: View {
             count: board.columns.count, least: Self.least, drag: screen.drag, follow: screen.follow, cleared: { screen.select(nil) }
         ) { at in
             let column = board.columns[at]
-            // Today counts its done cards of the day too: «2 из 6».
-            ColumnHead(name: OfficeLook.when(column.when), count: column.when == .today && column.count > 0
-                ? PlanLook.countOf(column.done, column.count) : "\(column.total)")
+            // Today counts its done cards of the day too: «2 из 6». Done has no bar: a bar is the work in hand.
+            headed(OfficeLook.when(column.when), column.when == .today && column.count > 0
+                ? PlanLook.countOf(column.done, column.count) : "\(column.total)", nil, column.when == .done ? nil : column.bar)
         } rows: { at in
             rows(board, board.columns[at], at)
         } face: { id in
@@ -257,15 +264,15 @@ struct DeckScreenView: View {
 
     @ViewBuilder private func rows(_ board: DeckBoard, _ column: DeckColumn, _ at: Int) -> some View {
         let adding = column.when == .later && screen.adding
-        if adding { NewCardField(screen: screen) }
+        if adding { NewCardField(screen: screen).followed(DeckScreen.newCard) }
         if column.count == 0 && column.shipped.isEmpty && !adding {
-            EmptyWords(InputMap.fill(Self.empty(board, column.when)))
+            EmptyWords(InputMap.fill(Self.empty(board, column.when)), step: PlanLook.headStep)
         }
         ForEach(column.groups, id: \.release?.number) { group in
             let key = DeckScreen.groupKey(column, group)
             groupHead(board, group)
                 .modifier(ColumnPlace(column: at, line: ColumnLine(key: key, id: nil), drag: screen.drag))
-                .id(group.release.map { "release:\($0.number)" } ?? key)
+                .followed(group.release.map { "release:\($0.number)" } ?? key)
             ForEach(group.cards, id: \.card.number) { card in
                 let lit = DeckSelection.lit(screen.pick, card)
                 let key = "card:\(card.card.number)"
@@ -275,7 +282,7 @@ struct DeckScreenView: View {
                 ) {
                     row(card, lit: lit, selected: screen.pick != nil && lit)
                 }
-                .id(key)
+                .followed(key)
             }
         }
         if !column.shipped.isEmpty {
@@ -328,18 +335,34 @@ struct DeckScreenView: View {
         }
     }
 
+    /// A head of the set and its count, and the bar of the column under them, as over a column of the Plan.
+    private func headed(_ name: String, _ count: String, _ above: String?, _ bar: [BarBlock]?) -> some View {
+        VStack(alignment: .leading, spacing: Theme.space10) {
+            Headline(name: name, count: count, above: above)
+            if let bar {
+                let colour = OfficeLook.deckColour(screen.board?.deck.color)
+                FlatBar(divisions: FlatDivision.from(bar, { _ in colour }))
+            } else {
+                // Done and Shipped have no bar, only its room: their heads stand on the line of the others.
+                Color.clear.frame(height: Theme.barThick)
+            }
+        }
+    }
+
     // ---- the months (D-595) ----
 
     private var months: some View {
-        let names = OfficeLook.planColumns(.month) + [Strings.decksShipped]
+        // The heads of the Plan: the first two months name themselves over the count.
+        let names = OfficeLook.planHeads(.month) + [Strings.decksShipped]
         return BoardStage(
             count: screen.months.count, least: Self.least, drag: screen.drag, follow: screen.follow,
             takes: { screen.months[$0].when != .shipped }, cleared: { screen.select(nil) }
         ) { at in
-            ColumnHead(name: names[at], count: "\(screen.months[at].rows.count)")
+            headed(names[at], "\(screen.months[at].rows.count)", OfficeLook.planMonth(at), screen.months[at].when == .shipped ? nil : screen.months[at].bar)
         } rows: { at in
             let column = screen.months[at]
-            if column.rows.isEmpty { EmptyWords(Strings.deckMonthEmpty) }
+            // Nothing is dragged into Shipped, so an empty one says nothing.
+            if column.rows.isEmpty, column.when != .shipped { EmptyWords(Strings.deckMonthEmpty, step: PlanLook.releaseStep) }
             ForEach(column.rows, id: \.release.number) { row in
                 let number = row.release.number
                 let key = "release:\(number)"
@@ -352,39 +375,37 @@ struct DeckScreenView: View {
                 .simultaneousGesture(TapGesture(count: 2).onEnded {
                     if let store = screen.store { scene.openWhole(store, number) }
                 })
-                .id(key)
+                .followed(key)
             }
         } face: { id in
-            if let row = screen.months.flatMap(\.rows).first(where: { $0.release.number == id }) { release(row) }
+            if let row = screen.months.flatMap(\.rows).first(where: { $0.release.number == id }) { release(row, inAir: true) }
         }
     }
 
     /// One release: its name, «критерии 14 из 28 · карточки 34 из 44» and the bar of its criteria; a
-    /// shipped one «[x] name» and the day it shipped. The selected one is in brackets; the others go
-    /// under the veil of the light (D-609).
-    private func release(_ row: DeckMonthRow) -> some View {
-        let selected = screen.pick == .ofRelease(row.release.number)
+    /// shipped one «[x] name» and the day it shipped. It is a row as the others are: the selected one
+    /// stands on the plate of Raised, the others go under the veil of the light (D-609, D-628). In the
+    /// air it is bright and on the plate, as a card is.
+    private func release(_ row: DeckMonthRow, inAir: Bool = false) -> some View {
+        let selected = inAir || screen.pick == .ofRelease(row.release.number)
+        return PlanRowView(
+            sign: row.shipped ? .done : nil, title: row.release.name, done: false,
+            lit: screen.pick == nil || selected, selected: selected, under: AnyView(underRelease(row)), signs: row.shipped)
+    }
+
+    /// What a release says under its name: the line and the bar of its criteria.
+    private func underRelease(_ row: DeckMonthRow) -> some View {
         let line = row.shipped
             ? Strings.format(Strings.deckReleaseShipped, row.shippedOn.map(OfficeLook.day) ?? "")
             : Strings.format(Strings.deckReleaseLine, row.ticked, row.criteria, row.cardsDone, row.cards)
         return VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                // A shipped release has the sign of done, as its card rows do.
-                if row.shipped { SignMark(sign: .done, size: Theme.textBody, inColumn: false) }
-                Text(row.shipped ? row.release.name : BracketChoice.bracketed(row.release.name, selected))
-                    .font(Theme.mono(Theme.textBody)).foregroundStyle(Lit(selected ? Theme.ink : Theme.muted))
-                    .lineLimit(1).truncationMode(.tail)
-            }
-            SmallText(line, Theme.quietText).padding(.top, 4)
+            SmallText(line, Theme.quietText)
             if !row.bar.isEmpty {
                 let colour = OfficeLook.deckColour(screen.board?.deck.color)
                 FlatBar(divisions: FlatDivision.from(row.bar, { _ in colour }), thickness: row.ticked == 0 ? Theme.ruleLine : Theme.barThin)
-                    .padding(.top, 8)
+                    .padding(.top, Theme.space6)
             }
         }
-        .shaded(screen.pick != nil && !selected)
-        .padding(EdgeInsets(top: 10, leading: 12, bottom: 12, trailing: 12))
-        .tip(row.release.name)
     }
 }
 
@@ -400,8 +421,8 @@ private struct GroupName: View {
             Spacer(minLength: 0)
             if let meta { SmallText(meta, Theme.quietText).fixedSize() }
         }
-        .padding(.top, 8)
-        .padding(.bottom, 3)
+        .padding(.top, PlanLook.headStep)
+        .padding(.bottom, 4)
         .tip(name)
     }
 }
@@ -432,9 +453,9 @@ private struct NewCardField: View {
             }
             .onAppear { DispatchQueue.main.async { focused = true } }
             .padding(.horizontal, 8)
-            .padding(.vertical, 5)
+            .padding(.vertical, 6)
             .hairlineFrame()
             .padding(.top, 8)
-            .padding(.bottom, 3)
+            .padding(.bottom, 4)
     }
 }

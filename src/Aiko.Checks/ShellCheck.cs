@@ -1,3 +1,4 @@
+using System.IO;
 using System.Runtime.Versioning;
 using System.Windows;
 using System.Windows.Threading;
@@ -8,12 +9,13 @@ using Windows.Win32;
 namespace Aiko.Checks;
 
 /// --try-shell: starts the real shell and walks it through what a person does with it: the settings
-/// in the terminal window, the tray icon, its click and its menu, a face, the island and its click,
-/// and back.
+/// in the terminal window, the tray icon, its click and its menu, and a face.
+/// It starts from a settings file of somebody who had Aiko in the island of 0.8 (D-674): the tray icon
+/// has to come by itself, with the other choices of the file kept.
 /// The shell runs with changingNothing, so no settings file is written and nothing is asked of the
 /// network.
 ///
-/// The mouse is not moved: the clicks are the ones the icon and the island raise. The keys for the
+/// The mouse is not moved: the clicks are the ones the icon raises. The keys for the
 /// menu are posted to Aiko's own window and reach no other program. The terminal window opens on
 /// no sessions, so no program starts.
 ///
@@ -22,9 +24,21 @@ namespace Aiko.Checks;
 [SupportedOSPlatform("windows10.0.17763")]
 static class ShellCheck
 {
+    private const string FileWithTheIsland = """
+        {
+          "schemaVersion": 3,
+          "place": "Island",
+          "checkUpdates": false,
+          "hideIslandInFullScreen": false,
+          "island": { "edge": "Right", "along": 0.25 },
+          "notifySound": false
+        }
+        """;
+
     public static int Run()
     {
-        var application = Tips.Install(new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown });
+        File.WriteAllText(ThisComputer.Folders.SettingsFile, FileWithTheIsland);
+        var application = AppLook.Install(new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown });
         var shell = new AikoShell(application);
         var result = 1;
 
@@ -53,8 +67,6 @@ static class ShellCheck
 
     private static async Task<bool> Walk(AikoShell shell)
     {
-        var home = SettingsStore.Load().Place;
-
         // Every tip of every window takes the style of the application (Theme/ToolTip.xaml).
         var tips = Application.Current.TryFindResource(typeof(System.Windows.Controls.ToolTip)) is Style { Setters.Count: > 0 };
         var environments = SettingsStore.LoadEnvironments().Environments.Count;
@@ -68,10 +80,9 @@ static class ShellCheck
         shell.CloseSettingsForCheck();
         var settingsGone = await Until(() => !shell.SettingsShownForCheck);
 
-        // ---- the tray: an icon Windows can find, and no island ----
-        shell.ShowPlaceForCheck(AikoPlace.Tray);
-        await Task.Delay(300);
-        var icon = shell.IconRectForCheck is not null && shell.IslandForCheck is null;
+        // ---- the tray: with no window open there is an icon Windows can find ----
+        var icon = await Until(() => shell.IconRectForCheck is not null);
+        var kept = !SettingsStore.Load().NotifySound;
 
         // ---- a click on the icon opens the terminal window (D-372); before the first environment,
         // the first run ----
@@ -109,36 +120,20 @@ static class ShellCheck
 
         // ---- a face comes onto the icon and goes ----
         shell.ShowFaceForCheck(AikoFace.Done);
-        var faceCame = await Until(() => shell.FaceOnIconForCheck);
+        var faceCame = await Until(() => shell.FaceOnIconForCheck == AikoFace.Done);
         shell.ShowFaceForCheck(null);
-        var faceWent = await Until(() => !shell.FaceOnIconForCheck, 3000);
+        var faceWent = await Until(() => shell.FaceOnIconForCheck == AikoFace.Fresh, 3000);
 
-        // ---- the island: the icon goes, and a click on it opens the window, a face does not break it ----
-        shell.ShowPlaceForCheck(AikoPlace.Island);
-        await Task.Delay(500);
-        var island = shell.IslandForCheck is not null && shell.IconRectForCheck is null;
-        shell.ShowFaceForCheck(AikoFace.Done);
-        shell.ClickIslandForCheck();
-        var islandOpens = await Until(() => environments == 0 ? shell.SettingsShownForCheck : shell.TerminalShownForCheck);
-        shell.ShowFaceForCheck(null);
-        await CloseWindows(shell);
-
-        // ---- and back to where the person keeps Aiko ----
-        shell.ShowPlaceForCheck(home);
-        await Task.Delay(300);
-        var back = (home == AikoPlace.Island) == (shell.IslandForCheck is not null);
-
-        Log.Write($"--try-shell: tips={tips}, settings in the terminal window={oneWindow}, gone when closed={settingsGone}, icon={icon}, "
+        Log.Write($"--try-shell: tips={tips}, settings in the terminal window={oneWindow}, gone when closed={settingsGone}, icon after the island={icon} with the other choices kept={kept}, "
             + $"a click on the icon opens the window={clickOpens}, on the Plan={plan}, the gear={gear}, the magnifier={search}, button icons={iconsSeen} alive={iconsAlive}, the menu opens settings={menu}, "
-            + $"face came={faceCame} and went={faceWent}, island={island}, a click on the island opens the window={islandOpens}, "
-            + $"back home={back}");
+            + $"face came={faceCame} and went={faceWent}");
 
-        return tips && oneWindow && settingsGone && icon && clickOpens && plan && gear && search && iconsAlive && menu && faceCame && faceWent && island && islandOpens && back;
+        return tips && oneWindow && settingsGone && icon && kept && clickOpens && plan && gear && search && iconsAlive && menu && faceCame && faceWent;
     }
 
     /// The icons of the taskbar button during a face. Every picture the button gave Windows has a pixel
     /// that is not see-through: Windows draws an icon without one as a black square. Every icon the
-    /// window holds, read every 30 ms, is still alive: Explorer reads it a little later.
+    /// window holds, read every 30 ms, lives on after a newer one took its place (IconWatch).
     private static async Task<(int Seen, bool Alive)> ButtonIcons(AikoShell shell)
     {
         var window = Application.Current.Windows.OfType<TerminalWindow>().FirstOrDefault();
@@ -148,7 +143,7 @@ static class ShellCheck
         }
 
         var handle = new System.Windows.Interop.WindowInteropHelper(window).Handle;
-        var seen = new HashSet<IntPtr>();
+        var icons = new IconWatch(Alive, TaskbarButton.ReplacedLives);
         // Each picture is looked at twice: as the PNG that was drawn, and as the two icons Windows
         // got from it, read back at once while they are surely alive.
         var pictures = 0;
@@ -164,21 +159,20 @@ static class ShellCheck
         shell.ShowFaceForCheck(AikoFace.Done);
         for (var i = 0; i < 25; i++)
         {
-            seen.Add(GetIcon(handle, 0x007F, 1, IntPtr.Zero));
+            icons.Look(GetIcon(handle, 0x007F, 1, IntPtr.Zero), Environment.TickCount64);
             await Task.Delay(30);
         }
 
         shell.ShowFaceForCheck(null);
         for (var i = 0; i < 25; i++)
         {
-            seen.Add(GetIcon(handle, 0x007F, 1, IntPtr.Zero));
+            icons.Look(GetIcon(handle, 0x007F, 1, IntPtr.Zero), Environment.TickCount64);
             await Task.Delay(30);
         }
 
         shell.WatchButtonForCheck(null);
-        seen.Remove(IntPtr.Zero);
         Log.Write($"--try-shell: the button gave {pictures} pictures, {blank} of them with no pixel in the picture or its icons");
-        return (seen.Count, pictures > 0 && blank == 0 && seen.All(Alive));
+        return (icons.Seen, pictures > 0 && blank == 0 && icons.AllLived);
     }
 
     /// GetIconInfo answers for a live icon only, and makes copies of its two pictures to free.
@@ -262,19 +256,13 @@ static class ShellCheck
         const uint Down = 0x28;
         const uint Enter = 0x0D;
 
-        // Settings come after the terminal. With two environments the menu starts with "show in
-        // the ring" and a separator.
-        var downs = SettingsStore.LoadEnvironments().Dot is null ? 2 : 3;
-
         var keys = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(400) };
         keys.Tick += (_, _) =>
         {
             keys.Stop();
-            for (var press = 0; press < downs; press++)
-            {
-                shell.PressInMenuForCheck(Down);
-            }
-
+            // Settings come after the terminal.
+            shell.PressInMenuForCheck(Down);
+            shell.PressInMenuForCheck(Down);
             shell.PressInMenuForCheck(Enter);
         };
 
@@ -296,7 +284,7 @@ static class ShellCheck
         return opened && await Until(() => !shell.SettingsShownForCheck);
     }
 
-    /// The settings and the terminal window go, so the next step starts from the tray or the island.
+    /// The settings and the terminal window go, so the next step starts from the tray.
     private static async Task CloseWindows(AikoShell shell)
     {
         shell.CloseSettingsForCheck();

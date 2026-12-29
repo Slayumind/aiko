@@ -45,8 +45,6 @@ public enum Strings {
 
     public static let table: [String: (english: String, russian: String)] = [
         "IconsCredit": ("Uicons by Flaticon", "Uicons by Flaticon"),
-        "SwitchOff": ("Off", "Выкл"),
-        "SwitchOn": ("On", "Вкл"),
         "CardSession": ("5 hours", "5 часов"),
         "CardWeek": ("Week", "Неделя"),
         "CardModelWeek": ("{0} · week", "{0} · неделя"),
@@ -69,13 +67,11 @@ public enum Strings {
         "TrayOpenClaudeCode": ("open Claude Code", "открой Claude Code"),
         "TrayLastSeen": ("as of {0}", "данные на {0}"),
         "TrayUpdateOut": ("Aiko {0} is out", "вышла Aiko {0}"),
-        "MenuShowInRing": ("Show {0} in the ring", "Показать в кольце: {0}"),
         "MenuOpen": ("Open", "Открыть"),
         "Settings": ("Settings", "Настройки"),
         "SettingsCloseTip": ("Close settings · {key:back}", "Закрыть настройки · {key:back}"),
         "QuitAiko": ("Quit Aiko", "Выйти из Aiko"),
         "CheckUpdatesToggle": ("Check for updates", "Проверять обновления"),
-        "SectionWhenClosed": ("when the window is closed", "когда окно закрыто"),
         "SectionStartupAndUpdates": ("startup and updates", "запуск и обновления"),
         "SectionLanguage": ("language", "язык"),
         "DirectMode": ("Direct mode", "Прямой режим"),
@@ -86,12 +82,8 @@ public enum Strings {
         "AccessMissingOne": ("One environment doesn't send its limits yet.", "Одна среда пока не передаёт лимиты."),
         "AccessMissingMany": ("{0} environments don't send their limits yet.", "Сред, которые пока не передают лимиты: {0}."),
         "AccessNoBridge": ("Aiko can't find its bridge program, so nothing changed.", "Aiko не нашла свою программу-посредник, поэтому ничего не изменилось."),
-        "PlaceTray": ("Tray", "Трей"),
-        "PlaceIsland": ("Island", "Остров"),
-        "PlaceMenuBar": ("Menu bar", "Строка меню"),
-        "HideIslandInFullScreen": ("Hide the island in full screen", "Прятать остров в полноэкранных окнах"),
         "StartWithWindows": ("Start with Windows", "Запускать вместе с Windows"),
-        "OpenTerminalAtStartup": ("Open the terminal window too", "Открывать и окно терминалов"),
+        "OpenTerminalAtStartup": ("Open the Aiko window too", "Открывать и окно Aiko"),
         "StartAtLogin": ("Start at login", "Запускать при входе"),
         "CheckUpdatesWhat": ("Once a day Aiko asks slayumind.org for the latest version. The files come from GitHub, and Aiko checks their signature before it replaces anything.", "Раз в сутки Aiko спрашивает у slayumind.org последнюю версию. Файлы приходят с GitHub, и Aiko проверяет их подпись, прежде чем что-то заменить."),
         "OpenDownloadPage": ("Open download page", "Открыть страницу загрузки"),
@@ -116,7 +108,7 @@ public enum Strings {
         "CopyDiagnostics": ("Copy diagnostics", "Скопировать диагностику"),
         "EnvironmentPlainName": ("Main", "Основная"),
         "WizardStepAccess": ("Access to the limits", "Доступ к лимитам"),
-        "WizardStepWhere": ("Where to show Aiko", "Где показывать Aiko"),
+        "WizardStepStartup": ("Startup and updates", "Запуск и обновления"),
         "NotNow": ("Not now", "Не сейчас"),
         "Finish": ("Finish", "Готово"),
         "WizardAccessExplain": ("Claude Code sends its limits to a status line. Aiko adds one line to the settings file of each environment. If you already have a status line, Aiko runs it and shows what it prints.", "Claude Code отдаёт лимиты строке состояния. Aiko добавит одну строку в файл настроек каждой среды. Если у тебя уже есть своя строка состояния, Aiko запустит её и покажет её вывод."),
@@ -127,27 +119,26 @@ public enum Strings {
         "WizardUpdatesVersion": ("Once a day, Aiko asks slayumind.org for the latest version.", "Раз в сутки Aiko спрашивает у slayumind.org свежую версию."),
         "WizardUpdatesCount": ("With statistics on, the same request says that one copy of Aiko ran today.", "С включённой статистикой вместе с вопросом уходит, что одна копия сегодня работала."),
         "WizardDoneTray": ("Close the window and Aiko stays in the menu bar while the sessions keep working. A click on the icon brings the window back.", "Закроешь окно — Aiko останется в строке меню, а сессии продолжат работу. Щелчок по значку вернёт окно."),
-        "WizardDoneOverflow": ("Windows 11 hides the icons of new apps under the arrow by the clock. Drag Aiko onto the taskbar to keep the limit rings in sight.", "Windows 11 прячет значки новых приложений под стрелку у часов. Перетащи Aiko на панель задач, чтобы кольца лимитов было видно всегда."),
-        "WizardDoneWindowIsland": ("Close the window and Aiko becomes an island at the top of the screen while the agents keep working. Drag it to any edge.", "Закроешь окно — Aiko встанет островом вверху экрана, а агенты продолжат работу. Перетащи её к любому краю."),
-        "WizardSummaryTitle": ("On Finish, Aiko", "По «Готово» Aiko"),
+        "WizardDoneOverflow": ("Windows 11 hides the icons of new apps under the arrow by the clock. Drag Aiko onto the taskbar to see at once when an agent waits for you.", "Windows 11 прячет значки новых приложений под стрелку у часов. Перетащи Aiko на панель задач, чтобы сразу видеть, когда агент тебя ждёт."),
+        "WizardSummaryTitle": ("on Finish, Aiko", "по «Готово» Aiko"),
         "WizardSummaryAccess": ("adds the limits line to Claude Code in {0}", "добавит строку лимитов в Claude Code: {0}"),
         "WizardSummaryCommands": ("puts the commands {0} into PATH", "положит команды {0} в PATH"),
         "WizardSummaryFolders": ("binds project folders to {1} ({0})", "привяжет папки проектов к среде «{1}» ({0})"),
         "WizardSummaryPersona": ("turns the personality on in {0}", "включит личность в среде «{0}»"),
         "WizardSummaryOffice": ("sets up the Office in {0}", "заведёт Офис в средах {0}"),
         "WizardDoneMenuBarRoom": ("A full menu bar hides the icons furthest from the clock. Close a menu bar app if Aiko doesn't fit.", "В переполненной строке меню macOS прячет значки, которые дальше от часов. Если Aiko не помещается, закрой лишнее приложение."),
-        "WizardDoneFirstNumbers": ("The first numbers arrive after your next answer from Claude Code. Until then, the ring is dashed.", "Первые цифры придут после следующего ответа Claude Code. До этого кольцо пунктирное."),
+        "WizardDoneFirstNumbers": ("The first numbers arrive after your next answer from Claude Code.", "Первые цифры придут после следующего ответа Claude Code."),
         "WizardDoneNoAccess": ("Aiko can't see your limits yet. You can turn on access at any time on the General page.", "Aiko пока не видит лимиты. Доступ можно включить в любой момент на странице «Общее»."),
         "SettingsWriteFailed": ("Aiko couldn't write the Claude Code settings file. Try again.", "Aiko не смогла записать файл настроек Claude Code. Попробуй ещё раз."),
         "SettingsBridgeUnknown": ("Aiko can't find its bridge program.", "Aiko не нашла свою программу-посредник."),
         "ChecklistTitle": ("Set up Aiko", "Настройка Aiko"),
-        "WizardWelcome": ("Aiko is a window for your Claude Code sessions. An environment is one Claude account with its own project folders.", "Aiko — окно для твоих сессий Claude Code. Среда — это один аккаунт Claude со своими папками проектов."),
+        "WizardWelcome": ("Aiko is a window for your Claude Code and Codex sessions. An environment is a set of accounts with its own project folders.", "Aiko — окно для твоих сессий Claude Code и Codex. Среда — это набор аккаунтов со своими папками проектов."),
         "ChecklistCount": ("{0} of {1} done", "готово {0} из {1}"),
         "GroupFirst": ("environment 1", "среда 1"),
         "GroupSecond": ("environment 2", "среда 2"),
         "GroupShared": ("shared", "общее"),
         "ItemInstall": ("Install Claude Code", "Установить Claude Code"),
-        "ItemAccount": ("Account", "Аккаунт"),
+        "ItemAccount": ("Accounts", "Аккаунты"),
         "ItemSecond": ("Pick or create", "Выбрать или создать"),
         "ItemCommands": ("Launch commands", "Команды запуска"),
         "ItemFolders": ("Project folders", "Папки проектов"),
@@ -162,14 +153,11 @@ public enum Strings {
         "StateSignInNeeded": ("sign in needed", "нужно войти"),
         "StateAdded": ("added", "добавлена"),
         "StateBound": ("{0} bound", "привязано: {0}"),
-        "StateTray": ("tray", "трей"),
-        "StateIsland": ("island", "остров"),
-        "StateMenuBar": ("menu bar", "строка меню"),
         "Copied": ("Copied", "Скопировано"),
         "CopyFailed": ("Could not copy: another program holds the clipboard. Try again.", "Не вышло скопировать: буфер занят другой программой. Попробуй ещё раз."),
         "Later": ("Later", "Позже"),
         "InstallFound": ("Claude Code is already on this computer.", "Claude Code уже есть на этом компьютере."),
-        "InstallLeadSessions": ("Claude Code is not on this computer yet. The sessions in Aiko are Claude Code, so it comes first.", "Claude Code на этом компьютере пока нет. Сессии в Aiko — это он, поэтому начнём с него."),
+        "InstallLeadSessions": ("Claude Code is not on this computer yet. Aiko does not work without it, so it comes first. Codex is on the next step.", "Claude Code на этом компьютере пока нет. Без него Aiko не работает, поэтому начнём с него. Codex — на следующем шаге."),
         "InstallRun": ("Install Claude Code", "Установить Claude Code"),
         "InstallCopy": ("Copy the command", "Скопировать команду"),
         "InstallHowButton": ("{key:open} opens PowerShell with the command {0}. Aiko notices when the install is over.", "{key:open} откроет PowerShell с командой {0}. Aiko заметит, когда установка закончится."),
@@ -177,13 +165,11 @@ public enum Strings {
         "InstallHow": ("Open PowerShell, paste the command and press Enter. Aiko notices when it's done.", "Открой PowerShell, вставь команду и нажми Enter. Aiko заметит, когда установка закончится."),
         "WaitInstall": ("Waiting for Claude Code…", "Ждём Claude Code…"),
         "Env1Lead": ("Environment 1 is the .claude folder. VS Code and Claude Desktop use it too.", "Среда 1 — это папка .claude. Ею же пользуются VS Code и Claude Desktop."),
-        "Env1Empty": ("This folder has no account yet.", "В этой папке ещё нет аккаунта."),
-        "Env1Found": ("This folder already has an account.", "В этой папке уже есть аккаунт."),
         "SignIn": ("Sign in", "Войти"),
-        "LoginHow": ("Aiko opened Claude Code in a new window. Sign in there, and Aiko moves on by itself.", "Aiko открыла Claude Code в новом окне. Войди там — дальше Aiko всё сделает сама."),
+        "LoginHow": ("Aiko opened Claude Code in a new window. Sign in there, and Aiko will notice by itself.", "Aiko открыла Claude Code в новом окне. Войди там, и Aiko сама это увидит."),
         "LoginNever": ("Aiko never sees a password or a token, only that the account is connected.", "Aiko не видит ни пароля, ни токена — только то, что аккаунт подключён."),
         "NameInAiko": ("name in Aiko", "имя в Aiko"),
-        "PlanLabel": ("Plan", "План"),
+        "PlanLabel": ("plan", "план"),
         "Env2LeadFound": ("Aiko found more Claude Code folders. Pick the one for your second environment, or create a new one.", "Aiko нашла ещё папки Claude Code. Выбери ту, что станет второй средой, или создай новую."),
         "Env2LeadNew": ("The second environment is a separate folder with its own account. Name it and Aiko creates the folder.", "Вторая среда — отдельная папка со своим аккаунтом. Назови её, и Aiko создаст папку."),
         "Env2Later": ("One environment is enough to see limits. You can add a second one later.", "Чтобы видеть лимиты, хватит одной среды. Вторую можно добавить позже."),
@@ -223,8 +209,22 @@ public enum Strings {
         "AddSecondEnvironment": ("Add a second environment", "Добавить вторую среду"),
         "Saved": ("Saved", "Сохранено"),
         "ByDefault": ("default", "по умолчанию"),
-        "SectionAccount": ("account", "аккаунт"),
-        "EmailLabel": ("Email", "Почта"),
+        "SectionAccountOf": ("{0} account", "аккаунт {0}"),
+        "AccountNotInstalled": ("not found on this computer", "не найден на этом компьютере"),
+        "AccountNotInstalledHint": ("Install {0} and the sign-in appears here. Claude works as before.", "Установишь {0}, и здесь появится вход. Claude работает как раньше."),
+        "AccountNotConnected": ("account not connected", "аккаунт не подключён"),
+        "AccountChecking": ("checking", "проверяю вход"),
+        "AccountWaiting": ("waiting for the sign-in", "ждёт входа"),
+        "AccountWaitingHint": ("The sign-in page of {0} is open in the browser. Sign in there, and Aiko will show it here.", "Страница входа {0} открылась в браузере. Войди там, и Aiko сама увидит это здесь."),
+        "AccountNotFinished": ("the sign-in is not finished", "вход не закончен"),
+        "AccountKept": ("The sign-in stays in this folder. Aiko does not read or copy it.", "Вход остаётся в этой папке. Aiko его не читает и не копирует."),
+        "SettingsKeyConnect": ("connect", "подключить"),
+        "SectionNewConversations": ("new conversations", "новые разговоры"),
+        "DefaultAgentTitle": ("Default provider", "Провайдер по умолчанию"),
+        "DefaultAgentWhat": ("Conversations from the cards, releases and decks of this environment start with it.", "С ним начинаются разговоры из карточек, релизов и колод этой среды."),
+        "AccountStateLabel": ("state", "вход"),
+        "AccountFolderLabel": ("folder", "папка"),
+        "EmailLabel": ("email", "почта"),
         "ClaudeOpened": ("Claude Code opened in a new window.", "Claude Code открылся в новом окне."),
         "SectionCommand": ("command", "команда"),
         "CmdShells": ("PowerShell · cmd · Git Bash", "PowerShell · cmd · Git Bash"),
@@ -238,6 +238,8 @@ public enum Strings {
         "DefaultForRest": ("Every other folder opens here", "Все остальные папки — сюда"),
         "FolderMovedFrom": ("Moved here from {0}", "Перенесена сюда из {0}"),
         "RemoveEnvironment": ("Remove environment", "Удалить среду"),
+        "RemoveEnvironmentWhat": ("Aiko forgets this environment. The folder with the account and history stays, unless you move it to the Recycle Bin.", "Aiko забудет эту среду. Папка с аккаунтом и историей останется, если не отправить её в Корзину."),
+        "RemoveEnvironmentWhatMac": ("Aiko forgets this environment. The folder with the account and history stays, unless you move it to the Trash.", "Aiko забудет эту среду. Папка с аккаунтом и историей останется, если не отправить её в Корзину."),
         "RemoveEnvironmentLine": ("Aiko's line and plugins leave this folder's settings.json, and so do the command {0} and the bindings to {1}.", "Из settings.json этой папки уйдут строка и плагины Aiko, а с ними команда {0} и привязки к {1}."),
         "MoveToRecycleBin": ("And move the folder to the Recycle Bin", "И переместить папку в Корзину"),
         "MoveToTrash": ("And move the folder to the Trash", "И переместить папку в Корзину"),
@@ -298,6 +300,8 @@ public enum Strings {
         "SentMonthFlag": ("the first run this month", "первый запуск в этом месяце"),
         "SentPersona": ("the personality is on in at least one environment", "личность включена хотя бы в одной среде"),
         "NothingSentYet": ("None of this is sent right now.", "Сейчас ничего из этого не отправляется."),
+        "OnlyVersionSent": ("Only the version of Aiko is sent right now, to check for updates.", "Сейчас отправляется только версия Aiko, для проверки обновлений."),
+        "SentWithoutUpdates": ("This goes once a day, even with update checks off.", "Это отправляется раз в сутки, даже когда проверка обновлений выключена."),
         "SectionNeverSent": ("what never leaves", "что не отправляется никогда"),
         "NeverSentWhat": ("Your name, email, project folders, limits, token, session texts and what the memory holds. The site doesn't read or store the IP address.", "Имя, почта, папки проектов, лимиты, токен, тексты сессий и содержимое памяти. IP-адрес сайт не читает и не хранит."),
         "StatsKeptFor": ("The records are deleted after 90 days.", "Записи удаляются через 90 дней."),
@@ -357,6 +361,8 @@ public enum Strings {
         "MemoryAnyLanguageNote": ("You can write a fact in any language. Aiko writes hers in English.", "Факт можно писать на любом языке. Aiko записывает свои по-английски."),
         "MemoryYouNote": ("Your name, how to address you and your grammatical gender are pinned facts here. If they are missing, Aiko asks once in a casual talk. You can also add them yourself.", "Имя, обращение и род — закреплённые факты в этом разделе. Если их нет, Aiko спросит один раз в разговоре. Их можно добавить и здесь."),
         "MemoryEraseAsk": ("Aiko will forget every fact in every environment, {0} in all. This is not reversible.", "Aiko забудет все факты во всех средах, их {0}. Вернуть их нельзя."),
+        "MemoryRemove": ("Remove", "Удалить"),
+        "MemoryRemoveAsk": ("Aiko will forget the fact “{0}”. This is not reversible.", "Aiko забудет факт «{0}». Вернуть его нельзя."),
         "MemoryTooLong": ("too long · {0} of {1}", "слишком длинный · {0} из {1}"),
         "MemoryTooLongNote": ("The model does not see a fact longer than {0} characters. Shorten it and it comes back.", "Факт длиннее {0} знаков модель не видит. Сократи его, и он вернётся в память."),
         "MemoryAsideNote": ("Records in the file that cannot be read after a hand edit: {0}. They are kept in the file, in the setAside list.", "Записей в файле, которые не читаются после ручной правки: {0}. Они сохранены в файле, в списке setAside."),
@@ -387,7 +393,7 @@ public enum Strings {
         "SkillAikoResearch": ("Collects facts for a decision so that each one can be checked: quotes, checked links and a second look.", "Собирает факты для решения так, чтобы каждый можно было проверить: цитаты, проверенные ссылки и второй взгляд."),
         "ItemMeetAiko": ("Meet Aiko", "Познакомься с Aiko"),
         "ItemOffice": ("Office", "Офис"),
-        "MeetAikoLead": ("Aiko can talk in your Claude Code sessions in her own voice. She brings her skills and a small memory about you. In code and commits she stays quiet.", "Aiko может отвечать в твоих сессиях Claude Code своим голосом. С ней приходят её навыки и небольшая память о тебе. В коде и коммитах она молчит."),
+        "MeetAikoLead": ("Aiko can talk in your sessions in her own voice. She brings her skills and a small memory about you. In code and commits she stays quiet.", "Aiko может отвечать в твоих сессиях своим голосом. С ней приходят её навыки и небольшая память о тебе. В коде и коммитах она молчит."),
         "MeetAikoSettings": ("The temperament, the mood, the skills and the memory are on the Personality page. It works in new sessions.", "Темперамент, настроение, навыки и память — на странице «Личность». Действует в новых сессиях."),
         "OfficeStepLead": ("The Office is a plan you share with your agents: project decks, cards for the day and releases. An agent in a session sees the plan, takes a card and marks what's done, and you see it all in the window.", "Офис — общий план для тебя и агентов: колоды проектов, карточки на день и релизы. Агент в сессии видит план, берёт карточку и отмечает сделанное, а ты видишь всё в окне."),
         "OfficeStepFolders": ("For this Aiko makes the folders {0} and lets agents use the Office tools without asking on every call. You can turn the Office off in one environment on its page.", "Для этого Aiko заведёт папки {0} и разрешит агентам инструменты Офиса без вопроса на каждый вызов. Выключить Офис в одной среде можно на её странице."),
@@ -398,8 +404,8 @@ public enum Strings {
         "StateNotNow": ("not now", "не сейчас"),
         "MeetAikoTurnOn": ("Turn on in {0}", "Включить в среде {0}"),
         "StateOn": ("on", "включена"),
-        "TerminalEditorHintPassing": ("Keys go to the menu of Claude Code · **{key:open}** or **{key:back}** ends it", "Клавиши уходят в меню Claude Code · **{key:open}** или **{key:back}** — закончить"),
-        "TerminalEditorHintCompose": ("**{key:open}** into the line of Claude Code · **{key:newLine}** new line · **{key:back}** close", "**{key:open}** вставить в строку Claude Code · **{key:newLine}** новая строка · **{key:back}** закрыть"),
+        "TerminalEditorHintPassing": ("Keys go to the menu of {0} · **{key:open}** or **{key:back}** ends it", "Клавиши уходят в меню {0} · **{key:open}** или **{key:back}** — закончить"),
+        "TerminalEditorHintCompose": ("**{key:open}** into the line of {0} · **{key:newLine}** new line · **{key:back}** close", "**{key:open}** вставить в строку {0} · **{key:newLine}** новая строка · **{key:back}** закрыть"),
         "TerminalEditorHintShellText": ("**{key:open}** run · **{key:complete}** path · **{key:newLine}** new line", "**{key:open}** выполнить · **{key:complete}** путь · **{key:newLine}** новая строка"),
         "TerminalEditorHintShellEmpty": ("The field is empty: **{key:pick}** history, other keys go straight to the terminal", "Поле пустое — **{key:pick}** история, остальные клавиши идут прямо в терминал"),
         "TerminalEditorHintText": ("**{key:open}** send · **{key:newLine}** new line · **{key:dictate}** voice", "**{key:open}** отправить · **{key:newLine}** новая строка · **{key:dictate}** голос"),
@@ -408,7 +414,6 @@ public enum Strings {
         "TerminalEditorPlaceholder": ("Type or say", "Напиши или скажи"),
         "TerminalSourceTerminal": ("terminal", "терминал"),
         "TerminalSourceOther": ("other app", "другая программа"),
-        "TerminalNewSessionKey": ("{key:toSession}", "{key:toSession}"),
         "TerminalGroupNewSession": ("New agent in this folder", "Новый агент в этой папке"),
         "TerminalGroupNewShell": ("Command line in this folder", "Командная строка в этой папке"),
         "TerminalGroupOpenFolder": ("Open the folder", "Открыть папку"),
@@ -428,22 +433,26 @@ public enum Strings {
         "TerminalEventAsksQuestion": ("waits for your answer", "ждёт ответа"),
         "TerminalEventFailed": ("the turn failed", "ход прервался с ошибкой"),
         "TerminalEventOutOfLimit": ("stopped on the limit", "упёрлась в лимит"),
+        "TerminalRowAnswered": ("answered, your turn", "ответила, ждёт тебя"),
+        "TerminalRowReady": ("ready", "готова к работе"),
+        "TerminalRowAsleep": ("asleep", "спит"),
+        "TerminalRowNotStarted": ("did not start", "не запустилась"),
+        "TerminalRowShell": ("command line", "командная строка"),
         "TerminalTitle": ("Aiko", "Aiko"),
-        "TerminalStoppedLine": ("Claude Code stopped. The conversation is saved: press Enter to continue.", "Claude Code остановился. Разговор сохранён: нажми Enter, чтобы продолжить."),
+        "TerminalStoppedLine": ("{0} stopped. The conversation is saved: press Enter to continue.", "{0} остановился. Разговор сохранён: нажми Enter, чтобы продолжить."),
         "TerminalResume": ("continue", "продолжить"),
         "TerminalChooseFolder": ("Choose another folder", "Выбрать другую папку"),
         "TerminalStarting": ("Starting…", "Запускается…"),
-        "TerminalNotStartedTitle": ("Claude Code did not start", "Claude Code не запустился"),
-        "TerminalNotStartedBody": ("Aiko did not find claude on this computer.", "Aiko не нашла claude на этом компьютере."),
+        "TerminalNotStartedTitle": ("{0} did not start", "{0} не запустился"),
+        "TerminalNotStartedBody": ("Aiko did not find {0} on this computer.", "Aiko не нашла {0} на этом компьютере."),
         "TerminalShellNotStartedTitle": ("The command line did not start", "Командная строка не запустилась"),
         "TerminalStartFailedBody": ("Windows returned error {0}. The log has the details.", "Windows вернула ошибку {0}. Подробности — в журнале."),
         "TerminalStartAgain": ("start again", "запустить ещё раз"),
         "TerminalOpenLog": ("open the log", "открыть журнал"),
         "TerminalHowToInstall": ("how to install", "как установить"),
-        "TerminalFolderGoneTitle": ("The folder {0} is no longer on the disk", "Папки {0} больше нет на диске"),
-        "TerminalFolderGoneBody": ("The conversation is saved, but there is nowhere to start it.", "Разговор сохранён, но запустить его негде."),
-        "TerminalFolderGoneShell": ("There is nowhere to open the command line.", "Командную строку негде открыть."),
-        "TerminalRemoveFromList": ("remove from the list", "убрать из списка"),
+        "TerminalFolderGoneTitle": ("Folder {0} not found", "Папка {0} не найдена"),
+        "TerminalFolderGoneBody": ("It is no longer on the disk. The conversation is saved, but there is nowhere to start it.", "Её больше нет на диске. Разговор сохранён, но запустить его негде."),
+        "TerminalFolderGoneShell": ("It is no longer on the disk. There is nowhere to open the command line.", "Её больше нет на диске. Командную строку негде открыть."),
         "TerminalWorking": ("working", "работает"),
         "TerminalAsleep": ("asleep", "спит"),
         "TerminalStopped": ("stopped", "остановилась"),
@@ -493,8 +502,6 @@ public enum Strings {
         "VoiceCancelHint": ("{key:back} to cancel", "{key:back} — отменить"),
         "VoiceNoMic": ("No microphone found. Plug one in or allow access to it.", "Микрофон не найден. Подключи его или разреши доступ к нему."),
         "VoiceNoMicLink": ("System Settings", "Системные настройки"),
-        "DockBadgesOffMac": ("macOS does not let Aiko put the number on its Dock icon.", "macOS не даёт Aiko ставить число на значок в Dock."),
-        "DockBadgesSettingsMac": ("Notification settings", "Настройки уведомлений"),
         "ClaudeDidNotOpen": ("Claude Code did not open. Try again; the log has the details.", "Claude Code не открылся. Попробуй ещё раз — подробности в журнале."),
         "FolderNotMade": ("Aiko could not create the folder {0}. The log has the details.", "Aiko не смогла создать папку {0}. Подробности в журнале."),
         "VoiceTurnedOff": ("Voice input is off.", "Голосовой ввод выключен."),
@@ -505,10 +512,10 @@ public enum Strings {
         "NavVoiceOn": ("notifications, voice on", "уведомления, голос включён"),
         "NavVoiceOff": ("notifications, voice off", "уведомления, голос выключен"),
         "NotifyLabel": ("notifications", "уведомления"),
-        "NotifyWhat": ("The menu bar icon, the Dock icon and the island show how many agents wait, have finished or stopped. A number goes when you open that session.", "Значок в строке меню, значок в Dock и остров показывают, сколько агентов ждут, закончили или остановились. Число уходит, когда ты открываешь эту сессию."),
+        "NotifyWhat": ("The menu bar icon and the Dock icon show how many agents wait, have finished or stopped. A number goes when you open that session.", "Значки в строке меню и в Dock показывают, сколько агентов ждут, закончили или остановились. Число уходит, когда ты открываешь эту сессию."),
         "NotifySound": ("A sound when an agent needs you or stops", "Звук, когда агент ждёт тебя или остановился"),
         "ZoomLabel": ("window zoom", "масштаб окна"),
-        "ZoomWhat": ("Text, icons and the terminal change size together. In the terminal window: C⁠m⁠d⁠+⁠= and C⁠m⁠d⁠+⁠-, and C⁠m⁠d⁠+⁠0 brings back 115%.", "Текст, значки и терминал меняются вместе. В окне терминала — C⁠m⁠d⁠+⁠= и C⁠m⁠d⁠+⁠-, а C⁠m⁠d⁠+⁠0 возвращает 115%."),
+        "ZoomWhat": ("Text, icons and the terminal change size together. In the Aiko window: C⁠m⁠d⁠+⁠= and C⁠m⁠d⁠+⁠-, and C⁠m⁠d⁠+⁠0 brings back 115%.", "Текст, значки и терминал меняются вместе. В окне Aiko — C⁠m⁠d⁠+⁠= и C⁠m⁠d⁠+⁠-, а C⁠m⁠d⁠+⁠0 возвращает 115%."),
         "ZoomStep": ("{0}%", "{0}%"),
         "VoiceToggle": ("Voice input", "Голосовой ввод"),
         "VoiceToggleWhat": ("{key:dictate} or the microphone button in the editor.", "{key:dictate} или кнопка микрофона в редакторе."),
@@ -524,9 +531,9 @@ public enum Strings {
         "VoiceModelFailed": ("The model did not download. Check the connection and try again.", "Модель не скачалась. Проверь соединение и попробуй ещё раз."),
         "VoiceCloudTitle": ("OpenAI with your own key", "OpenAI по своему ключу"),
         "VoiceCloudWhat": ("gpt-transcribe. Better with terms, billed to your key.", "gpt-transcribe. Точнее на терминах, платишь по своему ключу."),
-        "VoiceHonest": ("This data goes there: the recording of your voice and the names of the folders, branches and files of the sessions where you dictate.", "Туда отправляются данные: запись голоса и имена папок, веток и файлов сессий, в которых ты диктуешь."),
+        "VoiceHonest": ("OpenAI gets the recording of your voice and the names of the folders, branches and files in the sessions where you dictate.", "В OpenAI уходят запись голоса и имена папок, веток и файлов тех сессий, где ты диктуешь."),
         "VoiceMicPurpose": ("Aiko turns the microphone on only while you dictate. Speech is turned into text locally with Whisper. If you chose OpenAI in the settings, this data goes there: the recording of your voice and the names of the folders, branches and files of the sessions where you dictate.", "Aiko включает микрофон, только пока ты диктуешь. Речь распознаётся локально с помощью Whisper. Если в настройках выбран OpenAI, туда отправляются данные: запись голоса и имена папок, веток и файлов сессий, в которых ты диктуешь."),
-        "VoiceKeyLabel": ("Key", "Ключ"),
+        "VoiceKeyLabel": ("key", "ключ"),
         "VoiceKeyBad": ("This does not look like an OpenAI key: it starts with sk-.", "Это не похоже на ключ OpenAI: он начинается с sk-."),
         "VoiceKeyNotSaved": ("The Keychain did not save the key.", "Связка ключей не сохранила ключ."),
         "VoiceKeyWhere": ("Kept in the macOS Keychain. Removing Aiko erases it.", "Хранится в Связке ключей macOS. Удаление Aiko его сотрёт."),
@@ -557,7 +564,7 @@ public enum Strings {
         "OfficeShipCanNow": ("What {0} can do now", "Что теперь умеет {0}"),
         "OfficeChanged": ("What changed: {0}", "Что изменилось: {0}"),
         "OfficeCriterionNow": ("now: {0}", "теперь: {0}"),
-        "OfficeFeedHead": ("Release feed", "Лента релиза"),
+        "OfficeFeedHead": ("release feed", "лента релиза"),
         "OfficeNotesCopied": ("Draft notes copied", "Черновик заметок скопирован"),
         "OfficeNotesEmpty": ("Nothing to copy yet: no card of this release says what changed.", "Копировать пока нечего: ни одна карточка релиза не сказала, что изменилось."),
         "OfficeShipStripCaption": ("Ship", "Выпустить"),
@@ -618,10 +625,10 @@ public enum Strings {
         "OfficeSettingsSection": ("office", "офис"),
         "OfficeSettingsSwitch": ("Office in this environment", "Офис в этой среде"),
         "OfficeSettingsSwitchHint": ("Turn it off and the Office of this environment leaves the window and the sessions. The decks stay in the folder {0}: turn it on and everything comes back.", "Выключишь — Офис этой среды уйдёт из окна и из сессий. Колоды останутся в папке {0}: включишь — всё вернётся."),
-        "OfficeSettingsNorm": ("Daily norm", "Норма дня"),
+        "OfficeSettingsNorm": ("daily norm", "норма дня"),
         "OfficeSettingsNormHint": ("How many cards you take a day in this environment.", "Столько карточек ты берёшь в день в этой среде."),
         "OfficeSettingsNormBoth": ("Both together: {0}.", "В двух средах вместе — {0}."),
-        "OfficeSettingsCopies": ("Copies", "Копии"),
+        "OfficeSettingsCopies": ("copies", "копии"),
         "OfficeSettingsCopiesHint": ("Once a day, kept for 30 days. The Office folder holds the Office file, the archive and the copies.", "Раз в день, хранятся 30 дней. В папке Офиса — файл Офиса, архив и копии."),
         "OfficeSettingsNoCopies": ("No copies yet: the first one is made today.", "Копий пока нет: первая появится сегодня."),
         "OfficeSettingsMore": ("{0} more", "ещё {0}"),
@@ -682,6 +689,8 @@ public enum Strings {
         "PlanScaleDay": ("day", "день"),
         "PlanScaleMonth": ("month", "месяц"),
         "PlanMonthNow": ("{0} · now", "{0} · идёт"),
+        "PlanHeadThisMonth": ("This month", "Этот месяц"),
+        "PlanHeadNextMonth": ("Next", "Следующий"),
         "PlanMonthThis": ("This month · {0}", "Этот месяц · {0}"),
         "PlanMonthNext": ("Next · {0}", "Следующий · {0}"),
         "PlanCountOf": ("{0} of {1}", "{0} из {1}"),
@@ -704,10 +713,11 @@ public enum Strings {
         "PlanEmptyLaterMonths": ("No plans further out. {key:newRelease} makes a new release.", "Дальше планов нет. {key:newRelease} — новый релиз."),
         "PlanGoalMeta": ("goal · {0}", "цель · {0}"),
         "PlanOther": ("Other", "Другое"),
-        "PlanCriteria": ("Criteria", "Критерии"),
-        "PlanCards": ("Cards", "Карточки"),
+        "PlanCriteria": ("criteria", "критерии"),
+        "PlanCards": ("cards", "карточки"),
         "PlanDeckWeek": ("{0} · week", "{0} · неделя"),
         "PlanDeckMonths": ("{0} · by month", "{0} · по месяцам"),
+        "PlanNorm": ("norm {0}", "норма {0}"),
         "PlanKeyScale": ("scale", "масштаб"),
         "PlanKeyOpen": ("open", "открыть"),
         "PlanKeyClear": ("clear", "снять выбор"),
@@ -737,6 +747,7 @@ public enum Strings {
         "SettingsKeySaveKey": ("save key", "сохранить ключ"),
         "SettingsKeyRemoveKey": ("remove key", "удалить ключ"),
         "SettingsKeyAddFact": ("add a fact", "добавить факт"),
+        "SettingsKeyRemoveFact": ("remove fact", "удалить факт"),
         "SettingsKeyOpenFile": ("open file", "открыть файл"),
         "SettingsKeyErase": ("erase", "стереть"),
         "SettingsKeyEraseMemory": ("erase memory", "стереть память"),
@@ -751,6 +762,8 @@ public enum Strings {
         "MemoryLongNote": ("Aiko knows your rules of work and the pinned facts in every session. She recalls the rest when you bring up the topic.", "Правила работы и закреплённые факты Aiko знает в каждой сессии. Остальное вспоминает, когда ты называешь тему."),
         "MemoryRecentNote": ("Aiko keeps a fact long-term once it has been useful on three different days. Say it as a rule, and she keeps it at once.", "Aiko запомнит факт надолго, если он понадобится ей трижды. Скажи его как правило, и она запомнит сразу."),
         "MemorySave": ("Save", "Сохранить"),
+        "MemoryPinned": ("pinned", "закреплён"),
+        "MemoryKeys": ("recalled at: {0}", "вспоминает на слова: {0}"),
         "MemoryInferred": ("Aiko's conclusion", "вывод Aiko"),
         "MemoryUseful": ("useful on {0} of {1} days", "нужен был: {0} из {1}"),
         "SectionCanDo": ("what she can do · skills · {0}", "что она умеет · навыки · {0}"),
@@ -769,25 +782,24 @@ public enum Strings {
         "KeysNotes": ("draft notes", "черновик заметок"),
         "OfficeWindowCard": ("card", "карточка"),
         "OfficeWindowDecision": ("decision {0}", "решение {0}"),
-        "OfficePropDeck": ("Deck", "Колода"),
-        "OfficePropRelease": ("Release", "Релиз"),
-        "OfficePropWave": ("Wave", "Волна"),
-        "OfficePropWaves": ("Waves", "Волны"),
+        "OfficePropDeck": ("deck", "колода"),
+        "OfficePropRelease": ("release", "релиз"),
+        "OfficePropWave": ("wave", "волна"),
+        "OfficePropWaves": ("waves", "волны"),
         "OfficeWavesLive": ("{0} of {1} live", "{0} из {1} на проде"),
         "OfficeWaveLive": ("live", "на проде"),
         "OfficeNoWave": ("No wave", "Без волны"),
-        "OfficePropGoal": ("Goal", "Цель"),
-        "OfficePropWhen": ("When", "Когда"),
-        "OfficePropSession": ("Session", "Сессия"),
-        "OfficePropMentions": ("Mentions", "Упоминают"),
-        "OfficePropMonth": ("Month", "Месяц"),
-        "OfficePropCards": ("Cards", "Карточки"),
-        "OfficePropRepeat": ("Repeat", "Повтор"),
-        "OfficeNoSession": ("none", "нет"),
-        "OfficeChecklistHead": ("Checklist", "Чек-лист"),
-        "OfficeCriteriaHead": ("Criteria", "Критерии"),
+        "OfficePropGoal": ("goal", "цель"),
+        "OfficePropWhen": ("when", "когда"),
+        "OfficePropSession": ("session", "сессия"),
+        "OfficePropMentions": ("mentions", "упоминают"),
+        "OfficePropMonth": ("month", "месяц"),
+        "OfficePropCards": ("cards", "карточки"),
+        "OfficePropRepeat": ("repeat", "повтор"),
+        "OfficeChecklistHead": ("checklist", "чек-лист"),
+        "OfficeCriteriaHead": ("criteria", "критерии"),
         "OfficeTickedOf": ("{0} of {1} ticked", "отмечено {0} из {1}"),
-        "OfficeCommentsHead": ("Comments", "Комментарии"),
+        "OfficeCommentsHead": ("comments", "комментарии"),
         "OfficeNoComments": ("No comments yet. C to write the first.", "Комментариев нет. C — написать первый."),
         "OfficeDoneAt": ("Done at {0}", "Готово в {0}"),
         "OfficeDoneOn": ("Done on {0}", "Готово {0}"),
@@ -808,7 +820,7 @@ public enum Strings {
         "OfficeWithoutRelease": ("a release", "релиза"),
         "OfficeWithoutGoal": ("a goal", "цели"),
         "KeysArchive": ("archive", "в архив"),
-        "OfficePropType": ("Type", "Тип"),
+        "OfficePropType": ("type", "тип"),
         "OfficeAllToday": ("all for today", "все на сегодня"),
         "KeysFold": ("collapse", "свернуть"),
         "KeysUnfold": ("expand", "развернуть"),
@@ -820,8 +832,14 @@ public enum Strings {
         "ChecklistStart": ("start working", "начать работу"),
         "ChecklistStepNeeded": ("step {0} of {1} · needed to go on", "шаг {0} из {1} · без него дальше нельзя"),
         "ChecklistStepOptional": ("step {0} of {1} · can be skipped", "шаг {0} из {1} · можно пропустить"),
-        "ChecklistFirst": ("First, Aiko", "Сначала Aiko"),
-        "ChecklistAllSet": ("All set", "Всё готово"),
+        "ChecklistStepAgentLater": ("step {0} of {1} · {2} can be connected later", "шаг {0} из {1} · {2} можно подключить позже"),
+        "ChecklistStepPlain": ("step {0} of {1}", "шаг {0} из {1}"),
+        "ChecklistConnectAgent": ("connect {0}", "подключить {0}"),
+        "ChecklistSignInAgent": ("sign in to {0}", "войти в {0}"),
+        "ChecklistSignInAgentAgain": ("sign in to {0} again", "войти в {0} заново"),
+        "ChecklistInstallAgent": ("how to install {0}", "как установить {0}"),
+        "ChecklistFirst": ("first, Aiko", "сначала Aiko"),
+        "ChecklistAllSet": ("Ready", "Готово"),
         "ChecklistWindowLanguage": ("window language", "язык окна"),
         "KeysChecklistStep": ("step", "шаг"),
         "KeysStep": ("move", "сдвинуть"),
@@ -872,27 +890,27 @@ public enum Strings {
         "DeckKeyNewCard": ("new card", "новая карточка"),
         "DeckKeyEdit": ("edit", "изменить"),
         "SearchFound": ("{0} found", "найдено {0}"),
-        "SearchFoundTitle": ("Found {0}", "Найдено {0}"),
         "SearchRecent": ("{0} recent and archived", "недавние и архив {0}"),
         "SearchFilterAll": ("all", "все"),
-        "SearchConversations": ("Conversations", "Разговоры"),
-        "SearchReleases": ("Releases", "Релизы"),
-        "SearchCards": ("Cards", "Карточки"),
-        "SearchArchive": ("Archive", "Архив"),
+        "SearchConversations": ("conversations", "разговоры"),
+        "SearchReleases": ("releases", "релизы"),
+        "SearchCards": ("cards", "карточки"),
+        "SearchArchive": ("archive", "архив"),
         "SearchNothing": ("Nothing found in the conversations, releases and cards of both environments or in the archive.", "Ничего не нашлось в разговорах, релизах, карточках обеих сред и в архиве."),
         "SearchNothingOne": ("Nothing found in the conversations, releases, cards or the archive.", "Ничего не нашлось в разговорах, релизах, карточках и в архиве."),
         "SearchMore": ("and {0} more", "и ещё {0}"),
         "SearchArchivedHead": ("{0} · archive", "{0} · архив"),
-        "SearchRemoved": ("Archived", "Убрана"),
-        "SearchComments": ("Comments", "Комментарии"),
-        "SearchChecklist": ("Checklist · {0} of {1}", "Чек-лист · {0} из {1}"),
-        "SearchLastComment": ("Last comment · {0}", "Последний комментарий · {0}"),
+        "SearchRemoved": ("archived", "убрана"),
+        "SearchComments": ("comments", "комментарии"),
+        "SearchChecklist": ("checklist · {0} of {1}", "чек-лист · {0} из {1}"),
+        "SearchLastComment": ("last comment · {0}", "последний комментарий · {0}"),
         "SearchLater": ("later", "позже"),
+        "SearchShipped": ("shipped", "выпущен"),
         "SearchConversationHead": ("{0} · {1} · conversation", "{0} · {1} · разговор"),
-        "SearchLast": ("Last", "Последний"),
-        "SearchState": ("State", "Состояние"),
-        "SearchStarted": ("From", "Откуда"),
-        "SearchFirstMessage": ("First message", "Первое сообщение"),
+        "SearchLast": ("last", "последний"),
+        "SearchState": ("state", "состояние"),
+        "SearchStarted": ("from", "откуда"),
+        "SearchFirstMessage": ("first message", "первое сообщение"),
         "SearchContinue": ("{key:open} opens the conversation in its environment and goes on with it.", "{key:open} открывает разговор в своей среде и продолжает его."),
         "SearchReturned": ("Back in “{0}” of {1}, where it was before the archive, at {2}.", "Вернулась в «{0}» колоды {1}, где была до архива, в {2}."),
         "SearchReturnedNoDeck": ("Back in “{0}”, where it was before the archive, at {1}.", "Вернулась в «{0}», где была до архива, в {1}."),
@@ -901,7 +919,6 @@ public enum Strings {
         "SearchCommentsOne": ("{0} comment", "{0} комментарий"),
         "SearchCommentsFew": ("{0} comments", "{0} комментария"),
         "SearchCommentsMany": ("{0} comments", "{0} комментариев"),
-        "SearchRowDate": ("{1} {0}", "{0} {1}"),
         "KeysPick": ("select", "выбрать"),
         "SearchKeyGroup": ("group", "группа"),
         "SearchKeyBack": ("back", "назад"),
@@ -916,10 +933,10 @@ public enum Strings {
         "GuardCaption": ("Permission", "Разрешение"),
         "GuardWaits": ("waits {0}", "ждёт {0}"),
         "GuardExpires": ("expires in {0}", "истечёт через {0}"),
-        "GuardCommand": ("Command", "Команда"),
-        "GuardWhere": ("Where", "Где"),
+        "GuardCommand": ("command", "команда"),
+        "GuardWhere": ("where", "где"),
         "GuardBranch": ("branch {0}", "ветка {0}"),
-        "GuardLoses": ("Cannot undo", "Не вернуть"),
+        "GuardLoses": ("cannot undo", "не вернуть"),
         "GuardLosesPush": ("the commits go to the server; only a new commit takes them back", "коммиты уйдут на сервер, вернуть можно только новым коммитом"),
         "GuardLosesReset": ("changes that were not committed are lost", "незакоммиченные правки пропадут"),
         "GuardLosesClean": ("files that git does not track are deleted", "файлы, которых нет в git, удалятся"),
@@ -944,37 +961,42 @@ public enum Strings {
         "DeckScaleDay": ("day", "день"),
         "DeckScaleMonth": ("month", "месяц"),
         "DeckMonthEmpty": ("Empty. Drag a release here.", "Пусто. Перетащи сюда релиз."),
-        "DeckReleaseLine": ("criteria {0} of {1} · cards {2} of {3}", "критерии {0} из {1} · карточки {2} из {3}"),
+        "DeckReleaseLine": ("criteria {0} of {1} · cards {2} of {3}", "критерии {0} из {1} · карточки {2} из {3}"),
         "DeckReleaseShipped": ("shipped {0}", "выпущен {0}"),
         "KeysRename": ("rename", "переименовать"),
         "KeysWindow": ("window", "окно"),
         "DashSpendWeek": ("Spend over 7 days", "Расход за 7 дней"),
         "DashSpendMonth": ("Spend over 30 days", "Расход за 30 дней"),
         "DashSpendScaleMonth": ("30 days", "30 дней"),
-        "DashSpendEnvironments": ("Environments", "Среды"),
+        "DashSpendEnvironments": ("environments", "среды"),
         "DashSpendEmpty": ("The spend log has nothing for these days. It counts from December 1, from the logs of Claude Code.", "В журнале расхода за эти дни ничего нет. Он считает с 1 декабря по журналам Claude Code."),
         "SpendMillions": ("{0} M", "{0} млн"),
         "SpendReading": ("Reading the Claude Code logs since December 1…", "Читаю журналы Claude Code с 1 декабря…"),
-        "SpendHeadDecks": ("Decks", "Колоды"),
-        "SpendHeadReleases": ("Releases", "Релизы"),
-        "SpendHeadSkills": ("Skills", "Навыки"),
-        "SpendHeadAgents": ("Subagents", "Субагенты"),
+        "SpendHeadDecks": ("decks", "колоды"),
+        "SpendHeadReleases": ("releases", "релизы"),
+        "SpendHeadSkills": ("skills", "навыки"),
+        "SpendHeadProviders": ("agents", "агенты"),
+        "SpendNoLimits": ("no data", "нет данных"),
+        "SpendLimitReset": ("reset", "сброшен"),
+        "SpendHeadAgents": ("subagents", "субагенты"),
         "SpendUnitTokens": ("million tokens", "млн токенов"),
         "SpendUnitShare": ("share", "доля"),
         "KeysNewAgent": ("new agent", "новый агент"),
         "KeysWhole": ("open whole", "целиком"),
         "OfficeChangeRelease": ("change", "сменить"),
         "KeysAllowSession": ("allow in this session", "разрешить в этой сессии"),
+        "TerminalNewSessionWith": ("New agent in this folder: {0}", "Новый агент в этой папке: {0}"),
+        "HooksAskTitle": ("Let {0} work with Aiko", "Разреши {0} работать с Aiko"),
+        "HooksAskText": ("{0} asks you once to check the hooks of Aiko. They give it your rules and the Office, and the list on the left shows whether it works or waits for you.", "{0} просит один раз проверить хуки Aiko. Через них он узнаёт твои правила и Офис, а список слева показывает, работает он или ждёт тебя."),
+        "HooksOpenedTitle": ("Next, in {0}", "Дальше в самом {0}"),
+        "HooksOpenedText": ("The command /hooks is in the line. Press {key:open}, then T to allow the hooks. If {0} asks something else first, answer that and come back to the command.", "Команда /hooks уже в строке. Нажми {key:open}, потом T, чтобы разрешить хуки. Если {0} сначала спросит о другом, ответь ему и вернись к команде."),
+        "HooksLaterTitle": ("Hooks put off", "Хуки отложены"),
+        "HooksLaterText": ("{0} answers, but it does not know the rules of Aiko, and the conversation has no sign of its state.", "{0} отвечает, но правил Aiko не знает, и знака состояния у разговора нет."),
+        "KeysShowHooks": ("show the hooks", "показать хуки"),
     ]
 
     /// Uicons by Flaticon
     public static var iconsCredit: String { Strings.get("IconsCredit") }
-
-    /// Off
-    public static var switchOff: String { Strings.get("SwitchOff") }
-
-    /// On
-    public static var switchOn: String { Strings.get("SwitchOn") }
 
     /// 5 hours
     public static var cardSession: String { Strings.get("CardSession") }
@@ -1042,9 +1064,6 @@ public enum Strings {
     /// Aiko {0} is out
     public static var trayUpdateOut: String { Strings.get("TrayUpdateOut") }
 
-    /// Show {0} in the ring
-    public static var menuShowInRing: String { Strings.get("MenuShowInRing") }
-
     /// Open
     public static var menuOpen: String { Strings.get("MenuOpen") }
 
@@ -1059,9 +1078,6 @@ public enum Strings {
 
     /// Check for updates
     public static var checkUpdatesToggle: String { Strings.get("CheckUpdatesToggle") }
-
-    /// when the window is closed
-    public static var sectionWhenClosed: String { Strings.get("SectionWhenClosed") }
 
     /// startup and updates
     public static var sectionStartupAndUpdates: String { Strings.get("SectionStartupAndUpdates") }
@@ -1093,22 +1109,10 @@ public enum Strings {
     /// Aiko can't find its bridge program, so nothing changed.
     public static var accessNoBridge: String { Strings.get("AccessNoBridge") }
 
-    /// Tray
-    public static var placeTray: String { Strings.get("PlaceTray") }
-
-    /// Island
-    public static var placeIsland: String { Strings.get("PlaceIsland") }
-
-    /// Menu bar
-    public static var placeMenuBar: String { Strings.get("PlaceMenuBar") }
-
-    /// Hide the island in full screen
-    public static var hideIslandInFullScreen: String { Strings.get("HideIslandInFullScreen") }
-
     /// Start with Windows
     public static var startWithWindows: String { Strings.get("StartWithWindows") }
 
-    /// Open the terminal window too
+    /// Open the Aiko window too
     public static var openTerminalAtStartup: String { Strings.get("OpenTerminalAtStartup") }
 
     /// Start at login
@@ -1183,8 +1187,8 @@ public enum Strings {
     /// Access to the limits
     public static var wizardStepAccess: String { Strings.get("WizardStepAccess") }
 
-    /// Where to show Aiko
-    public static var wizardStepWhere: String { Strings.get("WizardStepWhere") }
+    /// Startup and updates
+    public static var wizardStepStartup: String { Strings.get("WizardStepStartup") }
 
     /// Not now
     public static var notNow: String { Strings.get("NotNow") }
@@ -1219,10 +1223,7 @@ public enum Strings {
     /// Windows 11 hides the icons of new apps under the arrow by the clock. Drag Aiko onto the t...
     public static var wizardDoneOverflow: String { Strings.get("WizardDoneOverflow") }
 
-    /// Close the window and Aiko becomes an island at the top of the screen while the agents kee...
-    public static var wizardDoneWindowIsland: String { Strings.get("WizardDoneWindowIsland") }
-
-    /// On Finish, Aiko
+    /// on Finish, Aiko
     public static var wizardSummaryTitle: String { Strings.get("WizardSummaryTitle") }
 
     /// adds the limits line to Claude Code in {0}
@@ -1243,7 +1244,7 @@ public enum Strings {
     /// A full menu bar hides the icons furthest from the clock. Close a menu bar app if Aiko doe...
     public static var wizardDoneMenuBarRoom: String { Strings.get("WizardDoneMenuBarRoom") }
 
-    /// The first numbers arrive after your next answer from Claude Code. Until then, the ring is...
+    /// The first numbers arrive after your next answer from Claude Code.
     public static var wizardDoneFirstNumbers: String { Strings.get("WizardDoneFirstNumbers") }
 
     /// Aiko can't see your limits yet. You can turn on access at any time on the General page.
@@ -1258,7 +1259,7 @@ public enum Strings {
     /// Set up Aiko
     public static var checklistTitle: String { Strings.get("ChecklistTitle") }
 
-    /// Aiko is a window for your Claude Code sessions. An environment is one Claude account with...
+    /// Aiko is a window for your Claude Code and Codex sessions. An environment is a set of acco...
     public static var wizardWelcome: String { Strings.get("WizardWelcome") }
 
     /// {0} of {1} done
@@ -1276,7 +1277,7 @@ public enum Strings {
     /// Install Claude Code
     public static var itemInstall: String { Strings.get("ItemInstall") }
 
-    /// Account
+    /// Accounts
     public static var itemAccount: String { Strings.get("ItemAccount") }
 
     /// Pick or create
@@ -1321,15 +1322,6 @@ public enum Strings {
     /// {0} bound
     public static var stateBound: String { Strings.get("StateBound") }
 
-    /// tray
-    public static var stateTray: String { Strings.get("StateTray") }
-
-    /// island
-    public static var stateIsland: String { Strings.get("StateIsland") }
-
-    /// menu bar
-    public static var stateMenuBar: String { Strings.get("StateMenuBar") }
-
     /// Copied
     public static var copied: String { Strings.get("Copied") }
 
@@ -1342,7 +1334,7 @@ public enum Strings {
     /// Claude Code is already on this computer.
     public static var installFound: String { Strings.get("InstallFound") }
 
-    /// Claude Code is not on this computer yet. The sessions in Aiko are Claude Code, so it come...
+    /// Claude Code is not on this computer yet. Aiko does not work without it, so it comes first...
     public static var installLeadSessions: String { Strings.get("InstallLeadSessions") }
 
     /// Install Claude Code
@@ -1366,16 +1358,10 @@ public enum Strings {
     /// Environment 1 is the .claude folder. VS Code and Claude Desktop use it too.
     public static var env1Lead: String { Strings.get("Env1Lead") }
 
-    /// This folder has no account yet.
-    public static var env1Empty: String { Strings.get("Env1Empty") }
-
-    /// This folder already has an account.
-    public static var env1Found: String { Strings.get("Env1Found") }
-
     /// Sign in
     public static var signIn: String { Strings.get("SignIn") }
 
-    /// Aiko opened Claude Code in a new window. Sign in there, and Aiko moves on by itself.
+    /// Aiko opened Claude Code in a new window. Sign in there, and Aiko will notice by itself.
     public static var loginHow: String { Strings.get("LoginHow") }
 
     /// Aiko never sees a password or a token, only that the account is connected.
@@ -1384,7 +1370,7 @@ public enum Strings {
     /// name in Aiko
     public static var nameInAiko: String { Strings.get("NameInAiko") }
 
-    /// Plan
+    /// plan
     public static var planLabel: String { Strings.get("PlanLabel") }
 
     /// Aiko found more Claude Code folders. Pick the one for your second environment, or create ...
@@ -1504,10 +1490,52 @@ public enum Strings {
     /// default
     public static var byDefault: String { Strings.get("ByDefault") }
 
-    /// account
-    public static var sectionAccount: String { Strings.get("SectionAccount") }
+    /// {0} account
+    public static var sectionAccountOf: String { Strings.get("SectionAccountOf") }
 
-    /// Email
+    /// not found on this computer
+    public static var accountNotInstalled: String { Strings.get("AccountNotInstalled") }
+
+    /// Install {0} and the sign-in appears here. Claude works as before.
+    public static var accountNotInstalledHint: String { Strings.get("AccountNotInstalledHint") }
+
+    /// account not connected
+    public static var accountNotConnected: String { Strings.get("AccountNotConnected") }
+
+    /// checking
+    public static var accountChecking: String { Strings.get("AccountChecking") }
+
+    /// waiting for the sign-in
+    public static var accountWaiting: String { Strings.get("AccountWaiting") }
+
+    /// The sign-in page of {0} is open in the browser. Sign in there, and Aiko will show it here.
+    public static var accountWaitingHint: String { Strings.get("AccountWaitingHint") }
+
+    /// the sign-in is not finished
+    public static var accountNotFinished: String { Strings.get("AccountNotFinished") }
+
+    /// The sign-in stays in this folder. Aiko does not read or copy it.
+    public static var accountKept: String { Strings.get("AccountKept") }
+
+    /// connect
+    public static var settingsKeyConnect: String { Strings.get("SettingsKeyConnect") }
+
+    /// new conversations
+    public static var sectionNewConversations: String { Strings.get("SectionNewConversations") }
+
+    /// Default provider
+    public static var defaultAgentTitle: String { Strings.get("DefaultAgentTitle") }
+
+    /// Conversations from the cards, releases and decks of this environment start with it.
+    public static var defaultAgentWhat: String { Strings.get("DefaultAgentWhat") }
+
+    /// state
+    public static var accountStateLabel: String { Strings.get("AccountStateLabel") }
+
+    /// folder
+    public static var accountFolderLabel: String { Strings.get("AccountFolderLabel") }
+
+    /// email
     public static var emailLabel: String { Strings.get("EmailLabel") }
 
     /// Claude Code opened in a new window.
@@ -1548,6 +1576,12 @@ public enum Strings {
 
     /// Remove environment
     public static var removeEnvironment: String { Strings.get("RemoveEnvironment") }
+
+    /// Aiko forgets this environment. The folder with the account and history stays, unless you ...
+    public static var removeEnvironmentWhat: String { Strings.get("RemoveEnvironmentWhat") }
+
+    /// Aiko forgets this environment. The folder with the account and history stays, unless you ...
+    public static var removeEnvironmentWhatMac: String { Strings.get("RemoveEnvironmentWhatMac") }
 
     /// Aiko's line and plugins leave this folder's settings.json, and so do the command {0} and ...
     public static var removeEnvironmentLine: String { Strings.get("RemoveEnvironmentLine") }
@@ -1729,6 +1763,12 @@ public enum Strings {
     /// None of this is sent right now.
     public static var nothingSentYet: String { Strings.get("NothingSentYet") }
 
+    /// Only the version of Aiko is sent right now, to check for updates.
+    public static var onlyVersionSent: String { Strings.get("OnlyVersionSent") }
+
+    /// This goes once a day, even with update checks off.
+    public static var sentWithoutUpdates: String { Strings.get("SentWithoutUpdates") }
+
     /// what never leaves
     public static var sectionNeverSent: String { Strings.get("SectionNeverSent") }
 
@@ -1906,6 +1946,12 @@ public enum Strings {
     /// Aiko will forget every fact in every environment, {0} in all. This is not reversible.
     public static var memoryEraseAsk: String { Strings.get("MemoryEraseAsk") }
 
+    /// Remove
+    public static var memoryRemove: String { Strings.get("MemoryRemove") }
+
+    /// Aiko will forget the fact “{0}”. This is not reversible.
+    public static var memoryRemoveAsk: String { Strings.get("MemoryRemoveAsk") }
+
     /// too long · {0} of {1}
     public static var memoryTooLong: String { Strings.get("MemoryTooLong") }
 
@@ -1996,7 +2042,7 @@ public enum Strings {
     /// Office
     public static var itemOffice: String { Strings.get("ItemOffice") }
 
-    /// Aiko can talk in your Claude Code sessions in her own voice. She brings her skills and a ...
+    /// Aiko can talk in your sessions in her own voice. She brings her skills and a small memory...
     public static var meetAikoLead: String { Strings.get("MeetAikoLead") }
 
     /// The temperament, the mood, the skills and the memory are on the Personality page. It work...
@@ -2029,10 +2075,10 @@ public enum Strings {
     /// on
     public static var stateOn: String { Strings.get("StateOn") }
 
-    /// Keys go to the menu of Claude Code · **{key:open}** or **{key:back}** ends it
+    /// Keys go to the menu of {0} · **{key:open}** or **{key:back}** ends it
     public static var terminalEditorHintPassing: String { InputMap.fill(Strings.get("TerminalEditorHintPassing")) }
 
-    /// **{key:open}** into the line of Claude Code · **{key:newLine}** new line · **{key:back}**...
+    /// **{key:open}** into the line of {0} · **{key:newLine}** new line · **{key:back}** close
     public static var terminalEditorHintCompose: String { InputMap.fill(Strings.get("TerminalEditorHintCompose")) }
 
     /// **{key:open}** run · **{key:complete}** path · **{key:newLine}** new line
@@ -2058,9 +2104,6 @@ public enum Strings {
 
     /// other app
     public static var terminalSourceOther: String { Strings.get("TerminalSourceOther") }
-
-    /// {key:toSession}
-    public static var terminalNewSessionKey: String { InputMap.fill(Strings.get("TerminalNewSessionKey")) }
 
     /// New agent in this folder
     public static var terminalGroupNewSession: String { Strings.get("TerminalGroupNewSession") }
@@ -2119,10 +2162,25 @@ public enum Strings {
     /// stopped on the limit
     public static var terminalEventOutOfLimit: String { Strings.get("TerminalEventOutOfLimit") }
 
+    /// answered, your turn
+    public static var terminalRowAnswered: String { Strings.get("TerminalRowAnswered") }
+
+    /// ready
+    public static var terminalRowReady: String { Strings.get("TerminalRowReady") }
+
+    /// asleep
+    public static var terminalRowAsleep: String { Strings.get("TerminalRowAsleep") }
+
+    /// did not start
+    public static var terminalRowNotStarted: String { Strings.get("TerminalRowNotStarted") }
+
+    /// command line
+    public static var terminalRowShell: String { Strings.get("TerminalRowShell") }
+
     /// Aiko
     public static var terminalTitle: String { Strings.get("TerminalTitle") }
 
-    /// Claude Code stopped. The conversation is saved: press Enter to continue.
+    /// {0} stopped. The conversation is saved: press Enter to continue.
     public static var terminalStoppedLine: String { Strings.get("TerminalStoppedLine") }
 
     /// continue
@@ -2134,10 +2192,10 @@ public enum Strings {
     /// Starting…
     public static var terminalStarting: String { Strings.get("TerminalStarting") }
 
-    /// Claude Code did not start
+    /// {0} did not start
     public static var terminalNotStartedTitle: String { Strings.get("TerminalNotStartedTitle") }
 
-    /// Aiko did not find claude on this computer.
+    /// Aiko did not find {0} on this computer.
     public static var terminalNotStartedBody: String { Strings.get("TerminalNotStartedBody") }
 
     /// The command line did not start
@@ -2155,17 +2213,14 @@ public enum Strings {
     /// how to install
     public static var terminalHowToInstall: String { Strings.get("TerminalHowToInstall") }
 
-    /// The folder {0} is no longer on the disk
+    /// Folder {0} not found
     public static var terminalFolderGoneTitle: String { Strings.get("TerminalFolderGoneTitle") }
 
-    /// The conversation is saved, but there is nowhere to start it.
+    /// It is no longer on the disk. The conversation is saved, but there is nowhere to start it.
     public static var terminalFolderGoneBody: String { Strings.get("TerminalFolderGoneBody") }
 
-    /// There is nowhere to open the command line.
+    /// It is no longer on the disk. There is nowhere to open the command line.
     public static var terminalFolderGoneShell: String { Strings.get("TerminalFolderGoneShell") }
-
-    /// remove from the list
-    public static var terminalRemoveFromList: String { Strings.get("TerminalRemoveFromList") }
 
     /// working
     public static var terminalWorking: String { Strings.get("TerminalWorking") }
@@ -2314,12 +2369,6 @@ public enum Strings {
     /// System Settings
     public static var voiceNoMicLink: String { Strings.get("VoiceNoMicLink") }
 
-    /// macOS does not let Aiko put the number on its Dock icon.
-    public static var dockBadgesOffMac: String { Strings.get("DockBadgesOffMac") }
-
-    /// Notification settings
-    public static var dockBadgesSettingsMac: String { Strings.get("DockBadgesSettingsMac") }
-
     /// Claude Code did not open. Try again; the log has the details.
     public static var claudeDidNotOpen: String { Strings.get("ClaudeDidNotOpen") }
 
@@ -2350,7 +2399,7 @@ public enum Strings {
     /// notifications
     public static var notifyLabel: String { Strings.get("NotifyLabel") }
 
-    /// The menu bar icon, the Dock icon and the island show how many agents wait, have finished ...
+    /// The menu bar icon and the Dock icon show how many agents wait, have finished or stopped. ...
     public static var notifyWhat: String { Strings.get("NotifyWhat") }
 
     /// A sound when an agent needs you or stops
@@ -2359,7 +2408,7 @@ public enum Strings {
     /// window zoom
     public static var zoomLabel: String { Strings.get("ZoomLabel") }
 
-    /// Text, icons and the terminal change size together. In the terminal window: C⁠m⁠d⁠+⁠= and ...
+    /// Text, icons and the terminal change size together. In the Aiko window: C⁠m⁠d⁠+⁠= and C⁠m⁠...
     public static var zoomWhat: String { Strings.get("ZoomWhat") }
 
     /// {0}%
@@ -2407,13 +2456,13 @@ public enum Strings {
     /// gpt-transcribe. Better with terms, billed to your key.
     public static var voiceCloudWhat: String { Strings.get("VoiceCloudWhat") }
 
-    /// This data goes there: the recording of your voice and the names of the folders, branches ...
+    /// OpenAI gets the recording of your voice and the names of the folders, branches and files ...
     public static var voiceHonest: String { Strings.get("VoiceHonest") }
 
     /// Aiko turns the microphone on only while you dictate. Speech is turned into text locally w...
     public static var voiceMicPurpose: String { Strings.get("VoiceMicPurpose") }
 
-    /// Key
+    /// key
     public static var voiceKeyLabel: String { Strings.get("VoiceKeyLabel") }
 
     /// This does not look like an OpenAI key: it starts with sk-.
@@ -2506,7 +2555,7 @@ public enum Strings {
     /// now: {0}
     public static var officeCriterionNow: String { Strings.get("OfficeCriterionNow") }
 
-    /// Release feed
+    /// release feed
     public static var officeFeedHead: String { Strings.get("OfficeFeedHead") }
 
     /// Draft notes copied
@@ -2689,7 +2738,7 @@ public enum Strings {
     /// Turn it off and the Office of this environment leaves the window and the sessions. The de...
     public static var officeSettingsSwitchHint: String { Strings.get("OfficeSettingsSwitchHint") }
 
-    /// Daily norm
+    /// daily norm
     public static var officeSettingsNorm: String { Strings.get("OfficeSettingsNorm") }
 
     /// How many cards you take a day in this environment.
@@ -2698,7 +2747,7 @@ public enum Strings {
     /// Both together: {0}.
     public static var officeSettingsNormBoth: String { Strings.get("OfficeSettingsNormBoth") }
 
-    /// Copies
+    /// copies
     public static var officeSettingsCopies: String { Strings.get("OfficeSettingsCopies") }
 
     /// Once a day, kept for 30 days. The Office folder holds the Office file, the archive and th...
@@ -2881,6 +2930,12 @@ public enum Strings {
     /// {0} · now
     public static var planMonthNow: String { Strings.get("PlanMonthNow") }
 
+    /// This month
+    public static var planHeadThisMonth: String { Strings.get("PlanHeadThisMonth") }
+
+    /// Next
+    public static var planHeadNextMonth: String { Strings.get("PlanHeadNextMonth") }
+
     /// This month · {0}
     public static var planMonthThis: String { Strings.get("PlanMonthThis") }
 
@@ -2947,10 +3002,10 @@ public enum Strings {
     /// Other
     public static var planOther: String { Strings.get("PlanOther") }
 
-    /// Criteria
+    /// criteria
     public static var planCriteria: String { Strings.get("PlanCriteria") }
 
-    /// Cards
+    /// cards
     public static var planCards: String { Strings.get("PlanCards") }
 
     /// {0} · week
@@ -2958,6 +3013,9 @@ public enum Strings {
 
     /// {0} · by month
     public static var planDeckMonths: String { Strings.get("PlanDeckMonths") }
+
+    /// norm {0}
+    public static var planNorm: String { Strings.get("PlanNorm") }
 
     /// scale
     public static var planKeyScale: String { Strings.get("PlanKeyScale") }
@@ -3046,6 +3104,9 @@ public enum Strings {
     /// add a fact
     public static var settingsKeyAddFact: String { Strings.get("SettingsKeyAddFact") }
 
+    /// remove fact
+    public static var settingsKeyRemoveFact: String { Strings.get("SettingsKeyRemoveFact") }
+
     /// open file
     public static var settingsKeyOpenFile: String { Strings.get("SettingsKeyOpenFile") }
 
@@ -3087,6 +3148,12 @@ public enum Strings {
 
     /// Save
     public static var memorySave: String { Strings.get("MemorySave") }
+
+    /// pinned
+    public static var memoryPinned: String { Strings.get("MemoryPinned") }
+
+    /// recalled at: {0}
+    public static var memoryKeys: String { Strings.get("MemoryKeys") }
 
     /// Aiko's conclusion
     public static var memoryInferred: String { Strings.get("MemoryInferred") }
@@ -3142,16 +3209,16 @@ public enum Strings {
     /// decision {0}
     public static var officeWindowDecision: String { Strings.get("OfficeWindowDecision") }
 
-    /// Deck
+    /// deck
     public static var officePropDeck: String { Strings.get("OfficePropDeck") }
 
-    /// Release
+    /// release
     public static var officePropRelease: String { Strings.get("OfficePropRelease") }
 
-    /// Wave
+    /// wave
     public static var officePropWave: String { Strings.get("OfficePropWave") }
 
-    /// Waves
+    /// waves
     public static var officePropWaves: String { Strings.get("OfficePropWaves") }
 
     /// {0} of {1} live
@@ -3163,40 +3230,37 @@ public enum Strings {
     /// No wave
     public static var officeNoWave: String { Strings.get("OfficeNoWave") }
 
-    /// Goal
+    /// goal
     public static var officePropGoal: String { Strings.get("OfficePropGoal") }
 
-    /// When
+    /// when
     public static var officePropWhen: String { Strings.get("OfficePropWhen") }
 
-    /// Session
+    /// session
     public static var officePropSession: String { Strings.get("OfficePropSession") }
 
-    /// Mentions
+    /// mentions
     public static var officePropMentions: String { Strings.get("OfficePropMentions") }
 
-    /// Month
+    /// month
     public static var officePropMonth: String { Strings.get("OfficePropMonth") }
 
-    /// Cards
+    /// cards
     public static var officePropCards: String { Strings.get("OfficePropCards") }
 
-    /// Repeat
+    /// repeat
     public static var officePropRepeat: String { Strings.get("OfficePropRepeat") }
 
-    /// none
-    public static var officeNoSession: String { Strings.get("OfficeNoSession") }
-
-    /// Checklist
+    /// checklist
     public static var officeChecklistHead: String { Strings.get("OfficeChecklistHead") }
 
-    /// Criteria
+    /// criteria
     public static var officeCriteriaHead: String { Strings.get("OfficeCriteriaHead") }
 
     /// {0} of {1} ticked
     public static var officeTickedOf: String { Strings.get("OfficeTickedOf") }
 
-    /// Comments
+    /// comments
     public static var officeCommentsHead: String { Strings.get("OfficeCommentsHead") }
 
     /// No comments yet. C to write the first.
@@ -3259,7 +3323,7 @@ public enum Strings {
     /// archive
     public static var keysArchive: String { Strings.get("KeysArchive") }
 
-    /// Type
+    /// type
     public static var officePropType: String { Strings.get("OfficePropType") }
 
     /// all for today
@@ -3295,10 +3359,28 @@ public enum Strings {
     /// step {0} of {1} · can be skipped
     public static var checklistStepOptional: String { Strings.get("ChecklistStepOptional") }
 
-    /// First, Aiko
+    /// step {0} of {1} · {2} can be connected later
+    public static var checklistStepAgentLater: String { Strings.get("ChecklistStepAgentLater") }
+
+    /// step {0} of {1}
+    public static var checklistStepPlain: String { Strings.get("ChecklistStepPlain") }
+
+    /// connect {0}
+    public static var checklistConnectAgent: String { Strings.get("ChecklistConnectAgent") }
+
+    /// sign in to {0}
+    public static var checklistSignInAgent: String { Strings.get("ChecklistSignInAgent") }
+
+    /// sign in to {0} again
+    public static var checklistSignInAgentAgain: String { Strings.get("ChecklistSignInAgentAgain") }
+
+    /// how to install {0}
+    public static var checklistInstallAgent: String { Strings.get("ChecklistInstallAgent") }
+
+    /// first, Aiko
     public static var checklistFirst: String { Strings.get("ChecklistFirst") }
 
-    /// All set
+    /// Ready
     public static var checklistAllSet: String { Strings.get("ChecklistAllSet") }
 
     /// window language
@@ -3451,25 +3533,22 @@ public enum Strings {
     /// {0} found
     public static var searchFound: String { Strings.get("SearchFound") }
 
-    /// Found {0}
-    public static var searchFoundTitle: String { Strings.get("SearchFoundTitle") }
-
     /// {0} recent and archived
     public static var searchRecent: String { Strings.get("SearchRecent") }
 
     /// all
     public static var searchFilterAll: String { Strings.get("SearchFilterAll") }
 
-    /// Conversations
+    /// conversations
     public static var searchConversations: String { Strings.get("SearchConversations") }
 
-    /// Releases
+    /// releases
     public static var searchReleases: String { Strings.get("SearchReleases") }
 
-    /// Cards
+    /// cards
     public static var searchCards: String { Strings.get("SearchCards") }
 
-    /// Archive
+    /// archive
     public static var searchArchive: String { Strings.get("SearchArchive") }
 
     /// Nothing found in the conversations, releases and cards of both environments or in the arc...
@@ -3484,34 +3563,37 @@ public enum Strings {
     /// {0} · archive
     public static var searchArchivedHead: String { Strings.get("SearchArchivedHead") }
 
-    /// Archived
+    /// archived
     public static var searchRemoved: String { Strings.get("SearchRemoved") }
 
-    /// Comments
+    /// comments
     public static var searchComments: String { Strings.get("SearchComments") }
 
-    /// Checklist · {0} of {1}
+    /// checklist · {0} of {1}
     public static var searchChecklist: String { Strings.get("SearchChecklist") }
 
-    /// Last comment · {0}
+    /// last comment · {0}
     public static var searchLastComment: String { Strings.get("SearchLastComment") }
 
     /// later
     public static var searchLater: String { Strings.get("SearchLater") }
 
+    /// shipped
+    public static var searchShipped: String { Strings.get("SearchShipped") }
+
     /// {0} · {1} · conversation
     public static var searchConversationHead: String { Strings.get("SearchConversationHead") }
 
-    /// Last
+    /// last
     public static var searchLast: String { Strings.get("SearchLast") }
 
-    /// State
+    /// state
     public static var searchState: String { Strings.get("SearchState") }
 
-    /// From
+    /// from
     public static var searchStarted: String { Strings.get("SearchStarted") }
 
-    /// First message
+    /// first message
     public static var searchFirstMessage: String { Strings.get("SearchFirstMessage") }
 
     /// {key:open} opens the conversation in its environment and goes on with it.
@@ -3537,9 +3619,6 @@ public enum Strings {
 
     /// {0} comments
     public static var searchCommentsMany: String { Strings.get("SearchCommentsMany") }
-
-    /// {1} {0}
-    public static var searchRowDate: String { Strings.get("SearchRowDate") }
 
     /// select
     public static var keysPick: String { Strings.get("KeysPick") }
@@ -3583,16 +3662,16 @@ public enum Strings {
     /// expires in {0}
     public static var guardExpires: String { Strings.get("GuardExpires") }
 
-    /// Command
+    /// command
     public static var guardCommand: String { Strings.get("GuardCommand") }
 
-    /// Where
+    /// where
     public static var guardWhere: String { Strings.get("GuardWhere") }
 
     /// branch {0}
     public static var guardBranch: String { Strings.get("GuardBranch") }
 
-    /// Cannot undo
+    /// cannot undo
     public static var guardLoses: String { Strings.get("GuardLoses") }
 
     /// the commits go to the server; only a new commit takes them back
@@ -3667,7 +3746,7 @@ public enum Strings {
     /// Empty. Drag a release here.
     public static var deckMonthEmpty: String { Strings.get("DeckMonthEmpty") }
 
-    /// criteria {0} of {1} · cards {2} of {3}
+    /// criteria {0} of {1} · cards {2} of {3}
     public static var deckReleaseLine: String { Strings.get("DeckReleaseLine") }
 
     /// shipped {0}
@@ -3688,7 +3767,7 @@ public enum Strings {
     /// 30 days
     public static var dashSpendScaleMonth: String { Strings.get("DashSpendScaleMonth") }
 
-    /// Environments
+    /// environments
     public static var dashSpendEnvironments: String { Strings.get("DashSpendEnvironments") }
 
     /// The spend log has nothing for these days. It counts from December 1, from the logs of Cla...
@@ -3700,16 +3779,25 @@ public enum Strings {
     /// Reading the Claude Code logs since December 1…
     public static var spendReading: String { Strings.get("SpendReading") }
 
-    /// Decks
+    /// decks
     public static var spendHeadDecks: String { Strings.get("SpendHeadDecks") }
 
-    /// Releases
+    /// releases
     public static var spendHeadReleases: String { Strings.get("SpendHeadReleases") }
 
-    /// Skills
+    /// skills
     public static var spendHeadSkills: String { Strings.get("SpendHeadSkills") }
 
-    /// Subagents
+    /// agents
+    public static var spendHeadProviders: String { Strings.get("SpendHeadProviders") }
+
+    /// no data
+    public static var spendNoLimits: String { Strings.get("SpendNoLimits") }
+
+    /// reset
+    public static var spendLimitReset: String { Strings.get("SpendLimitReset") }
+
+    /// subagents
     public static var spendHeadAgents: String { Strings.get("SpendHeadAgents") }
 
     /// million tokens
@@ -3729,4 +3817,28 @@ public enum Strings {
 
     /// allow in this session
     public static var keysAllowSession: String { Strings.get("KeysAllowSession") }
+
+    /// New agent in this folder: {0}
+    public static var terminalNewSessionWith: String { Strings.get("TerminalNewSessionWith") }
+
+    /// Let {0} work with Aiko
+    public static var hooksAskTitle: String { Strings.get("HooksAskTitle") }
+
+    /// {0} asks you once to check the hooks of Aiko. They give it your rules and the Office, and...
+    public static var hooksAskText: String { Strings.get("HooksAskText") }
+
+    /// Next, in {0}
+    public static var hooksOpenedTitle: String { Strings.get("HooksOpenedTitle") }
+
+    /// The command /hooks is in the line. Press {key:open}, then T to allow the hooks. If {0} as...
+    public static var hooksOpenedText: String { InputMap.fill(Strings.get("HooksOpenedText")) }
+
+    /// Hooks put off
+    public static var hooksLaterTitle: String { Strings.get("HooksLaterTitle") }
+
+    /// {0} answers, but it does not know the rules of Aiko, and the conversation has no sign of ...
+    public static var hooksLaterText: String { Strings.get("HooksLaterText") }
+
+    /// show the hooks
+    public static var keysShowHooks: String { Strings.get("KeysShowHooks") }
 }

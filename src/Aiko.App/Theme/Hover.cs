@@ -148,30 +148,9 @@ internal static class Hover
 
     public static void SetLight(DependencyObject element, FrameworkElement? value) => element.SetValue(LightProperty, value);
 
-    /// The two values of a switch, Off [On] (D-438): bound to IsChecked and to the level of the light.
-    public static IMultiValueConverter OffSide { get; } = new SwitchSide(on: false);
-
-    public static IMultiValueConverter OnSide { get; } = new SwitchSide(on: true);
-
-    /// The chosen value keeps its own colour, ink for Off and positive for On; the other is quiet
-    /// and one step brighter at the level of the light.
-    private sealed class SwitchSide(bool on) : IMultiValueConverter
-    {
-        public object Convert(object[] values, Type targetType, object parameter, CultureInfo culture)
-        {
-            if ((values[0] is true) == on)
-            {
-                return Tokens.Brush(on ? "Positive" : "Ink");
-            }
-
-            var quiet = Tokens.Colour("QuietTextColor");
-            var level = values[1] is double lit ? lit : 0;
-            return new SolidColorBrush(Mix(quiet, Step(quiet) ?? quiet, level));
-        }
-
-        public object[] ConvertBack(object value, Type[] targetTypes, object parameter, CultureInfo culture) =>
-            throw new NotSupportedException();
-    }
+    /// For a template that names no part: a brush of the control and the level of its light make the
+    /// colour of the part, one step brighter under the mouse. A trigger of the template still wins.
+    public static IMultiValueConverter Following { get; } = new FollowBlend();
 
     private static void OnTemplateChanged(DependencyObject target, DependencyPropertyChangedEventArgs e)
     {
@@ -182,35 +161,60 @@ internal static class Hover
 
         var light = Light();
         control.SetValue(LightProperty, light);
-        control.MouseEnter += (_, _) => Fade(light, on: true);
+        control.MouseEnter += (_, _) =>
+        {
+            Follow(control, light);
+            Fade(light, on: true);
+        };
         control.MouseLeave += (_, _) => Fade(light, on: false);
-        control.Loaded += (_, _) => Follow(control, light);
     }
 
-    /// Binds the parts of the template once it is applied; Loaded may come again later.
+    /// Binds the parts of the template and the words in it when the mouse comes: the template is applied by
+    /// then, and words that were changed since the last time are bound too.
     private static void Follow(Control control, FrameworkElement light)
     {
         if (control.Template?.FindName("Content", control) is FrameworkElement content
             && !BindingOperations.IsDataBound(content, TextElement.ForegroundProperty))
         {
-            content.SetBinding(TextElement.ForegroundProperty, Following(control, Control.ForegroundProperty, light));
+            content.SetBinding(TextElement.ForegroundProperty, FollowingOf(control, Control.ForegroundProperty, light));
         }
 
         if (control.Template?.FindName("Line", control) is Border line
             && !BindingOperations.IsDataBound(line, Border.BorderBrushProperty))
         {
-            line.SetBinding(Border.BorderBrushProperty, Following(control, Control.BorderBrushProperty, light));
+            line.SetBinding(Border.BorderBrushProperty, FollowingOf(control, Control.BorderBrushProperty, light));
+        }
+
+        FollowGiven(control, light);
+    }
+
+    /// Words given to the control as an element, not as a string. WPF hands their colour down from the
+    /// control itself, past the parts of the template, so the light goes to them, and to the quieter
+    /// lines among them, directly. Their own light marks that it was done.
+    private static void FollowGiven(Control control, FrameworkElement light)
+    {
+        var given = control is HeaderedItemsControl item ? item.Header : (control as ContentControl)?.Content;
+        if (given is not FrameworkElement words || GetLight(words) is not null)
+        {
+            return;
+        }
+
+        SetLight(words, light);
+        Brighten(words, light);
+        if (words.ReadLocalValue(TextElement.ForegroundProperty) == DependencyProperty.UnsetValue)
+        {
+            words.SetBinding(TextElement.ForegroundProperty, FollowingOf(control, Control.ForegroundProperty, light));
         }
     }
 
-    private static MultiBinding Following(Control control, DependencyProperty property, FrameworkElement light) => new()
+    private static MultiBinding FollowingOf(Control control, DependencyProperty property, FrameworkElement light) => new()
     {
         Bindings =
         {
             new Binding(property.Name) { Source = control },
             new Binding(nameof(UIElement.Opacity)) { Source = light },
         },
-        Converter = new FollowBlend(),
+        Converter = Following,
     };
 
     /// The control's own brush, one step brighter at the level of the light.

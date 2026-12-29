@@ -8,7 +8,7 @@ import Testing
 /// That is how a settings file turns into lost settings without anybody noticing, so the store has
 /// to be able to tell the two apart before it writes.
 struct JsonTextTests {
-    @Test(arguments: ["{}", #"{ "place": "Island" }"#, "  { }  "])
+    @Test(arguments: ["{}", #"{ "language": "Russian" }"#, "  { }  "])
     func aSettingsFileIsAnObject(json: String) {
         #expect(JsonText.isObject(json))
     }
@@ -19,7 +19,7 @@ struct JsonTextTests {
         #expect(!JsonText.isObject(json))
     }
 
-    @Test(arguments: [#"{ "place": "#, "not json at all", "[1, 2, 3]", "\"a string\"", "\0\0\0\0"])
+    @Test(arguments: [#"{ "language": "#, "not json at all", "[1, 2, 3]", "\"a string\"", "\0\0\0\0"])
     func rubbishIsNotAnObject(json: String) {
         #expect(!JsonText.isObject(json))
     }
@@ -27,7 +27,7 @@ struct JsonTextTests {
     @Test
     func halfAFileFromAPowerCutIsNotAnObject() {
         var whole = AppSettings.default
-        whole.place = .island
+        whole.language = .russian
         let half = String(whole.toJson().prefix(20))
 
         #expect(!JsonText.isObject(half))
@@ -47,11 +47,11 @@ struct JsonTextTests {
 
     @Test
     func aFileWrittenBeforeTheVersionExistedStillReads() {
-        let old = #"{ "place": "Island", "runAtStartup": false }"#
+        let old = #"{ "language": "Russian", "runAtStartup": false }"#
 
         let settings = AppSettings.fromJson(old)
 
-        #expect(settings.place == .island)
+        #expect(settings.language == .russian)
         #expect(!settings.runAtStartup)
     }
 }

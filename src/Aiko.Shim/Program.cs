@@ -60,7 +60,8 @@ static ShimPlan PlanFor(string self)
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)).EnvironmentsFile;
         var settings = File.Exists(file) ? EnvironmentSettings.FromJson(File.ReadAllText(file)) : EnvironmentSettings.Empty;
 
-        return ShimLaunch.Decide(self, Directory.GetCurrentDirectory(), settings, home);
+        return ShimLaunch.Decide(self, Directory.GetCurrentDirectory(), settings, home,
+            Environment.GetEnvironmentVariable(ClaudeConfigFolder.VariableName));
     }
     catch (Exception)
     {

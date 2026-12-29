@@ -41,9 +41,9 @@ struct OfficeDecksCaseTests {
                 #expect(Self.int(deck["criteria"]) == line.criteria, "\(name)")
                 let bar = (deck["bar"]?.arrayValue ?? []).map { block -> String in
                     let parts = block.arrayValue ?? []
-                    return "\(parts[0].stringValue ?? "nil") \(Self.int(parts[1])) \(Self.int(parts[2]))"
+                    return "\(parts[0].stringValue ?? "nil") \(Self.int(parts[1]))"
                 }
-                #expect(bar == line.bar.map { "\($0.group ?? "nil") \($0.width) \($0.level)" }, "\(name)")
+                #expect(bar == line.bar.map { "\($0.group ?? "nil") \($0.level)" }, "\(name)")
             }
         }
     }
@@ -218,7 +218,7 @@ struct OfficeDecksCaseTests {
         let want = Self.cases["weights"]
         let plan = DeckWeights.ofPlan(OfficePlan.board(Self.offices(), .day, Self.today))
         #expect(Self.weights(want?["plan"]) == plan)
-        #expect(DeckWeights.of(plan, DeckId("Aiko", "SL")) == DeckWeights.empty)
+        #expect(plan[DeckId("Aiko", "SL")] == nil)
 
         for row in want?["spend"]?.arrayValue ?? [] {
             let spend = (row["spend"]?.objectValue?.members ?? []).map { (Self.deck($0.key), $0.value.doubleValue ?? 0) }

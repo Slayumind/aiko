@@ -71,6 +71,9 @@ final class ColumnDragModel: ObservableObject {
     /// When the last drag ended: the click of the same press must not open the row.
     private var droppedAt = Date.distantPast
 
+    /// Esc while a row is in the air puts it back: the twin of ColumnDrag.OnKey on Windows.
+    private var escWatch: Any?
+
     var dragging: Bool { lifted != nil }
 
     /// The pointer moved with the button down on the row with this number. lines: the elements of
@@ -147,6 +150,11 @@ final class ColumnDragModel: ObservableObject {
             grab: CGSize(width: start.x - corner.x, height: start.y - corner.y),
             size: CGSize(width: area.width, height: row.height),
             pointer: start)
+        escWatch = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
+            guard let self, self.dragging, KeyNames.of(event) == InputMap.key(.back) else { return event }
+            self.land(drop: false)
+            return nil
+        }
     }
 
     private func follow(_ pointer: CGPoint) {
@@ -197,6 +205,11 @@ final class ColumnDragModel: ObservableObject {
     private func finish(_ landed: Lifted) {
         var still = Transaction()
         still.disablesAnimations = true
+        if let escWatch {
+            NSEvent.removeMonitor(escWatch)
+            self.escWatch = nil
+        }
+
         withTransaction(still) {
             lifted = nil
             droppedAt = Date()
@@ -347,22 +360,26 @@ struct BoardStage<Head: View, Rows: View, Face: View>: View {
             let width = max(least * CGFloat(count) + gaps, room.size.width - 2 * Theme.pageGutter)
             let column = ((width - gaps) / CGFloat(max(1, count))).rounded(.down)
             VStack(spacing: 0) {
-                columns(column) { head($0) }
+                // The heads stand on the foot of their row: a month over a count lifts none of them.
+                columns(column, foot: true) { head($0) }
                     .padding(.horizontal, Theme.pageGutter)
                     .padding(.bottom, headBottom)
                     .offset(x: scrolled)
                     .frame(width: room.size.width, alignment: .leading)
                     .clipped()
                 Rule()
-                GeometryReader { below in scroll(column, below.size) }
+                GeometryReader { below in
+                    scroll(column, below.size)
+                        .scrollEdges(offset: -scrolled, viewport: below.size.width, extent: width + 2 * Theme.pageGutter)
+                }
             }
         }
     }
 
-    private func columns<Content: View>(_ width: CGFloat, @ViewBuilder _ content: @escaping (Int) -> Content) -> some View {
-        HStack(alignment: .top, spacing: PlanLook.columnGap) {
+    private func columns<Content: View>(_ width: CGFloat, foot: Bool = false, @ViewBuilder _ content: @escaping (Int) -> Content) -> some View {
+        HStack(alignment: foot ? .bottom : .top, spacing: PlanLook.columnGap) {
             ForEach(0..<count, id: \.self) { at in
-                VStack(alignment: .leading, spacing: 0) { content(at) }.frame(width: width, alignment: .topLeading)
+                VStack(alignment: .leading, spacing: 0) { content(at) }.frame(width: width, alignment: foot ? .bottomLeading : .topLeading)
             }
         }
     }
@@ -409,19 +426,39 @@ struct BoardStage<Head: View, Rows: View, Face: View>: View {
     }
 }
 
-/// The head of a column: its name, quiet and cut short when the column is narrow, and its count at
-/// the right.
-struct ColumnHead: View {
+extension View {
+    /// The name BoardStage brings a row into sight by. It takes the gutters of the page with it: by the row
+    /// alone, a stage narrower than a column stopped with its words at the very edge.
+    func followed(_ key: String) -> some View {
+        background { Color.clear.id(key).padding(.horizontal, -Theme.pageGutter) }
+    }
+}
+
+/// The head of a column of the Plan (Keyline .kx-headline), the twin of OfficeParts.Headline: the
+/// name of the horizon as a head of the set, small while the column is narrower than 300, its count
+/// at the right in the title size, and over the count a quiet reason such as the norm of an
+/// over-full day. The two stand on one bottom line.
+struct Headline: View {
     let name: String
     let count: String
-    var tone = Theme.quietText
     var countTone = Theme.muted
+    var above: String?
+
+    @State private var width: CGFloat = 0
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
-            SmallText(name, tone, cut: true)
+        HStack(alignment: .bottom, spacing: Theme.space12) {
+            Head(text: name, small: width < 300)
             Spacer(minLength: 0)
-            SmallText(count, countTone).fixedSize()
+            VStack(alignment: .trailing, spacing: 0) {
+                if let above {
+                    SmallText(above, Theme.quietText).fixedSize()
+                }
+                SmallText(count, countTone, size: Theme.textTitle).fixedSize()
+            }
         }
+        .background(GeometryReader { place in
+            Color.clear.onAppear { width = place.size.width }.onChange(of: place.size.width) { _, now in width = now }
+        })
     }
 }

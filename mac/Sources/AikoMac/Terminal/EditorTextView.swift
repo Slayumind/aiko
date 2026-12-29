@@ -142,7 +142,7 @@ final class PictureChip: NSView {
         row.alignment = .centerY
         row.spacing = 6 * zoom
         row.setCustomSpacing(8 * zoom, after: label)
-        row.edgeInsets = NSEdgeInsets(top: 3 * zoom, left: 8 * zoom, bottom: 3 * zoom, right: 8 * zoom)
+        row.edgeInsets = NSEdgeInsets(top: 4 * zoom, left: 8 * zoom, bottom: 4 * zoom, right: 8 * zoom)
         row.translatesAutoresizingMaskIntoConstraints = false
         addSubview(row)
         NSLayoutConstraint.activate([

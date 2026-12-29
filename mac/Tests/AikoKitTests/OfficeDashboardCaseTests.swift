@@ -34,7 +34,6 @@ struct OfficeDashboardCaseTests {
             #expect(Self.int(want["count"]) == board.count)
             #expect(want["canGoForward"]?.boolValue == board.canGoForward)
             #expect(Self.strings(want["decks"]) == board.decks)
-            #expect(Self.pairs(want["deckLines"]) == board.deckLines.map { "\($0.deck) \($0.done)" })
             let columns = want["columns"]?.arrayValue ?? []
             #expect(columns.count == board.columns.count)
             for (expected, column) in zip(columns, board.columns) {
@@ -44,9 +43,9 @@ struct OfficeDashboardCaseTests {
                 #expect(Self.strings(expected["items"]) == column.items.map(Self.name))
                 let bar = (expected["bar"]?.arrayValue ?? []).map { block -> String in
                     let parts = block.arrayValue ?? []
-                    return "\(parts[0].stringValue ?? "nil") \(Self.int(parts[1])) \(Self.int(parts[2]))"
+                    return "\(parts[0].stringValue ?? "nil") \(Self.int(parts[1]))"
                 }
-                #expect(bar == column.bar.map { "\($0.group ?? "nil") \($0.width) \($0.level)" })
+                #expect(bar == column.bar.map { "\($0.group ?? "nil") \($0.level)" })
             }
         }
     }
@@ -171,15 +170,38 @@ struct OfficeDashboardCaseTests {
         }
     }
 
-    private static func strings(_ node: JsonNode?) -> [String] {
-        (node?.arrayValue ?? []).map { $0.stringValue ?? "" }
+    @Test
+    func aColumnGrowsWithTheZoneOnWholePixels() {
+        let heights = Self.cases["heights"]
+        for row in heights?["divisions"]?.arrayValue ?? [] {
+            let parts = row.arrayValue ?? []
+            let scale: DashScale = parts[2].stringValue == "week" ? .week : .quarter
+            let height = DashHeights.division(parts[0].doubleValue ?? 0, most: Int(parts[1].int64Value ?? 0), scale: scale, screen: parts[3].doubleValue ?? 1, gap: 2)
+            #expect(abs(height - (parts[4].doubleValue ?? 0)) < 1e-6)
+        }
+
+        for row in heights?["parts"]?.arrayValue ?? [] {
+            let parts = row.arrayValue ?? []
+            let height = DashHeights.part(parts[0].doubleValue ?? 0, share: parts[1].doubleValue ?? 0, screen: parts[2].doubleValue ?? 1)
+            #expect(abs(height - (parts[3].doubleValue ?? 0)) < 1e-6)
+        }
+
+        for row in heights?["gaps"]?.arrayValue ?? [] {
+            let parts = row.arrayValue ?? []
+            #expect(abs(DashHeights.gap(2, parts[0].doubleValue ?? 1) - (parts[1].doubleValue ?? 0)) < 1e-6)
+        }
     }
 
-    private static func pairs(_ node: JsonNode?) -> [String] {
-        (node?.arrayValue ?? []).map { item in
-            let parts = item.arrayValue ?? []
-            return "\(parts[0].stringValue ?? "") \(int(parts[1]))"
+    @Test
+    func aSelectionInANarrowWindowTakesTheWholeStage() {
+        for row in Self.cases["panelOnly"]?["rows"]?.arrayValue ?? [] {
+            let parts = row.arrayValue ?? []
+            #expect(DashSelection.panelOnly(parts[0].boolValue ?? false, stage: parts[1].doubleValue ?? 0, saved: parts[2].doubleValue) == parts[3].boolValue)
         }
+    }
+
+    private static func strings(_ node: JsonNode?) -> [String] {
+        (node?.arrayValue ?? []).map { $0.stringValue ?? "" }
     }
 
     private static func int(_ node: JsonNode?) -> Int {

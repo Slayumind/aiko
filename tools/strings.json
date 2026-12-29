@@ -7,20 +7,6 @@
     ]
   ],
   [
-    "SwitchOff",
-    [
-      "Off",
-      "Выкл"
-    ]
-  ],
-  [
-    "SwitchOn",
-    [
-      "On",
-      "Вкл"
-    ]
-  ],
-  [
     "CardSession",
     [
       "5 hours",
@@ -175,13 +161,6 @@
     ]
   ],
   [
-    "MenuShowInRing",
-    [
-      "Show {0} in the ring",
-      "Показать в кольце: {0}"
-    ]
-  ],
-  [
     "MenuOpen",
     [
       "Open",
@@ -214,13 +193,6 @@
     [
       "Check for updates",
       "Проверять обновления"
-    ]
-  ],
-  [
-    "SectionWhenClosed",
-    [
-      "when the window is closed",
-      "когда окно закрыто"
     ]
   ],
   [
@@ -294,34 +266,6 @@
     ]
   ],
   [
-    "PlaceTray",
-    [
-      "Tray",
-      "Трей"
-    ]
-  ],
-  [
-    "PlaceIsland",
-    [
-      "Island",
-      "Остров"
-    ]
-  ],
-  [
-    "PlaceMenuBar",
-    [
-      "Menu bar",
-      "Строка меню"
-    ]
-  ],
-  [
-    "HideIslandInFullScreen",
-    [
-      "Hide the island in full screen",
-      "Прятать остров в полноэкранных окнах"
-    ]
-  ],
-  [
     "StartWithWindows",
     [
       "Start with Windows",
@@ -331,8 +275,8 @@
   [
     "OpenTerminalAtStartup",
     [
-      "Open the terminal window too",
-      "Открывать и окно терминалов"
+      "Open the Aiko window too",
+      "Открывать и окно Aiko"
     ]
   ],
   [
@@ -504,10 +448,10 @@
     ]
   ],
   [
-    "WizardStepWhere",
+    "WizardStepStartup",
     [
-      "Where to show Aiko",
-      "Где показывать Aiko"
+      "Startup and updates",
+      "Запуск и обновления"
     ]
   ],
   [
@@ -589,22 +533,15 @@
   [
     "WizardDoneOverflow",
     [
-      "Windows 11 hides the icons of new apps under the arrow by the clock. Drag Aiko onto the taskbar to keep the limit rings in sight.",
-      "Windows 11 прячет значки новых приложений под стрелку у часов. Перетащи Aiko на панель задач, чтобы кольца лимитов было видно всегда."
-    ]
-  ],
-  [
-    "WizardDoneWindowIsland",
-    [
-      "Close the window and Aiko becomes an island at the top of the screen while the agents keep working. Drag it to any edge.",
-      "Закроешь окно — Aiko встанет островом вверху экрана, а агенты продолжат работу. Перетащи её к любому краю."
+      "Windows 11 hides the icons of new apps under the arrow by the clock. Drag Aiko onto the taskbar to see at once when an agent waits for you.",
+      "Windows 11 прячет значки новых приложений под стрелку у часов. Перетащи Aiko на панель задач, чтобы сразу видеть, когда агент тебя ждёт."
     ]
   ],
   [
     "WizardSummaryTitle",
     [
-      "On Finish, Aiko",
-      "По «Готово» Aiko"
+      "on Finish, Aiko",
+      "по «Готово» Aiko"
     ]
   ],
   [
@@ -652,8 +589,8 @@
   [
     "WizardDoneFirstNumbers",
     [
-      "The first numbers arrive after your next answer from Claude Code. Until then, the ring is dashed.",
-      "Первые цифры придут после следующего ответа Claude Code. До этого кольцо пунктирное."
+      "The first numbers arrive after your next answer from Claude Code.",
+      "Первые цифры придут после следующего ответа Claude Code."
     ]
   ],
   [
@@ -687,8 +624,8 @@
   [
     "WizardWelcome",
     [
-      "Aiko is a window for your Claude Code sessions. An environment is one Claude account with its own project folders.",
-      "Aiko — окно для твоих сессий Claude Code. Среда — это один аккаунт Claude со своими папками проектов."
+      "Aiko is a window for your Claude Code and Codex sessions. An environment is a set of accounts with its own project folders.",
+      "Aiko — окно для твоих сессий Claude Code и Codex. Среда — это набор аккаунтов со своими папками проектов."
     ]
   ],
   [
@@ -729,8 +666,8 @@
   [
     "ItemAccount",
     [
-      "Account",
-      "Аккаунт"
+      "Accounts",
+      "Аккаунты"
     ]
   ],
   [
@@ -832,27 +769,6 @@
     ]
   ],
   [
-    "StateTray",
-    [
-      "tray",
-      "трей"
-    ]
-  ],
-  [
-    "StateIsland",
-    [
-      "island",
-      "остров"
-    ]
-  ],
-  [
-    "StateMenuBar",
-    [
-      "menu bar",
-      "строка меню"
-    ]
-  ],
-  [
     "Copied",
     [
       "Copied",
@@ -883,8 +799,8 @@
   [
     "InstallLeadSessions",
     [
-      "Claude Code is not on this computer yet. The sessions in Aiko are Claude Code, so it comes first.",
-      "Claude Code на этом компьютере пока нет. Сессии в Aiko — это он, поэтому начнём с него."
+      "Claude Code is not on this computer yet. Aiko does not work without it, so it comes first. Codex is on the next step.",
+      "Claude Code на этом компьютере пока нет. Без него Aiko не работает, поэтому начнём с него. Codex — на следующем шаге."
     ]
   ],
   [
@@ -937,20 +853,6 @@
     ]
   ],
   [
-    "Env1Empty",
-    [
-      "This folder has no account yet.",
-      "В этой папке ещё нет аккаунта."
-    ]
-  ],
-  [
-    "Env1Found",
-    [
-      "This folder already has an account.",
-      "В этой папке уже есть аккаунт."
-    ]
-  ],
-  [
     "SignIn",
     [
       "Sign in",
@@ -960,8 +862,8 @@
   [
     "LoginHow",
     [
-      "Aiko opened Claude Code in a new window. Sign in there, and Aiko moves on by itself.",
-      "Aiko открыла Claude Code в новом окне. Войди там — дальше Aiko всё сделает сама."
+      "Aiko opened Claude Code in a new window. Sign in there, and Aiko will notice by itself.",
+      "Aiko открыла Claude Code в новом окне. Войди там, и Aiko сама это увидит."
     ]
   ],
   [
@@ -981,8 +883,8 @@
   [
     "PlanLabel",
     [
-      "Plan",
-      "План"
+      "plan",
+      "план"
     ]
   ],
   [
@@ -1259,17 +1161,115 @@
     ]
   ],
   [
-    "SectionAccount",
+    "SectionAccountOf",
     [
-      "account",
-      "аккаунт"
+      "{0} account",
+      "аккаунт {0}"
+    ]
+  ],
+  [
+    "AccountNotInstalled",
+    [
+      "not found on this computer",
+      "не найден на этом компьютере"
+    ]
+  ],
+  [
+    "AccountNotInstalledHint",
+    [
+      "Install {0} and the sign-in appears here. Claude works as before.",
+      "Установишь {0}, и здесь появится вход. Claude работает как раньше."
+    ]
+  ],
+  [
+    "AccountNotConnected",
+    [
+      "account not connected",
+      "аккаунт не подключён"
+    ]
+  ],
+  [
+    "AccountChecking",
+    [
+      "checking",
+      "проверяю вход"
+    ]
+  ],
+  [
+    "AccountWaiting",
+    [
+      "waiting for the sign-in",
+      "ждёт входа"
+    ]
+  ],
+  [
+    "AccountWaitingHint",
+    [
+      "The sign-in page of {0} is open in the browser. Sign in there, and Aiko will show it here.",
+      "Страница входа {0} открылась в браузере. Войди там, и Aiko сама увидит это здесь."
+    ]
+  ],
+  [
+    "AccountNotFinished",
+    [
+      "the sign-in is not finished",
+      "вход не закончен"
+    ]
+  ],
+  [
+    "AccountKept",
+    [
+      "The sign-in stays in this folder. Aiko does not read or copy it.",
+      "Вход остаётся в этой папке. Aiko его не читает и не копирует."
+    ]
+  ],
+  [
+    "SettingsKeyConnect",
+    [
+      "connect",
+      "подключить"
+    ]
+  ],
+  [
+    "SectionNewConversations",
+    [
+      "new conversations",
+      "новые разговоры"
+    ]
+  ],
+  [
+    "DefaultAgentTitle",
+    [
+      "Default provider",
+      "Провайдер по умолчанию"
+    ]
+  ],
+  [
+    "DefaultAgentWhat",
+    [
+      "Conversations from the cards, releases and decks of this environment start with it.",
+      "С ним начинаются разговоры из карточек, релизов и колод этой среды."
+    ]
+  ],
+  [
+    "AccountStateLabel",
+    [
+      "state",
+      "вход"
+    ]
+  ],
+  [
+    "AccountFolderLabel",
+    [
+      "folder",
+      "папка"
     ]
   ],
   [
     "EmailLabel",
     [
-      "Email",
-      "Почта"
+      "email",
+      "почта"
     ]
   ],
   [
@@ -1361,6 +1361,20 @@
     [
       "Remove environment",
       "Удалить среду"
+    ]
+  ],
+  [
+    "RemoveEnvironmentWhat",
+    [
+      "Aiko forgets this environment. The folder with the account and history stays, unless you move it to the Recycle Bin.",
+      "Aiko забудет эту среду. Папка с аккаунтом и историей останется, если не отправить её в Корзину."
+    ]
+  ],
+  [
+    "RemoveEnvironmentWhatMac",
+    [
+      "Aiko forgets this environment. The folder with the account and history stays, unless you move it to the Trash.",
+      "Aiko забудет эту среду. Папка с аккаунтом и историей останется, если не отправить её в Корзину."
     ]
   ],
   [
@@ -1784,6 +1798,20 @@
     ]
   ],
   [
+    "OnlyVersionSent",
+    [
+      "Only the version of Aiko is sent right now, to check for updates.",
+      "Сейчас отправляется только версия Aiko, для проверки обновлений."
+    ]
+  ],
+  [
+    "SentWithoutUpdates",
+    [
+      "This goes once a day, even with update checks off.",
+      "Это отправляется раз в сутки, даже когда проверка обновлений выключена."
+    ]
+  ],
+  [
     "SectionNeverSent",
     [
       "what never leaves",
@@ -2197,6 +2225,20 @@
     ]
   ],
   [
+    "MemoryRemove",
+    [
+      "Remove",
+      "Удалить"
+    ]
+  ],
+  [
+    "MemoryRemoveAsk",
+    [
+      "Aiko will forget the fact “{0}”. This is not reversible.",
+      "Aiko забудет факт «{0}». Вернуть его нельзя."
+    ]
+  ],
+  [
     "MemoryTooLong",
     [
       "too long · {0} of {1}",
@@ -2409,8 +2451,8 @@
   [
     "MeetAikoLead",
     [
-      "Aiko can talk in your Claude Code sessions in her own voice. She brings her skills and a small memory about you. In code and commits she stays quiet.",
-      "Aiko может отвечать в твоих сессиях Claude Code своим голосом. С ней приходят её навыки и небольшая память о тебе. В коде и коммитах она молчит."
+      "Aiko can talk in your sessions in her own voice. She brings her skills and a small memory about you. In code and commits she stays quiet.",
+      "Aiko может отвечать в твоих сессиях своим голосом. С ней приходят её навыки и небольшая память о тебе. В коде и коммитах она молчит."
     ]
   ],
   [
@@ -2486,15 +2528,15 @@
   [
     "TerminalEditorHintPassing",
     [
-      "Keys go to the menu of Claude Code · **{key:open}** or **{key:back}** ends it",
-      "Клавиши уходят в меню Claude Code · **{key:open}** или **{key:back}** — закончить"
+      "Keys go to the menu of {0} · **{key:open}** or **{key:back}** ends it",
+      "Клавиши уходят в меню {0} · **{key:open}** или **{key:back}** — закончить"
     ]
   ],
   [
     "TerminalEditorHintCompose",
     [
-      "**{key:open}** into the line of Claude Code · **{key:newLine}** new line · **{key:back}** close",
-      "**{key:open}** вставить в строку Claude Code · **{key:newLine}** новая строка · **{key:back}** закрыть"
+      "**{key:open}** into the line of {0} · **{key:newLine}** new line · **{key:back}** close",
+      "**{key:open}** вставить в строку {0} · **{key:newLine}** новая строка · **{key:back}** закрыть"
     ]
   ],
   [
@@ -2551,13 +2593,6 @@
     [
       "other app",
       "другая программа"
-    ]
-  ],
-  [
-    "TerminalNewSessionKey",
-    [
-      "{key:toSession}",
-      "{key:toSession}"
     ]
   ],
   [
@@ -2694,6 +2729,41 @@
     ]
   ],
   [
+    "TerminalRowAnswered",
+    [
+      "answered, your turn",
+      "ответила, ждёт тебя"
+    ]
+  ],
+  [
+    "TerminalRowReady",
+    [
+      "ready",
+      "готова к работе"
+    ]
+  ],
+  [
+    "TerminalRowAsleep",
+    [
+      "asleep",
+      "спит"
+    ]
+  ],
+  [
+    "TerminalRowNotStarted",
+    [
+      "did not start",
+      "не запустилась"
+    ]
+  ],
+  [
+    "TerminalRowShell",
+    [
+      "command line",
+      "командная строка"
+    ]
+  ],
+  [
     "TerminalTitle",
     [
       "Aiko",
@@ -2703,8 +2773,8 @@
   [
     "TerminalStoppedLine",
     [
-      "Claude Code stopped. The conversation is saved: press Enter to continue.",
-      "Claude Code остановился. Разговор сохранён: нажми Enter, чтобы продолжить."
+      "{0} stopped. The conversation is saved: press Enter to continue.",
+      "{0} остановился. Разговор сохранён: нажми Enter, чтобы продолжить."
     ]
   ],
   [
@@ -2731,15 +2801,15 @@
   [
     "TerminalNotStartedTitle",
     [
-      "Claude Code did not start",
-      "Claude Code не запустился"
+      "{0} did not start",
+      "{0} не запустился"
     ]
   ],
   [
     "TerminalNotStartedBody",
     [
-      "Aiko did not find claude on this computer.",
-      "Aiko не нашла claude на этом компьютере."
+      "Aiko did not find {0} on this computer.",
+      "Aiko не нашла {0} на этом компьютере."
     ]
   ],
   [
@@ -2780,29 +2850,22 @@
   [
     "TerminalFolderGoneTitle",
     [
-      "The folder {0} is no longer on the disk",
-      "Папки {0} больше нет на диске"
+      "Folder {0} not found",
+      "Папка {0} не найдена"
     ]
   ],
   [
     "TerminalFolderGoneBody",
     [
-      "The conversation is saved, but there is nowhere to start it.",
-      "Разговор сохранён, но запустить его негде."
+      "It is no longer on the disk. The conversation is saved, but there is nowhere to start it.",
+      "Её больше нет на диске. Разговор сохранён, но запустить его негде."
     ]
   ],
   [
     "TerminalFolderGoneShell",
     [
-      "There is nowhere to open the command line.",
-      "Командную строку негде открыть."
-    ]
-  ],
-  [
-    "TerminalRemoveFromList",
-    [
-      "remove from the list",
-      "убрать из списка"
+      "It is no longer on the disk. There is nowhere to open the command line.",
+      "Её больше нет на диске. Командную строку негде открыть."
     ]
   ],
   [
@@ -3155,20 +3218,6 @@
     }
   ],
   [
-    "DockBadgesOffMac",
-    [
-      "macOS does not let Aiko put the number on its Dock icon.",
-      "macOS не даёт Aiko ставить число на значок в Dock."
-    ]
-  ],
-  [
-    "DockBadgesSettingsMac",
-    [
-      "Notification settings",
-      "Настройки уведомлений"
-    ]
-  ],
-  [
     "ClaudeDidNotOpen",
     [
       "Claude Code did not open. Try again; the log has the details.",
@@ -3241,13 +3290,13 @@
   [
     "NotifyWhat",
     [
-      "The tray icon, the taskbar button and the island show how many agents wait, have finished or stopped. A number goes when you open that session.",
-      "Значок в трее, кнопка в панели задач и остров показывают, сколько агентов ждут, закончили или остановились. Число уходит, когда ты открываешь эту сессию."
+      "The tray icon and the taskbar button show how many agents wait, have finished or stopped. A number goes when you open that session.",
+      "Значок в трее и кнопка в панели задач показывают, сколько агентов ждут, закончили или остановились. Число уходит, когда ты открываешь эту сессию."
     ],
     {
       "mac": [
-        "The menu bar icon, the Dock icon and the island show how many agents wait, have finished or stopped. A number goes when you open that session.",
-        "Значок в строке меню, значок в Dock и остров показывают, сколько агентов ждут, закончили или остановились. Число уходит, когда ты открываешь эту сессию."
+        "The menu bar icon and the Dock icon show how many agents wait, have finished or stopped. A number goes when you open that session.",
+        "Значки в строке меню и в Dock показывают, сколько агентов ждут, закончили или остановились. Число уходит, когда ты открываешь эту сессию."
       ]
     }
   ],
@@ -3268,8 +3317,8 @@
   [
     "ZoomWhat",
     [
-      "Text, icons and the terminal change size together. In the terminal window: C⁠t⁠r⁠l⁠+⁠= and C⁠t⁠r⁠l⁠+⁠-, and C⁠t⁠r⁠l⁠+⁠0 brings back 115%.",
-      "Текст, значки и терминал меняются вместе. В окне терминала — C⁠t⁠r⁠l⁠+⁠= и C⁠t⁠r⁠l⁠+⁠-, а C⁠t⁠r⁠l⁠+⁠0 возвращает 115%."
+      "Text, icons and the terminal change size together. In the Aiko window: C⁠t⁠r⁠l⁠+⁠= and C⁠t⁠r⁠l⁠+⁠-, and C⁠t⁠r⁠l⁠+⁠0 brings back 115%.",
+      "Текст, значки и терминал меняются вместе. В окне Aiko — C⁠t⁠r⁠l⁠+⁠= и C⁠t⁠r⁠l⁠+⁠-, а C⁠t⁠r⁠l⁠+⁠0 возвращает 115%."
     ]
   ],
   [
@@ -3380,8 +3429,8 @@
   [
     "VoiceHonest",
     [
-      "This data goes there: the recording of your voice and the names of the folders, branches and files of the sessions where you dictate.",
-      "Туда отправляются данные: запись голоса и имена папок, веток и файлов сессий, в которых ты диктуешь."
+      "OpenAI gets the recording of your voice and the names of the folders, branches and files in the sessions where you dictate.",
+      "В OpenAI уходят запись голоса и имена папок, веток и файлов тех сессий, где ты диктуешь."
     ]
   ],
   [
@@ -3394,8 +3443,8 @@
   [
     "VoiceKeyLabel",
     [
-      "Key",
-      "Ключ"
+      "key",
+      "ключ"
     ]
   ],
   [
@@ -3623,8 +3672,8 @@
   [
     "OfficeFeedHead",
     [
-      "Release feed",
-      "Лента релиза"
+      "release feed",
+      "лента релиза"
     ]
   ],
   [
@@ -4050,8 +4099,8 @@
   [
     "OfficeSettingsNorm",
     [
-      "Daily norm",
-      "Норма дня"
+      "daily norm",
+      "норма дня"
     ]
   ],
   [
@@ -4071,8 +4120,8 @@
   [
     "OfficeSettingsCopies",
     [
-      "Copies",
-      "Копии"
+      "copies",
+      "копии"
     ]
   ],
   [
@@ -4496,6 +4545,20 @@
     ]
   ],
   [
+    "PlanHeadThisMonth",
+    [
+      "This month",
+      "Этот месяц"
+    ]
+  ],
+  [
+    "PlanHeadNextMonth",
+    [
+      "Next",
+      "Следующий"
+    ]
+  ],
+  [
     "PlanMonthThis",
     [
       "This month · {0}",
@@ -4652,15 +4715,15 @@
   [
     "PlanCriteria",
     [
-      "Criteria",
-      "Критерии"
+      "criteria",
+      "критерии"
     ]
   ],
   [
     "PlanCards",
     [
-      "Cards",
-      "Карточки"
+      "cards",
+      "карточки"
     ]
   ],
   [
@@ -4675,6 +4738,13 @@
     [
       "{0} · by month",
       "{0} · по месяцам"
+    ]
+  ],
+  [
+    "PlanNorm",
+    [
+      "norm {0}",
+      "норма {0}"
     ]
   ],
   [
@@ -4881,6 +4951,13 @@
     ]
   ],
   [
+    "SettingsKeyRemoveFact",
+    [
+      "remove fact",
+      "удалить факт"
+    ]
+  ],
+  [
     "SettingsKeyOpenFile",
     [
       "open file",
@@ -4982,6 +5059,20 @@
     [
       "Save",
       "Сохранить"
+    ]
+  ],
+  [
+    "MemoryPinned",
+    [
+      "pinned",
+      "закреплён"
+    ]
+  ],
+  [
+    "MemoryKeys",
+    [
+      "recalled at: {0}",
+      "вспоминает на слова: {0}"
     ]
   ],
   [
@@ -5113,29 +5204,29 @@
   [
     "OfficePropDeck",
     [
-      "Deck",
-      "Колода"
+      "deck",
+      "колода"
     ]
   ],
   [
     "OfficePropRelease",
     [
-      "Release",
-      "Релиз"
+      "release",
+      "релиз"
     ]
   ],
   [
     "OfficePropWave",
     [
-      "Wave",
-      "Волна"
+      "wave",
+      "волна"
     ]
   ],
   [
     "OfficePropWaves",
     [
-      "Waves",
-      "Волны"
+      "waves",
+      "волны"
     ]
   ],
   [
@@ -5162,71 +5253,64 @@
   [
     "OfficePropGoal",
     [
-      "Goal",
-      "Цель"
+      "goal",
+      "цель"
     ]
   ],
   [
     "OfficePropWhen",
     [
-      "When",
-      "Когда"
+      "when",
+      "когда"
     ]
   ],
   [
     "OfficePropSession",
     [
-      "Session",
-      "Сессия"
+      "session",
+      "сессия"
     ]
   ],
   [
     "OfficePropMentions",
     [
-      "Mentions",
-      "Упоминают"
+      "mentions",
+      "упоминают"
     ]
   ],
   [
     "OfficePropMonth",
     [
-      "Month",
-      "Месяц"
+      "month",
+      "месяц"
     ]
   ],
   [
     "OfficePropCards",
     [
-      "Cards",
-      "Карточки"
+      "cards",
+      "карточки"
     ]
   ],
   [
     "OfficePropRepeat",
     [
-      "Repeat",
-      "Повтор"
-    ]
-  ],
-  [
-    "OfficeNoSession",
-    [
-      "none",
-      "нет"
+      "repeat",
+      "повтор"
     ]
   ],
   [
     "OfficeChecklistHead",
     [
-      "Checklist",
-      "Чек-лист"
+      "checklist",
+      "чек-лист"
     ]
   ],
   [
     "OfficeCriteriaHead",
     [
-      "Criteria",
-      "Критерии"
+      "criteria",
+      "критерии"
     ]
   ],
   [
@@ -5239,8 +5323,8 @@
   [
     "OfficeCommentsHead",
     [
-      "Comments",
-      "Комментарии"
+      "comments",
+      "комментарии"
     ]
   ],
   [
@@ -5386,8 +5470,8 @@
   [
     "OfficePropType",
     [
-      "Type",
-      "Тип"
+      "type",
+      "тип"
     ]
   ],
   [
@@ -5468,17 +5552,59 @@
     ]
   ],
   [
+    "ChecklistStepAgentLater",
+    [
+      "step {0} of {1} · {2} can be connected later",
+      "шаг {0} из {1} · {2} можно подключить позже"
+    ]
+  ],
+  [
+    "ChecklistStepPlain",
+    [
+      "step {0} of {1}",
+      "шаг {0} из {1}"
+    ]
+  ],
+  [
+    "ChecklistConnectAgent",
+    [
+      "connect {0}",
+      "подключить {0}"
+    ]
+  ],
+  [
+    "ChecklistSignInAgent",
+    [
+      "sign in to {0}",
+      "войти в {0}"
+    ]
+  ],
+  [
+    "ChecklistSignInAgentAgain",
+    [
+      "sign in to {0} again",
+      "войти в {0} заново"
+    ]
+  ],
+  [
+    "ChecklistInstallAgent",
+    [
+      "how to install {0}",
+      "как установить {0}"
+    ]
+  ],
+  [
     "ChecklistFirst",
     [
-      "First, Aiko",
-      "Сначала Aiko"
+      "first, Aiko",
+      "сначала Aiko"
     ]
   ],
   [
     "ChecklistAllSet",
     [
-      "All set",
-      "Всё готово"
+      "Ready",
+      "Готово"
     ]
   ],
   [
@@ -5832,13 +5958,6 @@
     ]
   ],
   [
-    "SearchFoundTitle",
-    [
-      "Found {0}",
-      "Найдено {0}"
-    ]
-  ],
-  [
     "SearchRecent",
     [
       "{0} recent and archived",
@@ -5855,29 +5974,29 @@
   [
     "SearchConversations",
     [
-      "Conversations",
-      "Разговоры"
+      "conversations",
+      "разговоры"
     ]
   ],
   [
     "SearchReleases",
     [
-      "Releases",
-      "Релизы"
+      "releases",
+      "релизы"
     ]
   ],
   [
     "SearchCards",
     [
-      "Cards",
-      "Карточки"
+      "cards",
+      "карточки"
     ]
   ],
   [
     "SearchArchive",
     [
-      "Archive",
-      "Архив"
+      "archive",
+      "архив"
     ]
   ],
   [
@@ -5911,29 +6030,29 @@
   [
     "SearchRemoved",
     [
-      "Archived",
-      "Убрана"
+      "archived",
+      "убрана"
     ]
   ],
   [
     "SearchComments",
     [
-      "Comments",
-      "Комментарии"
+      "comments",
+      "комментарии"
     ]
   ],
   [
     "SearchChecklist",
     [
-      "Checklist · {0} of {1}",
-      "Чек-лист · {0} из {1}"
+      "checklist · {0} of {1}",
+      "чек-лист · {0} из {1}"
     ]
   ],
   [
     "SearchLastComment",
     [
-      "Last comment · {0}",
-      "Последний комментарий · {0}"
+      "last comment · {0}",
+      "последний комментарий · {0}"
     ]
   ],
   [
@@ -5941,6 +6060,13 @@
     [
       "later",
       "позже"
+    ]
+  ],
+  [
+    "SearchShipped",
+    [
+      "shipped",
+      "выпущен"
     ]
   ],
   [
@@ -5953,29 +6079,29 @@
   [
     "SearchLast",
     [
-      "Last",
-      "Последний"
+      "last",
+      "последний"
     ]
   ],
   [
     "SearchState",
     [
-      "State",
-      "Состояние"
+      "state",
+      "состояние"
     ]
   ],
   [
     "SearchStarted",
     [
-      "From",
-      "Откуда"
+      "from",
+      "откуда"
     ]
   ],
   [
     "SearchFirstMessage",
     [
-      "First message",
-      "Первое сообщение"
+      "first message",
+      "первое сообщение"
     ]
   ],
   [
@@ -6032,13 +6158,6 @@
     [
       "{0} comments",
       "{0} комментариев"
-    ]
-  ],
-  [
-    "SearchRowDate",
-    [
-      "{1} {0}",
-      "{0} {1}"
     ]
   ],
   [
@@ -6142,15 +6261,15 @@
   [
     "GuardCommand",
     [
-      "Command",
-      "Команда"
+      "command",
+      "команда"
     ]
   ],
   [
     "GuardWhere",
     [
-      "Where",
-      "Где"
+      "where",
+      "где"
     ]
   ],
   [
@@ -6163,8 +6282,8 @@
   [
     "GuardLoses",
     [
-      "Cannot undo",
-      "Не вернуть"
+      "cannot undo",
+      "не вернуть"
     ]
   ],
   [
@@ -6338,8 +6457,8 @@
   [
     "DeckReleaseLine",
     [
-      "criteria {0} of {1} · cards {2} of {3}",
-      "критерии {0} из {1} · карточки {2} из {3}"
+      "criteria {0} of {1} · cards {2} of {3}",
+      "критерии {0} из {1} · карточки {2} из {3}"
     ]
   ],
   [
@@ -6387,8 +6506,8 @@
   [
     "DashSpendEnvironments",
     [
-      "Environments",
-      "Среды"
+      "environments",
+      "среды"
     ]
   ],
   [
@@ -6415,29 +6534,50 @@
   [
     "SpendHeadDecks",
     [
-      "Decks",
-      "Колоды"
+      "decks",
+      "колоды"
     ]
   ],
   [
     "SpendHeadReleases",
     [
-      "Releases",
-      "Релизы"
+      "releases",
+      "релизы"
     ]
   ],
   [
     "SpendHeadSkills",
     [
-      "Skills",
-      "Навыки"
+      "skills",
+      "навыки"
+    ]
+  ],
+  [
+    "SpendHeadProviders",
+    [
+      "agents",
+      "агенты"
+    ]
+  ],
+  [
+    "SpendNoLimits",
+    [
+      "no data",
+      "нет данных"
+    ]
+  ],
+  [
+    "SpendLimitReset",
+    [
+      "reset",
+      "сброшен"
     ]
   ],
   [
     "SpendHeadAgents",
     [
-      "Subagents",
-      "Субагенты"
+      "subagents",
+      "субагенты"
     ]
   ],
   [
@@ -6480,6 +6620,62 @@
     [
       "allow in this session",
       "разрешить в этой сессии"
+    ]
+  ],
+  [
+    "TerminalNewSessionWith",
+    [
+      "New agent in this folder: {0}",
+      "Новый агент в этой папке: {0}"
+    ]
+  ],
+  [
+    "HooksAskTitle",
+    [
+      "Let {0} work with Aiko",
+      "Разреши {0} работать с Aiko"
+    ]
+  ],
+  [
+    "HooksAskText",
+    [
+      "{0} asks you once to check the hooks of Aiko. They give it your rules and the Office, and the list on the left shows whether it works or waits for you.",
+      "{0} просит один раз проверить хуки Aiko. Через них он узнаёт твои правила и Офис, а список слева показывает, работает он или ждёт тебя."
+    ]
+  ],
+  [
+    "HooksOpenedTitle",
+    [
+      "Next, in {0}",
+      "Дальше в самом {0}"
+    ]
+  ],
+  [
+    "HooksOpenedText",
+    [
+      "The command /hooks is in the line. Press {key:open}, then T to allow the hooks. If {0} asks something else first, answer that and come back to the command.",
+      "Команда /hooks уже в строке. Нажми {key:open}, потом T, чтобы разрешить хуки. Если {0} сначала спросит о другом, ответь ему и вернись к команде."
+    ]
+  ],
+  [
+    "HooksLaterTitle",
+    [
+      "Hooks put off",
+      "Хуки отложены"
+    ]
+  ],
+  [
+    "HooksLaterText",
+    [
+      "{0} answers, but it does not know the rules of Aiko, and the conversation has no sign of its state.",
+      "{0} отвечает, но правил Aiko не знает, и знака состояния у разговора нет."
+    ]
+  ],
+  [
+    "KeysShowHooks",
+    [
+      "show the hooks",
+      "показать хуки"
     ]
   ]
 ]

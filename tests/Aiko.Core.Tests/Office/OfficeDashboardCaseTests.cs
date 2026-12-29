@@ -36,9 +36,6 @@ public class OfficeDashboardCaseTests
             Assert.True(want.GetProperty("count").GetInt32() == board.Count, what);
             Assert.True(want.GetProperty("canGoForward").GetBoolean() == board.CanGoForward, what);
             Assert.Equal(Strings(want.GetProperty("decks")), board.Decks);
-            Assert.Equal(
-                want.GetProperty("deckLines").EnumerateArray().Select(l => (l[0].GetString()!, l[1].GetInt32())),
-                board.DeckLines.Select(l => (l.Deck, l.Done)));
             var columns = want.GetProperty("columns").EnumerateArray().ToList();
             Assert.Equal(columns.Count, board.Columns.Count);
             foreach (var (expected, column) in columns.Zip(board.Columns))
@@ -48,8 +45,8 @@ public class OfficeDashboardCaseTests
                 Assert.Equal(expected.GetProperty("ahead").GetBoolean(), column.Ahead);
                 Assert.Equal(Strings(expected.GetProperty("items")), column.Items.Select(Name));
                 Assert.Equal(
-                    expected.GetProperty("bar").EnumerateArray().Select(b => (b[0].GetString(), b[1].GetInt32(), b[2].GetInt32())),
-                    column.Bar.Select(b => (b.Group, b.Width, b.Level)));
+                    expected.GetProperty("bar").EnumerateArray().Select(b => (b[0].GetString(), b[1].GetInt32())),
+                    column.Bar.Select(b => (b.Group, b.Level)));
             }
         }
     }
@@ -176,4 +173,35 @@ public class OfficeDashboardCaseTests
     };
 
     private static List<string> Strings(JsonElement list) => [.. list.EnumerateArray().Select(item => item.GetString()!)];
+
+    [Fact]
+    public void A_column_grows_with_the_zone_on_whole_pixels()
+    {
+        var heights = Cases.GetProperty("heights");
+        foreach (var row in heights.GetProperty("divisions").EnumerateArray())
+        {
+            var scale = row[2].GetString() == "week" ? DashScale.Week : DashScale.Quarter;
+            Assert.Equal(row[4].GetDouble(), DashHeights.Division(row[0].GetDouble(), row[1].GetInt32(), scale, row[3].GetDouble(), 2), 6);
+        }
+
+        foreach (var row in heights.GetProperty("parts").EnumerateArray())
+        {
+            Assert.Equal(row[3].GetDouble(), DashHeights.Part(row[0].GetDouble(), row[1].GetDouble(), row[2].GetDouble()), 6);
+        }
+
+        foreach (var row in heights.GetProperty("gaps").EnumerateArray())
+        {
+            Assert.Equal(row[1].GetDouble(), DashHeights.Gap(2, row[0].GetDouble()), 6);
+        }
+    }
+
+    [Fact]
+    public void A_selection_in_a_narrow_window_takes_the_whole_stage()
+    {
+        foreach (var row in Cases.GetProperty("panelOnly").GetProperty("rows").EnumerateArray())
+        {
+            double? saved = row[2].ValueKind == JsonValueKind.Null ? null : row[2].GetDouble();
+            Assert.Equal(row[3].GetBoolean(), DashSelection.PanelOnly(row[0].GetBoolean(), row[1].GetDouble(), saved));
+        }
+    }
 }

@@ -53,10 +53,10 @@ try
     switch (job)
     {
         case BridgeJob.Memory when memoryMode is { } memoryHook:
-            AnswerMemoryHook(memoryHook, input);
+            AnswerMemoryHook(memoryHook, input, MemoryBridge.IsForAgent(args));
             break;
         case BridgeJob.WorkingAgreement:
-            WriteOutput(WorkingAgreement.HookOutput());
+            WriteOutput(AgreementOutput());
             break;
         case BridgeJob.Office:
             AnswerOfficeStart(OfficeBridge.ConfigDirectoryFrom(args) ?? configDirectory, input);
@@ -66,13 +66,13 @@ try
             break;
         case BridgeJob.TerminalHook:
             // It comes with --settings, so it runs in every environment, with the personality or without it.
-            RecordTerminalEvent(input);
+            RecordTerminalEvent(input, Aiko.Core.Terminal.TerminalEvent.AgentFrom(args));
             break;
         case BridgeJob.Hook:
             RecordActivity(configDirectory, input);
             break;
         case BridgeJob.Guard:
-            return GuardCommand(input);
+            return GuardCommand(input, Aiko.Core.Terminal.TerminalEvent.AgentFrom(args));
         default:
             RunStatusLine(configDirectory, input);
             break;
@@ -88,11 +88,11 @@ return 0;
 /// The hook before a command that cannot be undone (D-594). Outside the terminal of Aiko Claude Code
 /// asks itself; inside it the question goes to the window and the hook waits for the answer.
 /// Anything that goes wrong is a refusal: exit code 2 blocks the command.
-static int GuardCommand(string input)
+static int GuardCommand(string input, AgentDescription agent)
 {
     try
     {
-        if (Aiko.Core.Guard.GuardHook.Read(input) is not { } call)
+        if (Aiko.Core.Guard.GuardHook.Read(input, Aiko.Core.Guard.GuardHook.BashOf(agent, ThisComputer.Platform)) is not { } call)
         {
             return 0;
         }
@@ -108,7 +108,11 @@ static int GuardCommand(string input)
         var verdict = Aiko.Core.Terminal.TerminalEvent.FileName(session) is not null
             ? AllowedForSession(session, risk) ?? AskWindow(session!, risk, folder)
             : Aiko.Core.Guard.GuardVerdict.AskClaude;
-        WriteOutput(Aiko.Core.Guard.GuardHook.Output(verdict, risk) + "\n");
+        if (Aiko.Core.Guard.GuardHook.Output(verdict, risk, agent) is { } output)
+        {
+            WriteOutput(output + "\n");
+        }
+
         return 0;
     }
     catch (Exception)
@@ -227,7 +231,8 @@ static void RemindAboutBinding(string input)
 /// writes nothing, and the same activity is not written again every few seconds.
 static void RecordActivity(string configDirectory, string input)
 {
-    var step = BridgeWork.Activity(ThisComputer.Folders, configDirectory, input, path => File.Exists(path) ? File.ReadAllText(path) : null, DateTimeOffset.Now);
+    var outside = Aiko.Core.Terminal.TerminalEvent.FileName(Environment.GetEnvironmentVariable(Aiko.Core.Terminal.TerminalEvent.SessionVariable)) is null;
+    var step = BridgeWork.Activity(ThisComputer.Folders, configDirectory, input, path => File.Exists(path) ? File.ReadAllText(path) : null, DateTimeOffset.Now, outside);
     if (step.Remove is { } gone)
     {
         File.Delete(gone);
@@ -241,10 +246,10 @@ static void RecordActivity(string configDirectory, string input)
 
 /// The last event of a session of the terminal, for its row. The session is named by the variable
 /// Aiko gave it, not by the id in the input: a file name never comes from what Claude Code sends.
-static void RecordTerminalEvent(string input)
+static void RecordTerminalEvent(string input, AgentDescription agent)
 {
     var file = Aiko.Core.Terminal.TerminalEvent.FileName(Environment.GetEnvironmentVariable(Aiko.Core.Terminal.TerminalEvent.SessionVariable));
-    if (file is null || Aiko.Core.Terminal.TerminalEvent.FromHook(input, DateTimeOffset.Now.ToUnixTimeMilliseconds()) is not { } terminalEvent)
+    if (file is null || Aiko.Core.Terminal.TerminalEvent.FromHook(input, DateTimeOffset.Now.ToUnixTimeMilliseconds(), agent) is not { } terminalEvent)
     {
         return;
     }
@@ -263,8 +268,13 @@ static void RecordTerminalEvent(string input)
 
 /// The memory hooks of the persona plugin. The rules and the facts go to the model at the start of
 /// a session; a message of the person refreshes facts by their keys and may bring a reminder.
-static void AnswerMemoryHook(MemoryBridgeMode mode, string input)
+static void AnswerMemoryHook(MemoryBridgeMode mode, string input, bool forAgent)
 {
+    if (forAgent && !AgentHasPersona())
+    {
+        return;
+    }
+
     var today = DateOnly.FromDateTime(DateTime.Now);
     var path = ThisComputer.Folders.MemoryFile;
     if (mode == MemoryBridgeMode.Rules)
@@ -279,8 +289,9 @@ static void AnswerMemoryHook(MemoryBridgeMode mode, string input)
         return;
     }
 
-    // Near the end of a limit the persona says so once a step (D-614).
-    var limit = mode == MemoryBridgeMode.Prompt ? LimitVoiceFor(input) : null;
+    // Near the end of a limit the persona says so once a step (D-614). The snapshot has the limits of
+    // Claude Code, so another agent hears nothing.
+    var limit = mode == MemoryBridgeMode.Prompt && !forAgent ? LimitVoiceFor(input) : null;
     var givenPath = ThisComputer.Folders.MemoryGivenFile;
     MemoryBridgeStep step;
     using (MemoryDisk.TakeLock(ThisComputer.Folders.MemoryFile))
@@ -377,6 +388,21 @@ static string? AnswerServerLine(string line, string version)
         return MemoryBridge.WriteFailedReply(line);
     }
 }
+
+/// The working agreement for the start of a session, and the persona of Aiko for an agent beside
+/// Claude Code in an environment where she is on (AgentPersona). The session is the one Aiko started.
+static string AgreementOutput()
+{
+    var temperament = PersonaSettings.FromJson(ReadIfThere(ThisComputer.Folders.PersonaFile)).Temperament;
+    return AgentPersona.HookOutput(AgentHasPersona(), temperament);
+}
+
+/// Whether the session this hook runs for is of an agent beside Claude Code that gets Aiko, her
+/// persona and her memory.
+static bool AgentHasPersona() => AgentPersona.For(
+    LoadEnvironments(),
+    Aiko.Core.Terminal.TerminalSessions.FromJson(ReadIfThere(ThisComputer.Folders.TerminalFile)),
+    Environment.GetEnvironmentVariable(Aiko.Core.Terminal.TerminalEvent.SessionVariable));
 
 /// The environments Aiko knows: the real file, or the copy AIKO_TRY_ENVIRONMENTS names for a
 /// manual run against a copy of an Office.
@@ -486,11 +512,20 @@ static string? AnswerOfficeLine(string line, string version, string? session, st
             return OfficeServer.AnswerAcross(line, inputs);
         }
 
-        // Only the deck codes, to find where the call goes: a spoiled Office has none and is
-        // answered as spoiled below if the call goes there.
-        var decks = all.Select(environment => new OfficeRouteEnvironment(
-            environment.Name,
-            [.. OfficeDisk.Read(environment.OfficeFolder!, today, out _).Office.Decks.Select(deck => deck.Code)])).ToList();
+        // The deck codes and the numbers, to find where the call goes: a spoiled Office has none and
+        // is answered as spoiled below if the call goes there.
+        var decks = all.Select(environment => OfficeDisk.Read(environment.OfficeFolder!, today, out _).Office is var office
+            ? new OfficeRouteEnvironment(environment.Name, [.. office.Decks.Select(deck => deck.Code)])
+            {
+                Releases = [.. office.Releases.Select(release => release.Number)],
+                Cards = [.. office.Cards.Select(card => card.Number)],
+            }
+            : null).OfType<OfficeRouteEnvironment>().ToList();
+        if (OfficeServer.AskWhere(line, decks, environments.Here.Name) is { } ask)
+        {
+            return ask;
+        }
+
         var target = OfficeServer.TargetOf(line, decks, environments.Here.Name);
         var there = all.First(environment => environment.Name == target);
         if (OfficeServer.MoveTarget(line) is { } to)
@@ -501,7 +536,7 @@ static string? AnswerOfficeLine(string line, string version, string? session, st
         }
 
 
-        var input = empty with { Environment = there.Name, Others = () => OfficeDisk.ReadOthers(all.Where(other => other != there), today) };
+        var input = empty with { Environment = there.Name, Here = environments.Here.Name, Others = () => OfficeDisk.ReadOthers(all.Where(other => other != there), today) };
         return OfficeDisk.Change(there.OfficeFolder!, today, (book, spoiled) =>
         {
             // A spoiled file reads as an empty Office: the agent must neither read it nor fill it.

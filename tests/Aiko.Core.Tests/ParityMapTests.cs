@@ -48,7 +48,7 @@ public partial class ParityMapTests
     private static IEnumerable<string> SourceFiles(params string[] folders) =>
         folders.SelectMany(folder => SourceGuard.Files(Path.Combine(Root, folder), "*"));
 
-    /// A file name the map can mention: "Notices.cs", "IslandView.swift", "Tokens.xaml", "App.xaml.cs",
+    /// A file name the map can mention: "Notices.cs", "MenuBarIcon.swift", "Tokens.xaml", "App.xaml.cs",
     /// and a part of a class in a file of its own: "TerminalHost.Settings.cs", "TerminalHost+Settings.swift".
     [GeneratedRegex(@"\b[A-Za-z][A-Za-z0-9]*([.+][A-Za-z][A-Za-z0-9]*)?(\.xaml)?\.(cs|swift|xaml)\b")]
     private static partial Regex FileName();

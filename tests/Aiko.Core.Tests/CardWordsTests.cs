@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Aiko.Core.Terminal;
 using static Aiko.Core.Tests.TestLanguage;
 
 namespace Aiko.Core.Tests;
@@ -62,6 +63,13 @@ public class CardWordsTests
             var at = row.GetProperty("at").ValueKind == JsonValueKind.Null ? (DateTimeOffset?)null : DateTimeOffset.FromUnixTimeSeconds(row.GetProperty("at").GetInt64());
             Assert.Equal(row.GetProperty(column).GetString(), CardText.Updated(Enum.Parse<DataFreshness>(row.GetProperty("freshness").GetString()!), at, TimeZoneInfo.Utc));
         }
+
+        foreach (var row in Cases.GetProperty("waiting").EnumerateArray())
+        {
+            int Count(string name) => row.GetProperty(name).GetInt32();
+            var sessions = new SessionCounts(Count("working"), Count("waiting"), Count("done"), Count("stopped"), null);
+            Assert.Equal(row.GetProperty(column).GetString(), TrayText.Tooltip([Card("Personal", 42)], sessions, zone: TimeZoneInfo.Utc));
+        }
     }
 
     [Fact]
@@ -93,7 +101,16 @@ public class CardWordsTests
 
         Assert.Equal("Personal 42% · Work 82%", TrayText.Tooltip([Card("Personal", 42), Card("Work", 82)], zone: TimeZoneInfo.Utc));
         Assert.Equal("Aiko", TrayText.Tooltip([], zone: TimeZoneInfo.Utc));
-        Assert.Equal("Personal 42% · Aiko 0.4.0 is out", TrayText.Tooltip([Card("Personal", 42)], "0.4.0", TimeZoneInfo.Utc));
+        Assert.Equal("Personal 42% · Aiko 0.4.0 is out", TrayText.Tooltip([Card("Personal", 42)], newerVersion: "0.4.0", zone: TimeZoneInfo.Utc));
+    }
+
+    [Fact]
+    public void The_tooltip_says_in_words_that_there_are_no_numbers()
+    {
+        using var _ = Speak(StringLanguage.English);
+        var silent = CardState.From(LimitSnapshot.NoData("Work"), DateTimeOffset.UnixEpoch);
+
+        Assert.Equal("Personal 42% · Work: no data yet", TrayText.Tooltip([Card("Personal", 42), silent], zone: TimeZoneInfo.Utc));
     }
 
     [Fact]
@@ -103,6 +120,7 @@ public class CardWordsTests
         var cards = Enumerable.Range(0, 20).Select(i => Card($"Environment {i}", i)).ToList();
 
         Assert.Equal(TrayText.Room, TrayText.Tooltip(cards, zone: TimeZoneInfo.Utc).Length);
+        Assert.StartsWith("asks 1 · ", TrayText.Tooltip(cards, new SessionCounts(0, 1, 0, 0, null), zone: TimeZoneInfo.Utc), StringComparison.Ordinal);
     }
 
     [Fact]

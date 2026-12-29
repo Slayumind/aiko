@@ -1,5 +1,5 @@
 {
-  "comment": "The checklist of the first run in the language of the series (AIKO-664). signs: the state of an item and its sign in the list of steps, null for none. line: the answers of a step and the keys line it gets (D-616), as [key, tone]: the main answer first, «Enter next» when a step has none. field: the line while a field is typed in, empty or not: only the keys that act there. start: the one action of the last page. notes: the quiet words under the name of a step, in English. verbs: the words of a button and the verb of its pair, with a small first letter.",
+  "comment": "The checklist of the first run in the language of the series (AIKO-664). signs: the state of an item and its sign in the list of steps, null for none. line: the answers of a step and the keys line it gets (D-616), as [key, tone]: the main answer first, «Enter next» when a step has none. field: the line while a field is typed in, empty or not: only the keys that act there. start: the one action of the last page. notes: the quiet words under the name of a step, in English. accounts: the step of the accounts, by whether Claude Code is signed in and which agents beside it are connected: its note, which names the ones that can wait, and its answer in the list of steps. verbs: the words of a button and the verb of its pair, with a small first letter.",
   "signs": [
     { "state": "Done", "sign": "Done" },
     { "state": "Skipped", "sign": "Asleep" },
@@ -15,7 +15,8 @@
   "field": [
     { "empty": true, "line": ["Enter", "→", "↑↓", "G"], "shown": ["Enter", "→", "↑↓"] },
     { "empty": false, "line": ["Enter", "→", "↑↓", "G"], "shown": ["Enter", "↑↓"] },
-    { "empty": true, "line": ["Enter", "N", "↑↓", "G"], "shown": ["Enter", "↑↓"] }
+    { "empty": true, "line": ["Enter", "N", "↑↓", "G"], "shown": ["Enter", "↑↓"] },
+    { "empty": false, "line": ["Enter", "Esc", "↑↓", "G"], "shown": ["Enter", "Esc", "↑↓"] }
   ],
   "start": [
     { "office": true, "verb": "open the Office" },
@@ -25,7 +26,12 @@
     { "item": "Install", "note": "step 1 of 10 · needed to go on" },
     { "item": "FirstAccount", "note": "step 2 of 10 · needed to go on" },
     { "item": "Office", "note": "step 8 of 10 · can be skipped" },
-    { "item": "Place", "note": "step 10 of 10 · can be skipped" }
+    { "item": "Startup", "note": "step 10 of 10 · can be skipped" }
+  ],
+  "accounts": [
+    { "claude": false, "connected": [], "later": ["codex"], "note": "step 2 of 10 · needed to go on", "status": "sign in needed" },
+    { "claude": true, "connected": [], "later": ["codex"], "note": "step 2 of 10 · Codex can be connected later", "status": "Claude" },
+    { "claude": true, "connected": ["codex"], "later": [], "note": "step 2 of 10", "status": "Claude and Codex" }
   ],
   "verbs": [
     { "words": "Добавить в PATH", "verb": "добавить в PATH" },

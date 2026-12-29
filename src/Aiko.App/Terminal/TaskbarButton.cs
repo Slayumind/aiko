@@ -2,7 +2,6 @@ using System.IO;
 using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Media;
-using System.Windows.Media.Imaging;
 using System.Windows.Shell;
 using Aiko.Core;
 using Aiko.Core.Terminal;
@@ -10,11 +9,10 @@ using Windows.Win32.UI.WindowsAndMessaging;
 
 namespace Aiko.App;
 
-/// The button of the terminal window on the taskbar (D-409, D-418, D-632). It repeats the tray
-/// icon on the plate of the app icon (D-617): the ring of the environment chosen in the tray menu, the dot of the other one, and the face
-/// of Aiko in their place at the same moments, with the same short transition. Pinned, Windows draws
-/// the pin, and PinPainter puts the same picture into it; on a pin Aiko may not change, the face takes
-/// the corner for its two seconds. The corner, an overlay, shows the sign of the sessions.
+/// The button of the terminal window on the taskbar (D-409, D-418, D-632). It repeats the tray icon: the
+/// face of Aiko, with the same short transition from one to another (D-673). Pinned, Windows draws the
+/// pin, and PinPainter puts the same picture into it; on a pin Aiko may not change, the face an event
+/// brought takes the corner for its two seconds. The corner, an overlay, shows the sign of the sessions.
 ///
 /// Windows 11 draws the button from the window only when the window has an app id of its own, so
 /// the window takes one before it is shown (TaskbarIdentity). A new icon goes to Windows past
@@ -25,7 +23,7 @@ namespace Aiko.App;
 /// The icons are made here and kept for a few seconds after a newer one replaced them. WPF, given
 /// the picture as Window.Icon, destroyed the old icon the moment it set the new one; Explorer reads
 /// the icon of a button a little later, and under load it read one that was already gone and drew a
-/// black square during the move between the rings and a face.
+/// black square during the move between two faces.
 [System.Runtime.Versioning.SupportedOSPlatform("windows10.0.17763")]
 sealed class TaskbarButton
 {
@@ -39,23 +37,23 @@ sealed class TaskbarButton
     private const string AppName = "Aiko";
 
     private readonly Window _window;
-    private readonly Func<(CardRow? Ring, CardRow? Dot)> _rows;
     private readonly TrayFaceAnimator _faces;
-    private (CardRow? Ring, CardRow? Dot) _lastRows;
     private SessionBadge _badge = SessionBadge.None;
-    private ImageSource? _cornerFace;
+    private FaceNow _face;
     private PinPicture _pin;
     private readonly PinPainter _painter = new();
     private string? _appId;
     private byte[] _picture = [];
 
-    /// The icons given to the window; a replaced one lives a few seconds more (ReplacedIcons).
-    private readonly ReplacedIcons<(HICON Big, HICON Small)> _given = new(TimeSpan.FromSeconds(3));
+    /// How long an icon lives after a newer one took its place.
+    internal static readonly TimeSpan ReplacedLives = TimeSpan.FromSeconds(3);
 
-    public TaskbarButton(Window window, Func<(CardRow? Ring, CardRow? Dot)> rows)
+    /// The icons given to the window; a replaced one lives a few seconds more (ReplacedIcons).
+    private readonly ReplacedIcons<(HICON Big, HICON Small)> _given = new(ReplacedLives);
+
+    public TaskbarButton(Window window)
     {
         _window = window;
-        _rows = rows;
         _window.TaskbarItemInfo ??= new TaskbarItemInfo();
         _window.SourceInitialized += (_, _) => TakeAppId();
 
@@ -64,12 +62,13 @@ sealed class TaskbarButton
         // button while it is open.
         _window.Activated += (_, _) => TakeAppId();
         _faces = new TrayFaceAnimator(window.Dispatcher);
-        _faces.Changed += () => Draw(sameRows: true);
-        _window.SourceInitialized += (_, _) =>
+        _faces.Changed += Draw;
+        // The first picture, and the ones of a screen with another scale.
+        _window.SourceInitialized += (_, _) => Draw();
+        _window.DpiChanged += (_, _) =>
         {
-            // A picture drawn before the window had a handle is given now.
-            _picture = [];
-            Draw(sameRows: true);
+            Draw();
+            DrawCorner();
         };
         _window.Closed += (_, _) =>
         {
@@ -81,25 +80,13 @@ sealed class TaskbarButton
     /// Every picture given to the window, for --try-shell.
     internal Action<byte[], IntPtr, IntPtr>? GivenForCheck { get; set; }
 
-    /// New numbers or another environment in the tray menu.
-    public void Update() => Draw(sameRows: false);
-
-    /// A face comes or goes, at the same moments as on the tray icon (D-211).
-    public void ShowFace(AikoFace? face)
+    /// Another face, at the same moments as on the tray icon (D-211, D-673). Before the window is on the
+    /// screen nobody sees the way to it.
+    public void ShowFace(FaceNow face)
     {
-        var ground = TaskbarTheme.Ground();
-        _cornerFace = face is { } small ? Bitmap(FaceDrawing.For(small, ground, Pixels(OverlaySize)), Pixels(OverlaySize)) : null;
+        _face = face;
+        _faces.Show(face.Face, animate: new WindowInteropHelper(_window).Handle != IntPtr.Zero);
         DrawCorner();
-
-        if (face is { } shown && _pin != PinPicture.Fixed)
-        {
-            // The face stands on the dark plate, whatever the taskbar is.
-            _faces.Show(FaceDrawing.For(shown, FaceGround.Dark, Pixels(Size)));
-        }
-        else
-        {
-            _faces.Hide();
-        }
     }
 
     /// The sign of the sessions. Only a change touches the taskbar.
@@ -131,7 +118,6 @@ sealed class TaskbarButton
             return;
         }
 
-        var before = _pin;
         _pin = pin;
         if (appId != _appId)
         {
@@ -144,39 +130,27 @@ sealed class TaskbarButton
             _painter.Leave();
         }
 
-        if (pin == PinPicture.Fixed && before != PinPicture.Fixed)
-        {
-            // The face leaves the middle of a button that now shows the pin.
-            _faces.Hide();
-        }
-
         DrawCorner();
         DrawPin();
     }
 
-    private ButtonLook Look() => ButtonLook.For(_pin, _cornerFace is not null, _badge.Kind);
+    private ButtonLook Look() => ButtonLook.For(_pin, _face.IsMoment, _badge.Kind);
 
     private void DrawCorner()
     {
         _window.TaskbarItemInfo.Overlay = Look().Corner switch
         {
             ButtonCorner.Badge => BadgeDrawing.Render(Pixels(OverlaySize), _badge),
-            ButtonCorner.Face => _cornerFace,
+            ButtonCorner.Face => FaceIcon.Picture(Pixels(OverlaySize), FaceBlend.Whole(_face.Face)),
             _ => null,
         };
     }
 
-    /// The rings or a frame of a face; the rows are read again only for new numbers, not for every
-    /// frame of a transition. On a pinned button the picture goes to the pin too; the window keeps
-    /// its own for Alt+Tab.
-    private void Draw(bool sameRows)
+    /// The face, or a picture on the way to it. On a pinned button it goes to the pin too; the window
+    /// keeps its own for Alt+Tab.
+    private void Draw()
     {
-        if (!sameRows)
-        {
-            _lastRows = _rows();
-        }
-
-        var picture = RingIcon.RenderPng(Pixels(Size), _lastRows.Ring, _lastRows.Dot, _faces.Frame, _faces.Face, plate: true);
+        var picture = FaceIcon.RenderPng(Pixels(Size), _faces.Blend);
         if (picture.AsSpan().SequenceEqual(_picture))
         {
             return;
@@ -190,20 +164,20 @@ sealed class TaskbarButton
 
         _picture = picture;
         DrawPin();
-        var small = RingIcon.RenderPng(Pixels(SmallSize), _lastRows.Ring, _lastRows.Dot, _faces.Frame, _faces.Face, plate: true);
-        var icons = (Big: RingIcon.FromPng(picture, Pixels(Size)), Small: RingIcon.FromPng(small, Pixels(SmallSize)));
+        var small = FaceIcon.RenderPng(Pixels(SmallSize), _faces.Blend);
+        var icons = (Big: FaceIcon.FromPng(picture, Pixels(Size)), Small: FaceIcon.FromPng(small, Pixels(SmallSize)));
         GivenForCheck?.Invoke(picture, (IntPtr)icons.Big, (IntPtr)icons.Small);
         SendMessage(handle, SetIcon, BigIcon, icons.Big);
         SendMessage(handle, SetIcon, SmallIcon, icons.Small);
         Destroy(_given.Give(icons, Environment.TickCount64));
     }
 
-    /// The same picture for the pin, in its own size.
+    /// The same picture for the pin, in its own size; Windows makes it as small as the button.
     private void DrawPin()
     {
         if (_pin == PinPicture.Live)
         {
-            _painter.Show(RingIcon.RenderPng(PinPainter.Size, _lastRows.Ring, _lastRows.Dot, _faces.Frame, _faces.Face, plate: true));
+            _painter.Show(FaceIcon.RenderPng(PinPainter.Size, _faces.Blend, shownAt: Pixels(Size)));
         }
     }
 
@@ -229,18 +203,4 @@ sealed class TaskbarButton
 
     /// Real pixels on the screen of the window, so the picture is not scaled up and blurred.
     private int Pixels(int units) => (int)Math.Round(units * VisualTreeHelper.GetDpi(_window).DpiScaleX);
-
-    private static BitmapSource Bitmap(ImageSource image, int size)
-    {
-        var visual = new DrawingVisual();
-        using (var context = visual.RenderOpen())
-        {
-            context.DrawImage(image, new Rect(0, 0, size, size));
-        }
-
-        var bitmap = new RenderTargetBitmap(size, size, 96, 96, PixelFormats.Pbgra32);
-        bitmap.Render(visual);
-        bitmap.Freeze();
-        return bitmap;
-    }
 }

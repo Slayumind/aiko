@@ -84,6 +84,7 @@ public enum SnapshotFile {
         switch source {
         case .statusLine: return "StatusLine"
         case .directMode: return "DirectMode"
+        case .sessionFile: return "SessionFile"
         }
     }
 
@@ -99,6 +100,7 @@ public enum SnapshotFile {
         guard let text else { return nil }
         if text.caseInsensitiveCompare("StatusLine") == .orderedSame { return .statusLine }
         if text.caseInsensitiveCompare("DirectMode") == .orderedSame { return .directMode }
+        if text.caseInsensitiveCompare("SessionFile") == .orderedSame { return .sessionFile }
         return nil
     }
 

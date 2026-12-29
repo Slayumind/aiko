@@ -1,78 +1,88 @@
 import AikoKit
 import AppKit
 
-/// Turns the shapes of FaceArt into AppKit drawing (D-211, D-213). Vector all the way, so one face
-/// serves an 18 point island, a menu bar icon and, later, a picture in a window.
+/// Turns the shapes of FaceArt into AppKit drawing (D-211, D-669). Vector all the way, so one face
+/// serves an 18 point icon, the Dock and a picture in a window.
 ///
 /// The twin of Faces/FaceDrawing.cs on Windows. WPF reads the path data itself; here the core reads
 /// it (SvgPath) and this only draws.
 enum FacePaint {
-    /// The face fitted into a box, in a context whose y grows downwards, as the art itself does.
-    static func draw(_ picture: FacePicture, in box: NSRect, alpha: CGFloat = 1) {
-        guard picture.viewSize > 0 else { return }
-
-        NSGraphicsContext.saveGraphicsState()
-        defer { NSGraphicsContext.restoreGraphicsState() }
-
-        let fit = NSAffineTransform()
-        fit.translateX(by: box.minX, yBy: box.minY)
-        fit.scaleX(by: box.width / picture.viewSize, yBy: box.height / picture.viewSize)
-        fit.translateX(by: -picture.viewLeft, yBy: -picture.viewTop)
-        fit.concat()
-
-        for group in picture.groups {
-            NSGraphicsContext.saveGraphicsState()
-
-            if group.scale != 1 || group.offsetX != 0 || group.offsetY != 0 {
-                let move = NSAffineTransform()
-                move.translateX(by: group.offsetX, yBy: group.offsetY)
-                move.translateX(by: group.centerX, yBy: group.centerY)
-                move.scaleX(by: group.scale, yBy: group.scale)
-                move.translateX(by: -group.centerX, yBy: -group.centerY)
-                move.concat()
+    /// A face on its way to another one, fitted into a box, in a context whose y grows downwards, as the art
+    /// itself does. The head stays whole; the features and the signs of the old face go as the new ones
+    /// come. picture: what to draw for a face, so an icon can have its own square and its own detail.
+    static func draw(_ blend: FaceBlend, in box: NSRect, _ picture: (AikoFace) -> FacePicture) {
+        let next = picture(blend.to)
+        fit(next.frame, in: box) {
+            paint(next.head)
+            if !blend.isWhole {
+                features(of: picture(blend.from), 1 - blend.share)
             }
-
-            for shape in group.shapes {
-                paint(shape, alpha)
-            }
-
-            NSGraphicsContext.restoreGraphicsState()
+            features(of: next, blend.share)
         }
     }
 
-    /// The same face in a context whose y grows upwards, such as the picture the menu bar is
-    /// handed: the page is turned over around the middle of the box first.
-    static func drawUpwards(_ picture: FacePicture, in box: NSRect, alpha: CGFloat = 1) {
+    /// A face that does not move, or one part of it.
+    static func draw(_ picture: FacePicture, in box: NSRect, head: Bool = true, features: Bool = true) {
+        fit(picture.frame, in: box) {
+            if head { paint(picture.head) }
+            if features { self.features(of: picture, 1) }
+        }
+    }
+
+    /// Turns the page over around the middle of the box, for a context whose y grows upwards, such as the
+    /// picture the menu bar is handed.
+    static func upwards(in box: NSRect, _ draw: () -> Void) {
         NSGraphicsContext.saveGraphicsState()
+        defer { NSGraphicsContext.restoreGraphicsState() }
         let flip = NSAffineTransform()
         flip.translateX(by: 0, yBy: box.midY * 2)
         flip.scaleX(by: 1, yBy: -1)
         flip.concat()
-        draw(picture, in: box, alpha: alpha)
-        NSGraphicsContext.restoreGraphicsState()
+        draw()
     }
 
-    private static func paint(_ shape: FaceShape, _ alpha: CGFloat) {
+    /// The square of the drawing put into the box, and nothing outside it.
+    private static func fit(_ frame: FaceFrame, in box: NSRect, _ shapes: () -> Void) {
+        NSGraphicsContext.saveGraphicsState()
+        defer { NSGraphicsContext.restoreGraphicsState() }
+        NSBezierPath(rect: box).addClip()
+
+        let fit = NSAffineTransform()
+        fit.translateX(by: box.minX, yBy: box.minY)
+        fit.scaleX(by: box.width / frame.size, yBy: box.height / frame.size)
+        fit.translateX(by: -frame.left, yBy: -frame.top)
+        fit.concat()
+        shapes()
+    }
+
+    /// The features as one picture that is this much there. Shape by shape, the black line under a sign
+    /// would shine through it on the way.
+    private static func features(of picture: FacePicture, _ share: Double) {
+        guard share > 0, let context = NSGraphicsContext.current?.cgContext else { return }
+        guard share < 1 else {
+            picture.features.forEach(paint)
+            return
+        }
+        context.saveGState()
+        context.setAlpha(share)
+        context.beginTransparencyLayer(auxiliaryInfo: nil)
+        picture.features.forEach(paint)
+        context.endTransparencyLayer()
+        context.restoreGState()
+    }
+
+    private static func paint(_ shape: FaceShape) {
         let path = NSBezierPath()
+        path.windingRule = .nonZero
         add(SvgPath.steps(shape.data), to: path)
 
-        if let holes = shape.holes, !holes.isEmpty {
-            for hole in holes {
-                add(SvgPath.steps(hole), to: path)
-            }
-            // The holes are cut out of the fill, so a highlight stays clear on any background.
-            path.windingRule = .evenOdd
-        } else {
-            path.windingRule = .nonZero
-        }
-
-        if let fill = shape.fill, let colour = colour(fill, shape.opacity * Double(alpha)) {
+        if let fill = shape.fill, let colour = colour(fill) {
             colour.setFill()
             path.fill()
         }
 
-        if let stroke = shape.stroke, let colour = colour(stroke, shape.opacity * Double(alpha)) {
-            path.lineWidth = shape.strokeWidth
+        if let stroke = shape.stroke, let colour = colour(stroke) {
+            path.lineWidth = shape.width
             path.lineCapStyle = .round
             path.lineJoinStyle = .round
             colour.setStroke()
@@ -108,8 +118,8 @@ enum FacePaint {
         }
     }
 
-    /// The colours of the faces are written as #RRGGBB, the way the mockup wrote them.
-    private static func colour(_ hex: String, _ opacity: Double) -> NSColor? {
+    /// The colours of the faces are written as #rrggbb, the way the design system wrote them.
+    private static func colour(_ hex: String) -> NSColor? {
         var text = hex
         if text.hasPrefix("#") {
             text.removeFirst()
@@ -123,6 +133,6 @@ enum FacePaint {
             srgbRed: CGFloat((value >> 16) & 0xFF) / 255,
             green: CGFloat((value >> 8) & 0xFF) / 255,
             blue: CGFloat(value & 0xFF) / 255,
-            alpha: CGFloat(min(max(opacity, 0), 1)))
+            alpha: 1)
     }
 }

@@ -74,6 +74,16 @@ struct OfficeSearchCaseTests {
         }
     }
 
+    /// A filter that keeps every row found has no count: the line of the query has said that number.
+    @Test
+    func aFilterSaysItsCountOnlyWhenItIsNotTheWhole() throws {
+        for row in Self.cases["filterCounts"]?.arrayValue ?? [] {
+            let parts = row.arrayValue ?? []
+            let group = try #require(Self.group(parts[1]))
+            #expect(SearchMoves.filterCount(Self.find(parts[0].stringValue ?? ""), group) == parts[2].doubleValue.map { Int($0) })
+        }
+    }
+
     @Test
     func theArrowsWalkTheRowsAndWrapAtTheEnds() {
         let shown = SearchMoves.shown(Self.find("nori"), nil)
@@ -100,8 +110,8 @@ struct OfficeSearchCaseTests {
         for row in Self.cases["keys"]?.arrayValue ?? [] {
             let parts = row.arrayValue ?? []
             let pick = Self.group(parts[0]).map { SearchKey($0, "Work", "1") }
-            let keys = SearchMoves.keys(pick, asking: parts[1].boolValue ?? false).map { String($0.key.split(separator: " ").first ?? "") }
-            #expect(keys == (parts[2].arrayValue ?? []).map { $0.stringValue ?? "" })
+            let keys = SearchMoves.keys(pick, found: parts[1].boolValue ?? false, asking: parts[2].boolValue ?? false).map { String($0.key.split(separator: " ").first ?? "") }
+            #expect(keys == (parts[3].arrayValue ?? []).map { $0.stringValue ?? "" })
         }
     }
 

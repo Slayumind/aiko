@@ -13,26 +13,6 @@ struct TrayMoodTests {
     // Which face an event brings is a table, and it lives in spec/cases/tray-mood; both cores read
     // it. What is left here needs a snapshot, a clock or a settings object.
 
-
-
-
-
-
-    @Test
-    func theFullestWindowCountsAndAWindowPastItsResetIsEmpty() {
-        let snapshot = LimitSnapshot(
-            environment: "Aiko",
-            source: .statusLine,
-            receivedAt: Self.now,
-            windows: [
-                LimitWindow(kind: .fiveHour, percent: 97, resetsAt: Self.now.adding(minutes: -1)),
-                LimitWindow(kind: .sevenDay, percent: 41, resetsAt: Self.now.adding(days: 3)),
-            ])
-
-        #expect(TrayMood.highestPercent(snapshot, Self.now) == 41)
-        #expect(TrayMood.highestPercent(LimitSnapshot.noData("Aiko"), Self.now) == nil)
-    }
-
     // ---- the moment on the icon ----
 
     @Test

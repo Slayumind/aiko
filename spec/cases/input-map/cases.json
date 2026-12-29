@@ -182,6 +182,14 @@
       "key": "L"
     },
     {
+      "action": "agentAccount",
+      "key": "C"
+    },
+    {
+      "action": "howToInstall",
+      "key": "O"
+    },
+    {
       "action": "copyDiagnostics",
       "key": "C"
     },
@@ -367,6 +375,8 @@
     ],
     "settings environment": [
       "signIn",
+      "agentAccount",
+      "howToInstall",
       "new",
       "delete",
       "setUpCommands",

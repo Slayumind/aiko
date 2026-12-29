@@ -11,7 +11,7 @@ public enum GuardKind
     /// git reset --hard: changes that were not committed are gone.
     ResetHard,
 
-    /// git clean -f: files git does not track are gone.
+    /// git clean: files git does not track are gone.
     Clean,
 
     /// A recursive delete anywhere: rm -r, Remove-Item -Recurse, rd /s.
@@ -28,7 +28,7 @@ public enum GuardKind
 public sealed record GuardRisk(GuardKind Kind, string Command);
 
 /// Finds the commands the hook of Aiko stops before they run, in any permission mode (D-594):
-/// git push, git reset --hard, git clean -f, a recursive delete and a delete outside the folder of
+/// git push, git reset --hard, git clean, a recursive delete and a delete outside the folder of
 /// the project. Bash and PowerShell are read by the same rules except for their escapes: a command
 /// is cut into parts at ; &amp; | new lines, brackets, braces and backticks, a part into words with
 /// quotes, and a shell inside a shell (bash -lc, pwsh -Command) is read again by its own escapes. Shell words (then, do, !) and wrappers
@@ -230,11 +230,16 @@ public static class CommandGuard
 
     private static GuardKind? Git(List<string> words)
     {
-        // Options of git itself come before the command: -C path, -c key=value, --git-dir=…
+        // Options of git itself come before the command. git knows them only by their whole name.
         var at = 1;
         while (at < words.Count && words[at].StartsWith('-'))
         {
-            at += words[at] is "-C" or "-c" ? 2 : 1;
+            if (IsAlias(words, at))
+            {
+                return GuardKind.Unread;
+            }
+
+            at += GitValues.Contains(words[at]) ? 2 : 1;
         }
 
         if (at >= words.Count)
@@ -243,13 +248,122 @@ public static class CommandGuard
         }
 
         var rest = words.Skip(at + 1).ToList();
-        return words[at].ToLowerInvariant() switch
+        switch (words[at].ToLowerInvariant())
         {
-            "push" => GuardKind.Push,
-            "reset" when rest.Any(w => w == "--hard") => GuardKind.ResetHard,
-            "clean" when rest.Any(w => w == "--force" || w.Length > 1 && w[0] == '-' && w[1] != '-' && w.Contains('f')) => GuardKind.Clean,
-            _ => null,
+            case "push":
+                return Options(rest, Push) is { } push && Quiet(push) ? null : GuardKind.Push;
+            case "reset":
+                return rest.Any(w => w == "--hard") ? GuardKind.ResetHard : null;
+            case "clean":
+                // Without -f too: the settings of git (clean.requireForce) can let it run.
+                return Options(rest, Clean) is { } clean && Quiet(clean) ? null : GuardKind.Clean;
+            default:
+                return null;
+        }
+    }
+
+    /// An alias set in the command (-c alias.x=push, --config-env=alias.x=VAR) can stand for any command.
+    private static bool IsAlias(List<string> words, int at)
+    {
+        var value = words[at] switch
+        {
+            "-c" or "--config-env" when at + 1 < words.Count => words[at + 1],
+            var word when word.StartsWith("--config-env=", StringComparison.Ordinal) => word["--config-env=".Length..],
+            _ => "",
         };
+        return value.StartsWith("alias.", StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// The options of git itself that take the next word as their value (git -h, git help git).
+    private static readonly string[] GitValues = ["-C", "-c", "--git-dir", "--work-tree", "--namespace", "--config-env", "--attr-source"];
+
+    /// The long options of a command of git, with their no- forms, and the options that take a value.
+    private sealed record GitOptions(string[] Long, string[] TakesValue);
+
+    /// git push -h, git 2.49.
+    private static readonly GitOptions Push = new(
+        [
+            "--verbose", "--no-verbose", "--quiet", "--no-quiet", "--repo", "--no-repo", "--all", "--no-all",
+            "--branches", "--no-branches", "--mirror", "--no-mirror", "--delete", "--no-delete", "--tags", "--no-tags",
+            "--dry-run", "--no-dry-run", "--porcelain", "--no-porcelain", "--force", "--no-force",
+            "--force-with-lease", "--no-force-with-lease", "--force-if-includes", "--no-force-if-includes",
+            "--recurse-submodules", "--no-recurse-submodules", "--thin", "--no-thin", "--receive-pack",
+            "--no-receive-pack", "--exec", "--no-exec", "--set-upstream", "--no-set-upstream", "--progress",
+            "--no-progress", "--prune", "--no-prune", "--verify", "--no-verify", "--follow-tags", "--no-follow-tags",
+            "--signed", "--no-signed", "--atomic", "--no-atomic", "--push-option", "--no-push-option", "--ipv4", "--ipv6",
+        ],
+        ["o", "--push-option", "--repo", "--receive-pack", "--exec", "--recurse-submodules"]);
+
+    /// git clean -h, git 2.49.
+    private static readonly GitOptions Clean = new(
+        ["--quiet", "--no-quiet", "--dry-run", "--no-dry-run", "--force", "--no-force", "--interactive", "--no-interactive", "--exclude"],
+        ["e", "--exclude"]);
+
+    /// The help changes nothing. A rehearsal changes nothing either: the last of -n, --dry-run and
+    /// --no-dry-run decides, as in git.
+    private static bool Quiet(List<string> options) =>
+        options.Any(o => o is "h" or "--help" or "--help-all")
+        || options.LastOrDefault(o => o is "n" or "--dry-run" or "--no-dry-run") is "n" or "--dry-run";
+
+    /// The options in the words after a command of git, in order: a long one by its whole name, a short
+    /// one by its letter. A long one may be written as the start of its name, as git reads it; a name
+    /// that fits two options or none gives null, and the command is stopped. A bundle such as -fdn is
+    /// read left to right. An option that takes a value takes the rest of its word, or the next word, so
+    /// a letter or a word there is part of the value and no option. The word -- or --end-of-options
+    /// ends the options.
+    private static List<string>? Options(List<string> words, GitOptions command)
+    {
+        var options = new List<string>();
+        for (var at = 0; at < words.Count; at++)
+        {
+            var word = words[at];
+
+            // The options end here: the words after it are paths and refspecs.
+            if (word is "--" or "--end-of-options")
+            {
+                break;
+            }
+
+            if (word.StartsWith("--", StringComparison.Ordinal))
+            {
+                var given = word.Split('=')[0];
+                var name = given is "--help" or "--help-all" ? given : LongName(given, command.Long);
+                if (name is null)
+                {
+                    return null;
+                }
+
+                options.Add(name);
+                at += command.TakesValue.Contains(name) && !word.Contains('=') ? 1 : 0;
+            }
+            else if (word.Length > 1 && word[0] == '-')
+            {
+                for (var letter = 1; letter < word.Length; letter++)
+                {
+                    var option = word[letter].ToString();
+                    options.Add(option);
+                    if (command.TakesValue.Contains(option))
+                    {
+                        at += letter == word.Length - 1 ? 1 : 0;
+                        break;
+                    }
+                }
+            }
+        }
+
+        return options;
+    }
+
+    /// The long option a name stands for: the whole name, or the one option whose name starts so.
+    private static string? LongName(string given, string[] names)
+    {
+        if (names.Contains(given))
+        {
+            return given;
+        }
+
+        var fits = names.Where(n => n.StartsWith(given, StringComparison.Ordinal)).Take(2).ToList();
+        return fits.Count == 1 ? fits[0] : null;
     }
 
     private static GuardKind? Delete(List<string> words, string? here, Places places)

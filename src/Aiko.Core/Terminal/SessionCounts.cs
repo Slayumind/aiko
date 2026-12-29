@@ -26,10 +26,14 @@ public sealed record SessionBadge(BadgeKind Kind, int Count)
     public const int Most = 9;
 
     public string Text => Kind is BadgeKind.None ? "" : Count > Most ? $"{Most}+" : $"{Count}";
+
+    /// While somebody waits, the number takes the whole tray icon in place of the face (Keyline,
+    /// release Cyberlution). Rows: spec/cases/notices, "tray".
+    public bool FillsIcon => Kind != BadgeKind.None;
 }
 
-/// How many sessions wait, ended a turn, stopped and work (D-364, D-409), and the waiting session a
-/// click on the mark of the island opens. A count stays until the person opens the session, like an
+/// How many sessions wait, ended a turn, stopped and work (D-364, D-409), and the first session
+/// that waits. A count stays until the person opens the session, like an
 /// unread chat in a messenger. Rows: spec/cases/notices.
 public sealed record SessionCounts(int Working, int Waiting, int Done, int Stopped, string? FirstWaiting)
 {
@@ -38,7 +42,7 @@ public sealed record SessionCounts(int Working, int Waiting, int Done, int Stopp
     public bool IsEmpty => Working == 0 && Waiting == 0 && Done == 0 && Stopped == 0;
 
     /// Every sign with its number, the most important first (D-584, D-587): / stopped, ? asks you,
-    /// ~ free, then * works. Tabs and the island draw them in this order and hide a zero.
+    /// ~ free, then * works. Tabs draw them in this order and hide a zero.
     public IReadOnlyList<(Series.StateSign Sign, int Count)> Marks =>
         [.. new[]
         {

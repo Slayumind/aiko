@@ -12,17 +12,19 @@ namespace Aiko.App;
 /// (D-157). It opens Claude Code, and Claude Code asks the person to sign in in the browser.
 static class ClaudeLauncher
 {
-    public static string? FindClaude()
-    {
-        var home = ThisComputer.Home;
-        var path = ClaudeInstall.FreshPath(
-            ThisComputer.Platform,
-            ReadPath(Registry.LocalMachine, @"SYSTEM\CurrentControlSet\Control\Session Manager\Environment"),
-            ReadPath(Registry.CurrentUser, "Environment"),
-            Environment.ExpandEnvironmentVariables);
+    /// A computer without Claude Code. Only Aiko.Checks sets it, for a look at the first run, and the
+    /// tests, which never start the real one.
+    internal static bool Missing { get; set; }
 
-        return ClaudeInstall.Find(ThisComputer.Platform, path, CommandFolder.Folder, home, SafeExists);
-    }
+    public static string? FindClaude() => Missing ? null :
+        ClaudeInstall.Find(ThisComputer.Platform, FreshPath(), CommandFolder.Folder, ThisComputer.Home, SafeExists);
+
+    /// The PATH a terminal opened right now would get.
+    internal static string FreshPath() => ClaudeInstall.FreshPath(
+        ThisComputer.Platform,
+        ReadPath(Registry.LocalMachine, @"SYSTEM\CurrentControlSet\Control\Session Manager\Environment"),
+        ReadPath(Registry.CurrentUser, "Environment"),
+        Environment.ExpandEnvironmentVariables);
 
     /// Opens Claude Code in its own console window. The folder of environment 1 is used by leaving
     /// CLAUDE_CONFIG_DIR out, the way a plain claude would, never by pointing the variable at it.
@@ -78,7 +80,7 @@ static class ClaudeLauncher
         }
     }
 
-    private static bool SafeExists(string path)
+    internal static bool SafeExists(string path)
     {
         try
         {

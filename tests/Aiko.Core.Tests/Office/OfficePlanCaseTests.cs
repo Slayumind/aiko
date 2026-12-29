@@ -37,8 +37,8 @@ public class OfficePlanCaseTests
             Assert.Equal(want.GetProperty("norm").ValueKind == JsonValueKind.Null ? null : want.GetProperty("norm").GetInt32(), column.Norm);
             Assert.Equal(want.GetProperty("over").GetBoolean(), column.Over);
             Assert.Equal(
-                want.GetProperty("bar").EnumerateArray().Select(b => (b[0].GetString(), b[1].GetInt32(), b[2].GetInt32())),
-                column.Bar.Select(b => (b.Group, b.Width, b.Level)));
+                want.GetProperty("bar").EnumerateArray().Select(b => (b[0].GetString(), b[1].GetInt32())),
+                column.Bar.Select(b => (b.Group, b.Level)));
         }
     }
 
@@ -88,6 +88,21 @@ public class OfficePlanCaseTests
         var pick = PlanPick.OfDeck("GPA");
 
         Assert.Equal([false, false, true, false, true], today.Bar.Select(block => PlanSelection.Lit(pick, today, block, PlanScale.Day)));
+    }
+
+    /// A picked row keeps every bar bright (Cyberlution): the bars say where the row can go by
+    /// Shift+arrows, so they never go dark under the veil of the rows.
+    [Fact]
+    public void A_picked_row_keeps_every_division_bright()
+    {
+        foreach (var scale in new[] { PlanScale.Day, PlanScale.Month })
+        {
+            var board = Board(scale);
+            var row = board.Rows[0];
+            var pick = PlanSelection.OfRow(row, scale);
+
+            Assert.All(board.Columns, column => Assert.All(column.Bar, block => Assert.True(PlanSelection.Lit(pick, column, block, scale))));
+        }
     }
 
     [Fact]

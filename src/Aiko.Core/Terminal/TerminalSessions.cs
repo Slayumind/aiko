@@ -5,10 +5,10 @@ using Aiko.Core.Series;
 
 namespace Aiko.Core.Terminal;
 
-/// What runs in a session: Claude Code, or a shell in the same folder (D-350).
+/// What runs in a session: an agent, or a shell in the same folder (D-350).
 public enum SessionKind
 {
-    Claude,
+    Agent,
     Shell,
 }
 
@@ -16,7 +16,10 @@ public enum SessionKind
 /// Claude Code it is and where it runs. Not a word of the conversation is here.
 public sealed record TerminalSession(string Id, string Environment, string Folder, string Name)
 {
-    public SessionKind Kind { get; init; } = SessionKind.Claude;
+    public SessionKind Kind { get; init; } = SessionKind.Agent;
+
+    /// The id of the description of the agent (AgentCatalog). Nobody asks a shell for it.
+    public string Agent { get; init; } = AgentCatalog.ClaudeId;
 
     /// Claude Code has the conversation on disk, so the next start resumes it.
     public bool Started { get; init; }
@@ -34,14 +37,15 @@ public sealed record TerminalSession(string Id, string Environment, string Folde
     /// id is the id of the session (D-453).
     public string Conversation { get; init; } = "";
 
-    /// The conversation to come back to.
-    public string ResumeId => Conversation.Length > 0 ? Conversation : Id;
+    /// The conversation to come back to; empty while the agent has not told one.
+    public string ResumeId => (AgentCatalog.Find(Agent) ?? AgentCatalog.Claude).ConversationOf(Id, Conversation);
 }
 
 /// The sessions of one folder, as one group of the list.
 public sealed record SessionGroup(string Folder, string Name, IReadOnlyList<TerminalSession> Sessions);
 
-/// The sessions of the terminal, in the order the person put them, and the one that was open last.
+/// The sessions of the terminal, in the order the person put them, the one that was open last, and
+/// the one that was open last in each environment.
 ///
 /// This is the file terminal.json. The list changes only through the methods here; each of them
 /// gives a new list.
@@ -55,6 +59,28 @@ public sealed record TerminalSessions(IReadOnlyList<TerminalSession> Sessions, s
     /// The widths the person gave the side panels by a drag of their lines, by the key of the
     /// panel (PaneWidths.Key). A panel that is not here has its default width (D-560).
     public IReadOnlyDictionary<string, double> Panes { get; init; } = new Dictionary<string, double>();
+
+    /// The hooks that have run, by the account folder of an agent that asks the person to review them:
+    /// a short hash of their text. Other text is another review (AgentLaunchPlan.HooksText).
+    public IReadOnlyDictionary<string, string> Reviewed { get; init; } = new Dictionary<string, string>();
+
+    /// Whether the person still has to let these hooks run in this folder. No text, nothing to ask.
+    public bool AsksHooks(string folder, string hooks) =>
+        hooks.Length > 0 && Reviewed.GetValueOrDefault(folder) != HashOf(hooks);
+
+    /// A hook came from a session of this folder, so the person let them run.
+    public TerminalSessions HooksRan(string folder, string hooks) =>
+        AsksHooks(folder, hooks) ? this with { Reviewed = new Dictionary<string, string>(Reviewed) { [folder] = HashOf(hooks) } } : this;
+
+    private static string HashOf(string text) =>
+        Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(Encoding.UTF8.GetBytes(text)))[..16];
+
+    /// The session that was open last in each environment, by its name: back in an environment, the
+    /// window opens on it, not on the first of the list.
+    public IReadOnlyDictionary<string, string> LastIn { get; init; } = new Dictionary<string, string>();
+
+    /// The environment the window showed last, also one with no session: Aiko starts there.
+    public string? Shown { get; init; }
 
     /// The number of the shape of the file. A newer Aiko that changes the shape writes a higher one.
     public const int SchemaVersion = 1;
@@ -81,6 +107,8 @@ public sealed record TerminalSessions(IReadOnlyList<TerminalSession> Sessions, s
     /// inside it leaves the list: that group is the place, and the empty name said nothing.
     /// A session started in the pinned or a bound folder under
     /// another spelling of the path (case, a slash at the end) is in that group.
+    /// In a group the sessions of an agent stand together, in the order of the catalog, and the
+    /// command lines come last (D-661).
     public IReadOnlyList<SessionGroup> Groups(string environment, string? pinned = null, IReadOnlyList<string>? bound = null)
     {
         var kept = new List<string>();
@@ -115,22 +143,38 @@ public sealed record TerminalSessions(IReadOnlyList<TerminalSession> Sessions, s
             .Select(folder => new SessionGroup(
                 folder,
                 SessionName.FolderName(folder),
-                [.. open.Where(session => GroupOf(session.Folder) == folder)]))
+                [.. open.Where(session => GroupOf(session.Folder) == folder).OrderBy(PlaceOf)]))
             .ToList();
         return [.. groups.Where(group => group.Sessions.Count > 0
             || group.Folder == pinned
             || kept.Contains(group.Folder) && !groups.Any(inner => inner.Sessions.Count > 0 && FolderPaths.Below(group.Folder, inner.Folder)))];
     }
 
-    /// The session the window opens on: the last one, or the first of the environment.
+    /// Where the sessions of an agent stand in a group: a stable sort keeps their own order.
+    private static int PlaceOf(TerminalSession session)
+    {
+        if (session.Kind == SessionKind.Shell)
+        {
+            return int.MaxValue;
+        }
+
+        var at = AgentCatalog.All.ToList().FindIndex(agent => agent.Id == session.Agent);
+        return at < 0 ? AgentCatalog.All.Count : at;
+    }
+
+    /// The sessions of an environment as the person sees them, from the top row down.
+    private List<TerminalSession> Listed(string environment) =>
+        [.. Groups(environment).SelectMany(group => group.Sessions)];
+
+    /// The session the window opens on in an environment: the one open there last, or the top row.
     public TerminalSession? ToOpen(string environment) =>
-        Open(environment).FirstOrDefault(session => session.Id == LastId) ?? Open(environment).FirstOrDefault();
+        Listed(environment) is var listed && listed.Find(session => session.Id == LastIn.GetValueOrDefault(environment)) is { } last ? last : listed.FirstOrDefault();
 
     // ---- changing the list ----
 
     /// A new session at the end of the list. An empty name becomes the folder with a number. An
     /// id that is already taken, or one without an environment or a folder, changes nothing.
-    public TerminalSessions Add(string id, string environment, string folder, string name, long now, SessionKind kind = SessionKind.Claude)
+    public TerminalSessions Add(string id, string environment, string folder, string name, long now, SessionKind kind = SessionKind.Agent, string agent = AgentCatalog.ClaudeId)
     {
         var place = SessionName.FolderPath(folder);
         if (id.Length == 0 || environment.Length == 0 || place.Length == 0 || Find(id) is not null)
@@ -146,10 +190,11 @@ public sealed record TerminalSessions(IReadOnlyList<TerminalSession> Sessions, s
             given.Length > 0 ? given : SessionName.Default(place, NamesIn(environment, place)))
         {
             Kind = kind,
+            Agent = agent,
             LastUsed = now,
         };
 
-        return this with { Sessions = [.. Sessions, session], LastId = id };
+        return (this with { Sessions = [.. Sessions, session] }).WithLast(id);
     }
 
     /// The names the open sessions of a folder already have.
@@ -160,10 +205,10 @@ public sealed record TerminalSessions(IReadOnlyList<TerminalSession> Sessions, s
     public TerminalSessions Rename(string id, string name) =>
         SessionName.Clean(name) is { Length: > 0 } clean ? With(id, session => session with { Name = clean, Named = true }) : this;
 
-    /// Claude Code named the conversation in its title (D-352). A name the person gave stays, and
+    /// The agent named the conversation in its title (D-352). A name the person gave stays, and
     /// a shell keeps its own.
     public TerminalSessions Titled(string id, string name) =>
-        SessionName.Clean(name) is { Length: > 0 } clean && Find(id) is { Named: false, Kind: SessionKind.Claude } session && session.Name != clean
+        SessionName.Clean(name) is { Length: > 0 } clean && Find(id) is { Named: false, Kind: SessionKind.Agent } session && session.Name != clean
             ? With(id, one => one with { Name = clean })
             : this;
 
@@ -187,6 +232,8 @@ public sealed record TerminalSessions(IReadOnlyList<TerminalSession> Sessions, s
         from == to ? this : this with
         {
             Sessions = [.. Sessions.Select(session => session.Environment == from ? session with { Environment = to } : session)],
+            LastIn = LastIn.ToDictionary(pair => pair.Key == from ? to : pair.Key, pair => pair.Value),
+            Shown = Shown == from ? to : Shown,
         };
 
     /// The sessions after the settings changed under an open window. An environment keeps its
@@ -214,7 +261,7 @@ public sealed record TerminalSessions(IReadOnlyList<TerminalSession> Sessions, s
     {
         null => this,
         { Closed: false } => Opened(id),
-        _ => With(id, session => session with { Closed = false, LastUsed = now }) with { LastId = id },
+        _ => With(id, session => session with { Closed = false, LastUsed = now }).WithLast(id),
     };
 
     /// A conversation started outside Aiko joins the list as a session that Claude Code already
@@ -230,12 +277,29 @@ public sealed record TerminalSessions(IReadOnlyList<TerminalSession> Sessions, s
         return added.Find(conversation.Id) is null ? this : added.MarkStarted(conversation.Id);
     }
 
+    /// The window shows this environment and in it this session, or none, as an environment without
+    /// sessions. Nothing changes when it showed them already, so a redraw writes no file.
+    public TerminalSessions Showing(string environment, string? id)
+    {
+        if (id is not null && Find(id) is { Closed: false } session && session.Environment == environment)
+        {
+            return LastId == id && Shown == environment ? this : WithLast(id);
+        }
+
+        return LastId is null && Shown == environment ? this : this with { LastId = null, Shown = environment };
+    }
+
     /// The person went into this session.
-    public TerminalSessions Opened(string id) =>
-        Find(id) is { Closed: false } ? this with { LastId = id } : this;
+    public TerminalSessions Opened(string id) => WithLast(id);
+
+    /// The session is the one open last, in the window and in its environment.
+    private TerminalSessions WithLast(string id) =>
+        Find(id) is { Closed: false } session
+            ? this with { LastId = id, Shown = session.Environment, LastIn = new Dictionary<string, string>(LastIn) { [session.Environment] = id } }
+            : this;
 
     /// Takes the session out of the list. If it was the one the window was on, the window goes to
-    /// its neighbour in the same environment: the next one, or the one before.
+    /// its neighbour in the same environment: the row under it, or the one above.
     public TerminalSessions Close(string id)
     {
         if (Find(id) is not { Closed: false } closing)
@@ -243,12 +307,22 @@ public sealed record TerminalSessions(IReadOnlyList<TerminalSession> Sessions, s
             return this;
         }
 
-        var around = Open(closing.Environment);
-        var at = around.ToList().FindIndex(session => session.Id == id);
+        var around = Listed(closing.Environment);
+        var at = around.FindIndex(session => session.Id == id);
         var neighbour = at + 1 < around.Count ? around[at + 1] : at > 0 ? around[at - 1] : null;
 
         var next = With(id, session => session with { Closed = true });
-        return LastId == id ? next with { LastId = neighbour?.Id } : next;
+        var lastIn = new Dictionary<string, string>(LastIn);
+        if (lastIn.GetValueOrDefault(closing.Environment) == id)
+        {
+            lastIn.Remove(closing.Environment);
+            if (neighbour is not null)
+            {
+                lastIn[closing.Environment] = neighbour.Id;
+            }
+        }
+
+        return next with { LastId = LastId == id ? neighbour?.Id : LastId, LastIn = lastIn };
     }
 
     /// The window was closed at this place. It is kept in whole units; a place that is not a
@@ -273,9 +347,10 @@ public sealed record TerminalSessions(IReadOnlyList<TerminalSession> Sessions, s
     }
 
     /// The person dragged a session to another place in its folder: it now stands just before the
-    /// session "before", or last in the folder when "before" is null (D-400). Only the sessions of
-    /// that folder trade places, in the places they had in the list, so the order of the folders
-    /// and of everything else stays. A session of another folder or environment changes nothing.
+    /// session "before", or last when "before" is null (D-400). It moves among the sessions of its
+    /// own agent, or among the command lines (D-661). Only they trade places, in the places they had
+    /// in the list, so the order of the folders and of everything else stays. A session of another
+    /// folder, environment or agent changes nothing.
     public TerminalSessions Moved(string id, string? before)
     {
         if (Find(id) is not { } moving || before == id)
@@ -283,7 +358,7 @@ public sealed record TerminalSessions(IReadOnlyList<TerminalSession> Sessions, s
             return this;
         }
 
-        bool Together(TerminalSession session) => session.Environment == moving.Environment && session.Folder == moving.Folder;
+        bool Together(TerminalSession session) => session.Environment == moving.Environment && session.Folder == moving.Folder && PlaceOf(session) == PlaceOf(moving);
         if (before is not null && (Find(before) is not { } anchor || !Together(anchor)))
         {
             return this;
@@ -342,11 +417,30 @@ public sealed record TerminalSessions(IReadOnlyList<TerminalSession> Sessions, s
                 }
             }
 
-            var last = Word(root, "last");
-            return new TerminalSessions(sessions, sessions.Any(session => session.Id == last && !session.Closed) ? last : null)
+            // What is remembered of an environment is a session that is open in it; anything else is forgotten.
+            bool OpenIn(string environment, string? id) => sessions.Any(session => session.Id == id && !session.Closed && session.Environment == environment);
+            var last = sessions.FirstOrDefault(session => session.Id == Word(root, "last") && !session.Closed);
+            var lastIn = new Dictionary<string, string>();
+            if (root.TryGetProperty("lastIn", out var remembered) && remembered.ValueKind == JsonValueKind.Object)
             {
+                foreach (var pair in remembered.EnumerateObject().Where(pair => pair.Value.ValueKind == JsonValueKind.String && OpenIn(pair.Name, pair.Value.GetString())))
+                {
+                    lastIn[pair.Name] = pair.Value.GetString()!;
+                }
+            }
+
+            if (last is not null)
+            {
+                lastIn[last.Environment] = last.Id;
+            }
+
+            return new TerminalSessions(sessions, last?.Id)
+            {
+                LastIn = lastIn,
+                Shown = last?.Environment ?? (Word(root, "shown") is { Length: > 0 } shown ? shown : null),
                 Window = root.TryGetProperty("window", out var window) ? PlaceIn(window) : null,
                 Panes = root.TryGetProperty("panes", out var panes) ? PanesIn(panes) : new Dictionary<string, double>(),
+                Reviewed = root.TryGetProperty("hooks", out var hooks) ? WordsIn(hooks) : new Dictionary<string, string>(),
                 Kept = kept,
             };
         }
@@ -371,10 +465,10 @@ public sealed record TerminalSessions(IReadOnlyList<TerminalSession> Sessions, s
                 writer.WriteString("environment", session.Environment);
                 writer.WriteString("folder", session.Folder);
                 writer.WriteString("name", session.Name);
-                // A session of Claude Code is the old shape of the file: only a shell is named.
-                if (session.Kind == SessionKind.Shell)
+                // A session of Claude Code is the old shape of the file: a shell and other agents are named.
+                if (session.Kind == SessionKind.Shell || session.Agent != AgentCatalog.ClaudeId)
                 {
-                    writer.WriteString("kind", "shell");
+                    writer.WriteString("kind", session.Kind == SessionKind.Shell ? ShellWord : session.Agent);
                 }
                 writer.WriteBoolean("started", session.Started);
                 writer.WriteBoolean("closed", session.Closed);
@@ -396,9 +490,27 @@ public sealed record TerminalSessions(IReadOnlyList<TerminalSession> Sessions, s
                 writer.WriteRawValue(raw);
             }
             writer.WriteEndArray();
-            if (LastId is { } last)
+            var lastEnvironment = LastId is { } last ? Find(last)?.Environment : null;
+            if (LastId is { } lastId)
             {
-                writer.WriteString("last", last);
+                writer.WriteString("last", lastId);
+            }
+
+            // The last session of the environment of "last" is "last" itself.
+            if (LastIn.Where(pair => pair.Key != lastEnvironment).ToList() is { Count: > 0 } others)
+            {
+                writer.WriteStartObject("lastIn");
+                foreach (var (environment, id) in others)
+                {
+                    writer.WriteString(environment, id);
+                }
+
+                writer.WriteEndObject();
+            }
+
+            if (Shown is { } shown && shown != lastEnvironment)
+            {
+                writer.WriteString("shown", shown);
             }
             if (Window is { } window)
             {
@@ -420,19 +532,36 @@ public sealed record TerminalSessions(IReadOnlyList<TerminalSession> Sessions, s
 
                 writer.WriteEndObject();
             }
+            if (Reviewed.Count > 0)
+            {
+                writer.WriteStartObject("hooks");
+                foreach (var (folder, hash) in Reviewed.OrderBy(one => one.Key, StringComparer.Ordinal))
+                {
+                    writer.WriteString(folder, hash);
+                }
+
+                writer.WriteEndObject();
+            }
             writer.WriteEndObject();
         }
 
         return Encoding.UTF8.GetString(stream.GetBuffer(), 0, (int)stream.Length) + "\n";
     }
 
-    /// No kind is Claude Code, the old shape of the file; "claude" and "shell" are the two this
-    /// version runs.
+    private static Dictionary<string, string> WordsIn(JsonElement item) =>
+        item.ValueKind != JsonValueKind.Object ? []
+            : item.EnumerateObject().Where(one => one.Value.ValueKind == JsonValueKind.String).ToDictionary(one => one.Name, one => one.Value.GetString()!);
+
+    private const string ShellWord = "shell";
+
+    /// No kind is Claude Code, the old shape of the file; a shell and the agents of the catalog are
+    /// what this version runs.
     private static bool KnownKind(JsonElement item) =>
         item.ValueKind != JsonValueKind.Object
         || !item.TryGetProperty("kind", out var kind)
         || kind.ValueKind != JsonValueKind.String
-        || kind.GetString() is "" or "claude" or "shell";
+        || kind.GetString() is "" or ShellWord
+        || AgentCatalog.Find(kind.GetString()) is not null;
 
     private static TerminalSession? SessionIn(JsonElement item)
     {
@@ -447,11 +576,12 @@ public sealed record TerminalSessions(IReadOnlyList<TerminalSession> Sessions, s
         var name = SessionName.Clean(Word(item, "name"));
         return new TerminalSession(id, environment, folder, name.Length > 0 ? name : SessionName.FolderName(folder))
         {
-            Kind = Word(item, "kind") == "shell" ? SessionKind.Shell : SessionKind.Claude,
+            Kind = Word(item, "kind") == ShellWord ? SessionKind.Shell : SessionKind.Agent,
+            Agent = AgentCatalog.Find(Word(item, "kind"))?.Id ?? AgentCatalog.ClaudeId,
             Started = Flag(item, "started"),
             Closed = Flag(item, "closed"),
             Named = Flag(item, "named"),
-            // It becomes an argument of Claude Code, so only a real id is taken.
+            // It becomes an argument of the agent, so only a real id is taken.
             Conversation = Guid.TryParseExact(Word(item, "conversation"), "D", out _) ? Word(item, "conversation") : "",
             LastUsed = item.TryGetProperty("lastUsed", out var used) && used.ValueKind == JsonValueKind.Number && used.TryGetInt64(out var seconds)
                 ? seconds

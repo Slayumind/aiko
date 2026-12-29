@@ -20,27 +20,30 @@ public sealed record ChipMark(StateSign Sign, int Count);
 public static class BranchChips
 {
     /// The face of the Agents chip, from all agents of both environments in the order of D-584:
-    /// stopped, asks, free, then the limit, then working, then nobody. The limit is the one of the
-    /// freest environment (D-623): Aiko is tired only when no environment has room left. An
-    /// environment without numbers counts as one with room.
+    /// stopped, asks, free, then the limit, then working. rooms holds the room of each environment
+    /// (LimitBadge.Room), and the freest decides (TrayMood.Room): the limit comes before the work only when
+    /// no environment has an agent with room left. With nobody to speak of the face is the one at rest,
+    /// as on the tray (TrayMood.Rest); fullest is the limit of each environment closest to its end, of the
+    /// agents in use (LimitBadge.Nearest). While nobody works with any agent, no limit makes her tired (D-675).
     /// Null without a persona in any environment (D-199): the chip shows square-terminal instead.
-    public static AikoFace? Face(SessionCounts agents, IReadOnlyList<int?> limits, bool persona)
+    public static AikoFace? Face(SessionCounts agents, IReadOnlyList<int?> rooms, IReadOnlyList<int?> fullest, bool persona)
     {
         if (!persona)
         {
             return null;
         }
 
-        var limit = limits.Count == 0 ? 0 : limits.Min(percent => percent ?? 0);
+        var limit = TrayMood.Room(rooms) ?? 0;
+        var anyInUse = fullest.Any(one => one is not null);
         AikoFace?[] faces =
         [
             agents.Stopped > 0 ? AikoFace.Error : null,
             agents.Waiting > 0 ? AikoFace.Waiting : null,
             agents.Done > 0 ? AikoFace.Done : null,
-            limit >= TrayMood.AsleepAt ? AikoFace.Asleep : limit >= TrayMood.TiredAt ? AikoFace.Tired : null,
+            limit >= TrayMood.AsleepAt ? AikoFace.Asleep : anyInUse && limit >= TrayMood.TiredAt ? AikoFace.Tired : null,
             agents.Working > 0 ? AikoFace.Working : null,
         ];
-        return faces.OfType<AikoFace>().DefaultIfEmpty(AikoFace.Fresh).MaxBy(TrayMood.Importance);
+        return faces.OfType<AikoFace>().DefaultIfEmpty(TrayMood.Rest(fullest, rooms, persona)).MaxBy(TrayMood.Importance);
     }
 
     /// The icon of the Agents chip without a persona.
@@ -94,11 +97,12 @@ public static class BranchChips
         : percent >= NearFrom ? LimitStep.Near
         : LimitStep.Plain;
 
-    /// What fits on a chip of this width: the mark stays longer than the percent (D-595).
-    public static (bool Mark, bool Percent) Fit(double room, double name, double mark, double percent)
+    /// What fits on a chip of this width: the mark stays longer than the percent (D-595), and the percent
+    /// longer than the sign of its agent.
+    public static (bool Mark, bool Percent, bool Agent) Fit(double room, double name, double mark, double percent, double agent = 0)
     {
         var both = name + mark + percent;
-        return both <= room ? (mark > 0, percent > 0) : (mark > 0 && name + mark <= room, false);
+        return both <= room ? (mark > 0, percent > 0, agent > 0 && both + agent <= room) : (mark > 0 && name + mark <= room, false, false);
     }
 
     /// The widths of the chips of a pair as shares of the room: equal while each content fits in an

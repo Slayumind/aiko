@@ -9,7 +9,7 @@ public enum GuardKind: String, Sendable, Equatable, CaseIterable {
     /// git reset --hard: changes that were not committed are gone.
     case resetHard = "ResetHard"
 
-    /// git clean -f: files git does not track are gone.
+    /// git clean: files git does not track are gone.
     case clean = "Clean"
 
     /// A recursive delete anywhere: rm -r, Remove-Item -Recurse, rd /s.
@@ -46,7 +46,7 @@ public enum GuardShell: Sendable, Equatable {
 }
 
 /// Finds the commands the hook of Aiko stops before they run, in any permission mode (D-594):
-/// git push, git reset --hard, git clean -f, a recursive delete and a delete outside the folder of
+/// git push, git reset --hard, git clean, a recursive delete and a delete outside the folder of
 /// the project. The twin of CommandGuard.cs, where the rules are described; the rows of both are in
 /// spec/cases/command-guard. In doubt it asks: a path the guard cannot place, a folder after a cd it
 /// cannot place, a delete with no path and a command it cannot read.
@@ -231,25 +231,116 @@ public enum CommandGuard {
     }
 
     private static func git(_ words: [String]) -> GuardKind? {
-        // Options of git itself come before the command: -C path, -c key=value, --git-dir=…
+        // Options of git itself come before the command. git knows them only by their whole name.
         var at = 1
         while at < words.count, words[at].hasPrefix("-") {
-            at += words[at] == "-C" || words[at] == "-c" ? 2 : 1
+            if isAlias(words, at) { return .unread }
+            at += gitValues.contains(words[at]) ? 2 : 1
         }
 
         guard at < words.count else { return nil }
-        let rest = words[(at + 1)...]
+        let rest = Array(words[(at + 1)...])
         switch words[at].lowercased() {
-        case "push": return .push
+        case "push":
+            guard let push = options(rest, pushOptions) else { return .push }
+            return isQuiet(push) ? nil : .push
         case "reset": return rest.contains("--hard") ? .resetHard : nil
-        case "clean": return rest.contains(where: isForce) ? .clean : nil
+        case "clean":
+            // Without -f too: the settings of git (clean.requireForce) can let it run.
+            guard let clean = options(rest, cleanOptions) else { return .clean }
+            return isQuiet(clean) ? nil : .clean
         default: return nil
         }
     }
 
-    /// --force, -f, -fd, -xdf.
-    private static func isForce(_ word: String) -> Bool {
-        word == "--force" || (word.hasPrefix("-") && !word.hasPrefix("--") && word.contains("f"))
+    /// An alias set in the command (-c alias.x=push, --config-env=alias.x=VAR) can stand for any command.
+    private static func isAlias(_ words: [String], _ at: Int) -> Bool {
+        let word = words[at]
+        var value = ""
+        if word == "-c" || word == "--config-env", at + 1 < words.count {
+            value = words[at + 1]
+        } else if word.hasPrefix("--config-env=") {
+            value = String(word.dropFirst("--config-env=".count))
+        }
+        return value.lowercased().hasPrefix("alias.")
+    }
+
+    /// The options of git itself that take the next word as their value (git -h, git help git).
+    private static let gitValues: Set<String> = ["-C", "-c", "--git-dir", "--work-tree", "--namespace", "--config-env", "--attr-source"]
+
+    /// The long options of a command of git, with their no- forms, and the options that take a value.
+    private struct GitOptions {
+        let long: [String]
+        let takesValue: Set<String>
+    }
+
+    /// git push -h, git 2.49.
+    private static let pushOptions = GitOptions(
+        long: [
+            "--verbose", "--no-verbose", "--quiet", "--no-quiet", "--repo", "--no-repo", "--all", "--no-all",
+            "--branches", "--no-branches", "--mirror", "--no-mirror", "--delete", "--no-delete", "--tags", "--no-tags",
+            "--dry-run", "--no-dry-run", "--porcelain", "--no-porcelain", "--force", "--no-force",
+            "--force-with-lease", "--no-force-with-lease", "--force-if-includes", "--no-force-if-includes",
+            "--recurse-submodules", "--no-recurse-submodules", "--thin", "--no-thin", "--receive-pack",
+            "--no-receive-pack", "--exec", "--no-exec", "--set-upstream", "--no-set-upstream", "--progress",
+            "--no-progress", "--prune", "--no-prune", "--verify", "--no-verify", "--follow-tags", "--no-follow-tags",
+            "--signed", "--no-signed", "--atomic", "--no-atomic", "--push-option", "--no-push-option", "--ipv4", "--ipv6",
+        ],
+        takesValue: ["o", "--push-option", "--repo", "--receive-pack", "--exec", "--recurse-submodules"])
+
+    /// git clean -h, git 2.49.
+    private static let cleanOptions = GitOptions(
+        long: ["--quiet", "--no-quiet", "--dry-run", "--no-dry-run", "--force", "--no-force", "--interactive", "--no-interactive", "--exclude"],
+        takesValue: ["e", "--exclude"])
+
+    /// The help changes nothing. A rehearsal changes nothing either: the last of -n, --dry-run and
+    /// --no-dry-run decides, as in git.
+    private static func isQuiet(_ options: [String]) -> Bool {
+        if options.contains(where: { $0 == "h" || $0 == "--help" || $0 == "--help-all" }) { return true }
+        let last = options.last(where: { $0 == "n" || $0 == "--dry-run" || $0 == "--no-dry-run" })
+        return last == "n" || last == "--dry-run"
+    }
+
+    /// The options in the words after a command of git, in order: a long one by its whole name, a short
+    /// one by its letter. A long one may be written as the start of its name, as git reads it; a name
+    /// that fits two options or none gives nil, and the command is stopped. A bundle such as -fdn is
+    /// read left to right. An option that takes a value takes the rest of its word, or the next word, so
+    /// a letter or a word there is part of the value and no option. The word -- or --end-of-options
+    /// ends the options.
+    private static func options(_ words: [String], _ command: GitOptions) -> [String]? {
+        var options: [String] = []
+        var at = 0
+        while at < words.count {
+            let word = words[at]
+            // The options end here: the words after it are paths and refspecs.
+            if word == "--" || word == "--end-of-options" { break }
+            if word.hasPrefix("--") {
+                let given = String(word.split(separator: "=", maxSplits: 1, omittingEmptySubsequences: false).first ?? "")
+                let found = given == "--help" || given == "--help-all" ? given : longName(given, command.long)
+                guard let name = found else { return nil }
+                options.append(name)
+                if command.takesValue.contains(name), !word.contains("=") { at += 1 }
+            } else if word.count > 1, word.hasPrefix("-") {
+                let letters = Array(word.dropFirst())
+                for (index, letter) in letters.enumerated() {
+                    let option = String(letter)
+                    options.append(option)
+                    if command.takesValue.contains(option) {
+                        if index == letters.count - 1 { at += 1 }
+                        break
+                    }
+                }
+            }
+            at += 1
+        }
+        return options
+    }
+
+    /// The long option a name stands for: the whole name, or the one option whose name starts so.
+    private static func longName(_ given: String, _ names: [String]) -> String? {
+        if names.contains(given) { return given }
+        let fits = names.filter { $0.hasPrefix(given) }
+        return fits.count == 1 ? fits[0] : nil
     }
 
     private static func delete(_ words: [String], _ here: String?, _ places: Places) -> GuardKind? {

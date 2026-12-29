@@ -19,7 +19,9 @@ struct GeneralPageView: View {
     @State private var problem: String?
     @State private var percent = 0
     @State private var diagnostics = Strings.diagnosticsWhat
+    @State private var diagnosticsTone = Theme.quietText
     @State private var accessLine = ""
+    @State private var accessWrong = false
     @State private var offeringToAdd = false
 
     @StateObject private var restart = SettingsQuestion(Strings.settingsKeyStartOver)
@@ -36,28 +38,18 @@ struct GeneralPageView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Control.pageTitle(Strings.navGeneral)
+            PageHead(title: Strings.navGeneral)
 
-            Control.sectionLabel(Strings.sectionWhenClosed).padding(.top, 18).padding(.bottom, 8)
-            place
-
-            Reveal(isOpen: state.app.place == .island) {
-                SwitchRow(title: Strings.hideIslandInFullScreen, isOn: state.app.hideIslandInFullScreen) { on in
-                    state.change { $0.hideIslandInFullScreen = on }
-                }
-                .padding(.top, 12)
-            }
-
-            Control.sectionLabel(Strings.sectionStartupAndUpdates).padding(.top, 22).padding(.bottom, 8)
-            SwitchRow(title: Strings.startAtLogin, isOn: startsAtLogin, set: setStartup)
-            .padding(.bottom, 10)
+            Control.blockLabel(Strings.sectionStartupAndUpdates)
+            SwitchRow(title: Strings.startAtLogin, isOn: startsAtLogin, size: Theme.textBody, set: setStartup)
+                .padding(.vertical, Theme.space4)
 
             // Only worth showing when Aiko starts at login: off, it opens only the menu bar (D-350).
             Reveal(isOpen: startsAtLogin) {
-                SwitchRow(title: Strings.openTerminalAtStartup, isOn: state.app.openTerminalAtStartup) { on in
+                SwitchRow(title: Strings.openTerminalAtStartup, isOn: state.app.openTerminalAtStartup, size: Theme.textBody) { on in
                     state.change { $0.openTerminalAtStartup = on }
                 }
-                .padding(.bottom, 10)
+                .padding(.vertical, Theme.space4)
             }
 
             // The update switch itself lives on the privacy page: it is a consent, not a
@@ -67,45 +59,47 @@ struct GeneralPageView: View {
             if !news.isEmpty {
                 VStack(alignment: .leading, spacing: 4) {
                     ForEach(news, id: \.self) { title in
-                        HStack(alignment: .firstTextBaseline, spacing: 8) {
-                            Circle().fill(Theme.muted).frame(width: 4, height: 4)
-                                .alignmentGuide(.firstTextBaseline) { $0[.bottom] + 2 }
-                                .padding(.leading, 2)
+                        // A long title goes on under its own words, not under the dot.
+                        HStack(alignment: .firstTextBaseline, spacing: 0) {
+                            Text("· ").font(Theme.mono(Theme.textSmall)).foregroundStyle(Theme.muted)
                             Control.rowHint(title)
                         }
                     }
                 }
-                .padding(.top, 6)
+                .padding(.top, Theme.space4)
             }
 
-            Control.sectionLabel(Strings.sectionLanguage).padding(.top, 22).padding(.bottom, 8)
-            DropDown(
-                items: [Strings.languageSystem, Strings.languageRussian, Strings.languageEnglish],
-                index: Self.languages.firstIndex(of: state.app.language) ?? 0,
-                pick: pickLanguage)
-                .frame(width: 220)
+            Control.blockLabel(Strings.sectionLanguage)
+            BracketChoice(
+                words: [Strings.languageSystem, Strings.languageRussian, Strings.languageEnglish],
+                chosen: Self.languages.firstIndex(of: state.app.language)
+            ) { at in
+                if let at { pickLanguage(at) }
+            }
 
-            Control.sectionLabel(Strings.sectionAccess).padding(.top, 22).padding(.bottom, 8)
+            Control.blockLabel(Strings.sectionAccess)
             PageLine {
-                Control.rowHint(accessLine)
+                QuietHint(accessLine, tone: accessWrong ? Theme.caution : Theme.quietText)
             } pairs: {
                 PagePair(SettingsKeys.access(offeringToAdd: offeringToAdd), checkAccess)
             }
 
-            Control.sectionLabel(Strings.sectionDiagnostics).padding(.top, 22).padding(.bottom, 8)
+            Control.blockLabel(Strings.sectionDiagnostics)
             PageLine {
-                Control.rowHint(diagnostics)
+                QuietHint(diagnostics, tone: diagnosticsTone)
             } pairs: {
                 PagePair(SettingsKeys.copyDiagnostics, copyDiagnostics)
             }
 
             // What cannot be undone stands last, red, and asks under its own line (D-558).
-            end.padding(.top, 40)
+            end.padding(.top, 24)
         }
         .onAppear {
             showAccess()
             if UpdateInstall.readyVersion != nil {
                 stage = .ready
+            } else if knownNewer() {
+                stage = .available
             }
             tryUpdateStage()
             if state.askForUpdate {
@@ -123,28 +117,6 @@ struct GeneralPageView: View {
         }
     }
 
-    // ---- where Aiko shows ----
-
-    private var place: some View {
-        HStack(spacing: 10) {
-            PickCard(chosen: state.app.place == .tray, pick: { setPlace(.tray) }) {
-                VStack(spacing: 8) {
-                    ScreenPicture(show: .menuBar)
-                    Control.rowName(Strings.placeMenuBar)
-                }
-            }
-            PickCard(chosen: state.app.place == .island, pick: { setPlace(.island) }) {
-                VStack(spacing: 8) {
-                    ScreenPicture(show: .island)
-                    Control.rowName(Strings.placeIsland)
-                }
-            }
-        }
-        .frame(maxWidth: 350, alignment: .leading)
-    }
-
-    private func setPlace(_ place: AikoPlace) { state.change { $0.place = place } }
-
     // ---- startup and updates ----
 
     private func setStartup(_ wanted: Bool) {
@@ -160,15 +132,18 @@ struct GeneralPageView: View {
 
         return PageLine {
             VStack(alignment: .leading, spacing: 2) {
-                Control.rowName(words.title).fixedSize(horizontal: false, vertical: true)
+                Text(words.title)
+                    .font(Theme.mono(Theme.textBody))
+                    .foregroundStyle([.checkFailed, .downloadFailed, .cannotInstall].contains(stage) ? Theme.caution : Theme.muted)
+                    .fixedSize(horizontal: false, vertical: true)
                 if !words.detail.isEmpty {
-                    Control.rowNote(words.detail)
+                    QuietHint(words.detail)
                 }
             }
         } pairs: {
             if stage == .downloading {
                 // In place of the pair while a download runs: there is nothing to press then.
-                Control.rowName("\(UpdateBlock.percent(percent))%")
+                Text("\(UpdateBlock.percent(percent))%").font(Theme.mono(Theme.textSmall)).foregroundStyle(Theme.muted)
             } else if let pair = SettingsKeys.update(UpdateBlock.actionFor(stage), newer: newerShown) {
                 PagePair(pair, pressUpdate)
             }
@@ -256,6 +231,16 @@ struct GeneralPageView: View {
         }
     }
 
+    /// A newer version the daily check found in this run: the page says so at once (D-397). Only
+    /// with update checks on, as the switch promises that Aiko does not go looking otherwise.
+    private func knownNewer() -> Bool {
+        guard state.app.checkUpdates, let info = UpdateRun.lastInfo,
+              info.compareWith(AppVersion.current()) == .available else { return false }
+        newerVersion = info.latest
+        downloadUrl = info.downloadUrl ?? UpdateRun.releasesPage
+        return true
+    }
+
     private func check() {
         // Already asking or downloading. Two answers racing into one line is worse than one.
         guard UpdateBlock.actionFor(stage) != .none else { return }
@@ -337,6 +322,7 @@ struct GeneralPageView: View {
 
     private func showAccess() {
         let missing = foldersWithoutOurLine()
+        accessWrong = !missing.isEmpty
         if missing.isEmpty {
             accessLine = state.environments.hasEnvironments ? Strings.accessOk : ""
             offeringToAdd = false
@@ -359,6 +345,7 @@ struct GeneralPageView: View {
 
         guard let bridge = BridgePath.current() else {
             accessLine = Strings.accessNoBridge
+            accessWrong = true
             return
         }
 
@@ -372,6 +359,7 @@ struct GeneralPageView: View {
         state.showSaved()
         if problem != .none {
             accessLine = ClaudeSettingsFile.words(problem)
+            accessWrong = true
         }
     }
 
@@ -383,7 +371,6 @@ struct GeneralPageView: View {
         var facts = DiagnosticsFacts()
         facts.version = AppVersion.withCommit()
         facts.system = AppVersion.system()
-        facts.place = state.app.place
         facts.language = state.app.language
         facts.startsAtLogin = LoginItem.isEnabled()
         facts.checksUpdates = state.app.checkUpdates
@@ -396,8 +383,9 @@ struct GeneralPageView: View {
         facts.logPath = Log.filePath
 
         NSPasteboard.general.clearContents()
-        diagnostics = NSPasteboard.general.setString(DiagnosticsText.build(facts), forType: .string)
-            ? Strings.diagnosticsCopied : Strings.copyFailed
+        let copied = NSPasteboard.general.setString(DiagnosticsText.build(facts), forType: .string)
+        diagnostics = copied ? Strings.diagnosticsCopied : Strings.copyFailed
+        diagnosticsTone = copied ? Theme.positive : Theme.caution
     }
 
     // ---- what cannot be undone ----
@@ -409,7 +397,7 @@ struct GeneralPageView: View {
         VStack(alignment: .leading, spacing: 8) {
             VStack(alignment: .leading, spacing: 0) {
                 PageLine {
-                    Control.rowHint(Strings.restartWhat)
+                    QuietHint(Strings.restartWhat)
                 } pairs: {
                     PagePair(SettingsKeys.startOver) {
                         trashSecond = false
@@ -420,7 +408,7 @@ struct GeneralPageView: View {
             }
             VStack(alignment: .leading, spacing: 0) {
                 PageLine {
-                    Control.rowHint(Strings.deleteWhat)
+                    QuietHint(Strings.deleteWhat + " " + Strings.deleteKeepMac)
                 } pairs: {
                     PagePair(SettingsKeys.removeAiko, askToDelete)
                 }
@@ -470,7 +458,7 @@ struct GeneralPageView: View {
             Group {
                 if memoryToKeep {
                     Tick(isOn: keepMemory, title: Strings.deleteKeepMemory, under: keepMemory
-                        ? Strings.format(Strings.deleteMemoryStays, PageText.pathInText(MemoryStore.path))
+                        ? Strings.format(Strings.deleteMemoryStays, MemoryStore.path)
                         : Strings.deleteMemoryGoes) { keepMemory.toggle() }
                 }
                 if !offices.isEmpty {
@@ -482,7 +470,6 @@ struct GeneralPageView: View {
                 }
             }
             .allowsHitTesting(!state.deleting)
-            QuietHint(Strings.deleteKeepMac)
             if !Uninstall.canBinTheApp { QuietHint(Strings.deleteAppStays) }
             if state.deleting { QuietHint(Strings.deleteWorking) }
         }

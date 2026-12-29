@@ -4,8 +4,8 @@ import AppKit
 /// One short animation, driven by a timer that exists only while something moves (D-161). When the
 /// system is asked for fewer animations it lands at the end at once and no timer starts at all.
 ///
-/// The card is SwiftUI and animates itself; the island is a window that changes size every frame,
-/// and AppKit has nothing that animates a window's whole shape. So the island counts the frames.
+/// SwiftUI animates a view by itself. This is for what is drawn in steps of our own: a face on its way to
+/// another one, a head set letter by letter, a landing in frames.
 @MainActor
 final class Tween {
     /// Near enough to a screen's own rate. A step that lands late simply reads the clock and jumps
@@ -44,8 +44,8 @@ final class Tween {
         startedAt = Date()
         step(0)
 
-        // A common mode timer: while the island is in hand AppKit runs the loop in its tracking
-        // mode, and a plain timer would stop firing exactly when the island is moving.
+        // A common mode timer: while a menu is open or a bar is dragged AppKit runs the loop in its
+        // tracking mode, and a plain timer would stop firing until the mouse is let go.
         let timer = Timer(timeInterval: Tween.frameTime, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.tick() }
         }

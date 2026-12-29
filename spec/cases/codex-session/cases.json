@@ -1,0 +1,81 @@
+{
+  "comment": "A session of Codex in the terminal of Aiko. starts: the arguments of one start; noDaemon: the start runs without the shared background server of Codex, which settings of one run need anyway, so Codex has nothing to warn about; flags counts the -c settings, has and hasNot are pieces of the whole line, and last is the end of the arguments after the settings. The hooks and the Office go in as settings of one run, so nothing is written into the files of Codex; without the bridge there are none. persona: the environment has Aiko on, so the tools of the memory come too; the hooks of the memory are in every start, so the switch of the persona asks for no new review. sandbox: the trial of the sandbox that needs no administrator ended well, so the start asks for it by name; otherwise Codex keeps its own choice. Codex runs the text of a command in PowerShell on Windows, so a path with a space or a sign of PowerShell stands in quotes there, and a program in quotes is called with &; in the list of arguments of the server a path stands as it is. events: what a hook says in the row of the session. titles: only the turning sign at the start of the title counts. signs: what the person sees after these steps, one second apart: hook is a call of the hook, title a title of the terminal, typed is a key of the person, seen is a look at the session; sign is the one on the tab, null for none, and says is what the row tells. Codex writes Action Required into its title when it waits for a yes or for an answer, and blinks it in two forms; a question has no hook. guard: the shell behind the tool Bash and what the hook prints: Codex takes a yes as silence, and a question it cannot ask is a no. trust: what the server of Codex answers about the hooks given with a start; null is a line that is not the answer. lines: how an argument stands in a command line of Windows.",
+  "starts": [
+    { "name": "a new session with the Office", "bridge": "C:\\A\\Aiko.Bridge.exe", "noDaemon": true, "account": "C:\\Users\\me\\.claude-work", "office": true, "sandbox": false, "started": false, "conversation": "", "prompt": "", "flags": 11, "has": ["command='''C:\\A\\Aiko.Bridge.exe agreement'''", "--office-start C:\\Users\\me\\.claude-work'''", "mcp_servers.office.args=['--office-serve','''C:\\Users\\me\\.claude-work''']", "guard codex"], "hasNot": ["{"], "last": [] },
+    { "name": "no Office in the environment", "bridge": "C:\\A\\Aiko.Bridge.exe", "noDaemon": true, "account": "C:\\Users\\me\\.claude", "office": false, "sandbox": false, "started": false, "conversation": "", "prompt": "", "flags": 7, "has": ["agreement", "project_doc_fallback_filenames=['CLAUDE.md']"], "hasNot": ["mcp_servers", "windows.sandbox"], "last": [] },
+    { "name": "the sandbox of this computer works", "bridge": "C:\\A\\Aiko.Bridge.exe", "noDaemon": true, "account": "C:\\Users\\me\\.claude", "office": false, "sandbox": true, "started": false, "conversation": "", "prompt": "", "flags": 8, "has": ["windows.sandbox=mxc"], "hasNot": ["prefer_mxc"], "last": [] },
+    { "name": "no bridge, no settings", "bridge": "", "noDaemon": false, "account": "C:\\Users\\me\\.claude", "office": true, "sandbox": false, "started": false, "conversation": "", "prompt": "", "flags": 0, "has": [], "hasNot": ["hooks", "mcp_servers"], "last": [] },
+    { "name": "it comes back by the id Codex gave, after the settings", "bridge": "C:\\A\\Aiko.Bridge.exe", "noDaemon": true, "account": "C:\\Users\\me\\.claude", "office": true, "sandbox": false, "started": true, "conversation": "01a28ab0-3343-77d1-9096-79e095a2580d", "prompt": "", "flags": 11, "has": [], "hasNot": [], "last": ["resume", "01a28ab0-3343-77d1-9096-79e095a2580d"] },
+    { "name": "a first message is never read as an option or a name", "bridge": "C:\\A\\Aiko.Bridge.exe", "noDaemon": true, "account": "C:\\Users\\me\\.claude", "office": false, "sandbox": false, "started": false, "conversation": "", "prompt": "{bridge} --help", "flags": 7, "has": [], "hasNot": [], "last": ["--", "{bridge} --help"] },
+    { "name": "the persona brings the memory", "bridge": "C:\\A\\Aiko.Bridge.exe", "noDaemon": true, "account": "C:\\Users\\me\\.claude", "office": false, "persona": true, "sandbox": false, "started": false, "conversation": "", "prompt": "", "flags": 10, "has": ["mcp_servers.aiko_memory.command='''C:\\A\\Aiko.Bridge.exe'''", "mcp_servers.aiko_memory.args=['memory','serve']", "memory rules codex", "memory facts codex", "memory long codex", "memory prompt codex"], "hasNot": ["mcp_servers.office"], "last": [] },
+    { "name": "spaces in the paths", "bridge": "C:\\A b\\Aiko.Bridge.exe", "noDaemon": true, "account": "C:\\Users\\my name\\.claude", "office": true, "sandbox": false, "started": false, "conversation": "", "prompt": "", "flags": 11, "has": ["command='''& \"C:\\A b\\Aiko.Bridge.exe\" --office-start \"C:\\Users\\my name\\.claude\"'''", "mcp_servers.office.command='''C:\\A b\\Aiko.Bridge.exe'''", "'''C:\\Users\\my name\\.claude''']"], "hasNot": [], "last": [] },
+    { "name": "signs PowerShell reads as its own", "bridge": "C:\\Users\\O'Neil\\Aiko.Bridge.exe", "noDaemon": true, "account": "C:\\Users\\a$b\\.claude", "office": false, "sandbox": false, "started": false, "conversation": "", "prompt": "", "flags": 7, "has": ["command='''& \"C:\\Users\\O'Neil\\Aiko.Bridge.exe\" --office-start \"C:\\Users\\a`$b\\.claude\"'''"], "hasNot": [], "last": [] },
+    { "name": "letters of any language need no quotes", "bridge": "C:\\Users\\Zoë\\Aiko.Bridge.exe", "noDaemon": true, "account": "C:\\Users\\Zoë\\.claude-work", "office": false, "sandbox": false, "started": false, "conversation": "", "prompt": "", "flags": 7, "has": ["command='''C:\\Users\\Zoë\\Aiko.Bridge.exe --office-start C:\\Users\\Zoë\\.claude-work'''"], "hasNot": ["\""], "last": [] }
+  ],
+  "events": [
+    { "name": "a command", "input": { "hook_event_name": "PreToolUse", "tool_name": "Bash", "tool_input": { "command": "npm test" } }, "kind": "running", "detail": "npm test" },
+    { "name": "a patch names its first file, without the folder", "input": { "hook_event_name": "PreToolUse", "tool_name": "apply_patch", "tool_input": { "command": "*** Begin Patch\n*** Update File: src/app/main.ts\n@@\n-a\n+b\n*** Add File: other.ts\n*** End Patch" } }, "kind": "editing", "detail": "main.ts" },
+    { "name": "a patch with no file", "input": { "hook_event_name": "PreToolUse", "tool_name": "apply_patch", "tool_input": { "command": "nothing" } }, "kind": "editing", "detail": "" },
+    { "name": "a tool of the Office", "input": { "hook_event_name": "PreToolUse", "tool_name": "mcp__office__office_show", "tool_input": {} }, "kind": "using", "detail": "office_show" },
+    { "name": "it asks for permission", "input": { "hook_event_name": "PermissionRequest", "tool_name": "Bash", "tool_input": { "command": "git push" } }, "kind": "asksPermission", "detail": "git push" },
+    { "name": "the turn is over", "input": { "hook_event_name": "Stop" }, "kind": "finished", "detail": "" },
+    { "name": "the person stopped the turn", "input": { "hook_event_name": "Interrupt" }, "kind": "finished", "detail": "" },
+    { "name": "a start of a session says nothing", "input": { "hook_event_name": "SessionStart", "source": "startup" }, "kind": null, "detail": null }
+  ],
+  "titles": [
+    { "title": "⠋ my project", "working": true },
+    { "title": "my project", "working": false },
+    { "title": "", "working": false }
+  ],
+  "signs": [
+    { "name": "a message starts a turn", "steps": [{ "hook": { "hook_event_name": "UserPromptSubmit" } }, { "title": "⠋ project" }], "sign": "*", "says": "thinking", "detail": "" },
+    { "name": "a patch names its file", "steps": [{ "title": "⠋ project" }, { "hook": { "hook_event_name": "PreToolUse", "tool_name": "apply_patch", "tool_input": { "command": "*** Begin Patch\n*** Update File: src/app/main.ts\n*** End Patch" } } }], "sign": "*", "says": "editing", "detail": "main.ts" },
+    { "name": "it asks for a permission", "steps": [{ "title": "⠋ project" }, { "hook": { "hook_event_name": "PermissionRequest", "tool_name": "Bash", "tool_input": { "command": "git push" } } }, { "title": "[ ! ] Action Required | project" }], "sign": "?", "says": "asksPermission", "detail": "git push" },
+    { "name": "the permission is given and the turn goes on", "steps": [{ "hook": { "hook_event_name": "PermissionRequest", "tool_name": "Bash", "tool_input": { "command": "git push" } } }, { "title": "[ ! ] Action Required | project" }, { "typed": true }, { "title": "⠙ project" }], "sign": "*", "says": "thinking", "detail": "" },
+    { "name": "a key that only moves in the list of answers does not answer", "steps": [{ "hook": { "hook_event_name": "PermissionRequest", "tool_name": "Bash", "tool_input": { "command": "git push" } } }, { "title": "[ ! ] Action Required | project" }, { "typed": true }], "sign": "?", "says": "asksPermission", "detail": "git push" },
+    { "name": "a question with no hook", "steps": [{ "hook": { "hook_event_name": "UserPromptSubmit" } }, { "title": "⠋ project" }, { "title": "[ ! ] Action Required | project" }], "sign": "?", "says": "asksQuestion", "detail": "" },
+    { "name": "the other half of the blink", "steps": [{ "hook": { "hook_event_name": "UserPromptSubmit" } }, { "title": "[ ! ] Action Required | project" }, { "title": "[ . ] Action Required | project" }], "sign": "?", "says": "asksQuestion", "detail": "" },
+    { "name": "a folder with these words asks nothing", "steps": [{ "title": "Action Required" }], "sign": null, "says": null, "detail": null },
+    { "name": "the turn is over", "steps": [{ "title": "⠋ project" }, { "hook": { "hook_event_name": "Stop" } }, { "title": "project" }], "sign": "~", "says": null, "detail": null },
+    { "name": "the person looked at it", "steps": [{ "hook": { "hook_event_name": "Stop" } }, { "title": "project" }, { "seen": true }], "sign": null, "says": null, "detail": null },
+    { "name": "Esc stops the turn under the eyes of the person", "steps": [{ "title": "⠋ project" }, { "hook": { "hook_event_name": "PreToolUse", "tool_name": "Bash", "tool_input": { "command": "npm test" } } }, { "typed": true }, { "hook": { "hook_event_name": "Interrupt" } }, { "title": "project" }, { "seen": true }], "sign": null, "says": null, "detail": null },
+    { "name": "a late tool after Esc does not bring the work back", "steps": [{ "typed": true }, { "hook": { "hook_event_name": "Interrupt" } }, { "hook": { "hook_event_name": "PreToolUse", "tool_name": "Bash", "tool_input": { "command": "npm test" } } }, { "title": "project" }, { "seen": true }], "sign": null, "says": null, "detail": null },
+    { "name": "Esc and the hook of it never came", "steps": [{ "title": "⠋ project" }, { "hook": { "hook_event_name": "UserPromptSubmit" } }, { "typed": true }, { "title": "project" }], "sign": null, "says": null, "detail": null },
+    { "name": "the next turn does not say how the last one ended", "steps": [{ "hook": { "hook_event_name": "Stop" } }, { "title": "⠋ project" }], "sign": "*", "says": "thinking", "detail": "" },
+    { "name": "Esc on a permission", "steps": [{ "hook": { "hook_event_name": "PermissionRequest", "tool_name": "Bash", "tool_input": { "command": "git push" } } }, { "title": "[ ! ] Action Required | project" }, { "typed": true }, { "hook": { "hook_event_name": "Interrupt" } }, { "title": "project" }, { "seen": true }], "sign": null, "says": null, "detail": null }
+  ],
+  "guard": {
+    "shells": [
+      { "agent": "claude", "platform": "windows", "shell": "Bash" },
+      { "agent": "codex", "platform": "windows", "shell": "PowerShell" },
+      { "agent": "codex", "platform": "macos", "shell": "Bash" }
+    ],
+    "outputs": [
+      { "verdict": "Pass", "says": null },
+      { "verdict": "Allowed", "says": null },
+      { "verdict": "AllowedForSession", "says": null },
+      { "verdict": "Refused", "says": "deny" },
+      { "verdict": "Expired", "says": "deny" },
+      { "verdict": "AskClaude", "says": "deny" }
+    ]
+  },
+  "lines": [
+    { "argument": "resume", "word": "resume" },
+    { "argument": "two words", "word": "\"two words\"" },
+    { "argument": "", "word": "\"\"" },
+    { "argument": "say \"hi\"", "word": "\"say \\\"hi\\\"\"" },
+    { "argument": "C:\\a b\\", "word": "\"C:\\a b\\\\\"" },
+    { "argument": "a\\\"b", "word": "\"a\\\\\\\"b\"" }
+  ],
+  "trust": [
+    { "name": "every hook of Aiko is trusted", "line": { "id": 2, "result": { "data": [ { "hooks": [{ "source": "sessionFlags", "trustStatus": "trusted" }, { "source": "sessionFlags", "trustStatus": "trusted" }] } ] } }, "trusted": true },
+    { "name": "one is not", "line": { "id": 2, "result": { "data": [ { "hooks": [{ "source": "sessionFlags", "trustStatus": "trusted" }, { "source": "sessionFlags", "trustStatus": "untrusted" }] } ] } }, "trusted": false },
+    { "name": "one was changed", "line": { "id": 2, "result": { "data": [ { "hooks": [{ "source": "sessionFlags", "trustStatus": "modified" }] } ] } }, "trusted": false },
+    { "name": "a hook of the project is not Aiko's", "line": { "id": 2, "result": { "data": [ { "hooks": [{ "source": "sessionFlags", "trustStatus": "trusted" }, { "source": "project", "trustStatus": "untrusted" }] } ] } }, "trusted": true },
+    { "name": "no hook came with the start", "line": { "id": 2, "result": { "data": [ { "hooks": [{ "source": "project", "trustStatus": "trusted" }] } ] } }, "trusted": false },
+    { "name": "the agent does not know the question", "line": { "id": 2, "error": { "code": -32601 } }, "trusted": false },
+    { "name": "another answer", "line": { "id": 1, "result": {} }, "trusted": null },
+    { "name": "a notice", "line": { "method": "thread/started" }, "trusted": null }
+  ],
+  "reviews": { "folder": "C:\\Users\\me\\.codex-work", "hooks": "first text", "other": "second text" }
+}

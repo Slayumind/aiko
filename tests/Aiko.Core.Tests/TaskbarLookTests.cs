@@ -14,7 +14,7 @@ public class TaskbarLookTests
         {
             var look = ButtonLook.For(
                 Enum.Parse<PinPicture>(row.GetProperty("pin").GetString()!),
-                row.GetProperty("face").GetBoolean(),
+                row.GetProperty("moment").GetBoolean(),
                 Enum.Parse<BadgeKind>(row.GetProperty("badge").GetString()!));
 
             Assert.Equal(

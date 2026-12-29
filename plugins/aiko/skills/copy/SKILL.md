@@ -65,16 +65,21 @@ Names of products, features and tools keep their original spelling inside any la
 ## 4. Core rules
 
 1. Point first: the answer, result or action in the first sentence.
-2. Specific over impressive: a number, a name, a file, what exactly broke. "20 MB, up from 5" beats "much bigger".
-3. Plain words and verbs: "need", not "require"; «проверить», not «осуществить проверку»; "is", not "serves as".
+2. Specific over impressive: a number, a name, a file, what exactly broke. "20 MB, up from 5" beats
+   "much bigger".
+3. Plain words and verbs: "need", not "require"; «проверить», not «осуществить проверку»; "is", not
+   "serves as".
 4. One idea per sentence, and mixed lengths. A short sentence after two long ones.
 5. Say who does it: «мы удалили», not «было удалено».
 6. Say what it is, not what it is not. No "not X but Y".
 7. Count honestly: two things are two, not three.
-8. Facts carry the text; personality lives on the side (an aside, a short tag). Remove the joke and the facts must still work.
-9. Bad news: decision → what it means for the reader → why. Own a mistake in one sentence, then say what is fixed. Apologise once, and only if it is your fault.
+8. Facts carry the text; personality lives on the side (an aside, a short tag). Remove the joke and
+   the facts must still work.
+9. Bad news: decision → what it means for the reader → why. Own a mistake in one sentence, then say
+   what is fixed. Apologise once, and only if it is your fault.
 10. Say how finished it is, including what is rough or not checked.
-11. Form follows size. A short reply is a paragraph. Lists only for parallel items; headings only when someone will scan.
+11. Form follows size. A short reply is a paragraph. Lists only for parallel items; headings only
+    when someone will scan.
 12. Never tell the reader how they feel: "Don't worry!", «Не переживайте».
 13. A translation carries the meaning, not the sentence. Read the result without the original and
     ask how a native speaker would say it. A text that keeps the source's headings, word order and
@@ -94,7 +99,8 @@ Each line below costs the reader effort, for one of the four reasons in the goal
   «доработали». Say what changed, for whom.
 - Words from your own work that the reader never saw (step 2 of the process).
 
-- Openers and closers: "Great question", «Конечно!», repeating the question, "Let me know if…", «Надеюсь, помог».
+- Openers and closers: "Great question", «Конечно!», repeating the question, "Let me know if…",
+  «Надеюсь, помог».
 - «важно отметить», "it's worth noting", «давайте разберёмся», "Here's the thing", "Let's dive in".
 - "not X but Y", «не просто…, а…», «это не X — это Y», «не только…, но и…».
 - Lists of three by habit; staccato fragments; a punchy last line; a recap of what was just said.
@@ -119,13 +125,14 @@ how you searched and what the search cannot see: a pattern outside your list sta
 - «Ёлочки», the Russian em dash where grammar wants it, and ё are the norm. Keep them.
 - One marker word is not a problem; a cluster is.
 - No jokes where the reader loses data, money or time.
-- Plain is not flat: keep a real opinion, a concrete example, and the occasional unexpected but exact word.
+- Plain is not flat: keep a real opinion, a concrete example, and the occasional unexpected but
+  exact word.
 
 ## 6. Script
 
 `scripts/tells.mjs` finds the patterns above in files. A hit is a hint, not a verdict: read it and decide.
-It needs Node.js 20 or newer. The path is relative to this skill's base directory, which is shown
-when the skill loads.
+It needs Node.js 20 or newer. The path is relative to the skill's base directory, the folder
+this SKILL.md is in.
 
 ```bash
 node "<skill base directory>/scripts/tells.mjs" messages/ru.json messages/en.json README.md

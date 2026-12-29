@@ -1,5 +1,6 @@
 using System.IO;
 using System.Windows;
+using System.Windows.Input;
 using Aiko.App;
 using Aiko.Core;
 using Aiko.Core.Terminal;
@@ -9,7 +10,8 @@ namespace Aiko.Checks;
 /// --try-stop report.txt: no way out of Aiko ends a running session without a word (D-351). A
 /// real window runs a command line in a temporary folder and keeps nothing on disk. The steps:
 /// an error that repeats only hides the window; a question asked from the settings is seen, and
-/// "no" brings the same page back; "yes" runs the step, and the session stays in the list.
+/// "no" brings the same page back; "yes" runs the step, and the session stays in the list. The
+/// question is answered with the keys too: it takes the keyboard from a terminal that had it.
 [System.Runtime.Versioning.SupportedOSPlatform("windows10.0.17763")]
 static class StopCheck
 {
@@ -28,15 +30,15 @@ static class StopCheck
 
         const string environment = "Check";
         const string id = "stop-check-shell";
-        var settings = new EnvironmentSettings([new AikoEnvironment(environment, [Path.Combine(work, ".claude")])]);
+        var settings = new EnvironmentSettings([new AikoEnvironment(environment, [Path.Combine(work, ".claude")]) { OfficeFolder = Path.Combine(work, "office") }]);
         var sessions = TerminalSessions.Empty
             .Add(id, environment, work, "shell", DateTimeOffset.UtcNow.ToUnixTimeSeconds(), SessionKind.Shell)
             .Opened(id);
 
-        var application = Tips.Install(new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown });
+        var application = AppLook.Install(new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown });
         application.Startup += async (_, _) =>
         {
-            var host = new TerminalHost(settings, sessions, _ => null, () => (null, null), keepsNothing: true);
+            var host = new TerminalHost(settings, sessions, _ => null, keepsNothing: true);
             host.Show();
             Check("the command line runs", await Until(() => host.AnyRunning, 15000));
 
@@ -65,19 +67,37 @@ static class StopCheck
             Check("no opens the same page of the settings", host.SettingsPageForCheck == SettingsPanel.GeneralPageKey,
                 host.SettingsPageForCheck ?? "none");
 
-            // ---- "yes": the step runs, the program ends, the session stays for the next start ----
+            // ---- the question takes the keyboard from the session and gives it back ----
             host.CloseSettings();
+            await Until(() => host.SessionHasKeysForCheck);
+            host.AskToStop(StopReason.Quit, () => ran++);
+            Check("the question has the keyboard", await Until(() => host.PageHasKeysForCheck));
+            Press(Key.Escape);
+            Check("Esc keeps the session", host.AskingForCheck is null && host.AnyRunning && ran == 0);
+            Check("the session has the keyboard again", await Until(() => host.SessionHasKeysForCheck));
+
+            // ---- "yes": the step runs, the program ends, the session stays for the next start ----
+            // Asked over the Office, answered with Space held, while the list behind it changes.
+            host.OpenOffice();
+            Check("the Office opens", await Until(() => host.OfficePageForCheck is not null));
             host.AskToStop(StopReason.StartOver, () => ran++);
-            host.AnswerForCheck(true);
-            await Task.Delay(1500);
-            Check("yes runs the step once", ran == 1, $"{ran}");
-            Check("yes ends the program", !host.AnyRunning);
+            Check("the Office steps aside for the question", host.OfficePageForCheck is null);
+            Check("the question has the keyboard over the Office", await Until(() => host.PageHasKeysForCheck));
+            Press(Key.Space);
+            host.RenameForCheck(id, "another name");
+            Check("Space held runs the step once", await Until(() => ran > 0) && ran == 1, $"{ran}");
+            if (ran == 0)
+            {
+                host.AnswerForCheck(true);
+            }
+
+            Check("yes ends the program", await Until(() => !host.AnyRunning));
             Check("the ended command line stays in the list", host.SessionsForCheck.Find(id) is not null);
 
             host.Close();
 
             // ---- an environment goes: its running session is asked about, stops and leaves ----
-            var second = new TerminalHost(settings, sessions, _ => null, () => (null, null), keepsNothing: true);
+            var second = new TerminalHost(settings, sessions, _ => null, keepsNothing: true);
             second.Show();
             Check("a new window runs the command line", await Until(() => second.AnyRunning, 15000));
             var removed = 0;
@@ -98,6 +118,15 @@ static class StopCheck
 
         Log.Write($"--try-stop: {(failed ? "FAILED" : "ok")}");
         return failed ? 1 : 0;
+    }
+
+    /// A key as the window gets it: it goes to the element that has the keyboard, or nowhere.
+    private static void Press(Key key)
+    {
+        if (Keyboard.FocusedElement is UIElement target && PresentationSource.FromVisual(target) is { } source)
+        {
+            target.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, source, 0, key) { RoutedEvent = Keyboard.PreviewKeyDownEvent });
+        }
     }
 
     private static async Task<bool> Until(Func<bool> met, int milliseconds = 2000)

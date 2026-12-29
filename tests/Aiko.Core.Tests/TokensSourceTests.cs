@@ -15,8 +15,13 @@ public class TokensSourceTests
     private static readonly string Xaml = File.ReadAllText(Path.Combine(Root, "src", "Aiko.App", "Theme", "Tokens.xaml"));
     private static readonly string Swift = File.ReadAllText(Path.Combine(Root, "mac", "Sources", "AikoMac", "Theme.swift"));
 
+    /// The values of the design system that Aiko does not draw with, as tools/tokens.py names them.
+    private static readonly HashSet<string> LeftOut =
+        [.. Regex.Matches(Regex.Match(File.ReadAllText(Path.Combine(Root, "tools", "tokens.py")), @"^LEFT_OUT = \((.*)\)", RegexOptions.Multiline).Groups[1].Value, "\"(\\w+)\"").Select(match => match.Groups[1].Value)];
+
     private static IEnumerable<JsonElement> Tokens() =>
-        JsonDocument.Parse(File.ReadAllText(Path.Combine(Root, "tools", "tokens.json"))).RootElement.GetProperty("tokens").EnumerateArray();
+        JsonDocument.Parse(File.ReadAllText(Path.Combine(Root, "tools", "tokens.json"))).RootElement.GetProperty("tokens").EnumerateArray()
+            .Where(token => !LeftOut.Contains(token.GetProperty("name").GetString()!));
 
     private static string? Number(JsonElement token)
     {
@@ -31,14 +36,25 @@ public class TokensSourceTests
         return null;
     }
 
-    /// The list is made elsewhere, so an edit by hand here would be lost with the next export.
+    /// A colour that left the design system leaves the names of the Mac too. Windows says so when it
+    /// builds; the Mac is built elsewhere and later.
     [Fact]
-    public void The_list_is_as_the_design_system_wrote_it()
+    public void Every_swatch_the_mac_names_is_a_token()
     {
-        var text = File.ReadAllText(Path.Combine(Root, "tools", "tokens.json")).ReplaceLineEndings("\n");
-        const string begin = "\"tokens\": [\n";
+        var made = Regex.Matches(Swift, @"static let (\w+) = Rgba").Select(match => match.Groups[1].Value).ToHashSet();
+        var named = Regex.Matches(Swift, @"Swatch\.(\w+)").Select(match => match.Groups[1].Value).Distinct();
+        Assert.DoesNotContain(named, name => !made.Contains(name));
+    }
+
+    /// The lists are made elsewhere, so an edit by hand here would be lost with the next export.
+    [Theory]
+    [InlineData("tokens.json", "\"tokens\": [\n", "\n  ]")]
+    [InlineData("faces.json", "\"faces\": {\n", "\n  }")]
+    public void The_list_is_as_the_design_system_wrote_it(string name, string begin, string end)
+    {
+        var text = File.ReadAllText(Path.Combine(Root, "tools", name)).ReplaceLineEndings("\n");
         var start = text.IndexOf(begin, StringComparison.Ordinal) + begin.Length;
-        var rows = text[start..text.LastIndexOf("\n  ]", StringComparison.Ordinal)];
+        var rows = text[start..text.LastIndexOf(end, StringComparison.Ordinal)];
         var hash = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(rows)))[..16];
         Assert.Equal(JsonDocument.Parse(text).RootElement.GetProperty("hash").GetString(), hash);
     }
@@ -52,9 +68,8 @@ public class TokensSourceTests
             t => string.Join(", ", t.GetProperty("curve").EnumerateArray().Select(v => v.GetDouble().ToString(CultureInfo.InvariantCulture))));
         var core = File.ReadAllText(Path.Combine(Root, "src", "Aiko.Core", "CubicBezier.cs"));
         var motion = File.ReadAllText(Path.Combine(Root, "src", "Aiko.App", "Theme", "Motion.cs"));
-        Assert.Equal(["CurveExit", "CurveSpring", "CurveStandard"], curves.Keys.Order());
+        Assert.Equal(["CurveExit", "CurveStandard"], curves.Keys.Order());
         Assert.Contains($"Standard = new({curves["CurveStandard"]});", core);
-        Assert.Contains($"Spring = new({curves["CurveSpring"]});", core);
         Assert.Contains($"Exit {{ get; }} = Freeze(new BezierEase(new CubicBezier({curves["CurveExit"]})));", motion);
     }
 
@@ -111,6 +126,18 @@ public class TokensSourceTests
         var swift = Outside(Outside(Swift, "// BEGIN tools/tokens.py: do not edit by hand (colours)", "// END tools/tokens.py (colours)"),
             "// BEGIN tools/tokens.py: do not edit by hand (sizes)", "// END tools/tokens.py (sizes)");
         Assert.DoesNotMatch(@"static let \w+ = Rgba\(", swift);
+    }
+
+    /// The generator writes the colours of the Mac into Theme.swift alone. A colour in numbers anywhere else
+    /// would stay the old one when the list changes.
+    [Fact]
+    public void No_other_file_of_the_Mac_has_a_colour_in_numbers()
+    {
+        var found = Directory.EnumerateFiles(Path.Combine(Root, "mac", "Sources"), "*.swift", SearchOption.AllDirectories)
+            .Where(file => Path.GetFileName(file) != "Theme.swift")
+            .SelectMany(file => Regex.Matches(File.ReadAllText(file), @"Rgba\(0x\w\w, .*").Select(match => $"{Path.GetFileName(file)}: {match.Value}"))
+            .ToList();
+        Assert.True(found.Count == 0, string.Join(", ", found));
     }
 
     private static string Outside(string text, string begin, string end)

@@ -8,10 +8,6 @@ import Foundation
 /// screen and hover, are tokens of the window (Motion+AppKit.swift, D-609); here are the curves and
 /// the waits.
 public enum Motion {
-    /// A card that opens when the pointer rests on something waits as long as a tip, so it does
-    /// not jump out while the pointer only passes by (D-541).
-    public static let tipDelay = 0.800
-
     /// One frame of a hold that fills (D-589), about 60 a second.
     public static let holdFrame = 0.016
 
@@ -23,7 +19,6 @@ public enum Motion {
     public static let popShift = 6.0
 
     public static let standard = CubicBezier.standard
-    public static let spring = CubicBezier.spring
 
     /// Zero when the system is asked to show fewer animations, so the window lands at its end
     /// state at once instead of being animated faster.

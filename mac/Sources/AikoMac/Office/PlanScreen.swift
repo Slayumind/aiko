@@ -169,21 +169,20 @@ final class PlanScreen: OfficeScreen {
 }
 
 struct PlanScreenView: View {
-    /// D-595 says 220; 218 lets the three columns fit the window of 1000 as on the mockup.
-    private static let least: CGFloat = 218
+    private static let least = PlanLook.columnMin
 
     @ObservedObject var screen: PlanScreen
     @ObservedObject var scene: OfficeScene
 
     var body: some View {
-        let own = screen.pick.map { $0.kind == .deck || $0.kind == .column } ?? false
+        let own = screen.pick?.kind == .deck
         ScreenSplit(screen: screen, pane: .plan, memory: scene.panes, says: own, panelId: "\(String(describing: screen.pick))") {
-            VStack(spacing: 0) {
+            VStack(alignment: .leading, spacing: 0) {
                 if let notice = scene.notice {
                     Quote(words: notice, tone: Theme.muted, size: Theme.textBody)
                         .frame(maxWidth: 760, alignment: .leading)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(EdgeInsets(top: 18, leading: Theme.pageGutter, bottom: 0, trailing: Theme.pageGutter))
+                        .padding(EdgeInsets(top: 20, leading: Theme.pageGutter, bottom: 0, trailing: Theme.pageGutter))
                 }
                 head
                 board.id(screen.scale)
@@ -197,14 +196,22 @@ struct PlanScreenView: View {
     /// scale at the right.
     private var head: some View {
         let count = screen.board.rows.count
-        let words: (String, String) = screen.scale == .day
-            ? (Strings.planTakenForWeek, OfficeLook.cards(count) + (scene.stores.count > 1 ? " · " + Strings.planBothEnvironments : ""))
-            : (Strings.planReleasesAndGoals, "\(count) · " + Strings.format(Strings.planMonthAndOn, OfficeLook.month(ahead: 0)))
+        let day = screen.scale == .day
+        let taken = day ? OfficeLook.cards(count) : "\(count)"
+        let more = day
+            ? (scene.stores.count > 1 ? " · " + Strings.planBothEnvironments : "")
+            : " · " + Strings.format(Strings.planMonthAndOn, OfficeLook.month(ahead: 0))
         return HStack(alignment: .firstTextBaseline, spacing: 14) {
-            Text(words.0).font(Theme.mono(Theme.textBody, weight: .medium)).foregroundStyle(Theme.ink).lineLimit(1).fixedSize()
-            SmallText(words.1, Theme.quietText, size: Theme.textBody, cut: true)
-            Spacer(minLength: 0)
-            BracketChoice(words: [Strings.planScaleDay, Strings.planScaleMonth], chosen: screen.scale == .day ? 0 : 1) { at in
+            // A count cut in the middle is another number, so its words go whole: first the ones after it,
+            // then the count, and the name is cut last.
+            Text(day ? Strings.planTakenForWeek : Strings.planReleasesAndGoals).font(Theme.mono(Theme.textBody, weight: .medium)).foregroundStyle(Theme.ink).lineLimit(1).layoutPriority(1)
+            ViewThatFits(in: .horizontal) {
+                SmallText(taken + more, Theme.quietText, size: Theme.textBody, cut: true).fixedSize()
+                SmallText(taken, Theme.quietText, size: Theme.textBody, cut: true).fixedSize()
+                SmallText("", Theme.quietText, size: Theme.textBody, cut: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            BracketChoice(words: [Strings.planScaleDay, Strings.planScaleMonth], chosen: day ? 0 : 1) { at in
                 screen.rescale(at == 1 ? .month : .day)
             }
             .fixedSize()
@@ -230,16 +237,21 @@ struct PlanScreenView: View {
 
     private func columnHead(_ column: PlanColumn) -> some View {
         let selected = screen.pick == .ofColumn(column.index)
-        let name = OfficeLook.planColumns(screen.scale)[column.index]
+        let name = OfficeLook.planHeads(screen.scale)[column.index]
         let count = screen.scale == .day && column.index == 0 ? PlanLook.countOf(column.done, column.count) : "\(column.count)"
-        return VStack(alignment: .leading, spacing: 8) {
+        // Over a day that holds more than its norm the norm is named, so the colour of the count has its reason.
+        // A month names itself over its count, quiet, as the norm does over a day.
+        let above = screen.scale == .month
+            ? OfficeLook.planMonth(column.index)
+            : column.over ? column.norm.map { Strings.format(Strings.planNorm, $0) } : nil
+        return VStack(alignment: .leading, spacing: Theme.space10) {
             ClickRow(click: { screen.select(.ofColumn(column.index)) }) {
-                ColumnHead(
-                    name: BracketChoice.bracketed(name, selected), count: count, tone: selected ? Theme.ink : Theme.quietText,
-                    countTone: column.over ? Theme.caution : Theme.muted)
+                Headline(
+                    name: BracketChoice.bracketed(name, selected), count: count,
+                    countTone: column.over ? Theme.caution : Theme.muted, above: above)
             }
             FlatBar(
-                divisions: FlatDivision.from(column.bar, { OfficeLook.deckColour(scene.deck($0)?.color) }, lit: { block in
+                divisions: FlatDivision.from(column.bar, { scene.barColour($0) }, lit: { block in
                     PlanSelection.lit(screen.pick, column, block, screen.scale)
                 }),
                 spot: scene.lit?.code)
@@ -249,7 +261,7 @@ struct PlanScreenView: View {
     @ViewBuilder private func columnRows(_ column: PlanColumn, _ at: Int) -> some View {
         if column.count == 0 {
             EmptyWords(PlanLook.emptyWords(
-                screen.scale, column.index, carried: screen.carried, noDecks: scene.noDecks, noCards: scene.noCards))
+                screen.scale, column.index, carried: screen.carried, noDecks: scene.noDecks, noCards: scene.noCards), step: PlanLook.headStep)
         }
         ForEach(column.groups, id: \.deck) { group in
             VStack(alignment: .leading, spacing: 0) {
@@ -268,7 +280,7 @@ struct PlanScreenView: View {
                     ) {
                         row(item, lit: lit, selected: screen.pick != nil && lit)
                     }
-                    .id(key)
+                    .followed(key)
                 }
             }
             .veiled(scene.lit != nil && scene.lit?.code != group.deck)
@@ -282,8 +294,9 @@ struct PlanScreenView: View {
     }
 }
 
-/// The panel at the right of the Plan for a deck or a column selected. A card or a release stands in
-/// the panel as itself (DocumentPage, D-579). The twin of PlanPanel.cs.
+/// The panel at the right of the Plan for a deck selected. A card or a release stands in the panel
+/// as itself (DocumentPage, D-579); a column lights itself and has no panel (Cyberlution). The twin
+/// of PlanPanel.cs.
 private struct PlanPanel: View {
     @ObservedObject var screen: PlanScreen
     @ObservedObject var scene: OfficeScene
@@ -291,7 +304,6 @@ private struct PlanPanel: View {
     var body: some View {
         switch screen.pick?.kind {
         case .deck: deck(screen.pick?.deck ?? "")
-        case .column: column(screen.pick?.column ?? 0)
         default: EmptyView()
         }
     }
@@ -302,24 +314,9 @@ private struct PlanPanel: View {
         ForEach(screen.board.columns, id: \.index) { column in
             let rows = column.rows.filter { $0.deck == code }
             if !rows.isEmpty {
-                PanelLabel(OfficeLook.planColumns(screen.scale)[column.index] + " · \(rows.count)")
+                PanelLabel(OfficeLook.planHeads(screen.scale)[column.index] + " · \(rows.count)")
                 ForEach(rows, id: \.key) { line($0) }
             }
-        }
-    }
-
-    /// A column: its rows by deck.
-    @ViewBuilder private func column(_ index: Int) -> some View {
-        let column = screen.board.columns[index]
-        PanelLabel(OfficeLook.planColumns(screen.scale)[index] + " · \(column.count)", first: true)
-        if column.count == 0 {
-            SmallText(PlanLook.emptyWords(screen.scale, index, carried: screen.carried), Theme.muted).padding(.top, 4)
-        }
-        ForEach(column.groups, id: \.deck) { group in
-            DeckHeadView(deck: scene.deck(group.deck), name: scene.deckName(group.deck), count: group.rows.count, selected: false) {
-                screen.select(.ofDeck(group.deck))
-            }
-            ForEach(group.rows, id: \.key) { line($0) }
         }
     }
 

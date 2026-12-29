@@ -3,8 +3,8 @@ import AppKit
 import SwiftUI
 
 /// The state sign left of a name (D-552, D-571): in a row it stands in quiet brackets, «[~]», in the
-/// column of marks, its character in the colour of its tone; in a count on the island and the chips
-/// it stands alone. The word of the state is in its tip. The twin of SignMark.cs.
+/// column of marks, its character in the colour of its tone; in a count on the chips it stands
+/// alone. The word of the state is in its tip. The twin of SignMark.cs.
 struct SignMark: View {
     /// The column of marks: as wide as three characters of the small mono type, «[x]».
     static let columnWidth: CGFloat = 22
@@ -41,6 +41,23 @@ struct SignMark: View {
         case .caution: return Theme.caution
         case .critical: return Theme.destructive
         }
+    }
+}
+
+/// The sign alone on a filled square, such as a colour that is chosen: in the tone of the ground under
+/// it, its letter in the middle. A text would stand by its line and not by its letter. The twin of
+/// SignMark.On; for the signs that are text and as high as a small letter.
+struct SignOn: View {
+    let sign: StateSign
+    let tone: Color
+    var size = Theme.textBody
+
+    var body: some View {
+        let face = Theme.monoFont(size, weight: .medium)
+        Text(StateSigns.text(sign))
+            .font(Theme.mono(size, weight: .medium))
+            .foregroundStyle(tone)
+            .offset(y: (face.xHeight - face.ascender - face.descender) / 2)
     }
 }
 
@@ -127,33 +144,7 @@ struct SignOutline: Shape {
     }
 }
 
-/// A sign drawn straight into an AppKit view whose y grows downwards: the island.
-@MainActor
-enum SignPaint {
-    static func draw(_ sign: StateSign, in field: NSRect, alpha: CGFloat) {
-        let size = Theme.textSmall
-        let colour = NSColor(SignMark.colour(StateSigns.tone(sign))).withAlphaComponent(alpha)
-        let text = StateSigns.text(sign)
-        if let outline = SignOutline(text) {
-            let box = BareSign.box(size)
-            let place = CGRect(
-                x: (field.midX - box.width / 2).rounded(), y: (field.midY - box.height / 2).rounded(), width: box.width, height: box.height)
-            let path = NSBezierPath(cgPath: outline.path(in: CGRect(origin: .zero, size: place.size)).cgPath)
-            path.transform(using: AffineTransform(translationByX: place.minX, byY: place.minY))
-            path.lineWidth = BareSign.stem(size)
-            path.lineCapStyle = .round
-            path.lineJoinStyle = .round
-            colour.setStroke()
-            path.stroke()
-        } else {
-            let words = NSAttributedString(string: text, attributes: [.font: Theme.monoFont(size), .foregroundColor: colour])
-            let measured = words.size()
-            words.draw(at: NSPoint(x: field.midX - measured.width / 2, y: field.midY - measured.height / 2))
-        }
-    }
-}
-
-/// A sign with a number after it, for counts of sessions on the island and on the chips. The sign
+/// A sign with a number after it, for counts of sessions on the chips. The sign
 /// stands in a square of the small icon size, so a number keeps its place for every sign.
 struct CountedSign: View {
     let sign: StateSign

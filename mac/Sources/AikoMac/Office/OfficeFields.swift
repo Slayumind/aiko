@@ -18,12 +18,27 @@ struct BareField: View {
     var asked = 0
     /// The field took the keys, or gave them back.
     var typing: (Bool) -> Void = { _ in }
+    /// The title of a card or a release: at rest it is a head of the set in its own case, and the
+    /// field under it shows while it has the keys or nothing is written yet (DocumentParts.Headed).
+    var headed = false
     let save: (String) -> Void
 
     @State private var text = ""
     @FocusState private var focused: Bool
 
+    private var resting: Bool { headed && !focused && !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+
     var body: some View {
+        // A stack and not an overlay: the head is taller than the field, and the page makes room for it.
+        ZStack(alignment: .topLeading) {
+            field.opacity(resting ? 0 : 1)
+            if resting {
+                Head(text: text, small: true, plain: true).allowsHitTesting(false)
+            }
+        }
+    }
+
+    private var field: some View {
         TextField("", text: $text, axis: .vertical)
             .textFieldStyle(.plain)
             .font(Theme.mono(size, weight: weight))
@@ -103,14 +118,17 @@ extension View {
     }
 }
 
-/// A window whose fields show the caret in Ink, as CaretBrush = Ink on Windows. SwiftUI types
-/// through a field editor of its own that it makes when a field takes the keyboard, so the colour
-/// is given each time a text view becomes the first responder. Without it the caret was the blue
-/// of the system.
+/// A window whose fields show the caret in Ink, as CaretBrush = Ink on Windows, and selected text on
+/// the ground of a selection in the terminal. SwiftUI types through a field editor of its own that it
+/// makes when a field takes the keyboard, so the colours are given each time a text view becomes the
+/// first responder. Without it both were the blue of the system.
 class InkCaretWindow: NSWindow {
     override func makeFirstResponder(_ responder: NSResponder?) -> Bool {
         let taken = super.makeFirstResponder(responder)
-        (firstResponder as? NSTextView)?.insertionPointColor = Theme.nsInk
+        if let text = firstResponder as? NSTextView {
+            text.insertionPointColor = Theme.nsInk
+            text.selectedTextAttributes = [.backgroundColor: Theme.nsBarTrack]
+        }
         return taken
     }
 }
@@ -203,7 +221,7 @@ private struct FloatRow: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            Text(choice.chosen ? "[x] " : "[ ] ").foregroundStyle(choice.chosen ? Theme.positive : Theme.quietText)
+            Text(choice.chosen ? "[x] " : "[ ] ").foregroundStyle(Lit(choice.chosen ? Theme.positive : Theme.quietText))
             Text(choice.text).foregroundStyle(Lit(choice.chosen ? Theme.ink : Theme.muted)).lineLimit(1).truncationMode(.tail)
         }
         .font(Theme.mono(Theme.textBody))

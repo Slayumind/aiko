@@ -21,8 +21,18 @@ final class MemoryBlockModel: ObservableObject {
     /// The fact shown as two fields instead of two lines.
     @Published private(set) var editing: String?
 
+    /// The fact whose question stands in the place of its row.
+    @Published private(set) var removing: String?
+
+    /// Where the keyboard goes after the question: a fact, on its word «remove», or a category.
+    @Published var focusFact: String?
+    @Published var focusRow: OpenRow?
+
     /// The category of the fact being typed in, or nil when the form is closed.
     @Published private(set) var adding: MemoryCategory?
+
+    /// What is typed in the form of a new fact: it stays when another category is picked.
+    @Published var draft = (text: "", meaning: "")
 
     /// A snapshot asks for the question before erasing.
     private(set) var erasingForCheck = false
@@ -86,7 +96,10 @@ final class MemoryBlockModel: ObservableObject {
     }
 
     func stopAdding() {
-        show { adding = nil }
+        show {
+            adding = nil
+            draft = ("", "")
+        }
     }
 
     func startEditing(_ fact: MemoryFact) {
@@ -109,6 +122,7 @@ final class MemoryBlockModel: ObservableObject {
 
         apply({ MemoryHand.add($0, category, text, meaning, Self.today()) }, then: {
             adding = nil
+            draft = ("", "")
             open.insert(OpenRow(longTerm: true, category: category))
         })
     }
@@ -125,8 +139,45 @@ final class MemoryBlockModel: ObservableObject {
         apply({ MemoryHand.pin($0, fact.id, !fact.pinned) })
     }
 
-    func remove(_ fact: MemoryFact) {
-        apply({ MemoryHand.remove($0, fact.id) })
+    func askRemove(_ fact: MemoryFact) {
+        show { removing = fact.id }
+    }
+
+    /// Esc, or another page: the fact is a row again, and the keyboard is back on its word.
+    func keepAsked() {
+        guard let id = removing else { return }
+        removing = nil
+        focusFact = id
+    }
+
+    /// The hold ended. The keyboard goes to the fact beside the one that went, or to the category; a
+    /// fact that could not be removed keeps it.
+    func removeAsked() {
+        guard let id = removing else { return }
+        let place = page.shelves.lazy.flatMap { shelf in shelf.sections.map { (shelf, $0) } }
+            .first { $0.1.facts.contains { $0.fact.id == id } }
+        let facts = place?.1.facts.map(\.fact.id) ?? []
+        let at = facts.firstIndex(of: id) ?? 0
+        let beside = at + 1 < facts.count ? facts[at + 1] : at > 0 ? facts[at - 1] : nil
+
+        removing = nil
+        apply({ MemoryHand.remove($0, id) })
+        if memory.facts.contains(where: { $0.id == id }) {
+            focusFact = id
+        } else if let beside {
+            focusFact = beside
+        } else {
+            focusRow = firstStop(place.map { OpenRow(longTerm: $0.0.longTerm, category: $0.1.category) })
+        }
+    }
+
+    /// A category with nothing left in it is no stop: the keyboard goes to the first one of the list.
+    private func firstStop(_ wanted: OpenRow?) -> OpenRow? {
+        let stops = page.shelves.flatMap { shelf in
+            shelf.sections.filter { $0.count > 0 || (shelf.longTerm && $0.category == .you) }
+                .map { OpenRow(longTerm: shelf.longTerm, category: $0.category) }
+        }
+        return stops.first { $0 == wanted } ?? stops.first
     }
 
     func eraseAll() {

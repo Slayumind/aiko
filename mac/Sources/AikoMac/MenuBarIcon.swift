@@ -1,18 +1,17 @@
 import AikoKit
 import AppKit
 
-/// The icon in the menu bar. It draws the ring, the dot and a face, keeps the tooltip, and says
-/// what the mouse did. What the numbers are and what a click means is not its business: it asks for
-/// the rows and the tooltip, and calls back. The twin of TrayIcon.cs.
+/// The icon in the menu bar. It draws the face of Aiko or the number of those who wait, keeps the tooltip,
+/// and says what the mouse did. What the words are and what a click means is not its business: it asks for
+/// the tooltip, and calls back. The twin of TrayIcon.cs.
 @MainActor
 final class MenuBarIcon: NSResponder {
     static let size: CGFloat = 18
 
-    /// Where the rows and the words come from. Set by the shell before the icon is added.
-    var rows: () -> (ring: CardRow?, dot: CardRow?) = { (nil, nil) }
+    /// Where the words come from. Set by the shell before the icon is added.
     var tooltip: () -> String = { "" }
 
-    /// The face being played, shared with the island: Aiko is in one place at a time.
+    /// The face being played, shared with the Dock icon: Aiko is in one place at a time.
     var faces: FacePlay?
 
     /// A left click on the icon.
@@ -22,10 +21,6 @@ final class MenuBarIcon: NSResponder {
     var onMenu: (() -> Void)?
 
     private var statusItem: NSStatusItem?
-
-    /// The rows the icon last drew. Frames of a face transition reuse them instead of reading the
-    /// settings and the snapshots sixty times a second.
-    private var lastRows: (ring: CardRow?, dot: CardRow?) = (nil, nil)
 
     var isShown: Bool { statusItem != nil }
 
@@ -41,7 +36,8 @@ final class MenuBarIcon: NSResponder {
             button.sendAction(on: [.leftMouseUp, .rightMouseUp])
         }
 
-        update()
+        redraw()
+        updateTooltip()
     }
 
     func remove() {
@@ -50,33 +46,18 @@ final class MenuBarIcon: NSResponder {
         self.statusItem = nil
     }
 
-    /// New numbers: the picture and the tooltip are both made again.
-    func update() {
-        guard let button = statusItem?.button else { return }
-
-        lastRows = rows()
-        redraw()
-
-        // The numbers go in the tooltip as well as in the ring: a screen reader has nothing else
-        // to read, and the ring says nothing to one.
-        button.toolTip = tooltip()
+    /// The numbers of the limits are in the tooltip alone: a face says only that one of them is near its end,
+    /// and nothing to a screen reader.
+    func updateTooltip() {
+        statusItem?.button?.toolTip = tooltip()
     }
 
-    /// One frame of a face transition: only the picture changes, not the tooltip.
+    /// One step of the way to another face, or another number: only the picture changes, not the tooltip.
     func redraw() {
-        guard let button = statusItem?.button else { return }
-
-        button.image = StatusIcon.image(
-            size: Self.size,
-            ring: lastRows.ring,
-            dot: lastRows.dot,
-            frame: faces?.frame ?? .rings,
-            face: faces?.picture,
-            badge: badge)
+        statusItem?.button?.image = StatusIcon.menuBar(size: Self.size, faces?.blend ?? .whole(.fresh), badge: badge)
     }
 
-    /// The sign of the sessions in the corner of the icon (D-409): how many wait, stopped, or a dot
-    /// for a finished turn.
+    /// The sign of the sessions (D-409): how many wait for the person. It takes the whole icon.
     var badge = SessionBadge.none {
         didSet {
             if badge != oldValue { redraw() }
@@ -84,7 +65,7 @@ final class MenuBarIcon: NSResponder {
     }
 
     /// Where the menu bar put our icon, in screen points. Empty before the menu bar has placed it,
-    /// and while Aiko lives on the island instead.
+    /// and while the window is open.
     var frame: NSRect? {
         guard let frame = statusItem?.button?.window?.frame, frame.width > 0 else { return nil }
         return frame

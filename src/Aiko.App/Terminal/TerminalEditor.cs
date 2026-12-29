@@ -14,7 +14,7 @@ using Path = System.IO.Path;
 namespace Aiko.App;
 
 /// What the editor needs to know of the open session.
-sealed record EditorSession(string Id, SessionKind Kind, string Folder, char Separator, string PicturesFolder);
+sealed record EditorSession(string Id, SessionKind Kind, string Folder, char Separator, string PicturesFolder, string Program = "Claude Code", bool FullScreen = false);
 
 /// The editor under the terminal (D-354, D-362, D-369): the text is typed and fixed here, with the
 /// mouse and Ctrl+Z, and goes to the program as one message. An empty editor lets the keys that
@@ -197,12 +197,12 @@ sealed partial class TerminalEditor : UserControl, IDictationField
     /// Code only while it is opened with Ctrl+G or a recording goes on (D-370).
     public event Action? WantedChanged;
 
-    public bool Wanted => _session?.Kind == SessionKind.Shell || _composing || _strip;
+    public bool Wanted => _session is { Kind: SessionKind.Shell, FullScreen: false } || _composing || _strip;
 
     /// Ctrl+G in a session of Claude Code opens the editor for a long text, and closes it again.
     public void Compose()
     {
-        if (_session?.Kind != SessionKind.Claude || _dictating)
+        if (_session?.Kind != SessionKind.Agent || _dictating)
         {
             return;
         }
@@ -278,7 +278,7 @@ sealed partial class TerminalEditor : UserControl, IDictationField
     /// The session the editor writes for. Its text and pictures come back as they were left.
     public void Show(EditorSession session)
     {
-        if (_session?.Id == session.Id)
+        if (_session?.Id == session.Id && _session.FullScreen == session.FullScreen)
         {
             _session = session;
             return;
@@ -340,8 +340,8 @@ sealed partial class TerminalEditor : UserControl, IDictationField
         var words = shell && _suggestion is { } proposed ? string.Format(System.Globalization.CultureInfo.CurrentCulture, Strings.ShellSuggestion, proposed.Replace("**", "* *"))
             : shell && _suggestFor == _text.Text && _suggestFor is not null ? Strings.ShellSuggesting
             : shell && _suggestFailedFor == _text.Text && _suggestFailedFor is not null ? Strings.ShellSuggestFailed
-            : state.Composing ? Strings.TerminalEditorHintCompose
-            : state.Passing && state.Empty ? Strings.TerminalEditorHintPassing
+            : state.Composing ? string.Format(System.Globalization.CultureInfo.CurrentCulture, Strings.TerminalEditorHintCompose, _session?.Program)
+            : state.Passing && state.Empty ? string.Format(System.Globalization.CultureInfo.CurrentCulture, Strings.TerminalEditorHintPassing, _session?.Program)
             : state.Empty ? (shell ? Strings.TerminalEditorHintShellEmpty : Strings.TerminalEditorHintEmpty)
             : shell ? Strings.TerminalEditorHintShellText
             : Strings.TerminalEditorHintText;

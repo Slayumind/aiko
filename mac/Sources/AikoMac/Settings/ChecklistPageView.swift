@@ -24,10 +24,14 @@ struct ChecklistPageView: View {
         }
         .onAppear {
             if let opened = model.opened { model.open(opened) }
+            model.lookAtAgents()
             showOpened()
         }
         .onChange(of: model.opened) { showOpened() }
-        .onDisappear { if !steps { model.close() } }
+        .onDisappear {
+            if !steps { model.stopWaiting() }
+            model.stopLookingAtAgents()
+        }
     }
 
     /// In the settings the items stand under each other: the open one comes into sight, as it may be
@@ -42,25 +46,24 @@ struct ChecklistPageView: View {
     @ViewBuilder
     private var firstRun: some View {
         if let opened = model.opened {
-            HStack(spacing: 12) {
+            Flow(gap: 12) {
                 QuietHint(Strings.checklistWindowLanguage).fixedSize()
                 BracketChoice(words: [Strings.languageRussian, Strings.languageEnglish], chosen: ChecklistModel.languageNow) { at in
                     if let at { model.pickLanguage(ChecklistModel.languages[at]) }
                 }
             }
-            .padding(.bottom, 18)
+            .padding(.bottom, 20)
 
             // What Aiko is and what an environment is stands over the steps that start with nothing.
             if opened == .install || opened == .firstAccount { welcome }
 
-            Control.pageTitle(ChecklistLayout.title(opened))
-            QuietHint(ChecklistKeys.stepNote(opened)).padding(.top, 4)
+            StepHead(model: model, title: ChecklistLayout.title(opened))
+            QuietHint(model.note(of: opened)).padding(.top, 4)
             panel(for: opened).padding(.top, 10)
         } else {
-            Control.pageTitle(Strings.checklistAllSet)
+            LastPageMass(model: model)
             StartAction(pair: ChecklistKeys.start(office: model.officeWanted == true)) { model.finish() }
-                .padding(.top, 18)
-                .padding(.bottom, 22)
+                .padding(.vertical, 20)
             done
         }
     }
@@ -99,10 +102,11 @@ struct ChecklistPageView: View {
     }
 
     /// One line on what Aiko is and what an environment is, before the first word about either (D-421).
+    /// On the page of the settings it leaves the corner to the "Saved" mark.
     private var welcome: some View {
         Control.rowName(Strings.wizardWelcome)
             .fixedSize(horizontal: false, vertical: true)
-            .padding(.trailing, 96)
+            .padding(.trailing, steps ? 0 : 96)
             .padding(.bottom, 14)
     }
 
@@ -111,7 +115,7 @@ struct ChecklistPageView: View {
     private var done: some View {
         VStack(alignment: .leading, spacing: 0) {
             PageLine {
-                Control.rowName(model.island ? Strings.wizardDoneWindowIsland : Strings.wizardDoneTray)
+                Control.rowName(Strings.wizardDoneTray)
                     .fixedSize(horizontal: false, vertical: true)
             } pairs: {
                 if !steps {
@@ -119,9 +123,7 @@ struct ChecklistPageView: View {
                     PagePair(KeyPair(finish.key, finish.verb, tone: .ready)) { model.finish() }
                 }
             }
-            if !model.island {
-                Control.rowHint(Strings.wizardDoneMenuBarRoom).padding(.top, 8)
-            }
+            Control.rowHint(Strings.wizardDoneMenuBarRoom).padding(.top, 8)
             let summary = model.summary
             if !summary.isEmpty {
                 Control.sectionLabel(steps ? Strings.checklistFirst : Strings.wizardSummaryTitle).padding(.top, 14).padding(.bottom, 6)
@@ -146,7 +148,7 @@ struct ChecklistPageView: View {
         case .meetAiko: meetAiko
         case .office: office
         case .privacy: privacy
-        case .place: place
+        case .startup: startup
         }
     }
 
@@ -192,23 +194,32 @@ struct ChecklistPageView: View {
 
     // ---- environment 1 ----
 
+    /// The accounts (AIKO-721): Claude Code, which Aiko needs, and once it is signed in, the agents beside
+    /// it, which can wait, and the name of the environment. On the first run the pairs stand in the keys
+    /// line.
     private var firstAccount: some View {
         VStack(alignment: .leading, spacing: 0) {
             Control.rowHint(Strings.env1Lead)
 
-            if model.firstSignedIn {
-                Control.rowName(Strings.env1Found).padding(.top, 10)
-                Control.rowNote(model.firstAccountLine).padding(.top, 4)
-                Control.sectionLabel(Strings.nameInAiko).padding(.top, 10).padding(.bottom, 4)
-                NameField(text: $model.firstName, onCommit: model.fillCommandFields)
-            } else {
-                lead(model.answers(of: .firstAccount)) { Control.rowName(Strings.env1Empty) }.padding(.top, 10)
-                if let problem = model.firstProblem {
-                    Control.rowHint(problem).padding(.top, 10)
-                } else if model.firstWaiting {
-                    Control.rowHint(Strings.loginHow).padding(.top, 10)
+            AccountFrame(
+                agent: AgentCatalog.claude, rows: model.claudeRows, said: model.claudeSaid,
+                tone: model.claudeOpened == nil ? Theme.quietText : model.claudeOpened == true ? Theme.muted : Theme.caution,
+                offers: !steps && !model.firstSignedIn
+            ) {
+                if !steps {
+                    ForEach(Array(model.answers(of: .firstAccount).enumerated()), id: \.offset) { _, answer in
+                        PagePair(answer.pair, answer.run)
+                    }
                 }
-                note(Strings.loginNever).padding(.top, 8)
+            }
+            .padding(.top, Theme.space20)
+
+            if model.firstSignedIn {
+                ForEach(model.agents, id: \.agent.id) { account in
+                    AgentAccountBlock(account: account, folder: account.folder, keys: steps ? nil : state.keys)
+                }
+                Control.sectionLabel(Strings.nameInAiko).padding(.top, 14).padding(.bottom, 4)
+                NameField(text: $model.firstName, onCommit: model.fillCommandFields)
             }
         }
     }
@@ -318,8 +329,18 @@ struct ChecklistPageView: View {
     private var access: some View {
         VStack(alignment: .leading, spacing: 0) {
             lead(.access, Strings.wizardAccessExplain)
-            Control.sectionLabel(Strings.wizardTheLine).padding(.top, 12).padding(.bottom, 6)
-            CodeBlock(text: model.accessLine)
+            // The name of the line stands in the gap of its frame.
+            TitledFrame {
+                Control.sectionLabel(Strings.wizardTheLine)
+            } content: {
+                Text(model.accessLine)
+                    .font(Theme.mono(Theme.textTiny))
+                    .foregroundStyle(Theme.ink)
+                    .textSelection(.enabled)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.top, 12)
             Control.sectionLabel(Strings.wizardTheFiles).padding(.top, 16).padding(.bottom, 6)
             ForEach(model.filesToChange, id: \.self) { path in
                 Control.rowNote(path).padding(.bottom, 4)
@@ -394,12 +415,13 @@ struct ChecklistPageView: View {
     /// speaks is a choice once the second environment is signed in.
     private var meetAiko: some View {
         HStack(alignment: .top, spacing: 12) {
-            FaceView(face: .fresh, size: 44)
+            ChibiFace(mood: model.mood)
+                .task(id: model.turn) { model.greet() }
             VStack(alignment: .leading, spacing: 8) {
                 lead(.meetAiko, Strings.meetAikoLead)
                 if model.secondSignedIn {
                     BracketChoice(words: [model.firstNameText, model.secondNameText], chosen: model.meetSecond ? 1 : 0) { at in
-                        if let at { model.meetSecond = at == 1 }
+                        if let at { model.pickMeet(second: at == 1) }
                     }
                 }
                 note(Strings.meetAikoSettings)
@@ -430,31 +452,89 @@ struct ChecklistPageView: View {
         }
     }
 
-    // ---- where Aiko shows ----
+    // ---- startup and updates ----
 
-    /// The menu bar item is the default here and the island is the equal second choice (D-250).
-    private var place: some View {
+    private var startup: some View {
         VStack(alignment: .leading, spacing: 0) {
-            BracketChoice(words: [Strings.placeMenuBar, Strings.placeIsland], chosen: model.island ? 1 : 0) { at in
-                if let at { model.island = at == 1 }
-            }
-
             SwitchRow(title: Strings.startAtLogin, isOn: model.runAtStartup) { model.runAtStartup = $0 }
-                .padding(.top, 14)
 
-            HStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 0) {
-                    Control.rowName(Strings.checkUpdatesToggle)
-                    note(model.updatesWhat)
-                }
-                AikoSwitch(isOn: model.checkUpdates) { model.checkUpdates = $0 }
+            SwitchRow(title: Strings.checkUpdatesToggle, isOn: model.checkUpdates, under: model.updatesWhat) {
+                model.checkUpdates = $0
             }
             .padding(.top, 10)
         }
     }
 }
 
-/// The last page of the first run: the one thing left to do, in a green frame in the middle of the page
+/// The name of the open step as the head of the page. It is set letter by letter when another step opens.
+struct StepHead: View {
+    /// What the head on the page says at this moment, for the check: the reader of the screen gets the
+    /// whole title whatever is drawn.
+    static var shownForCheck = ""
+
+    @ObservedObject var model: ChecklistModel
+    let title: String
+
+    @State private var share = 1.0
+    @State private var tween = Tween()
+
+    var body: some View {
+        let shown = SpiceFrames.typed(title, model.startsArrival ? 0 : share)
+        let _ = Self.shownForCheck = shown
+        Head(text: shown, small: true)
+            .accessibilityLabel(title)
+            .task(id: model.turn) {
+                if model.takeArrival() { tween.run(Motion.screen, nil) { share = $0 } }
+            }
+    }
+}
+
+/// The crimson mass of the last page, the only one of the first run. It opens from its left edge when
+/// the person comes to the page.
+private struct LastPageMass: View {
+    @ObservedObject var model: ChecklistModel
+
+    @Environment(\.settingsWidth) private var width
+    @State private var open = 1.0
+    @State private var tween = Tween()
+
+    var body: some View {
+        Mass(word: Strings.checklistAllSet, windowWidth: width, open: model.startsArrival ? 0 : open)
+            .task(id: model.turn) {
+                guard model.takeArrival() else { return }
+                let frames = Int(Theme.cutFrames)
+                tween.run(Motion.screen, nil) { share in
+                    open = SpiceFrames.frame(share, of: frames).map { SpiceFrames.cut[min($0, SpiceFrames.cut.count - 1)] } ?? 1
+                }
+            }
+    }
+}
+
+/// The sign of an item. A tick that is earned lands with a snap: shifted, on a plate of Ink.
+struct ItemSign: View {
+    let state: ItemState
+
+    @State private var frame: Int?
+    @State private var tween = Tween()
+
+    var body: some View {
+        // The stack is there without a sign too, so an item that goes from locked to done lands as well.
+        ZStack {
+            if let sign = ChecklistKeys.signOf(state) {
+                let shifted = SpiceFrames.isShifted(frame, of: Int(Theme.snapFrames))
+                SignMark(sign: sign, tone: shifted ? Theme.background : nil)
+                    .background(shifted ? Theme.ink : .clear)
+                    .offset(x: shifted ? -Theme.shift : 0)
+            }
+        }
+        .onChange(of: state) { _, now in
+            guard now == .done else { return }
+            tween.run(Motion.screen, nil) { frame = SpiceFrames.frame($0, of: Int(Theme.snapFrames)) }
+        }
+    }
+}
+
+/// The last page of the first run: the one thing left to do, in a frame of Ink in the middle of the page
 /// and not only in the line at the bottom (D-616).
 private struct StartAction: View {
     let pair: KeyPair
@@ -464,16 +544,16 @@ private struct StartAction: View {
 
     var body: some View {
         HStack(spacing: Theme.keysKeyGap * 2) {
-            Text(pair.key).foregroundStyle(Theme.positive)
+            Text(pair.key).foregroundStyle(Lit(Theme.muted))
             Text(pair.verb).foregroundStyle(Theme.ink)
         }
         .font(Theme.mono(Theme.textTitle, weight: .medium))
-        .fixedSize()
+        .fixedSize(horizontal: false, vertical: true)
         .padding(.horizontal, 20)
         .padding(.vertical, 12)
         .lit(hovering)
         .background(Theme.background)
-        .hairlineFrame(Theme.positive)
+        .hairlineFrame(Theme.ink)
         .contentShape(Rectangle())
         .onHoverFading { hovering = $0 }
         .onTapGesture(perform: run)
@@ -494,19 +574,20 @@ private struct ChoiceLine: View {
         VStack(alignment: .leading, spacing: 2) {
             Text(BracketChoice.bracketed(name, chosen))
                 .font(Theme.mono(Theme.textSmall))
-                .foregroundStyle(chosen || hovering ? Theme.ink : Theme.muted)
+                .foregroundStyle(Lit(chosen ? Theme.ink : Theme.muted))
             if let facts {
                 Text(facts)
                     .font(Theme.mono(Theme.textTiny))
-                    .foregroundStyle(Theme.quietText)
+                    .foregroundStyle(Lit(Theme.quietText))
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.leading, chosen ? 8 : 0)
             }
         }
         .padding(.vertical, 4)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .lit(hovering && !chosen)
         .contentShape(Rectangle())
-        .onHoverFading { hovering = $0 && !chosen }
+        .onHoverFading { hovering = $0 }
         .onTapGesture { if !chosen { pick() } }
     }
 }
@@ -539,7 +620,7 @@ struct ChecklistRowView<Content: View>: View {
 
     private var header: some View {
         HStack(spacing: 0) {
-            if let sign = ChecklistKeys.signOf(state) { SignMark(sign: sign) }
+            ItemSign(state: state)
 
             Text(title)
                 .font(Theme.mono(Theme.textSmall))

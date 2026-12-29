@@ -7,7 +7,7 @@ struct ChecklistLayoutTests {
     func theTenItemsAreReadInTheOneOrderOfTheSteps() {
         #expect(ChecklistLayout.order == [
             .install, .firstAccount, .secondEnvironment, .access,
-            .commands, .projectFolders, .meetAiko, .office, .privacy, .place,
+            .commands, .projectFolders, .meetAiko, .office, .privacy, .startup,
         ])
         #expect(Set(ChecklistLayout.order) == Set(ChecklistItem.allCases))
     }
@@ -43,6 +43,7 @@ struct ChecklistLayoutTests {
         let words = ChecklistWords()
 
         #expect(ChecklistLayout.status(.commands, .skipped, words) == Strings.stateLater)
+        #expect(ChecklistLayout.status(.projectFolders, .skipped, words) == Strings.stateLater)
         #expect(ChecklistLayout.status(.privacy, .skipped, words) == Strings.statsStateOff)
     }
 
@@ -55,13 +56,15 @@ struct ChecklistLayoutTests {
 
         #expect(ChecklistLayout.status(.install, .done, words) == Strings.stateInstalled)
         #expect(ChecklistLayout.status(.install, .open, words) == Strings.stateWaiting)
-        #expect(ChecklistLayout.status(.firstAccount, .done, words) == Strings.stateConnected)
+        #expect(ChecklistLayout.status(.firstAccount, .open, words) == Strings.stateSignInNeeded)
+        #expect(ChecklistLayout.status(.firstAccount, .done, words) == "Claude")
         #expect(ChecklistLayout.status(.secondEnvironment, .done, words) == "Work")
         #expect(ChecklistLayout.status(.access, .done, words) == Strings.stateAdded)
         #expect(ChecklistLayout.status(.commands, .done, words) == "aiko-main · aiko-work")
         #expect(ChecklistLayout.status(.projectFolders, .done, words) == Strings.format(Strings.stateBound, 2))
         #expect(ChecklistLayout.status(.meetAiko, .done, words) == Strings.stateOn)
         #expect(ChecklistLayout.status(.privacy, .done, words) == Strings.statsStateOn)
+        #expect(ChecklistLayout.status(.startup, .done, words).isEmpty)
     }
 
     @Test
@@ -71,16 +74,6 @@ struct ChecklistLayoutTests {
         #expect(ChecklistLayout.status(.projectFolders, .open, words) == Strings.stateOptional)
         #expect(ChecklistLayout.status(.meetAiko, .open, words) == Strings.stateOptional)
         #expect(ChecklistLayout.status(.privacy, .open, words) == Strings.statsStateUnset)
-    }
-
-    /// The menu bar item is the default on macOS (D-250), and the island is the equal second
-    /// choice: the same two answers as the tray and the island on Windows.
-    @Test
-    func wherePartSaysTheMenuBarUntilTheIslandIsPicked() {
-        var words = ChecklistWords()
-        #expect(ChecklistLayout.status(.place, .done, words) == Strings.stateMenuBar)
-
-        words.island = true
-        #expect(ChecklistLayout.status(.place, .done, words) == Strings.stateIsland)
+        #expect(ChecklistLayout.status(.startup, .open, words) == Strings.stateOptional)
     }
 }

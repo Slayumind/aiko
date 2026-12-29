@@ -10,19 +10,6 @@ public class TrayMoodTests
     // Which face an event brings is a table, and it lives in spec/cases/tray-mood; both cores read
     // it. What is left here needs a snapshot, a clock or a settings object.
 
-    [Fact]
-    public void The_fullest_window_counts_and_a_window_past_its_reset_is_empty()
-    {
-        var snapshot = new LimitSnapshot("Aiko", LimitSource.StatusLine, Now,
-        [
-            new LimitWindow(LimitKind.FiveHour, 97, Now.AddMinutes(-1)),
-            new LimitWindow(LimitKind.SevenDay, 41, Now.AddDays(3)),
-        ]);
-
-        Assert.Equal(41, TrayMood.HighestPercent(snapshot, Now));
-        Assert.Null(TrayMood.HighestPercent(LimitSnapshot.NoData("Aiko"), Now));
-    }
-
     // ---- the moment on the icon ----
 
     [Fact]

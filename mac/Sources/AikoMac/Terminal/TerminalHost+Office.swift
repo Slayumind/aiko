@@ -83,7 +83,12 @@ extension TerminalHost {
     // ---- the scene ----
 
     private func buildOffice(at place: OfficePlace) {
-        let live = OfficeLive(limits: { [weak self] in self?.limitsOf($0) }, sessions: { [weak self] in self?.sessionCounts ?? .none })
+        let live = OfficeLive(
+            limits: { [weak self] name in
+                guard let self, let environment = Store.environments().environments.first(where: { $0.name == name }) else { return [] }
+                return self.limitsOfAgents(environment)
+            },
+            sessions: { [weak self] in self?.sessionCounts ?? .none })
         let scene = OfficeScene(
             stores: officeFolders.map { OfficeStore(environment: $0.name, folder: $0.folder) }, place: place, live: live, panes: panes)
         scene.columnFolded = { [weak self] in self?.columnFolded ?? false }
@@ -138,7 +143,7 @@ extension TerminalHost {
         // The side button "back" of a mouse goes back a screen, as in a browser.
         officeMouseWatch = NSEvent.addLocalMonitorForEvents(matching: .otherMouseDown) { [weak self] event in
             let taken = MainActor.assumeIsolated { () -> Bool in
-                guard let self, event.window === self.window, event.buttonNumber == 3,
+                guard let self, event.window === self.window, event.buttonNumber == 3, !OpenQuestion.holds(self.window),
                       let office = self.office, office.canGoBack else { return false }
                 office.goBack()
                 return true
@@ -197,7 +202,7 @@ extension TerminalHost {
         let folder = OfficeDocuments.sessionFolder(store.office, deck: deck, officeFolder: store.folder)
         closeOffice()
         model = model.toEnvironment(store.environment, sessions)
-        return start(in: folder, kind: .claude, prompt: prompt, planning: planning)
+        return start(in: folder, kind: .agent, prompt: prompt, planning: planning)
     }
 
     // ---- the conversations of the search ----

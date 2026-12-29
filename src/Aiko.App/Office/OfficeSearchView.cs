@@ -12,7 +12,7 @@ namespace Aiko.App;
 /// The search of the title bar (D-555): / or the magnifier turns the screen into it. The query line,
 /// the filter row under a hairline, and what was found in groups: conversations, releases, cards
 /// and the archive last, the match brighter in the titles. The panel at the right shows the
-/// selected or, with nothing selected, how many each group found. A card of the archive is returned
+/// selected and is away with nothing selected. A card of the archive is returned
 /// to its column with R or deleted with Del after the red strip. Esc clears the selection, then the
 /// query, then goes back. The core finds and decides the keys (SearchFinding, SearchMoves); this
 /// draws and listens.
@@ -164,7 +164,10 @@ sealed class OfficeSearchView : OfficeView
             }
         };
         _split.Stage = stage;
-        _split.Panel = (_returned is null ? PanelPage() : null) ?? new SearchPanel(_look, Scene.Stores).Show(_found, Picked(), _pick is null ? null : Conversation(_pick), _returned, _strip, Scene.Stores.Count > 1);
+        // Nothing selected, no panel, as on the Plan: the filters above say how many each group found.
+        _split.Panel = _pick is null && _returned is null
+            ? null
+            : (_returned is null ? PanelPage() : null) ?? new SearchPanel(_look, Scene.Stores).Show(_found, Picked(), _pick is null ? null : Conversation(_pick), _returned, _strip);
         DrawKeys();
         if (_pickedRow is { } row)
         {
@@ -178,7 +181,7 @@ sealed class OfficeSearchView : OfficeView
     protected override void DrawKeys()
     {
         KeyAction Act(KeyPair pair) => new(pair, KeyRun(pair), pair.Holds ? () => _strip?.Release() : null);
-        var pairs = SearchMoves.Keys(_pick, Asking, SessionRuns);
+        var pairs = SearchMoves.Keys(_pick, found: _found.Groups.Count > 0, Asking, SessionRuns);
         Keys.Show(Asking ? [.. pairs.Select(Act)] : Scene.Keys(pairs, Act));
     }
 
@@ -187,12 +190,17 @@ sealed class OfficeSearchView : OfficeView
     /// «[все] 4  разговоры 1  релизы 1 …» with a hairline from edge to edge under it.
     private FrameworkElement FilterRow()
     {
-        var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(Edge, 0, Edge, 16) };
-        row.Children.Add(_look.Filter(Strings.SearchFilterAll, _found.Count, _only is null, () => Narrow(null)));
+        // The filters that have no room on the line go on under it.
+        var row = new WrapPanel { Margin = new Thickness(Edge, 0, Edge, 16) };
+        Add(_look.Filter(Strings.SearchFilterAll, null, _only is null, () => Narrow(null)));
         foreach (var group in SearchMoves.Groups(_found))
         {
-            var filter = _look.Filter(SearchLook.GroupName(group).ToLower(OfficeLook.Culture), _found.CountOf(group), _only == group, () => Narrow(group));
-            filter.Margin = new Thickness(18, 0, 0, 0);
+            Add(_look.Filter(SearchLook.GroupName(group).ToLower(OfficeLook.Culture), SearchMoves.FilterCount(_found, group), _only == group, () => Narrow(group)));
+        }
+
+        void Add(FrameworkElement filter)
+        {
+            filter.Margin = new Thickness(0, 0, 20, 0);
             row.Children.Add(filter);
         }
 
@@ -208,6 +216,7 @@ sealed class OfficeSearchView : OfficeView
     private StackPanel Rows()
     {
         var panel = new StackPanel { Background = Brushes.Transparent, Margin = new Thickness(Edge, 10, Edge - 6, 16) };
+        Grid.SetIsSharedSizeScope(panel, true);
         if (_found.Groups.Count == 0)
         {
             var none = PlanLook.Small(Nothing(), "QuietText");
@@ -238,7 +247,7 @@ sealed class OfficeSearchView : OfficeView
     private FrameworkElement Row(SearchItem item)
     {
         var selected = item.Key == _pick;
-        var row = _look.Row(item, Where(item), lit: _pick is null || selected, selected);
+        var row = _look.Row(item, Where(item), When(item), lit: _pick is null || selected, selected);
         if (selected)
         {
             _pickedRow = row;
@@ -266,9 +275,18 @@ sealed class OfficeSearchView : OfficeView
     private string Where(SearchItem item) => item.Group switch
     {
         SearchGroup.Conversations => item.Key.Environment + " · " + item.Folder,
-        SearchGroup.Releases => _look.DeckName(item.Deck) + " · " + SearchLook.MonthWord(item.Month),
-        SearchGroup.Cards => _look.DeckName(item.Deck) + " · " + (item.Horizon is { } when ? OfficeLook.WhenWord(when) : ""),
+        // A card and a release name their deck only; when stands in the last column (Cyberlution).
         _ => _look.DeckName(item.Deck),
+    };
+
+    /// The last column of a row, as on the mockup: «выпущен» for a shipped release, the month of the
+    /// others or «позже», the horizon of a card, the day of what is archived and of a conversation.
+    internal static string When(SearchItem item) => item.Group switch
+    {
+        // A release row carries the day it shipped, and only a shipped one has it.
+        SearchGroup.Releases => item.When is not null ? Strings.SearchShipped : SearchLook.MonthWord(item.Month),
+        SearchGroup.Cards => item.Horizon is { } when ? OfficeLook.WhenWord(when) : "",
+        _ => SearchLook.Date(item.When),
     };
 
     private string Nothing() =>
@@ -457,7 +475,7 @@ sealed class OfficeSearchView : OfficeView
 
     private void OnKey(object sender, KeyEventArgs e)
     {
-        if (e.Handled || e.OriginalSource is TextBox || Keyboard.Modifiers.HasFlag(ModifierKeys.Alt))
+        if (e.Handled || e.OriginalSource is TextBox || InputKeys.Held.HasFlag(ModifierKeys.Alt))
         {
             return;
         }
@@ -481,7 +499,7 @@ sealed class OfficeSearchView : OfficeView
             InputAction.Paste when !Asking => Run(Paste),
 
             // Backspace edits the query, as in a field: it is typing, not an action of the map.
-            null when InputKeys.IsErase(e.Key) && !Asking => Run(() => Type(Keyboard.Modifiers.HasFlag(ModifierKeys.Control) ? WithoutLastWord(_query) : _query.Length > 0 ? _query[..^1] : "")),
+            null when InputKeys.IsErase(e.Key) && !Asking => Run(() => Type(InputKeys.Held.HasFlag(ModifierKeys.Control) ? WithoutLastWord(_query) : _query.Length > 0 ? _query[..^1] : "")),
             _ => false,
         };
     }

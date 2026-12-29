@@ -30,12 +30,15 @@ sealed class RevealPanel : Decorator
         set => SetValue(IsOpenProperty, value);
     }
 
+    /// Opens and closes at once: what stands inside has a move of its own.
+    public bool AtOnce { get; set; }
+
     private double Share => (double)GetValue(ShareProperty);
 
     private static void OnIsOpenChanged(DependencyObject target, DependencyPropertyChangedEventArgs e)
     {
         var panel = (RevealPanel)target;
-        panel.SetShare((bool)e.NewValue ? 1 : 0, animate: panel.IsLoaded);
+        panel.SetShare((bool)e.NewValue ? 1 : 0, animate: panel.IsLoaded && !panel.AtOnce);
     }
 
     private void SetShare(double share, bool animate)

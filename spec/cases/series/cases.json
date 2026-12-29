@@ -1,5 +1,5 @@
 {
-  "about": "The shared parts of the screens of the series (DESIGN, «Направление экранов»). signs: the state signs of D-552 and D-571, their one character, the form of a row in brackets, their colour and whether the island and the tabs count them; rows: the sign of a session row by its state, null for none. steps: progress from 0 to 1 and its step of brightness, 0 to 4 (0, 25, 50, 75, 100 %, D-551); only a whole thing reaches the last step. counted: done of total and its step. bars: the divisions of one column, given as the group and progress of each item and the free places of the norm; past 24 divisions one division per group, as wide as its count, as bright as its mean progress; each block is [group or null for free, width, step]. hold: a hold of Space or the mouse on a red pair, half a second to delete and to close alike (D-589), as events at seconds; progress is how full the strip is after the last event, confirmed whether the step was done (D-557). session: what an open session does as the row of its card or release shows it, [activity or null for no terminal, sign]; a permission and a question are one sign, the agent asks you (D-580); the colour answers whether the person is needed: quiet, green, yellow, red (D-584); whether the person saw it does not matter (D-578). work: the sign of a card or a release, [done, blocked, session sign or null, sign]: done stays done, a session sign comes before blocked and open.",
+  "about": "The shared parts of the screens of the series (DESIGN, «Направление экранов»). signs: the state signs of D-552 and D-571, their one character, the form of a row in brackets, their colour and whether the tabs count them; rows: the sign of a session row by its state, null for none. steps: progress from 0 to 1 and its step of brightness, 0 to 4 (0, 25, 50, 75, 100 %, D-551); only a whole thing reaches the last step. counted: done of total and its step. bars: the divisions of one column, given as the group and progress of each item and the free places of the norm; one division for one item at any count (Cyberlution, no merging past 24); each block is [group or null for free, step]. hold: a hold of Space or the mouse on a red pair, half a second to delete and to close alike (D-589), as events at seconds; progress is how full the strip is after the last event, confirmed whether the step was done (D-557). session: what an open session does as the row of its card or release shows it, [activity or null for no terminal, sign]; a permission and a question are one sign, the agent asks you (D-580); the colour answers whether the person is needed: quiet, green, yellow, red (D-584); whether the person saw it does not matter (D-578). work: the sign of a card or a release, [done, blocked, session sign or null, sign]: done stays done, a session sign comes before blocked and open.",
   "signs": [
     {
       "sign": "Working",
@@ -169,6 +169,22 @@
   ],
   "bars": [
     {
+      "name": "one item is one division",
+      "items": [
+        [
+          "AIKO",
+          0.25
+        ]
+      ],
+      "free": 0,
+      "blocks": [
+        [
+          "AIKO",
+          1
+        ]
+      ]
+    },
+    {
       "name": "each item and each free place is a division of its own",
       "items": [
         [
@@ -188,27 +204,22 @@
       "blocks": [
         [
           "AIKO",
-          1,
           4
         ],
         [
           "AIKO",
-          1,
           0
         ],
         [
           "SLAY",
-          1,
           2
         ],
         [
           null,
-          1,
           0
         ],
         [
           null,
-          1,
           0
         ]
       ]
@@ -301,128 +312,104 @@
       "blocks": [
         [
           "A",
-          1,
           4
         ],
         [
           "A",
-          1,
           4
         ],
         [
           "A",
-          1,
           4
         ],
         [
           "A",
-          1,
           4
         ],
         [
           "A",
-          1,
           4
         ],
         [
           "A",
-          1,
           4
         ],
         [
           "A",
-          1,
           4
         ],
         [
           "A",
-          1,
           4
         ],
         [
           "A",
-          1,
           4
         ],
         [
           "A",
-          1,
           4
         ],
         [
           "B",
-          1,
           0
         ],
         [
           "B",
-          1,
           0
         ],
         [
           "B",
-          1,
           0
         ],
         [
           "B",
-          1,
           0
         ],
         [
           "B",
-          1,
           0
         ],
         [
           "B",
-          1,
           0
         ],
         [
           "B",
-          1,
           0
         ],
         [
           "B",
-          1,
           0
         ],
         [
           "B",
-          1,
           0
         ],
         [
           "B",
-          1,
           0
         ],
         [
           null,
-          1,
           0
         ],
         [
           null,
-          1,
           0
         ],
         [
           null,
-          1,
           0
         ],
         [
           null,
-          1,
           0
         ]
       ]
     },
     {
-      "name": "past 24 one division per group, in the order the groups first come, and one free",
+      "name": "past 24 each item is still a division of its own, as bright as its own progress",
       "items": [
         [
           "A",
@@ -525,22 +512,102 @@
       "blocks": [
         [
           "A",
-          10,
+          4
+        ],
+        [
+          "A",
+          4
+        ],
+        [
+          "A",
+          4
+        ],
+        [
+          "A",
+          4
+        ],
+        [
+          "A",
+          4
+        ],
+        [
+          "A",
+          4
+        ],
+        [
+          "A",
+          4
+        ],
+        [
+          "A",
+          4
+        ],
+        [
+          "A",
+          4
+        ],
+        [
+          "A",
           4
         ],
         [
           "B",
-          10,
-          2
+          0
+        ],
+        [
+          "B",
+          4
+        ],
+        [
+          "B",
+          0
+        ],
+        [
+          "B",
+          4
+        ],
+        [
+          "B",
+          0
+        ],
+        [
+          "B",
+          4
+        ],
+        [
+          "B",
+          0
+        ],
+        [
+          "B",
+          4
+        ],
+        [
+          "B",
+          0
+        ],
+        [
+          "B",
+          4
         ],
         [
           "",
-          4,
-          1
+          0
+        ],
+        [
+          "",
+          0
+        ],
+        [
+          "",
+          4
+        ],
+        [
+          "",
+          2
         ],
         [
           null,
-          1,
           0
         ]
       ]

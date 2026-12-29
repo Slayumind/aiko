@@ -57,9 +57,44 @@ enum ShellCheck {
             _ = editor.press(36, [])
             let full = await until(5) { pane.screen.fullScreen && blocks.isHidden }
             check("a full-screen program shows the real terminal", full && (host.openTerminal()?.alphaValue ?? 0) == 1)
-            host.openTerminal()?.send(txt: "q")
-            let back = await until(5) { !pane.screen.fullScreen && !blocks.isHidden }
-            check("back from it the blocks come again", back)
+
+            // Every key and click is the program's: less ends with q, and vim writes a word after Esc.
+            @MainActor func program() -> Bool {
+                pane.screen.fullScreen && editor.isHidden && host.openTerminal().map { host.window?.firstResponder === $0 } == true
+            }
+            @MainActor func typing() -> Bool { !pane.screen.fullScreen && !blocks.isHidden && !editor.isHidden && editor.hasKeys }
+            @MainActor func press(_ letters: String, code: UInt16 = 0) {
+                guard let window = host.window, let event = NSEvent.keyEvent(
+                    with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0, windowNumber: window.windowNumber, context: nil,
+                    characters: letters, charactersIgnoringModifiers: letters, isARepeat: false, keyCode: code) else { return }
+                window.sendEvent(event)
+            }
+            check("less has the keyboard and no editor under it", await until(3) { program() })
+            let verbs = host.state.keys.map(\.pair.verb)
+            check("the keys line has no pair of the editor",
+                  !verbs.contains(Strings.keysAskCommand) && !verbs.contains(Strings.keysFindInOutput) && !verbs.contains(Strings.keysRename))
+            (host.openTerminal() as? AikoTerminalView)?.clicked?()
+            try? await Task.sleep(for: .milliseconds(300))
+            check("a click in less leaves the keyboard with it", program())
+            host.openSettings(at: .general)
+            host.closeSettings()
+            check("the settings close, and less has the keyboard again", await until(3) { program() })
+            press("q", code: 12)
+            check("q ends less, and the blocks and the editor are back", await until(5) { typing() })
+
+            let note = URL(fileURLWithPath: folder).appendingPathComponent("note.txt")
+            editor.setText("vim note.txt", caret: 12)
+            _ = editor.press(36, [])
+            check("vim has the keyboard and no editor under it", await until(5) { program() })
+            try? await Task.sleep(for: .seconds(1))
+            for letter in "ilamp " { press(String(letter)) }
+            press("\u{1b}", code: 53)
+            try? await Task.sleep(for: .milliseconds(1200))
+            for letter in ":wq" { press(String(letter)) }
+            press("\r", code: 36)
+            check("Esc and :wq end vim, and the editor is back", await until(5) { typing() })
+            let first = (try? String(contentsOf: note, encoding: .utf8))?.split(separator: "\n").first.map(String.init) ?? ""
+            check("the word typed in vim is in the file", first.hasPrefix("lamp "), first)
 
             // A command that prints fast for a while: the main thread still answers at once, and
             // the rows are counted a bounded number of times a second.

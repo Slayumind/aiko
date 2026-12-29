@@ -31,7 +31,8 @@ Five projects and one test project:
   reads.
 - `Aiko.Shim` stands in for `claude.exe` in the commands and the folder bindings.
 - `Aiko.Checks` draws and drives parts of the app for checks and snapshots. The installer does not
-  carry it: a check may change the files it tries.
+  carry it: a check may change the files it tries, and some take the real mouse. Read
+  `src/Aiko.Checks/README.md` before you start a `--try-*` check.
 - `Aiko.Checks.Bridge` is the bridge the checks start: the same sources, with its files in the home of
   the check. The installer does not include it either.
 - `Aiko.Core.Tests` uses xUnit.
@@ -42,7 +43,7 @@ To look at a window without running the whole app:
 dotnet run --project src/Aiko.Checks -- --snapshot-terminal window.png folders
 ```
 
-There are also `--snapshot-icon`, `--snapshot-island`,
+There are also `--snapshot-icon`,
 `--snapshot-settings <file> general|personality|terminal|privacy|env1|env2 [tall]` and `--snapshot-wizard <file> [item]`,
 which draws the checklist page with one item open, for example `Commands`.
 

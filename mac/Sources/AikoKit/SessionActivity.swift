@@ -93,15 +93,21 @@ public struct ActivityRecord: Sendable, Equatable {
     /// the record is written back the way it came, so this is not part of what makes two equal.
     public let offsetSeconds: Int
 
-    public init(environment: String, activity: SessionActivity, at: Date, offsetSeconds: Int = 0) {
+    /// The session runs outside the window of Aiko: in an editor, another terminal, the app of Claude. The
+    /// window knows its own sessions better than their files do (D-675).
+    public let outside: Bool
+
+    public init(environment: String, activity: SessionActivity, at: Date, offsetSeconds: Int = 0, outside: Bool = false) {
         self.environment = environment
         self.activity = activity
         self.at = at
         self.offsetSeconds = offsetSeconds
+        self.outside = outside
     }
 
     public static func == (left: ActivityRecord, right: ActivityRecord) -> Bool {
         left.environment == right.environment && left.activity == right.activity && left.at == right.at
+            && left.outside == right.outside
     }
 
     public static let folderName = "activity"
@@ -150,12 +156,15 @@ public struct ActivityRecord: Sendable, Equatable {
     }
 
     public func toJson() -> String {
-        let object = JsonObject([
+        var values: [(String, JsonNode)] = [
             ("environment", .string(environment)),
             ("activity", .string(activity.rawValue)),
             ("at", .string(Iso8601.roundTrip(at, offsetSeconds: offsetSeconds))),
-        ])
-        return JsonNode.object(object).toJsonString(escaping: .relaxed) + "\n"
+        ]
+        if outside {
+            values.append(("outside", .bool(true)))
+        }
+        return JsonNode.object(JsonObject(values)).toJsonString(escaping: .relaxed) + "\n"
     }
 
     /// Null for a file that is half written or not ours.
@@ -171,6 +180,7 @@ public struct ActivityRecord: Sendable, Equatable {
             environment: environment,
             activity: activity,
             at: moment.date,
-            offsetSeconds: moment.offsetSeconds)
+            offsetSeconds: moment.offsetSeconds,
+            outside: root["outside"]?.boolValue ?? false)
     }
 }

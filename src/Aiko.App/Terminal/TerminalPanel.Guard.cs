@@ -18,7 +18,7 @@ namespace Aiko.App;
 /// A clock ticks only while a question is shown: its minutes move.
 sealed partial class TerminalPanel
 {
-    private readonly TitledFrame _guardFrame = new() { Padding = new Thickness(14, 8, 14, 10), Margin = new Thickness(20, 14, 20, 0), Visibility = Visibility.Collapsed };
+    private readonly TitledFrame _guardFrame = WordStrip.NewFrame();
     private readonly TextBlock _guardTitle = Widgets.Text("", "TextSmall", "Ink", FontWeights.Normal);
     private readonly TextBlock _guardExpires = Widgets.Text("", "TextSmall", "QuietText", FontWeights.Normal);
     private readonly Grid _guardRows = new();
@@ -80,10 +80,9 @@ sealed partial class TerminalPanel
         }
     }
 
-    /// The strip stands over the input: between the terminal and the editor.
     private void EnsureGuardFrame()
     {
-        if (_guardFrame.Parent is not null || _terminalSide is not DockPanel side)
+        if (!PutStrip(_guardFrame))
         {
             return;
         }
@@ -94,8 +93,6 @@ sealed partial class TerminalPanel
         _guardFrame.Content = _guardRows;
         _guardRows.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         _guardRows.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        DockPanel.SetDock(_guardFrame, Dock.Bottom);
-        side.Children.Insert(side.Children.IndexOf(_terminalFrame), _guardFrame);
     }
 
     private void FillGuardRows(GuardAsk ask, string where)
@@ -113,9 +110,9 @@ sealed partial class TerminalPanel
             var at = _guardRows.RowDefinitions.Count;
             _guardRows.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
             var name = Widgets.Text(key, "TextSmall", "QuietText", FontWeights.Normal);
-            name.Margin = new Thickness(0, at == 0 ? 0 : 3, 20, 0);
+            name.Margin = new Thickness(0, at == 0 ? 0 : Tokens.Get<double>("Space2"), Tokens.Get<double>("Space20"), 0);
             var text = Widgets.Text(value, "TextSmall", tone, FontWeights.Normal);
-            text.Margin = new Thickness(0, at == 0 ? 0 : 3, 0, 0);
+            text.Margin = new Thickness(0, at == 0 ? 0 : Tokens.Get<double>("Space2"), 0, 0);
             text.TextWrapping = TextWrapping.Wrap;
             Grid.SetRow(name, at);
             Grid.SetRow(text, at);
@@ -145,7 +142,8 @@ sealed partial class TerminalPanel
     /// field sees it (WindowKeys): a real terminal in focus never shows its keys to WPF.
     public bool GuardKey(Key key, bool control)
     {
-        if (!_guardHolds || !Guarding || _view?.Main != MainView.Terminal || _settingsHost.Content is not null || _officeHost.Content is not null
+        // The question before the agents stop hides the strip of the guard: it answers after that one.
+        if (!_guardHolds || !Guarding || _view?.Ask is not null || _view?.Main != MainView.Terminal || _settingsHost.Content is not null || _officeHost.Content is not null
             || InputKeys.NameOf(key, control ? ModifierKeys.Control : ModifierKeys.None) is not { } name)
         {
             return false;

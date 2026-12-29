@@ -12,7 +12,7 @@ public enum ChecklistItem
     MeetAiko,
     Office,
     Privacy,
-    Place,
+    Startup,
 }
 
 public enum ItemState
@@ -35,10 +35,16 @@ public sealed record WizardFacts
 {
     public bool ClaudeInstalled { get; init; }
     public bool FirstSignedIn { get; init; }
+
+    /// An agent beside Claude Code has no account here yet, and the step that offers one was not shown
+    /// (AIKO-721).
+    public bool OffersAgent { get; init; }
+
     public bool SecondSignedIn { get; init; }
     public bool SecondSkipped { get; init; }
     public bool? AccessGranted { get; init; }
     public bool? CommandsWanted { get; init; }
+    /// The person went on from the step of the folders. With none bound it is put off.
     public bool FoldersVisited { get; init; }
     public int BoundFolders { get; init; }
 
@@ -53,9 +59,9 @@ public sealed record WizardFacts
     /// "don't" is what happens until it is.
     public bool? StatsWanted { get; init; }
 
-    /// The person has seen where Aiko lives. The place has an answer from the start (the tray), so
-    /// it is never missing, but it counts as done only once it was shown (D-421).
-    public bool PlaceSeen { get; init; }
+    /// The person has seen how Aiko starts and updates. Both have an answer from the start, so it is
+    /// never missing, but it counts as done only once it was shown (D-421).
+    public bool StartupSeen { get; init; }
 }
 
 /// Which checklist item is ready, blocked or done, and which one opens next.
@@ -66,9 +72,8 @@ public static class WizardChecklist
 {
     public static readonly IReadOnlyList<ChecklistItem> Order = Enum.GetValues<ChecklistItem>();
 
-    /// Project folders can be left empty, the persona can wait, and where Aiko shows already has an
-    /// answer: the tray.
-    public static bool IsOptional(ChecklistItem item) => item is ChecklistItem.ProjectFolders or ChecklistItem.MeetAiko or ChecklistItem.Place;
+    /// Project folders can be left empty, the persona can wait, and how Aiko starts already has an answer.
+    public static bool IsOptional(ChecklistItem item) => item is ChecklistItem.ProjectFolders or ChecklistItem.MeetAiko or ChecklistItem.Startup;
 
     public static ItemState StateOf(ChecklistItem item, WizardFacts facts) => item switch
     {
@@ -89,7 +94,8 @@ public static class WizardChecklist
 
         // Bindings choose between two environments, so they wait for the second one.
         ChecklistItem.ProjectFolders => !facts.SecondSignedIn ? ItemState.Locked
-            : facts.FoldersVisited || facts.BoundFolders > 0 ? ItemState.Done
+            : facts.BoundFolders > 0 ? ItemState.Done
+            : facts.FoldersVisited ? ItemState.Skipped
             : ItemState.Open,
 
         // The persona goes into an environment, so it waits for the first one.
@@ -102,14 +108,17 @@ public static class WizardChecklist
         // the personality, which the item above has just offered.
         ChecklistItem.Privacy => Answered(facts.FirstSignedIn, facts.StatsWanted),
 
-        ChecklistItem.Place => facts.PlaceSeen ? ItemState.Done : ItemState.Open,
+        ChecklistItem.Startup => facts.StartupSeen ? ItemState.Done : ItemState.Open,
 
         _ => ItemState.Locked,
     };
 
-    /// The first item that can be done now. Null when nothing is left to do.
+    /// The first item that can be done now. Null when nothing is left to do. The accounts open once
+    /// even with Claude Code signed in, while another agent can be connected there: passed in silence,
+    /// the step would tell nobody of it.
     public static ChecklistItem? NextToOpen(WizardFacts facts) =>
-        Order.Where(item => StateOf(item, facts) == ItemState.Open).Cast<ChecklistItem?>().FirstOrDefault();
+        Order.Where(item => StateOf(item, facts) == ItemState.Open || (item == ChecklistItem.FirstAccount && facts.ClaudeInstalled && facts.OffersAgent))
+            .Cast<ChecklistItem?>().FirstOrDefault();
 
     /// "3 of 7 done". A skipped item counts as done: it has an answer.
     public static (int Done, int Total) Progress(WizardFacts facts) =>

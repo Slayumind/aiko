@@ -1,5 +1,5 @@
 {
-  "comment": "The spend journal (D-556). read: lines of a log of Claude Code read from a place; office gives the folders of the decks and the links of sessions; counts are the counters it gives (day, deck, release, skill, agent, model, input, cacheWrite, cacheRead, output). One answer written as several lines counts once; an answer before the start of the journal (2026-12-01) is left out. weight: tokens weighted by price. view: counters and the window they give. words: a weight in the words of the dashboard.",
+  "comment": "The spend journal (D-556). read: lines of a log of Claude Code read from a place; office gives the folders of the decks and the links of sessions; counts are the counters it gives (day, deck, release, skill, agent, model, input, cacheWrite, cacheRead, output). One answer written as several lines counts once; an answer before the start of the journal (2026-12-01) is left out. weight: tokens weighted by price. view: counters and the window they give. words: a weight in the words of the dashboard. named: whether a day has its name under its column, with today a Tuesday, a Wednesday and a Thursday; in 30 days the columns are narrower than a name, so a Monday right before today has none. codex: lines of a file of a session of Codex in the same order of counters; its input holds the cache, so the cache is taken out of it; next is the place kept for the next reading, with what the head of the file said. The conversation c-rel is the session s-rel of Aiko. providers: the tokens of every agent in the window add up to one sum, and each has its own number.",
   "office": {
     "decks": [
       [
@@ -263,6 +263,17 @@
       }
     }
   ],
+  "named": [
+    { "today": "2026-12-29", "days": 30, "day": "2026-12-29", "named": true },
+    { "today": "2026-12-29", "days": 30, "day": "2026-12-28", "named": false },
+    { "today": "2026-12-29", "days": 30, "day": "2026-12-21", "named": true },
+    { "today": "2026-12-29", "days": 30, "day": "2026-12-23", "named": false },
+    { "today": "2026-12-30", "days": 30, "day": "2026-12-28", "named": false },
+    { "today": "2026-12-31", "days": 30, "day": "2026-12-28", "named": true },
+    { "today": "2026-12-28", "days": 30, "day": "2026-12-28", "named": true },
+    { "today": "2026-12-29", "days": 7, "day": "2026-12-28", "named": true },
+    { "today": "2026-12-29", "days": 7, "day": "2026-12-24", "named": true }
+  ],
   "words": [
     {
       "weight": 271000000,
@@ -294,5 +305,214 @@
       "ru": "<1%",
       "en": "<1%"
     }
-  ]
+  ],
+  "codex": [
+    {
+      "name": "tokens by answer: what came from the cache is not counted twice",
+      "from": {},
+      "lines": [
+        "{\"timestamp\": \"2026-12-09T09:59:00Z\", \"type\": \"session_meta\", \"payload\": {\"id\": \"c-1\", \"session_id\": \"c-1\", \"cwd\": \"C:\\\\work\\\\aiko\\\\src\", \"model_provider\": \"openai\", \"base_instructions\": \"secret words\"}}",
+        "{\"timestamp\": \"2026-12-09T10:00:00Z\", \"type\": \"token_usage_record\", \"payload\": {\"response_id\": \"r1\", \"usage\": {\"input_tokens\": 1110, \"cached_input_tokens\": 1000, \"cache_write_input_tokens\": 100, \"output_tokens\": 5, \"reasoning_output_tokens\": 1, \"total_tokens\": 1115}, \"thread_token_usage\": {\"input_tokens\": 9999, \"cached_input_tokens\": 0, \"cache_write_input_tokens\": 0, \"output_tokens\": 9999, \"reasoning_output_tokens\": 1, \"total_tokens\": 19998}, \"model\": \"gpt-6.3-astra\"}}",
+        "{\"timestamp\": \"2026-12-09T10:00:01Z\", \"type\": \"event_msg\", \"payload\": {\"type\": \"token_count\", \"info\": {\"total_token_usage\": {\"input_tokens\": 5, \"cached_input_tokens\": 0, \"cache_write_input_tokens\": 0, \"output_tokens\": 5, \"reasoning_output_tokens\": 1, \"total_tokens\": 10}}}}"
+      ],
+      "counts": [
+        [
+          "2026-12-09",
+          "AIKO",
+          null,
+          null,
+          null,
+          "gpt-6.3-astra",
+          10,
+          100,
+          1000,
+          5
+        ]
+      ],
+      "next": {
+        "folder": "C:\\work\\aiko\\src",
+        "session": "c-1",
+        "model": null,
+        "local": false,
+        "lastMessage": "r1"
+      }
+    },
+    {
+      "name": "the release of the session of Aiko",
+      "from": {},
+      "lines": [
+        "{\"timestamp\": \"2026-12-09T09:59:00Z\", \"type\": \"session_meta\", \"payload\": {\"id\": \"c-rel\", \"session_id\": \"c-rel\", \"cwd\": \"C:\\\\work\\\\aiko\\\\src\", \"model_provider\": \"openai\", \"base_instructions\": \"secret words\"}}",
+        "{\"timestamp\": \"2026-12-09T10:00:00Z\", \"type\": \"token_usage_record\", \"payload\": {\"response_id\": \"r1\", \"usage\": {\"input_tokens\": 10, \"cached_input_tokens\": 0, \"cache_write_input_tokens\": 0, \"output_tokens\": 5, \"reasoning_output_tokens\": 1, \"total_tokens\": 15}, \"thread_token_usage\": {\"input_tokens\": 9999, \"cached_input_tokens\": 0, \"cache_write_input_tokens\": 0, \"output_tokens\": 9999, \"reasoning_output_tokens\": 1, \"total_tokens\": 19998}, \"model\": \"m\"}}"
+      ],
+      "counts": [
+        [
+          "2026-12-09",
+          "SP",
+          28,
+          null,
+          null,
+          "m",
+          10,
+          0,
+          0,
+          5
+        ]
+      ],
+      "next": {
+        "folder": "C:\\work\\aiko\\src",
+        "session": "c-rel",
+        "model": null,
+        "local": false,
+        "lastMessage": "r1"
+      }
+    },
+    {
+      "name": "the next reading knows the folder and the model from the last one",
+      "from": {
+        "folder": "C:\\work\\aiko\\src",
+        "session": "c-1",
+        "model": "gpt-6.2-sol",
+        "local": false,
+        "offset": 700,
+        "lastMessage": "r1"
+      },
+      "lines": [
+        "{\"timestamp\": \"2026-12-09T10:00:00Z\", \"type\": \"token_usage_record\", \"payload\": {\"response_id\": \"r1\", \"usage\": {\"input_tokens\": 1, \"cached_input_tokens\": 0, \"cache_write_input_tokens\": 0, \"output_tokens\": 1, \"reasoning_output_tokens\": 1, \"total_tokens\": 2}, \"thread_token_usage\": {\"input_tokens\": 9999, \"cached_input_tokens\": 0, \"cache_write_input_tokens\": 0, \"output_tokens\": 9999, \"reasoning_output_tokens\": 1, \"total_tokens\": 19998}}}",
+        "{\"timestamp\": \"2026-12-09T10:00:00Z\", \"type\": \"token_usage_record\", \"payload\": {\"response_id\": \"r2\", \"usage\": {\"input_tokens\": 20, \"cached_input_tokens\": 0, \"cache_write_input_tokens\": 0, \"output_tokens\": 5, \"reasoning_output_tokens\": 1, \"total_tokens\": 25}, \"thread_token_usage\": {\"input_tokens\": 9999, \"cached_input_tokens\": 0, \"cache_write_input_tokens\": 0, \"output_tokens\": 9999, \"reasoning_output_tokens\": 1, \"total_tokens\": 19998}}}"
+      ],
+      "counts": [
+        [
+          "2026-12-09",
+          "AIKO",
+          null,
+          null,
+          null,
+          "gpt-6.2-sol",
+          20,
+          0,
+          0,
+          5
+        ]
+      ],
+      "next": {
+        "folder": "C:\\work\\aiko\\src",
+        "session": "c-1",
+        "model": "gpt-6.2-sol",
+        "local": false,
+        "lastMessage": "r2"
+      }
+    },
+    {
+      "name": "the model of the turn stands where the answer names none",
+      "from": {},
+      "lines": [
+        "{\"timestamp\": \"2026-12-09T09:59:00Z\", \"type\": \"session_meta\", \"payload\": {\"id\": \"c-1\", \"session_id\": \"c-1\", \"cwd\": \"C:\\\\work\\\\aiko\\\\src\", \"model_provider\": \"openai\", \"base_instructions\": \"secret words\"}}",
+        "{\"timestamp\": \"2026-12-09T10:00:00Z\", \"type\": \"turn_context\", \"payload\": {\"model\": \"gpt-6.2-sol\", \"cwd\": \"C:\\\\work\\\\aiko\\\\src\"}}",
+        "{\"timestamp\": \"2026-12-09T10:00:00Z\", \"type\": \"token_usage_record\", \"payload\": {\"response_id\": \"r1\", \"usage\": {\"input_tokens\": 20, \"cached_input_tokens\": 0, \"cache_write_input_tokens\": 0, \"output_tokens\": 5, \"reasoning_output_tokens\": 1, \"total_tokens\": 25}, \"thread_token_usage\": {\"input_tokens\": 9999, \"cached_input_tokens\": 0, \"cache_write_input_tokens\": 0, \"output_tokens\": 9999, \"reasoning_output_tokens\": 1, \"total_tokens\": 19998}}}"
+      ],
+      "counts": [
+        [
+          "2026-12-09",
+          "AIKO",
+          null,
+          null,
+          null,
+          "gpt-6.2-sol",
+          20,
+          0,
+          0,
+          5
+        ]
+      ],
+      "next": {
+        "folder": "C:\\work\\aiko\\src",
+        "session": "c-1",
+        "model": "gpt-6.2-sol",
+        "local": false,
+        "lastMessage": "r1"
+      }
+    },
+    {
+      "name": "a model of this computer costs nothing",
+      "from": {},
+      "lines": [
+        "{\"timestamp\": \"2026-12-09T09:59:00Z\", \"type\": \"session_meta\", \"payload\": {\"id\": \"c-1\", \"session_id\": \"c-1\", \"cwd\": \"C:\\\\work\\\\aiko\\\\src\", \"model_provider\": \"ollama\", \"base_instructions\": \"secret words\"}}",
+        "{\"timestamp\": \"2026-12-09T10:00:00Z\", \"type\": \"token_usage_record\", \"payload\": {\"response_id\": \"r1\", \"usage\": {\"input_tokens\": 20, \"cached_input_tokens\": 0, \"cache_write_input_tokens\": 0, \"output_tokens\": 5, \"reasoning_output_tokens\": 1, \"total_tokens\": 25}, \"thread_token_usage\": {\"input_tokens\": 9999, \"cached_input_tokens\": 0, \"cache_write_input_tokens\": 0, \"output_tokens\": 9999, \"reasoning_output_tokens\": 1, \"total_tokens\": 19998}, \"model\": \"gpt-oss:20b\"}}"
+      ],
+      "counts": [],
+      "next": {
+        "folder": "C:\\work\\aiko\\src",
+        "session": "c-1",
+        "model": null,
+        "local": true,
+        "lastMessage": "r1"
+      }
+    },
+    {
+      "name": "an answer before the journal starts, and an unknown format",
+      "from": {},
+      "lines": [
+        "{\"timestamp\": \"2026-12-09T09:59:00Z\", \"type\": \"session_meta\", \"payload\": {\"id\": \"c-1\", \"session_id\": \"c-1\", \"cwd\": \"C:\\\\work\\\\aiko\\\\src\", \"model_provider\": \"openai\", \"base_instructions\": \"secret words\"}}",
+        "{\"timestamp\": \"2026-11-20T10:00:00Z\", \"type\": \"token_usage_record\", \"payload\": {\"response_id\": \"r0\", \"usage\": {\"input_tokens\": 20, \"cached_input_tokens\": 0, \"cache_write_input_tokens\": 0, \"output_tokens\": 5, \"reasoning_output_tokens\": 1, \"total_tokens\": 25}, \"thread_token_usage\": {\"input_tokens\": 9999, \"cached_input_tokens\": 0, \"cache_write_input_tokens\": 0, \"output_tokens\": 9999, \"reasoning_output_tokens\": 1, \"total_tokens\": 19998}}}",
+        "{\"timestamp\": \"2026-12-09T10:00:00Z\", \"type\": \"token_usage_record\", \"payload\": {\"response_id\": \"r1\", \"tokens\": 5}}"
+      ],
+      "counts": [],
+      "next": {
+        "folder": "C:\\work\\aiko\\src",
+        "session": "c-1",
+        "model": null,
+        "local": false,
+        "lastMessage": "r0"
+      }
+    }
+  ],
+  "providers": {
+    "counts": [
+      [
+        "claude",
+        3000000
+      ],
+      [
+        "codex",
+        1000000
+      ],
+      [
+        "claude",
+        500000
+      ]
+    ],
+    "want": [
+      [
+        "claude",
+        3500000
+      ],
+      [
+        "codex",
+        1000000
+      ]
+    ],
+    "total": 4500000
+  },
+  "releases": {
+    "comment": "The rows of the cut of releases (SpendBoard.View, Releases). A count is [day, environment, deck, release, input tokens of Opus], so its weight is its input. A release is one row of its environment, whatever folders its work came from: its deck is the deck that spent most on it. The same number in two environments is two releases. A row is [environment, release, deck, weight].",
+    "today": "2026-12-09",
+    "days": 7,
+    "rows": [
+      {
+        "name": "a release worked on from the folders of two decks is one row",
+        "counts": [["2026-12-08", "Personal", "AIKO", 68, 300], ["2026-12-09", "Personal", "SL", 68, 100]],
+        "releases": [["Personal", "68", "AIKO", 400]]
+      },
+      {
+        "name": "the same number in two environments is two releases",
+        "counts": [["2026-12-08", "Personal", "AIKO", 5, 100], ["2026-12-08", "Work", "GPA", 5, 50]],
+        "releases": [["Personal", "5", "AIKO", 100], ["Work", "5", "GPA", 50]]
+      },
+      {
+        "name": "work outside the folders of the decks keeps no deck",
+        "counts": [["2026-12-08", "Personal", null, 7, 10]],
+        "releases": [["Personal", "7", null, 10]]
+      }
+    ]
+  }
 }

@@ -18,8 +18,6 @@ namespace Aiko.App;
 ///     var split = new StageSplit(Pane.Plan, scene.Panes) { Stage = picture, Panel = page };
 sealed class StageSplit : Grid
 {
-    private readonly Pane _pane;
-    private readonly PaneMemory _memory;
     private readonly ContentControl _stage = new() { Focusable = false, HorizontalContentAlignment = HorizontalAlignment.Stretch, VerticalContentAlignment = VerticalAlignment.Stretch };
     private readonly ScrollViewer _panel = new()
     {
@@ -33,39 +31,39 @@ sealed class StageSplit : Grid
     /// The panel and its line. A split starts without a panel, so nothing stands at the right until
     /// one is given: the session screen gives it only on a click (D-590).
     private readonly Grid _side = new() { Visibility = Visibility.Collapsed };
-    private readonly SlidingWidth _slide;
-    private readonly PaneDivider _divider;
+    private readonly SidePane _pane;
     private readonly Crossfade _stageFade;
     private readonly Crossfade _panelFade;
     private bool _fadeNext;
 
+    /// The line stands over the side and not in it: the side clips what it slides, and where it starts
+    /// between two pixels the clip would make the end of the line pale. The handle under it takes the mouse.
+    private readonly Rule _line = new() { Orientation = Orientation.Vertical, HorizontalAlignment = HorizontalAlignment.Left, Visibility = Visibility.Collapsed, IsHitTestVisible = false };
+    private bool _panelOnly;
+
     public StageSplit(Pane pane, PaneMemory memory)
     {
-        _pane = pane;
-        _memory = memory;
-        _slide = new SlidingWidth(_side);
         ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         Children.Add(_stage);
         _stageFade = new Crossfade(this, column: 0);
 
-        // The line goes with the panel: folded, nothing is left at the right edge.
         _side.Children.Add(_panel);
         _panelFade = new Crossfade(_side);
-        _side.Children.Add(new Rule { Orientation = Orientation.Vertical, HorizontalAlignment = HorizontalAlignment.Left });
+        _side.SizeChanged += (_, _) => ShowLine();
         SetColumn(_side, 1);
         Children.Add(_side);
 
-        _divider = new PaneDivider(panelOnRight: true) { StartWidth = () => _side.ActualWidth };
-        _divider.Dragging += width => Drag(width, dropped: false);
-        _divider.Dropped += width => Drag(width, dropped: true);
-        _divider.Reset += () =>
+        _pane = new SidePane(pane, onRight: true, _side, _panel, () => memory, () => ActualWidth, Place);
+        _pane.Folded += () =>
         {
-            _memory.Save(_pane, PaneWidths.Default(_pane));
-            Place(slide: true);
+            Place(slide: false);
+            Dismissed?.Invoke();
         };
-        SetColumn(_divider, 1);
-        Children.Add(_divider);
+        SetColumn(_pane.Handle, 1);
+        Children.Add(_pane.Handle);
+        SetColumn(_line, 1);
+        Children.Add(_line);
 
         SizeChanged += (_, e) =>
         {
@@ -109,9 +107,13 @@ sealed class StageSplit : Grid
             _panel.Content = value;
             _panel.ScrollToTop();
             _side.Visibility = value is null ? Visibility.Collapsed : Visibility.Visible;
+            ShowLine();
             Place(slide: false);
         }
     }
+
+    /// The line goes with the panel: folded, nothing is left at the right edge.
+    private void ShowLine() => _line.Visibility = _side.Visibility == Visibility.Visible && !_panelOnly && _side.Width > 0 ? Visibility.Visible : Visibility.Collapsed;
 
     /// The next picture and panel come from a selection of the owner: they fade in over the old ones.
     /// Every other redraw changes them at once.
@@ -126,6 +128,25 @@ sealed class StageSplit : Grid
     /// For the checks: whether anything stands at the right, the panel or its line.
     internal bool SideShownForCheck => _side.Visibility == Visibility.Visible;
 
+    /// The panel takes the whole width and the picture goes: a selection in a narrow window
+    /// (DashSelection.PanelOnly). Esc, which clears the selection, brings the picture back.
+    public bool PanelOnly
+    {
+        get => _panelOnly;
+        set
+        {
+            if (_panelOnly == value)
+            {
+                return;
+            }
+
+            _panelOnly = value;
+            _stage.Visibility = value ? Visibility.Collapsed : Visibility.Visible;
+            ShowLine();
+            Place(slide: false);
+        }
+    }
+
     /// The scroll of the panel, for a screen that keeps its place when the panel is drawn again.
     public ScrollViewer PanelScroll => _panel;
 
@@ -133,39 +154,18 @@ sealed class StageSplit : Grid
     /// The screen clears what the panel showed.
     public event Action? Dismissed;
 
-    private double Shown => PaneWidths.Shown(_pane, _memory.Saved(_pane), ActualWidth);
-
-    /// The panel at its width, or folded; its content keeps the whole width while it slides.
-    private void Place(bool slide)
+    /// As wide as its place, whatever stands in it: a panel alone on the stage would else hold the split at its
+    /// old width when the window gets narrower, and its right side would be cut.
+    protected override Size MeasureOverride(Size available)
     {
-        var width = Shown;
-        _panel.Width = width;
-        _divider.Visibility = Panel is null ? Visibility.Collapsed : Visibility.Visible;
-        _slide.To(width, slide);
+        var size = base.MeasureOverride(available);
+        return new Size(Math.Min(size.Width, available.Width), size.Height);
     }
 
-    private void Drag(double width, bool dropped)
+    /// The panel at its width; its content keeps the whole width while it slides.
+    private void Place(bool slide)
     {
-        var drop = PaneWidths.Dropped(width, ActualWidth);
-        if (!dropped)
-        {
-            if (!drop.Folded)
-            {
-                _panel.Width = drop.Width;
-            }
-
-            _slide.To(drop.Width, slide: false);
-            return;
-        }
-
-        if (drop.Folded)
-        {
-            Place(slide: false);
-            Dismissed?.Invoke();
-            return;
-        }
-
-        _memory.Save(_pane, drop.Width);
-        Place(slide: false);
+        _pane.Handle.Visibility = Panel is null || _panelOnly ? Visibility.Collapsed : Visibility.Visible;
+        _pane.Stand(_panelOnly ? ActualWidth : _pane.Width, slide);
     }
 }

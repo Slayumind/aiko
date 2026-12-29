@@ -1,8 +1,9 @@
+import CryptoKit
 import Foundation
 
-/// What runs in a session: Claude Code, or a shell in the same folder (D-350).
-public enum SessionKind: String, Sendable {
-    case claude
+/// What runs in a session: an agent, or a shell in the same folder (D-350).
+public enum SessionKind: Sendable {
+    case agent
     case shell
 }
 
@@ -15,7 +16,10 @@ public struct TerminalSession: Sendable, Equatable {
     public let folder: String
     public var name: String
 
-    public var kind: SessionKind = .claude
+    public var kind: SessionKind = .agent
+
+    /// The id of the description of the agent (AgentCatalog). Nobody asks a shell for it.
+    public var agent = AgentCatalog.claudeId
 
     /// Claude Code has the conversation on disk, so the next start resumes it.
     public var started = false
@@ -32,8 +36,10 @@ public struct TerminalSession: Sendable, Equatable {
     /// id is the id of the session (D-453).
     public var conversation = ""
 
-    /// The conversation to come back to.
-    public var resumeId: String { conversation.isEmpty ? id : conversation }
+    /// The conversation to come back to; empty while the agent has not told one.
+    public var resumeId: String {
+        (AgentCatalog.find(agent) ?? AgentCatalog.claude).conversationOf(id, conversation)
+    }
 
     public init(id: String, environment: String, folder: String, name: String) {
         self.id = id
@@ -66,6 +72,34 @@ public struct TerminalSessions: Sendable, Equatable {
     /// The widths the person gave the side panels by a drag of their lines, by the key of the
     /// panel (PaneWidths.key). A panel that is not here has its default width (D-560).
     public private(set) var panes: [String: Double] = [:]
+
+    /// The hooks that have run, by the account folder of an agent that asks the person to review them:
+    /// a short hash of their text. Other text is another review (AgentLaunchPlan.hooksText).
+    public private(set) var reviewed: [String: String] = [:]
+
+    /// Whether the person still has to let these hooks run in this folder. No text, nothing to ask.
+    public func asksHooks(_ folder: String, _ hooks: String) -> Bool {
+        !hooks.isEmpty && reviewed[folder] != Self.hashOf(hooks)
+    }
+
+    /// A hook came from a session of this folder, so the person let them run.
+    public func hooksRan(_ folder: String, _ hooks: String) -> TerminalSessions {
+        guard asksHooks(folder, hooks) else { return self }
+        var next = self
+        next.reviewed[folder] = Self.hashOf(hooks)
+        return next
+    }
+
+    private static func hashOf(_ text: String) -> String {
+        String(SHA256.hash(data: Data(text.utf8)).map { String(format: "%02x", $0) }.joined().prefix(16))
+    }
+
+    /// The session that was open last in each environment, by its name: back in an environment, the
+    /// window opens on it, not on the first of the list.
+    public private(set) var lastIn: [String: String] = [:]
+
+    /// The environment the window showed last, also one with no session: Aiko starts there.
+    public private(set) var shown: String?
 
     /// The number of the shape of the file. A newer Aiko that changes the shape writes a higher one.
     public static let schemaVersion = 1
@@ -117,7 +151,7 @@ public struct TerminalSessions: Sendable, Equatable {
                 SessionGroup(
                     folder: folder,
                     name: SessionName.folderName(folder),
-                    sessions: inList.filter { groupOf($0.folder) == folder })
+                    sessions: Self.byAgent(inList.filter { groupOf($0.folder) == folder }))
             }
 
         // A project folder with no session of its own leaves the list while a folder inside it has one.
@@ -128,10 +162,29 @@ public struct TerminalSessions: Sendable, Equatable {
         }
     }
 
-    /// The session the window opens on: the last one, or the first of the environment.
+    /// Where the sessions of an agent stand in a group: in the order of the catalog, and the command
+    /// lines last (D-661).
+    private static func place(_ session: TerminalSession) -> Int {
+        if session.kind == .shell { return .max }
+        return AgentCatalog.all.firstIndex { $0.id == session.agent } ?? AgentCatalog.all.count
+    }
+
+    /// The sort of Swift does not promise to be stable, so the place in the list decides between equals.
+    private static func byAgent(_ sessions: [TerminalSession]) -> [TerminalSession] {
+        sessions.enumerated()
+            .sorted { (place($0.element), $0.offset) < (place($1.element), $1.offset) }
+            .map(\.element)
+    }
+
+    /// The sessions of an environment as the person sees them, from the top row down.
+    private func listed(_ environment: String) -> [TerminalSession] {
+        groups(environment).flatMap(\.sessions)
+    }
+
+    /// The session the window opens on in an environment: the one open there last, or the top row.
     public func toOpen(_ environment: String) -> TerminalSession? {
-        let inList = open(environment)
-        return inList.first { $0.id == lastId } ?? inList.first
+        let listed = self.listed(environment)
+        return listed.first { $0.id == lastIn[environment] } ?? listed.first
     }
 
     // MARK: - Changing the list
@@ -139,7 +192,8 @@ public struct TerminalSessions: Sendable, Equatable {
     /// A new session at the end of the list. An empty name becomes the folder with a number. An
     /// id that is already taken, or one without an environment or a folder, changes nothing.
     public func add(
-        id: String, environment: String, folder: String, name: String, now: Int64, kind: SessionKind = .claude
+        id: String, environment: String, folder: String, name: String, now: Int64, kind: SessionKind = .agent,
+        agent: String = AgentCatalog.claudeId
     ) -> TerminalSessions {
         let place = SessionName.folderPath(folder)
         if id.isEmpty || environment.isEmpty || place.isEmpty || find(id) != nil {
@@ -153,12 +207,12 @@ public struct TerminalSessions: Sendable, Equatable {
             folder: place,
             name: given.isEmpty ? SessionName.defaultName(place, taken: namesIn(environment, place)) : given)
         session.kind = kind
+        session.agent = agent
         session.lastUsed = now
 
         var next = self
         next.sessions.append(session)
-        next.lastId = id
-        return next
+        return next.withLast(id)
     }
 
     /// The names the open sessions of a folder already have.
@@ -180,7 +234,7 @@ public struct TerminalSessions: Sendable, Equatable {
     /// a shell keeps its own.
     public func titled(_ id: String, _ name: String) -> TerminalSessions {
         let clean = SessionName.clean(name)
-        guard !clean.isEmpty, let session = find(id), !session.named, session.kind == .claude, session.name != clean else {
+        guard !clean.isEmpty, let session = find(id), !session.named, session.kind == .agent, session.name != clean else {
             return self
         }
 
@@ -197,12 +251,10 @@ public struct TerminalSessions: Sendable, Equatable {
             return opened(id)
         }
 
-        var next = with(id) {
+        return with(id) {
             $0.closed = false
             $0.lastUsed = now
-        }
-        next.lastId = id
-        return next
+        }.withLast(id)
     }
 
     /// A conversation started outside Aiko joins the list as a session that Claude Code already
@@ -247,6 +299,8 @@ public struct TerminalSessions: Sendable, Equatable {
             if renamed.environment == from { renamed.environment = to }
             return renamed
         }
+        copy.lastIn = Dictionary(uniqueKeysWithValues: lastIn.map { ($0.key == from ? to : $0.key, $0.value) })
+        copy.shown = shown == from ? to : shown
         return copy
     }
 
@@ -266,13 +320,33 @@ public struct TerminalSessions: Sendable, Equatable {
         return next
     }
 
+    /// The window shows this environment and in it this session, or none, as an environment without
+    /// sessions. Nothing changes when it showed them already, so a redraw writes no file.
+    public func showing(_ environment: String, _ id: String?) -> TerminalSessions {
+        if let id, let session = find(id), !session.closed, session.environment == environment {
+            return lastId == id && shown == environment ? self : withLast(id)
+        }
+        guard lastId != nil || shown != environment else { return self }
+        var next = self
+        next.lastId = nil
+        next.shown = environment
+        return next
+    }
+
     /// The person went into this session.
     public func opened(_ id: String) -> TerminalSessions {
+        withLast(id)
+    }
+
+    /// The session is the one open last, in the window and in its environment.
+    private func withLast(_ id: String) -> TerminalSessions {
         guard let session = find(id), !session.closed else {
             return self
         }
         var next = self
         next.lastId = id
+        next.shown = session.environment
+        next.lastIn[session.environment] = id
         return next
     }
 
@@ -283,13 +357,16 @@ public struct TerminalSessions: Sendable, Equatable {
             return self
         }
 
-        let around = open(closing.environment)
+        let around = listed(closing.environment)
         let at = around.firstIndex { $0.id == id } ?? 0
         let neighbour = at + 1 < around.count ? around[at + 1] : at > 0 ? around[at - 1] : nil
 
         var next = with(id) { $0.closed = true }
         if lastId == id {
             next.lastId = neighbour?.id
+        }
+        if lastIn[closing.environment] == id {
+            next.lastIn[closing.environment] = neighbour?.id
         }
         return next
     }
@@ -366,6 +443,7 @@ public struct TerminalSessions: Sendable, Equatable {
 
         func together(_ session: TerminalSession) -> Bool {
             session.environment == moving.environment && session.folder == moving.folder
+                && Self.place(session) == Self.place(moving)
         }
         if let before {
             guard let anchor = find(before), together(anchor) else {
@@ -412,13 +490,24 @@ public struct TerminalSessions: Sendable, Equatable {
             }
         }
 
-        let last = root["last"]?.stringValue
-        var read = TerminalSessions(
-            sessions: sessions,
-            lastId: sessions.contains { $0.id == last && !$0.closed } ? last : nil,
-            window: placeIn(root["window"]))
+        // What is remembered of an environment is a session that is open in it; anything else is forgotten.
+        func openIn(_ environment: String, _ id: String?) -> Bool {
+            sessions.contains { $0.id == id && !$0.closed && $0.environment == environment }
+        }
+        let last = sessions.first { $0.id == root["last"]?.stringValue && !$0.closed }
+        var read = TerminalSessions(sessions: sessions, lastId: last?.id, window: placeIn(root["window"]))
+        for member in root["lastIn"]?.objectValue?.members ?? [] where openIn(member.key, member.value.stringValue) {
+            read.lastIn[member.key] = member.value.stringValue
+        }
+        if let last {
+            read.lastIn[last.environment] = last.id
+        }
+        read.shown = last?.environment ?? root["shown"]?.stringValue.flatMap { $0.isEmpty ? nil : $0 }
         read.kept = kept
         read.panes = panesIn(root["panes"])
+        for member in root["hooks"]?.objectValue?.members ?? [] {
+            read.reviewed[member.key] = member.value.stringValue
+        }
         return read
     }
 
@@ -431,9 +520,9 @@ public struct TerminalSessions: Sendable, Equatable {
             file["environment"] = .string(session.environment)
             file["folder"] = .string(session.folder)
             file["name"] = .string(session.name)
-            // A session of Claude Code is the old shape of the file: only a shell is named.
-            if session.kind == .shell {
-                file["kind"] = .string("shell")
+            // A session of Claude Code is the old shape of the file: a shell and other agents are named.
+            if session.kind == .shell || session.agent != AgentCatalog.claudeId {
+                file["kind"] = .string(session.kind == .shell ? Self.shellWord : session.agent)
             }
             file["started"] = .bool(session.started)
             file["closed"] = .bool(session.closed)
@@ -447,8 +536,21 @@ public struct TerminalSessions: Sendable, Equatable {
             }
             return .object(file)
         } + kept)
+        let lastEnvironment = lastId.flatMap { find($0)?.environment }
         if let lastId {
             root["last"] = .string(lastId)
+        }
+        // The last session of the environment of "last" is "last" itself.
+        let others = lastIn.filter { $0.key != lastEnvironment }
+        if !others.isEmpty {
+            var remembered = JsonObject()
+            for (environment, id) in others.sorted(by: { $0.key < $1.key }) {
+                remembered[environment] = .string(id)
+            }
+            root["lastIn"] = .object(remembered)
+        }
+        if let shown, shown != lastEnvironment {
+            root["shown"] = .string(shown)
         }
         if let window {
             var place = JsonObject()
@@ -466,16 +568,25 @@ public struct TerminalSessions: Sendable, Equatable {
             }
             root["panes"] = .object(widths)
         }
+        if !reviewed.isEmpty {
+            var hooks = JsonObject()
+            for (folder, hash) in reviewed.sorted(by: { $0.key < $1.key }) {
+                hooks[folder] = .string(hash)
+            }
+            root["hooks"] = .object(hooks)
+        }
 
         return JsonNode.object(root).toJsonString(indented: true, escaping: .relaxed) + "\n"
     }
 
-    /// No kind is Claude Code, the old shape of the file; "claude" and "shell" are the two this
-    /// version runs.
+    private static let shellWord = "shell"
+
+    /// No kind is Claude Code, the old shape of the file; a shell and the agents of the catalog are
+    /// what this version runs.
     private static func knownKind(_ item: JsonNode) -> Bool {
         guard item.isObject, let kind = item["kind"] else { return true }
         guard let word = kind.stringValue else { return true }
-        return ["", "claude", "shell"].contains(word)
+        return word.isEmpty || word == shellWord || AgentCatalog.find(word) != nil
     }
 
     private static func sessionIn(_ item: JsonNode) -> TerminalSession? {
@@ -491,12 +602,14 @@ public struct TerminalSessions: Sendable, Equatable {
             id: id, environment: environment, folder: folder,
             name: name.isEmpty ? SessionName.folderName(folder) : name)
 
-        session.kind = item["kind"]?.stringValue == "shell" ? .shell : .claude
+        let kind = item["kind"]?.stringValue
+        session.kind = kind == shellWord ? .shell : .agent
+        session.agent = AgentCatalog.find(kind)?.id ?? AgentCatalog.claudeId
         session.started = item["started"]?.boolValue == true
         session.closed = item["closed"]?.boolValue == true
         session.named = item["named"]?.boolValue == true
         session.lastUsed = item["lastUsed"]?.int64Value ?? 0
-        // It becomes an argument of Claude Code, so only a real id is taken.
+        // It becomes an argument of the agent, so only a real id is taken.
         if let conversation = item["conversation"]?.stringValue, conversation.utf8.count == 36, UUID(uuidString: conversation) != nil {
             session.conversation = conversation
         }

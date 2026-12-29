@@ -22,7 +22,7 @@ static class SidewaysWheel
         {
             area.PreviewMouseWheel += (_, e) =>
             {
-                if (Keyboard.Modifiers != ModifierKeys.Shift || board.ScrollableWidth <= 0)
+                if (InputKeys.Held != ModifierKeys.Shift || board.ScrollableWidth <= 0)
                 {
                     return;
                 }

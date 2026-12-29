@@ -9,9 +9,10 @@ namespace Aiko.Core.Series;
 public static class SettingsKeys
 {
     /// The keys line of the settings: Esc closes them. While a question is open: the held answer
-    /// in red and Esc.
-    public static IReadOnlyList<KeyPair> Line(string? asking) =>
-        asking is null
+    /// in red and Esc. While something of the page can be cancelled, Esc does that first.
+    public static IReadOnlyList<KeyPair> Line(string? asking, bool canCancel = false) =>
+        asking is null && canCancel ? [KeyPairs.Cancel]
+            : asking is null
             ? [new KeyPair(InputMap.Key(InputAction.Back), Strings.SettingsKeysClose)]
             : [KeyPairs.Held(asking), KeyPairs.Cancel];
 
@@ -48,6 +49,12 @@ public static class SettingsKeys
 
     public static KeyPair SignIn(bool signedIn) => new(InputMap.Key(InputAction.SignIn), signedIn ? Strings.SettingsKeySignInAgain : Strings.SettingsKeySignIn);
 
+    /// The account of an agent beside Claude Code: connect, sign in, or sign in again.
+    public static KeyPair AgentAccount(string verb) => new(InputMap.Key(InputAction.AgentAccount), verb);
+
+    /// The page of an agent that is not on this computer.
+    public static KeyPair HowToInstall => new(InputMap.Key(InputAction.HowToInstall), Strings.TerminalHowToInstall);
+
     public static KeyPair AddFolder => new(InputMap.Key(InputAction.New), Strings.SettingsKeyAddFolder);
 
     /// Unbinding the chosen folder: red, it asks first.
@@ -67,15 +74,16 @@ public static class SettingsKeys
 
     // ---- the window ----
 
-    /// The one action of the voice model: stop a download, remove a model that is here, or download.
+    /// The one action of the voice model: stop a download, remove a model that is here with Del, as
+    /// every delete (D-660), or download.
     public static KeyPair Model(bool downloading, bool ready) =>
         downloading ? new(InputMap.Key(InputAction.VoiceModel), Strings.SettingsKeyStopModel)
-        : ready ? new(InputMap.Key(InputAction.VoiceModel), Strings.SettingsKeyRemoveModel, KeyTone.Danger)
+        : ready ? new(InputMap.Key(InputAction.Delete), Strings.SettingsKeyRemoveModel, KeyTone.Danger)
         : new(InputMap.Key(InputAction.VoiceModel), Strings.SettingsKeyDownloadModel);
 
-    /// The OpenAI key: saved from the field, or removed once it is stored.
+    /// The OpenAI key: saved from the field, or removed with Del once it is stored.
     public static KeyPair OpenAiKey(bool stored) =>
-        stored ? new(InputMap.Key(InputAction.OpenAiKey), Strings.SettingsKeyRemoveKey, KeyTone.Danger) : new(InputMap.Key(InputAction.OpenAiKey), Strings.SettingsKeySaveKey);
+        stored ? new(InputMap.Key(InputAction.Delete), Strings.SettingsKeyRemoveKey, KeyTone.Danger) : new(InputMap.Key(InputAction.OpenAiKey), Strings.SettingsKeySaveKey);
 
     // ---- the personality ----
 

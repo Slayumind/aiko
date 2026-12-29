@@ -60,7 +60,8 @@ public enum DashSelection {
     /// Whether a division stays in its colour: when any item it stands for is lit.
     public static func lit(_ pick: DashPick?, _ column: DashColumn, _ block: BarBlock) -> Bool {
         let items = column.items
-        return block.items.contains { lit(pick, items[$0]) }
+        guard let at = block.item else { return false }
+        return lit(pick, items[at])
     }
 
     /// How many items of a column stay lit.
@@ -82,7 +83,7 @@ public enum DashSelection {
     /// What a click on a division selects: its item, or its deck when the division stands for many
     /// items of one deck (D-551).
     public static func ofBlock(_ column: DashColumn, _ block: BarBlock) -> DashPick {
-        block.items.count == 1 ? .ofItem(column.items[block.items[0]].key) : .ofDeck(block.group ?? "")
+        block.item.map { .ofItem(column.items[$0].key) } ?? .ofDeck(block.group ?? "")
     }
 
     /// What Enter opens: the selected card or release, nothing else.
@@ -116,5 +117,16 @@ public enum DashSelection {
             KeyPair(InputMap.key(.back), Strings.keysBackToDone),
             KeyPairs.search,
         ]
+    }
+
+    /// The least room the columns keep beside the panel: in a narrower window a selection gives the
+    /// panel the whole stage, and Esc brings the columns back (release Cyberlution).
+    public static let leastStage: Double = 228
+
+    /// Whether the panel takes the whole stage: something is selected and the room left of the
+    /// panel is under leastStage. The room is the stage less the width the panel asks for, its saved
+    /// width or the default, before it is kept to a share of the stage (PaneWidths), as in the mockup.
+    public static func panelOnly(_ selected: Bool, stage: Double, saved: Double?) -> Bool {
+        selected && stage - (saved ?? PaneWidths.defaultWidth(.dashboard)) < leastStage
     }
 }

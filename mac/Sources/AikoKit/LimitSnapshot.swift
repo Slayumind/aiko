@@ -3,6 +3,9 @@ import Foundation
 public enum LimitSource: Sendable, Equatable {
     case statusLine
     case directMode
+
+    /// The file an agent beside Claude Code keeps of its session (CodexJournal).
+    case sessionFile
 }
 
 public enum DataFreshness: Sendable, Equatable {
@@ -113,6 +116,12 @@ public struct LimitSnapshot: Sendable, Equatable {
     /// how much of the window is already gone decides whether the limit lasts until the reset.
     public func windowResetsAt(_ kind: LimitKind) -> Date? {
         windows.first { $0.kind == kind }?.resetsAt
+    }
+
+    /// When the first window that is shown somewhere, from BranchChips.percentFrom, turns over after now;
+    /// nil when there is none. Rows: spec/cases/tray-mood, "nextReset".
+    public func nextReset(_ now: Date) -> Date? {
+        windows.filter { $0.percent >= BranchChips.percentFrom }.map(\.resetsAt).filter { $0 > now }.min()
     }
 
     public func statusAt(_ now: Date, _ kind: LimitKind) -> LimitStatus? {

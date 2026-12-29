@@ -58,12 +58,18 @@ public static class PlanSelection
     /// Whether the name of a deck over its rows in a column stays bright: while any of them does.
     public static bool Lit(PlanPick? pick, PlanGroup group, PlanScale scale) => pick is null || group.Rows.Any(row => Lit(pick, row, scale));
 
-    /// Whether a division of a bar stays bright: a free place of the norm always, a division when
-    /// any row it stands for is lit.
+    /// Whether a division of a bar stays bright: a free place of the norm always, every division
+    /// while a card or a release is picked (the bars say where it can go by Shift+arrows), and
+    /// otherwise a division when any row it stands for is lit.
     public static bool Lit(PlanPick? pick, PlanColumn column, BarBlock block, PlanScale scale)
     {
+        if (block.Free || pick is { Kind: PlanPickKind.Card or PlanPickKind.Release })
+        {
+            return true;
+        }
+
         var rows = column.Rows;
-        return block.Free || block.Items.Any(at => Lit(pick, rows[at], scale));
+        return block.Item is { } at && Lit(pick, rows[at], scale);
     }
 
     /// The selection after the scale changed, from the board of the old scale: a card becomes its

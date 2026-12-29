@@ -40,7 +40,7 @@ extension EditorView: DictationField {
         // until Cmd+G, so a new line opens it the way Cmd+G does, and Cmd+G closes it again.
         let newNotice = notice != .none && notice != shownNotice
         shownNotice = notice
-        if newNotice && !wanted && session?.kind == .claude {
+        if newNotice && !wanted && session?.kind == .agent {
             compose()
         }
         let words: (String, String) = switch notice {

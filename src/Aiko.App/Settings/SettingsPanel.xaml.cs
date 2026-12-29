@@ -23,6 +23,7 @@ public partial class SettingsPanel : UserControl
     private readonly EnvironmentsEditor _editor = new();
     private readonly Dictionary<string, string> _plans = new(StringComparer.OrdinalIgnoreCase);
     private readonly KeysLine _keysLine = new();
+    private readonly SavedMark _saved = new();
     private string _page;
 
     /// The keys of the page open now, when it has any (D-558).
@@ -57,6 +58,7 @@ public partial class SettingsPanel : UserControl
 
         VersionLine.Text = $"Aiko {AppVersion.WithCommit()}";
         IconsCredit.Text = Strings.IconsCredit;
+        Widgets.FadeOnHover(IconsCredit);
 
         _editor.Changed += OnEnvironmentsChanged;
         _page = page ?? EnvironmentPage(0) ?? ChecklistPageKey;
@@ -85,7 +87,7 @@ public partial class SettingsPanel : UserControl
     /// Raised when the window has to come back in another language.
     public event Action? ReopenRequested;
 
-    /// Raised after any change, so the tray, the island and direct mode follow it at once.
+    /// Raised after any change, so the tray and direct mode follow it at once.
     public event Action? SettingsChanged;
 
     public string CurrentPage => _page;
@@ -147,9 +149,17 @@ public partial class SettingsPanel : UserControl
 
     // ---- the frame ----
 
-    /// The width of the page column in the window with its margins: a column wider than this makes
-    /// lines too long to read (D-391); the blocks of a page are 620 wide (D-558).
+    /// The width of the blocks of a page: a wider column makes lines too long to read (D-391).
     private const double PageWidth = 668;
+
+    /// The menu stands on the line of the list of sessions, so the line does not move when the settings open.
+    /// In a window too narrow for it the page keeps a width that reads.
+    private static double NavWidth => Aiko.Core.Series.PaneWidths.Default(Aiko.Core.Series.Pane.Sessions);
+    private const double NarrowNavWidth = 200;
+    private const double NarrowWindow = 820;
+
+    /// The first run keeps the margins its steps were measured with.
+    private static readonly Thickness FirstRunMargin = new(24, 20, 24, 24);
 
     /// The first run in the terminal window (D-394): the checklist alone, one step at a time in a
     /// column in the middle, with no menu. Finish hands the window over to the terminal.
@@ -168,16 +178,23 @@ public partial class SettingsPanel : UserControl
     /// readable column on the left; the first run has one column in the middle and no menu.
     private void FitInWindow()
     {
+        NavColumn.Width = new GridLength(NavWidth);
+
         // The first run has the steps of the checklist in the place of the menu (AIKO-664).
         if (_firstRun)
         {
             VersionLine.Visibility = Visibility.Collapsed;
             IconsCredit.Visibility = Visibility.Collapsed;
+            PageHost.Margin = FirstRunMargin;
+        }
+        else
+        {
+            SizeChanged += (_, e) => NavColumn.Width = new GridLength(e.NewSize.Width <= NarrowWindow ? NarrowNavWidth : NavWidth);
         }
 
         PageScroll.Content = null;
         var column = new Grid();
-        column.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star), MaxWidth = PageWidth });
+        column.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star), MaxWidth = _firstRun ? PageWidth : PageWidth + PageHost.Margin.Left + PageHost.Margin.Right });
         column.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         column.Children.Add(PageHost);
         PageScroll.Content = column;
@@ -191,6 +208,7 @@ public partial class SettingsPanel : UserControl
         Grid.SetRow(_keysLine, 1);
         Grid.SetColumnSpan(_keysLine, 2);
         Body.Children.Add(_keysLine);
+        _keysLine.Said = _saved;
     }
 
     /// A key went down in the window: the page takes its own keys, and Enter and Esc while it asks.
@@ -232,7 +250,13 @@ public partial class SettingsPanel : UserControl
         }
 
         var asking = _pageKeys?.Asking;
-        var pairs = SettingsKeys.Line(asking?.Verb);
+        var pairs = SettingsKeys.Line(asking?.Verb, _pageKeys?.Stop is not null);
+        if (asking is null && _pageKeys?.Stop is { } stop)
+        {
+            _keysLine.Show([new KeyAction(pairs[0], stop)]);
+            return;
+        }
+
         if (asking is null || _pageKeys is not { } keys)
         {
             _keysLine.Show([new KeyAction(pairs[0], () => CloseRequested?.Invoke())]);
@@ -300,16 +324,40 @@ public partial class SettingsPanel : UserControl
         _buildingNav = false;
     }
 
+    /// The states of the steps as they were drawn last, and the step whose tick has to land.
+    private readonly Dictionary<ChecklistItem, ItemState> _stepStates = [];
+    private ChecklistItem? _landing;
+
     /// The steps of the first run in the place of the menu (AIKO-664): the sign of each item, its
     /// name and its answer quiet under it, the open one chosen. A locked item stands quiet with no
     /// sign until the item before it is done.
     private void BuildSteps(ChecklistPage checklist)
     {
-        foreach (var step in checklist.StepRows)
+        var steps = checklist.StepRows;
+        foreach (var step in steps)
         {
+            // The list is drawn more than once for one answer: a tick lands on the last drawing.
+            if (step.State is ItemState.Done && _stepStates.TryGetValue(step.Item, out var before) && before is not ItemState.Done)
+            {
+                _landing = step.Item;
+            }
+
+            _stepStates[step.Item] = step.State;
             var sign = Aiko.Core.Series.ChecklistKeys.SignOf(step.State) is { } state ? SignMark.Create(state) : new TextBlock { Width = SignMark.ColumnWidth };
             sign.VerticalAlignment = VerticalAlignment.Top;
             sign.Margin = new Thickness(-4, 0, 6, 0);
+            if (step.Item == _landing)
+            {
+                Dispatcher.BeginInvoke(() =>
+                {
+                    if (_landing == step.Item && sign.IsLoaded)
+                    {
+                        _landing = null;
+                        Spice.Snap(sign);
+                    }
+                }, System.Windows.Threading.DispatcherPriority.Loaded);
+            }
+
             var words = new StackPanel();
             words.Children.Add(new TextBlock { Text = step.Title, TextTrimming = TextTrimming.CharacterEllipsis });
             if (step.Status.Length > 0)
@@ -357,7 +405,8 @@ public partial class SettingsPanel : UserControl
         content.Children.Add(new TextBlock { Text = title, TextTrimming = TextTrimming.CharacterEllipsis });
         if (sub is not null)
         {
-            // The second line says quietly what is inside (D-558).
+            // The second line says quietly what is inside (D-558). It wraps: its last word is the state,
+            // and in the narrow menu «voice off» lost it.
             content.Children.Add(new TextBlock
             {
                 Text = sub,
@@ -365,6 +414,8 @@ public partial class SettingsPanel : UserControl
                 FontSize = Tokens.Get<double>("TextSmall"),
                 Foreground = Tokens.Brush("QuietText"),
                 Margin = new Thickness(0, 1, 0, 0),
+                TextWrapping = TextWrapping.Wrap,
+                TextTrimming = TextTrimming.None,
             });
         }
 
@@ -374,7 +425,6 @@ public partial class SettingsPanel : UserControl
             GroupName = "SettingsNav",
             IsChecked = key == _page,
             Content = content,
-            Margin = new Thickness(0, 0, 0, 2),
         };
         item.Checked += (_, _) =>
         {
@@ -387,39 +437,14 @@ public partial class SettingsPanel : UserControl
         return item;
     }
 
-    /// The empty place of environment 2, drawn with a dashed edge, which a Border cannot do.
+    /// The empty place of environment 2: an open contour with the words for what goes in.
     private Button AddSecondSlot()
     {
-        var face = new Grid();
-        face.Children.Add(new Rectangle
-        {
-            Stroke = Tokens.Brush("Hairline"),
-            StrokeThickness = Tokens.Get<double>("IconLine"),
-            StrokeDashArray = [4, 3],
-        });
-
-        var words = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(10, 8, 10, 8) };
-        var plus = Glyph.Draw("plus", GlyphSize.Small, "Muted");
-        plus.Margin = new Thickness(0, 0, 8, 0);
-        words.Children.Add(plus);
-        words.Children.Add(new TextBlock
-        {
-            Text = Strings.AddSecondEnvironment,
-            Style = (Style)FindResource("RowHint"),
-            TextWrapping = TextWrapping.NoWrap,
-            TextTrimming = TextTrimming.CharacterEllipsis,
-        });
-        face.Children.Add(words);
-
         var slot = new Button
         {
-            Style = (Style)FindResource("GhostButton"),
-            Height = double.NaN,
-            Padding = new Thickness(0),
-            HorizontalAlignment = HorizontalAlignment.Stretch,
-            HorizontalContentAlignment = HorizontalAlignment.Stretch,
-            Margin = new Thickness(0, 4, 0, 0),
-            Content = face,
+            Style = (Style)FindResource("Slot"),
+            Margin = new Thickness(20, 6, 20, 6),
+            Content = new TextBlock { Text = "+ " + Strings.AddSecondEnvironment, TextTrimming = TextTrimming.CharacterEllipsis },
         };
         slot.Click += (_, _) => OpenChecklist(ChecklistItem.SecondEnvironment);
         return slot;
@@ -463,7 +488,10 @@ public partial class SettingsPanel : UserControl
         PageHost.Content = page;
         PageScroll.ScrollToTop();
         UseKeys((page as IKeyedPage)?.Keys);
-
+        if (animate && page is IHeadedPage headed)
+        {
+            Spice.Type(headed.Head);
+        }
     }
 
     private FrameworkElement? MakePage(string key)
@@ -607,14 +635,14 @@ public partial class SettingsPanel : UserControl
 
     private void OnEnvironmentsChanged()
     {
-        Saved.Show();
+        _saved.Show();
         BuildNav();
         SettingsChanged?.Invoke();
     }
 
     private void OnGeneralSaved()
     {
-        Saved.Show();
+        _saved.Show();
         SettingsChanged?.Invoke();
     }
 

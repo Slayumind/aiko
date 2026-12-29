@@ -44,8 +44,7 @@ sealed partial class TerminalPanel : UserControl
     /// The keys line along the whole bottom of the window: the one of the agents or of the screen
     /// of the Office.
     private readonly ContentControl _keysSlot = new() { Focusable = false, HorizontalContentAlignment = HorizontalAlignment.Stretch };
-    private readonly SlidingWidth _listSlide;
-    private readonly PaneDivider _listDivider;
+    private readonly SidePane _listPane;
     private readonly StackPanel _rows = new();
 
     /// The rows with a layer over them for the line of a drag (D-400).
@@ -133,20 +132,13 @@ sealed partial class TerminalPanel : UserControl
 
     public TerminalPanel()
     {
-        _listSlide = new SlidingWidth(_list);
-        _listDivider = new PaneDivider(panelOnRight: false) { StartWidth = () => _list.ActualWidth };
-        _listDivider.Dragging += width => DragList(width, dropped: false);
-        _listDivider.Dropped += width => DragList(width, dropped: true);
-        _listDivider.Reset += () =>
-        {
-            Panes.Save(Pane.Sessions, PaneWidths.Default(Pane.Sessions));
-            ShowListWidth();
-        };
+        _listPane = new SidePane(Pane.Sessions, onRight: false, _list, _columnInner, () => Panes, () => ActualWidth, PlaceList);
+        _listPane.Folded += () => ListFoldAsked?.Invoke();
         SizeChanged += (_, e) =>
         {
             if (e.WidthChanged)
             {
-                ShowListWidth();
+                PlaceList(slide: false);
             }
         };
 
@@ -167,6 +159,7 @@ sealed partial class TerminalPanel : UserControl
         Focusable = false;
         PreviewMouseDown += EndRenameOnPressAway;
         WireKeys();
+        Unloaded += (_, _) => DropQuestion(focusBack: false);
 
         // Every scroll bar of the window is the thin one of the settings: the list, the feed and
         // the field.
@@ -211,6 +204,8 @@ sealed partial class TerminalPanel : UserControl
         _right.Children.Add(_gear);
         foreach (var button in Buttons)
         {
+            // The window can be closed, folded or grown while a question is open.
+            OpenQuestion.SetAnswers(button, true);
             _right.Children.Add(button);
         }
 
@@ -222,7 +217,7 @@ sealed partial class TerminalPanel : UserControl
 
         // The column: the pair of the branches over a line, its middle, the bottom pair under a line.
         var top = new DockPanel();
-        var topRule = new Rule { VerticalAlignment = VerticalAlignment.Bottom };
+        var topRule = new Rule { VerticalAlignment = VerticalAlignment.Bottom, EndsAtLine = true };
         DockPanel.SetDock(topRule, Dock.Bottom);
         top.Children.Add(topRule);
         top.Children.Add(_branchPair);
@@ -231,7 +226,7 @@ sealed partial class TerminalPanel : UserControl
         DockPanel.SetDock(top, Dock.Top);
         _columnInner.Children.Add(top);
         var bottom = new DockPanel();
-        var bottomRule = new Rule { VerticalAlignment = VerticalAlignment.Top };
+        var bottomRule = new Rule { VerticalAlignment = VerticalAlignment.Top, EndsAtLine = true };
         DockPanel.SetDock(bottomRule, Dock.Top);
         bottom.Children.Add(bottomRule);
         bottom.Children.Add(_bottomPair);
@@ -245,15 +240,22 @@ sealed partial class TerminalPanel : UserControl
         _columns.ColumnDefinitions.Add(new ColumnDefinition());
         var listSide = new Grid();
         listSide.Children.Add(_list);
-        listSide.Children.Add(new Rule { Orientation = Orientation.Vertical, HorizontalAlignment = HorizontalAlignment.Right });
         _columns.Children.Add(listSide);
-        listSide.Children.Add(_listDivider);
+        listSide.Children.Add(_listPane.Handle);
         _body.Children.Add(WorkSplit(_main));
         var main = new Grid();
         main.Children.Add(_body);
         main.Children.Add(_officeHost);
         Grid.SetColumn(main, 1);
         _columns.Children.Add(main);
+
+        // The rule at the right of the column goes with the column: a folded column leaves no line
+        // at the edge of the window, and a sliding one keeps its rule. It stands over the main zone too:
+        // where the zone starts between two pixels, its ground would make the line pale. The handle of the
+        // column under it takes the mouse.
+        var listRule = new Rule { Orientation = Orientation.Vertical, HorizontalAlignment = HorizontalAlignment.Right, Visibility = Visibility.Collapsed, IsHitTestVisible = false };
+        _list.SizeChanged += (_, e) => listRule.Visibility = e.NewSize.Width > 0 ? Visibility.Visible : Visibility.Collapsed;
+        _columns.Children.Add(listRule);
 
         var all = new DockPanel();
         DockPanel.SetDock(_bar, Dock.Top);
@@ -275,14 +277,15 @@ sealed partial class TerminalPanel : UserControl
         resume.Margin = new Thickness(KeysLine.PairGap, 0, 0, 0);
         DockPanel.SetDock(resume, Dock.Right);
         _stopped.Children.Add(resume);
-        var stoppedLine = Text(Strings.TerminalStoppedLine, "TextBody", "Muted", FontWeights.Normal);
-        stoppedLine.VerticalAlignment = VerticalAlignment.Center;
-        stoppedLine.TextWrapping = TextWrapping.Wrap;
-        _stopped.Children.Add(stoppedLine);
-        _stopped.Margin = new Thickness(16, 10, 16, 12);
+        _stoppedLine.VerticalAlignment = VerticalAlignment.Center;
+        _stoppedLine.TextWrapping = TextWrapping.Wrap;
+        _stopped.Children.Add(_stoppedLine);
+        _stopped.Margin = new Thickness(Tokens.Get<double>("Space20"), Tokens.Get<double>("Space16"), Tokens.Get<double>("Space20"), 0);
         _loader.Visibility = Visibility.Collapsed;
         _terminals.Children.Add(_loader);
-        var terminalSide = new DockPanel();
+        // The last frame, or the line of a stopped session, stands 14 px over the keys line, so
+        // the frame and the rule of the line never touch.
+        var terminalSide = new DockPanel { Margin = new Thickness(0, 0, 0, Tokens.Get<double>("Space14")) };
         DockPanel.SetDock(_stopped, Dock.Bottom);
         terminalSide.Children.Add(_stopped);
         _editorFrame.Content = Editor;
@@ -308,6 +311,7 @@ sealed partial class TerminalPanel : UserControl
             {
                 _narrowShown = false;
                 Show(_view);
+                OfficeKeysFollowColumn();
             }
         };
     }
@@ -336,6 +340,10 @@ sealed partial class TerminalPanel : UserControl
     /// Whether the left column is folded now: by Ctrl+B, or by a narrow window until Ctrl+B opens it.
     private bool ColumnFolded(TerminalView view) => _narrow ? !_narrowShown : view.ListFolded;
 
+    /// Whether the left column is folded on the screen now, so a key line names the toggle as it
+    /// acts: «unfold» in a narrow window that folded the column by itself.
+    public bool ColumnIsFolded => _view is { } view && ColumnFolded(view);
+
     /// Ctrl+B in a narrow window: the column opens over the room of the main zone, or folds again.
     /// False in a wide window, where the host folds it for good.
     public bool ToggleColumnWhenNarrow()
@@ -347,17 +355,25 @@ sealed partial class TerminalPanel : UserControl
 
         _narrowShown = !_narrowShown;
         Show(view);
+        OfficeKeysFollowColumn();
         return true;
+    }
+
+    /// The keys line of an open Office screen names the toggle of the column as it is now.
+    private void OfficeKeysFollowColumn()
+    {
+        if (_officeHost.Content is OfficeScene scene)
+        {
+            scene.KeysChanged();
+        }
     }
 
     /// The column slides to its width or folds away (D-558, D-595); its line goes with it.
     private void ShowColumn(TerminalView view)
     {
         var folded = ColumnFolded(view);
-        var width = ListWidth;
-        _columnInner.Width = width;
-        _listSlide.To(folded ? 0 : width);
-        _listDivider.Visibility = folded ? Visibility.Collapsed : Visibility.Visible;
+        _listPane.Stand(_listPane.Width, slide: true, folded);
+        _listPane.Handle.Visibility = folded ? Visibility.Collapsed : Visibility.Visible;
         _columnBody.Content = view.Office is not null && _officeHost.Content is OfficeScene scene ? scene.Legend : _listHolder;
     }
 
@@ -378,7 +394,8 @@ sealed partial class TerminalPanel : UserControl
     public event Action? CreateAsked;
 
     /// A new session in the folder of a group, with no question: Claude Code or a command line.
-    public event Action<string, SessionKind>? GroupCreateAsked;
+    /// The agent is the id the person picked, null for a command line.
+    public event Action<string, SessionKind, string?>? GroupCreateAsked;
 
     /// Opens the folder of a group in Explorer; false when the folder is gone from the disk.
     public Func<string, bool>? FolderOpenAsked { get; set; }
@@ -501,9 +518,13 @@ sealed partial class TerminalPanel : UserControl
     /// What the panel shows now, for a check that draws it anew as a change of a session does.
     internal TerminalView? ShownView => _view;
 
+    /// The line of a program that ended by itself; it names the agent of the session.
+    private readonly TextBlock _stoppedLine = Text("", "TextBody", "Muted", FontWeights.Normal);
+
     public void Show(TerminalView view)
     {
         _view = view;
+        _stoppedLine.Text = string.Format(CultureInfo.CurrentCulture, Strings.TerminalStoppedLine, view.Program);
         var width = ActualWidth > 0 ? ActualWidth : Width;
         _narrow = WindowPlace.IsNarrow(width);
 
@@ -524,6 +545,11 @@ sealed partial class TerminalPanel : UserControl
         }
 
         ShowMain(view);
+        if (view.Ask is not null)
+        {
+            // The answers are made with the page of the question.
+            ShowKeys(view);
+        }
     }
 
     private readonly DrawGate _barGate = new();

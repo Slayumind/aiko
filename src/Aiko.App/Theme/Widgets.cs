@@ -20,7 +20,9 @@ internal static class Widgets
         box.Background = Tokens.Brush("Background");
         box.BorderBrush = Tokens.Brush("Hairline");
         box.BorderThickness = new Thickness(1);
-        box.Padding = new Thickness(9, 6, 9, 6);
+        box.Padding = new Thickness(8, 6, 8, 6);
+        Hover.SetTemplate(box, true);
+        box.Template = (ControlTemplate)OfficeParts.Controls["FieldTemplate"];
     }
 
     internal static TextBlock Text(string text, string size, string tone, FontWeight weight) => new()
@@ -44,6 +46,32 @@ internal static class Widgets
 
     /// A hand mark in a button of a row, such as the buttons of a group in the list of sessions.
     internal static Button Icon(UIElement icon) => IconAction(icon, null, null, ActionSize.Row);
+
+    /// A word that is a stop of the keyboard on a page: Space or Enter does what a click does, and the
+    /// focus stands around the word. With no click it only stands, as the chosen word of a choice.
+    internal static Button TextStop(FrameworkElement text, string name, Action? click)
+    {
+        var button = new Button { Content = text, Template = Bare(), Cursor = click is null ? Cursors.Arrow : Cursors.Hand, FocusVisualStyle = FocusRing() };
+        System.Windows.Automation.AutomationProperties.SetName(button, name);
+        if (click is not null)
+        {
+            var light = Hover.Light();
+            Hover.Brighten(text, light);
+            button.MouseEnter += (_, _) => Hover.Fade(light, on: true);
+            button.MouseLeave += (_, _) => Hover.Fade(light, on: false);
+            button.Click += (_, _) => click();
+        }
+
+        return button;
+    }
+
+    /// A word as a button of a row, as high as the icons and as wide as the word. The space around
+    /// the word is part of the button, as around an icon: two words side by side leave no hole.
+    internal static Button Word(TextBlock word)
+    {
+        word.Margin = new Thickness(6, 0, 6, 0);
+        return IconAction(word, null, null, ActionSize.Word);
+    }
 
     /// An action of a bar or a row: an icon of the set in the square of its size, in its tone.
     /// Under the mouse the icon takes the hover tone: Ink, or Positive for done and Destructive for
@@ -95,6 +123,18 @@ internal static class Widgets
         return sign;
     }
 
+    /// The focus of a row that goes from edge to edge: the same line, inside the row. Around it the
+    /// edge of its column would cut the sides.
+    public static Style FocusInside { get; } = InsideRing();
+
+    private static Style InsideRing()
+    {
+        var line = new FrameworkElementFactory(typeof(PixelBorder));
+        line.SetValue(Border.BorderBrushProperty, Tokens.Brush("Ink"));
+        line.SetValue(Border.BorderThicknessProperty, new Thickness(Tokens.Get<double>("RuleLine")));
+        return new Style { Setters = { new Setter(Control.TemplateProperty, new ControlTemplate { VisualTree = line }) } };
+    }
+
     /// The one button that is only a mark (D-332): a square from the tokens, the press and the focus
     /// of every button. Under the mouse the mark grows brighter and nothing lays a ground under it
     /// (D-540): a row it stands in may be lit or chosen itself. brighten: false for a mark that
@@ -135,6 +175,7 @@ internal static class Widgets
     private static (double Width, double Height) Square(ActionSize size) => size switch
     {
         ActionSize.Row => (Tokens.Get<double>("ActionRow"), Tokens.Get<double>("ActionRow")),
+        ActionSize.Word => (double.NaN, Tokens.Get<double>("ActionRow")),
         ActionSize.Title => (Tokens.Get<double>("ActionTitle"), double.NaN),
         _ => (Tokens.Get<double>("ActionBar"), Tokens.Get<double>("ActionBar")),
     };
@@ -164,14 +205,26 @@ internal static class Widgets
         return template;
     }
 
-    /// The focus of the keyboard: an outline of 2 px, as in the settings (D-308).
+    /// The focus of the keyboard (Keyline): a line of Ink as thick as RuleLine, FocusGap away from
+    /// the thing, on a ring of Background that fills the gap. The ring is FocusRing wide in all, an
+    /// even number, so at 150 % it still stands on whole pixels; the ground keeps the line apart
+    /// from a mass or a coloured row under it.
     internal static Style FocusRing()
     {
+        var reach = Tokens.Get<double>("FocusRing");
+        var line = Tokens.Get<double>("RuleLine");
         var ring = new FrameworkElementFactory(typeof(PixelBorder));
-        ring.SetValue(Border.BorderBrushProperty, Tokens.Brush("Ink"));
-        ring.SetValue(Border.BorderThicknessProperty, new Thickness(2));
-        ring.SetValue(FrameworkElement.MarginProperty, new Thickness(-3));
-        return new Style { Setters = { new Setter(Control.TemplateProperty, new ControlTemplate { VisualTree = ring }) } };
+        ring.SetValue(Border.BorderBrushProperty, Tokens.Brush("Background"));
+        ring.SetValue(Border.BorderThicknessProperty, new Thickness(Tokens.Get<double>("FocusGap")));
+        ring.SetValue(FrameworkElement.MarginProperty, new Thickness(-reach + line));
+        var outline = new FrameworkElementFactory(typeof(PixelBorder));
+        outline.SetValue(Border.BorderBrushProperty, Tokens.Brush("Ink"));
+        outline.SetValue(Border.BorderThicknessProperty, new Thickness(line));
+        outline.SetValue(FrameworkElement.MarginProperty, new Thickness(-reach));
+        var both = new FrameworkElementFactory(typeof(Grid));
+        both.AppendChild(ring);
+        both.AppendChild(outline);
+        return new Style { Setters = { new Setter(Control.TemplateProperty, new ControlTemplate { VisualTree = both }) } };
     }
 
     /// The title bar belongs to the window for dragging; what can be pressed in it says so.
@@ -190,4 +243,7 @@ internal enum ActionSize
 
     /// The title bar of the main window: from its top to its line.
     Title,
+
+    /// A word in a row of icons: as wide as the word.
+    Word,
 }

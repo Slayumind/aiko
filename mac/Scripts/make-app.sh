@@ -58,7 +58,7 @@ if [ "$(shasum -a 256 ".build/voice/$vad" | cut -d' ' -f1)" != "$vad_sha" ]; the
 fi
 cp ".build/voice/$vad" "$app/Contents/Resources/"
 
-# The icon of Dock, Finder and the disk image (D-617), drawn by tools/app-icon.ps1. Without it macOS
+# The icon of Dock, Finder and the disk image (D-669), drawn by the design system. Without it macOS
 # shows a blank sheet, and no check said so until 2026-12-12: a missing file stops the build.
 cp Assets/aiko.icns "$app/Contents/Resources/"
 
@@ -84,6 +84,9 @@ cp -R ".build/arm64-apple-macosx/release/AikoMac_AikoKit.bundle/OfficeSkill" "$a
 # The working agreement of the persona plugin, the other resource of AikoKit, for the same reasons
 # (WorkingAgreement.resourceURL).
 cp ".build/arm64-apple-macosx/release/AikoMac_AikoKit.bundle/WorkingAgreement.md" "$app/Contents/Resources/"
+
+# The descriptions of the agents Aiko can run (AgentCatalog.folder): no session starts without them.
+cp -R ".build/arm64-apple-macosx/release/AikoMac_AikoKit.bundle/AgentDescriptions" "$app/Contents/Resources/"
 
 # The fonts of the design system, the same files the Windows build carries. Without them Aiko
 # still reads: the system font takes over.

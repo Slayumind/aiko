@@ -95,6 +95,14 @@ enum SkillShelf {
         return changed
     }
 
+    /// Copies the plugin as it ships into this folder and says its version; nil when this build has
+    /// none.
+    static func copyPlugin(to target: String) -> String? {
+        guard shipped != nil else { return nil }
+        _ = copy(to: target)
+        return SkillPlugin.versionOf(try? String(contentsOfFile: manifestIn(target), encoding: .utf8))
+    }
+
     private static func copy(to target: String) -> Bool {
         let manager = FileManager.default
         let names = (manager.enumerator(atPath: source)?.allObjects as? [String]) ?? []
@@ -219,6 +227,7 @@ enum PluginSync {
 
     private static func reconcile(_ why: String, updatePersona: Bool) {
         let environments = EnvironmentSettings.fromJson(read(Store.folders.environmentsFile))
+        AgentPluginSync.reconcile(environments)
         let skills = SkillShelf.skills
 
         let folders = environments.environments
@@ -253,14 +262,14 @@ enum PluginSync {
 
         let update = updatePersona || written.marketplaceChanged
         let plans = folders
-            .map { folder -> (folder: String, hash: String?, officeHash: String?, rulesHash: String?, steps: [PluginStep]) in
+            .map { folder -> (folder: String, elsewhere: String?, hash: String?, officeHash: String?, rulesHash: String?, steps: [PluginStep]) in
                 let hash = personaHash(folder.environment)
                 let officeHash = officeHash(folder.folder, folder.environment)
                 let personaFile = PersonaPluginOutput.syncedFile(Store.folders, folder.folder)
                 let officeFile = OfficePlugin.syncedFile(Store.folders, folder.folder)
                 let rulesHash = rulesHash()
                 let rulesFile = RulesPlugin.syncedFile(Store.folders, folder.folder)
-                return (folder.folder, hash, officeHash, rulesHash,
+                return (folder.folder, folder.state.marketplaceFolder, hash, officeHash, rulesHash,
                         stepsFor(folder.desired, folder.state,
                                  updatePersona: update || isStale(personaFile, hash),
                                  updateOffice: written.marketplaceChanged || isStale(officeFile, officeHash),
@@ -277,6 +286,11 @@ enum PluginSync {
 
         let cli = ClaudeCliProcess(claude: claude)
         for plan in plans {
+            // The log keeps only the name of that folder (LogText): a trace of what moved it.
+            if let elsewhere = plan.elsewhere, plan.steps.contains(where: { $0.kind == .addMarketplace }) {
+                Log.write("plugins: the marketplace of \((plan.folder as NSString).lastPathComponent) stood in another place: '\(elsewhere)'")
+            }
+
             let results = PluginReconciler.apply(cli: cli, configDirectory: plan.folder, steps: plan.steps)
             noteSynced(PersonaPluginOutput.syncedFile(Store.folders, plan.folder),
                        PersonaPlugin.name, plan.hash, results)
@@ -443,7 +457,7 @@ enum PluginSync {
             .joined(separator: ", ")
 
         Log.write("plugins: \(why): \((folder as NSString).lastPathComponent): "
-            + "\(results.count) steps, \(failed.count) failed"
+            + "\(results.map { "\($0.step.kind)" }.joined(separator: ", ")), \(failed.count) failed"
             + (failed.isEmpty ? "" : " (\(names))"))
     }
 

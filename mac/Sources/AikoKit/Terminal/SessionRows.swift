@@ -47,7 +47,7 @@ public enum TerminalActivity: String, Sendable, Equatable {
 }
 
 /// A terminal that runs for a session, or ran and ended. Line is the last thing it did, in the
-/// words of the tip of the row; empty when nothing is known.
+/// words of the second line of the row; empty when nothing is known.
 public struct LiveTerminal: Sendable, Equatable {
     public let activity: TerminalActivity
     public let line: String
@@ -59,6 +59,9 @@ public struct LiveTerminal: Sendable, Equatable {
         self.activity = activity
         self.line = line
     }
+
+    /// The program of the session could not start (StartProblem): a problem of the row, not a sleep.
+    public static var notStarted: LiveTerminal { LiveTerminal(activity: .exited, line: Strings.terminalRowNotStarted) }
 }
 
 public struct SessionRow: Sendable, Equatable {
@@ -67,7 +70,11 @@ public struct SessionRow: Sendable, Equatable {
     public let state: RowState
     public let line: String
     public let lastUsed: Int64
-    public var kind: SessionKind = .claude
+    public var kind: SessionKind = .agent
+
+    /// The id of the agent, whose sign stands under the sign of the state (D-661). Empty for a
+    /// command line.
+    public var agent = ""
 
     /// Since when the row is in its state, in seconds since 1970: for a sleeping session when it
     /// was used last. Zero when nothing is known.
@@ -161,6 +168,22 @@ public enum SessionRows {
         }
     }
 
+    /// The second line of a row (D-661): what the session did last, or its state in a word. A
+    /// command line says what it is: its sign and its name say the rest.
+    /// Rows: spec/cases/terminal-window, "says".
+    public static func says(_ row: SessionRow) -> String {
+        if !row.line.isEmpty { return row.line }
+        if row.kind == .shell { return Strings.terminalRowShell }
+        return switch row.state {
+        case .working: Strings.terminalEventThinking
+        case .waiting: Strings.terminalEventAsksQuestion
+        case .done: Strings.terminalRowAnswered
+        case .asleep: Strings.terminalRowAsleep
+        case .stopped: Strings.terminalStopped
+        case .read: Strings.terminalRowReady
+        }
+    }
+
     /// The question in a row that is asked to close (D-557): a working session is stopped by the
     /// close, and the question says so. A session that waits or sleeps loses nothing.
     public static func closeQuestion(_ state: RowState) -> String {
@@ -227,6 +250,7 @@ public enum SessionRows {
             id: session.id, name: session.name, state: state,
             line: state == .asleep ? "" : terminal?.line ?? "", lastUsed: session.lastUsed)
         row.kind = session.kind
+        row.agent = session.kind == .shell ? "" : session.agent
         row.since = state == .asleep ? session.lastUsed : terminal?.since ?? 0
         return row
     }

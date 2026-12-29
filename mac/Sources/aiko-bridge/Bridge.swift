@@ -39,14 +39,14 @@ enum Bridge {
 
         let input = readAllInput()
         switch mode {
-        case .memory(let job): answerMemoryHook(job, input)
-        case .workingAgreement: if let output = WorkingAgreement.hookOutput() { write(output) }
+        case .memory(let job): answerMemoryHook(job, input, forAgent: MemoryBridge.isForAgent(arguments))
+        case .workingAgreement: if let output = agreementOutput() { write(output) }
         case .office: answerOfficeStart(officeConfigDirectory(arguments), input)
         case .sessionStart: remindAboutBinding(input)
         // It comes with --settings, so it runs in every environment, with the personality or without it.
-        case .terminalHook: recordTerminalEvent(input)
+        case .terminalHook: recordTerminalEvent(input, TerminalEvent.agentFrom(arguments))
         case .hook: recordActivity(input)
-        case .commandGuard: return guardCommand(input)
+        case .commandGuard: return guardCommand(input, TerminalEvent.agentFrom(arguments))
         default: runStatusLine(input)
         }
 
@@ -56,10 +56,10 @@ enum Bridge {
     /// The last event of a session of the terminal, for its row. The session is named by the variable
     /// Aiko gave it, not by the id in the input: a file name never comes from what Claude Code sends.
     /// The twin of RecordTerminalEvent in Aiko.Bridge.
-    private static func recordTerminalEvent(_ input: String) {
+    private static func recordTerminalEvent(_ input: String, _ agent: AgentDescription) {
         let now = Int64(Date().timeIntervalSince1970 * 1000)
         guard let file = TerminalEvent.fileName(ProcessInfo.processInfo.environment[TerminalEvent.sessionVariable]),
-              let event = TerminalEvent.fromHook(input, now: now) else { return }
+              let event = TerminalEvent.fromHook(input, now: now, agent: agent) else { return }
 
         let folder = AikoFolders.forThisMac().terminalEventsFolder
         let path = (folder as NSString).appendingPathComponent(file)
@@ -135,7 +135,8 @@ enum Bridge {
             input: input,
             readFile: Disk.readIfThere,
             now: now,
-            offsetSeconds: TimeZone.current.secondsFromGMT(for: now))
+            offsetSeconds: TimeZone.current.secondsFromGMT(for: now),
+            outside: TerminalEvent.fileName(ProcessInfo.processInfo.environment[TerminalEvent.sessionVariable]) == nil)
 
         switch step {
         case .nothing:
@@ -152,7 +153,8 @@ enum Bridge {
     /// The memory hooks of the persona plugin. The rules and the facts go to the model at the
     /// start of a session; a message of the person refreshes facts by their keys and may bring a
     /// reminder. A hook that cannot read, lock or write prints nothing, like every other hook.
-    private static func answerMemoryHook(_ job: MemoryBridgeMode, _ input: String) {
+    private static func answerMemoryHook(_ job: MemoryBridgeMode, _ input: String, forAgent: Bool) {
+        if forAgent, !agentHasPersona() { return }
         let path = AikoFolders.forThisMac().memoryFile
 
         switch job {
@@ -166,8 +168,9 @@ enum Bridge {
             } catch {
             }
         case .longTerm, .prompt, .serve:
-            // Near the end of a limit the persona says so once a step (D-614).
-            let limit = job == .prompt ? limitVoice(input) : nil
+            // Near the end of a limit the persona says so once a step (D-614). The snapshot has the
+            // limits of Claude Code, so another agent hears nothing.
+            let limit = job == .prompt && !forAgent ? limitVoice(input) : nil
             let givenPath = AikoFolders.forThisMac().memoryGivenFile
             let step = try? Disk.withLock(lockFile(path)) { () -> MemoryBridgeStep in
                 let memory = try Disk.readMemory(path)
@@ -333,5 +336,23 @@ enum Bridge {
         init(_ description: String) {
             self.description = description
         }
+    }
+
+    /// The working agreement for the start of a session, and the persona of Aiko for an agent beside
+    /// Claude Code in an environment where she is on (AgentPersona). The session is the one Aiko started.
+    static func agreementOutput() -> String? {
+        let folders = AikoFolders.forThisMac()
+        let temperament = PersonaSettings.fromJson(Disk.readIfThere(folders.personaFile) ?? "").temperament
+        return AgentPersona.hookOutput(agentHasPersona(), temperament)
+    }
+
+    /// Whether the session this hook runs for is of an agent beside Claude Code that gets Aiko, her
+    /// persona and her memory.
+    private static func agentHasPersona() -> Bool {
+        let folders = AikoFolders.forThisMac()
+        return AgentPersona.forSession(
+            EnvironmentSettings.fromJson(Disk.readIfThere(folders.environmentsFile)),
+            TerminalSessions.fromJson(Disk.readIfThere(folders.terminalFile)),
+            ProcessInfo.processInfo.environment[TerminalEvent.sessionVariable])
     }
 }

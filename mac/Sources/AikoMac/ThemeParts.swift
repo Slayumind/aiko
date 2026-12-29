@@ -20,27 +20,6 @@ enum SiteIcons {
         + "c1.93,0,3.5-1.57,3.5-3.5v-7Z"
 }
 
-extension NSBezierPath {
-    /// A rectangle with its corners cut at 45 degrees, each by its own size; a size of 0 leaves the
-    /// corner square. The island and its landing strip have this shape (D-448). The corner named top
-    /// is at minY, so it wants a place where y grows downwards.
-    static func cutCorners(_ rect: NSRect, _ corners: Corners) -> NSBezierPath {
-        let (topLeft, topRight) = (CGFloat(corners.topLeft), CGFloat(corners.topRight))
-        let (bottomRight, bottomLeft) = (CGFloat(corners.bottomRight), CGFloat(corners.bottomLeft))
-        let path = NSBezierPath()
-        path.move(to: NSPoint(x: rect.minX + topLeft, y: rect.minY))
-        path.line(to: NSPoint(x: rect.maxX - topRight, y: rect.minY))
-        path.line(to: NSPoint(x: rect.maxX, y: rect.minY + topRight))
-        path.line(to: NSPoint(x: rect.maxX, y: rect.maxY - bottomRight))
-        path.line(to: NSPoint(x: rect.maxX - bottomRight, y: rect.maxY))
-        path.line(to: NSPoint(x: rect.minX + bottomLeft, y: rect.maxY))
-        path.line(to: NSPoint(x: rect.minX, y: rect.maxY - bottomLeft))
-        path.line(to: NSPoint(x: rect.minX, y: rect.minY + topLeft))
-        path.close()
-        return path
-    }
-}
-
 /// A mark drawn as lines in its own box of units, as a Path with a Width and a Height on Windows:
 /// a plus, a chevron, a tick, a cross. Nothing is stretched, so the marks of one size line up.
 struct PathMark: View {
@@ -55,9 +34,7 @@ struct PathMark: View {
             .frame(width: box.width, height: box.height)
     }
 
-    static let plus = "M5,0 L5,10 M0,5 L10,5"
     static let chevron = "M0,0 L4,4 L8,0"
-    static let saved = "M0,4 L3,7 L9,1"
 }
 
 /// A thin line that divides two parts of a screen: across by default, down when asked.
@@ -79,6 +56,13 @@ extension View {
     func floatingPanel() -> some View {
         background(Theme.background)
             .hairlineFrame()
+            .liftShadow()
+    }
+
+    /// The one shadow of Aiko, under the whole view. SwiftUI would cast one from every part, and each
+    /// part would lie in the shadow of the next.
+    func liftShadow() -> some View {
+        compositingGroup()
             .shadow(color: .black.opacity(Theme.shadowOpacity), radius: Theme.shadowBlur / 2, y: Theme.shadowOffset)
     }
 }
@@ -111,18 +95,17 @@ struct TitledFrame<Title: View, Aside: View, Content: View>: View {
                 }
             }
             .overlay(alignment: .topLeading) {
-                title()
-                    .fixedSize()
-                    .onGeometryChange(for: CGSize.self, of: \.size) { titleSize = $0 }
-                    .offset(x: Self.titleLeft)
-            }
-            .overlay(alignment: .topTrailing) {
-                // An empty label is measured as 10 by 10 and would cut the line.
-                if Aside.self != EmptyView.self {
-                    aside()
-                        .fixedSize()
-                        .onGeometryChange(for: CGSize.self, of: \.size) { asideSize = $0 }
-                        .offset(x: -Self.titleLeft)
+                FrameLabels(left: Self.titleLeft, gap: Self.gap) {
+                    title()
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                        .onGeometryChange(for: CGSize.self, of: \.size) { titleSize = $0 }
+                    // An empty label is measured as 10 by 10 and would cut the line.
+                    if Aside.self != EmptyView.self {
+                        aside()
+                            .onGeometryChange(for: CGSize.self, of: \.size) { asideSize = $0 }
+                            .onDisappear { asideSize = .zero }
+                    }
                 }
             }
     }
@@ -151,6 +134,37 @@ struct TitledFrame<Title: View, Aside: View, Content: View>: View {
         path.addRect(CGRect(x: 0, y: top, width: 1, height: bottom - top + 1))
         path.addRect(CGRect(x: right, y: top, width: 1, height: bottom - top + 1))
         return path
+    }
+}
+
+/// The title at the left end of the top line of a frame and the second label, if there is one, at its
+/// right end. Each stands in the middle of the band of the taller one, so the two read on one line.
+private struct FrameLabels: Layout {
+    let left: CGFloat
+    let gap: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let sizes = proposals(subviews, proposal.width ?? .infinity).enumerated().map { subviews[$0.offset].sizeThatFits($0.element) }
+        let own = sizes.map(\.width).reduce(2 * left, +) + (sizes.count > 1 ? 2 * gap : 0)
+        return CGSize(width: proposal.width ?? own, height: sizes.map(\.height).max() ?? 0)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        for (at, room) in proposals(subviews, bounds.width).enumerated() {
+            let size = subviews[at].sizeThatFits(room)
+            let x = at == 0 ? bounds.minX + left : bounds.maxX - left - size.width
+            subviews[at].place(at: CGPoint(x: x, y: bounds.minY + ((bounds.height - size.height) / 2).rounded()), proposal: room)
+        }
+    }
+
+    /// The room of each label: whole while both fit, else shared (frameTitleWidth).
+    private func proposals(_ subviews: Subviews, _ width: CGFloat) -> [ProposedViewSize] {
+        let whole = subviews.map { $0.sizeThatFits(.unspecified).width }
+        let title = whole.first ?? 0, aside = whole.count > 1 ? whole[1] : 0
+        let room = max(0, width - 2 * left - (whole.count > 1 ? 2 * gap : 0))
+        guard title + aside > room else { return whole.map { _ in .unspecified } }
+        let first = CGFloat(frameTitleWidth(title: Double(title), aside: Double(aside), room: Double(room)))
+        return [first, max(0, room - first)].prefix(whole.count).map { ProposedViewSize(width: $0, height: nil) }
     }
 }
 

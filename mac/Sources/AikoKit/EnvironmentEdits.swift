@@ -30,7 +30,7 @@ public struct FolderBinding: Sendable, Equatable {
 /// What one change in the settings window does to the environments (D-178, D-179, D-180).
 ///
 /// Every change is applied at once and saved, so each one has to leave a list that makes sense on
-/// its own: the ring and the default follow a renamed environment, a folder is bound to one
+/// its own: the default follows a renamed environment, a folder is bound to one
 /// environment at most, and the environment in .claude cannot be removed.
 public enum EnvironmentEdits {
     public static let maxNameLength = 40
@@ -74,9 +74,6 @@ public enum EnvironmentEdits {
 
         var updated = settings
         updated.environments = settings.environments.map { $0 == environment ? renamed : $0 }
-        if settings.ringEnvironment == current {
-            updated.ringEnvironment = name
-        }
         if settings.defaultEnvironment == current {
             updated.defaultEnvironment = name
         }
@@ -137,6 +134,46 @@ public enum EnvironmentEdits {
         }
     }
 
+    /// An environment as the setup answers make it. What the setup does not ask about, such as the
+    /// Office, stays from the environment that was there. connected: the accounts of other agents the
+    /// person signed in to during the setup, by agent; they come beside the ones that were there.
+    public static func fromSetup(
+        _ before: AikoEnvironment?, name: String, folder: String, command: String?, projects: [String], meetsAiko: Bool,
+        connected: [String: String] = [:]
+    ) -> AikoEnvironment {
+        var environment = before ?? AikoEnvironment(name, [folder])
+        environment.name = name
+        environment.configDirectories = [folder]
+        environment.customCommand = command
+        environment.projectFolders = projects
+        // "Later" never turns off what is on.
+        environment.persona = environment.persona || meetsAiko
+        environment.agentFolders.merge(connected) { _, new in new }
+        return environment
+    }
+
+    /// The account of an agent beside Claude Code: its folder, kept once the person has signed in.
+    public static func connect(
+        _ settings: EnvironmentSettings, _ environment: String, _ agent: String, _ folder: String
+    ) -> EnvironmentSettings {
+        change(settings, environment) { environment in
+            var copy = environment
+            copy.agentFolders[agent] = folder
+            return copy
+        }
+    }
+
+    /// The agent of new conversations. Claude is stored as none, so the file stays as short as it was.
+    public static func setDefaultAgent(
+        _ settings: EnvironmentSettings, _ environment: String, _ agent: String
+    ) -> EnvironmentSettings {
+        change(settings, environment) { environment in
+            var copy = environment
+            copy.chosenAgent = agent == AgentCatalog.claudeId ? nil : agent
+            return copy
+        }
+    }
+
     public static func setDefault(_ settings: EnvironmentSettings, _ environment: String) -> EnvironmentSettings {
         guard find(settings, environment) != nil else { return settings }
         var copy = settings
@@ -192,15 +229,6 @@ public enum EnvironmentEdits {
         return copy
     }
 
-    /// A new folder goes to the environment that is not the default: binding a folder to the
-    /// environment it already runs in would change nothing.
-    public static func forNewBinding(
-        _ platform: PlatformConventions, _ settings: EnvironmentSettings, _ userProfile: String
-    ) -> AikoEnvironment? {
-        let fallback = settings.defaultEnvironmentIn(platform, userProfile)
-        return settings.environments.first { $0.name != fallback?.name } ?? fallback
-    }
-
     /// The .claude folder belongs to VS Code and Claude Desktop too, so Aiko never lets it go.
     public static func canRemove(
         _ platform: PlatformConventions, _ settings: EnvironmentSettings, _ environment: String, _ userProfile: String
@@ -218,9 +246,6 @@ public enum EnvironmentEdits {
 
         var copy = settings
         copy.environments = settings.environments.filter { $0.name != environment }
-        if settings.ringEnvironment == environment {
-            copy.ringEnvironment = nil
-        }
         if settings.defaultEnvironment == environment {
             copy.defaultEnvironment = nil
         }

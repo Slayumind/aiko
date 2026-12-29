@@ -29,11 +29,13 @@ public struct SpendRow: Sendable, Equatable {
     public let name: String
     public let weight: Double
     public let deck: String?
+    public let environment: String?
 
-    public init(_ name: String, _ weight: Double, deck: String? = nil) {
+    public init(_ name: String, _ weight: Double, deck: String? = nil, environment: String? = nil) {
         self.name = name
         self.weight = weight
         self.deck = deck
+        self.environment = environment
     }
 }
 
@@ -46,6 +48,10 @@ public struct SpendView: Sendable, Equatable {
     public var releases: [SpendRow] = []
     public var skills: [SpendRow] = []
     public var agents: [SpendRow] = []
+
+    /// What each agent spent: Claude, Codex. Their tokens are in the one sum with the same weights: it is
+    /// the size of the work, not money.
+    public var providers: [SpendRow] = []
     public var environment: String?
 
     public var total: Double { days.reduce(0) { $0 + $1.total } }
@@ -90,10 +96,10 @@ public enum SpendBoard {
         var view = SpendView(days: columns)
         view.environments = weighed(all) { $0.environment }.map { SpendRow($0.key, $0.weight) }.stableSorted { $0.weight > $1.weight }
         view.decks = decks
-        view.releases = top(weighed(mine.filter { $0.release != nil }) { PlanKey($0.deck ?? "", $0.release ?? 0) }
-            .map { SpendRow(String($0.key.number), $0.weight, deck: $0.key.environment.isEmpty ? nil : $0.key.environment) })
+        view.releases = releases(mine)
         view.skills = top(weighed(mine.filter { $0.skill != nil }) { $0.skill ?? "" }.map { SpendRow($0.key, $0.weight) })
         view.agents = top(weighed(mine.filter { $0.agent != nil }) { $0.agent ?? "" }.map { SpendRow($0.key, $0.weight) })
+        view.providers = top(weighed(mine) { $0.provider }.map { SpendRow($0.key, $0.weight) })
         view.environment = environment
         return view
     }
@@ -107,6 +113,12 @@ public enum SpendBoard {
     /// The number over a column: as words without the unit, which the head of the panel names.
     public static func short(_ weight: Double, _ view: SpendView) -> String {
         number(weight, view)
+    }
+
+    /// Whether a day has its name under its column: every day of a week, and in 30 days Mondays and
+    /// today. A column of 30 days is narrower than a name, so a Monday right before today has none.
+    public static func named(_ day: DateOnly, _ today: DateOnly, days: Int) -> Bool {
+        days == 7 || day == today || (day.isoWeekday == 1 && today.daysSinceEpoch - day.daysSinceEpoch > 2)
     }
 
     /// The weight of each deck of each environment in the window, for the column of decks.
@@ -123,6 +135,19 @@ public enum SpendBoard {
 
     private static func top(_ rows: [SpendRow]) -> [SpendRow] {
         Array(rows.stableSorted { $0.weight > $1.weight }.prefix(cutRows))
+    }
+
+    /// A release is one row of its environment, whatever folders its work came from: its deck is the
+    /// deck that spent most on it (Cyberlution, hole 18). The same number in two environments is two
+    /// releases.
+    private static func releases(_ counts: [SpendCount]) -> [SpendRow] {
+        let withRelease = counts.filter { $0.release != nil }
+        let rows = weighed(withRelease) { PlanKey($0.environment, $0.release ?? 0) }.map { group -> SpendRow in
+            let own = withRelease.filter { $0.environment == group.key.environment && $0.release == group.key.number }
+            let deck = weighed(own) { $0.deck }.stableSorted { $0.weight > $1.weight }.first?.key ?? nil
+            return SpendRow(String(group.key.number), group.weight, deck: deck, environment: group.key.environment)
+        }
+        return top(rows)
     }
 
     /// The counts by a key with their weights, the keys in the order they come.

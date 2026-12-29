@@ -3,7 +3,7 @@ namespace Aiko.Core;
 /// What one change in the settings window does to the environments (D-178, D-179, D-180).
 ///
 /// Every change is applied at once and saved, so each one has to leave a list that makes sense on
-/// its own: the ring and the default follow a renamed environment, a folder is bound to one
+/// its own: the default follows a renamed environment, a folder is bound to one
 /// environment at most, and the environment in .claude cannot be removed.
 public static class EnvironmentEdits
 {
@@ -50,7 +50,6 @@ public static class EnvironmentEdits
         var updated = settings with
         {
             Environments = settings.Environments.Select(e => e == environment ? renamed : e).ToList(),
-            RingEnvironment = settings.RingEnvironment == current ? name : settings.RingEnvironment,
             DefaultEnvironment = settings.DefaultEnvironment == current ? name : settings.DefaultEnvironment,
         };
 
@@ -91,6 +90,46 @@ public static class EnvironmentEdits
     public static EnvironmentSettings SetDefault(EnvironmentSettings settings, string environment) =>
         Find(settings, environment) is null ? settings : settings with { DefaultEnvironment = environment };
 
+    /// An environment as the setup answers make it. What the setup does not ask about, such as the
+    /// Office, stays from the environment that was there. connected: the accounts of other agents the
+    /// person signed in to during the setup, by agent; they come beside the ones that were there.
+    public static AikoEnvironment FromSetup(
+        AikoEnvironment? before, string name, string folder, string? command, IReadOnlyList<string> projects, bool meetsAiko,
+        IReadOnlyDictionary<string, string>? connected = null)
+    {
+        var kept = before ?? new AikoEnvironment(name, [folder]);
+        return kept with
+        {
+            Name = name,
+            ConfigDirectories = [folder],
+            CustomCommand = command,
+            ProjectFolders = projects,
+            // "Later" never turns off what is on.
+            Persona = kept.Persona || meetsAiko,
+            AgentFolders = connected is { Count: > 0 } ? Beside(kept.AgentFolders, connected) : kept.AgentFolders,
+        };
+    }
+
+    /// The account of an agent beside Claude Code: its folder, kept once the person has signed in.
+    public static EnvironmentSettings Connect(EnvironmentSettings settings, string environment, string agent, string folder) =>
+        Change(settings, environment, e => e with { AgentFolders = Beside(e.AgentFolders, new Dictionary<string, string> { [agent] = folder }) });
+
+    /// The folders that were there with the new ones; a new one takes the place of the old one of its agent.
+    private static Dictionary<string, string> Beside(IReadOnlyDictionary<string, string> kept, IReadOnlyDictionary<string, string> connected)
+    {
+        var folders = new Dictionary<string, string>(kept);
+        foreach (var (agent, folder) in connected)
+        {
+            folders[agent] = folder;
+        }
+
+        return folders;
+    }
+
+    /// The agent of new conversations. Claude is stored as none, so the file stays as short as it was.
+    public static EnvironmentSettings SetDefaultAgent(EnvironmentSettings settings, string environment, string agent) =>
+        Change(settings, environment, e => e with { ChosenAgent = agent == AgentCatalog.ClaudeId ? null : agent });
+
     /// Every bound folder with its environment, sorted by folder. The order does not depend on the
     /// environment, so a row stays where it is when its environment changes.
     public static IReadOnlyList<Binding> Bindings(EnvironmentSettings settings) =>
@@ -128,14 +167,6 @@ public static class EnvironmentEdits
                 .ToList(),
         };
 
-    /// A new folder goes to the environment that is not the default: binding a folder to the
-    /// environment it already runs in would change nothing.
-    public static AikoEnvironment? ForNewBinding(EnvironmentSettings settings, string userProfile)
-    {
-        var fallback = settings.Default(userProfile);
-        return settings.Environments.FirstOrDefault(e => e.Name != fallback?.Name) ?? fallback;
-    }
-
     /// The .claude folder belongs to VS Code and Claude Desktop too, so Aiko never lets it go.
     public static bool CanRemove(EnvironmentSettings settings, string environment, string userProfile) =>
         Find(settings, environment) is { } found && found != settings.First(userProfile);
@@ -150,7 +181,6 @@ public static class EnvironmentEdits
         return settings with
         {
             Environments = settings.Environments.Where(e => e.Name != environment).ToList(),
-            RingEnvironment = settings.RingEnvironment == environment ? null : settings.RingEnvironment,
             DefaultEnvironment = settings.DefaultEnvironment == environment ? null : settings.DefaultEnvironment,
         };
     }

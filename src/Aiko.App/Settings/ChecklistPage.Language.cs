@@ -10,6 +10,7 @@ sealed record ChecklistAnswers
 {
     public ChecklistItem? Opened { get; init; }
     public string FirstName { get; init; } = "";
+    public IReadOnlyDictionary<string, string> AgentFolders { get; init; } = AikoEnvironment.NoFolders;
     public string? SecondFolder { get; init; }
     public string SecondName { get; init; } = "";
     public bool SecondSkipped { get; init; }
@@ -26,8 +27,8 @@ sealed record ChecklistAnswers
     public int PersonaWhere { get; init; }
     public bool? Office { get; init; }
     public bool? Stats { get; init; }
-    public bool PlaceSeen { get; init; }
-    public int Place { get; init; }
+    public bool AccountsSeen { get; init; }
+    public bool StartupSeen { get; init; }
     public bool RunAtStartup { get; init; }
     public bool CheckUpdates { get; init; }
 }
@@ -49,7 +50,7 @@ public partial class ChecklistPage
         choice.Picked += index => PickLanguage(Offered[index]);
         var name = Widgets.Text(Strings.ChecklistWindowLanguage, "TextSmall", "QuietText", FontWeights.Normal);
         name.Margin = new Thickness(0, 0, 12, 0);
-        LanguageHost.Content = new StackPanel { Orientation = Orientation.Horizontal, Children = { name, choice } };
+        LanguageHost.Content = new WrapPanel { Children = { name, choice } };
     }
 
     private void SwitchLanguage() => PickLanguage(Offered[1 - LanguageNow]);
@@ -61,10 +62,11 @@ public partial class ChecklistPage
         LanguagePicked?.Invoke(Answers());
     }
 
-    private ChecklistAnswers Answers() => new()
+    internal ChecklistAnswers Answers() => new()
     {
         Opened = _opened,
         FirstName = FirstName.Text,
+        AgentFolders = new Dictionary<string, string>(_agentFolders),
         SecondFolder = _secondFolder,
         SecondName = SecondName.Text,
         SecondSkipped = _secondSkipped,
@@ -73,7 +75,7 @@ public partial class ChecklistPage
         Access = _accessGranted,
         Commands = _commandsWanted,
         OwnCommands = _commandFields.Where(field => field.Value.Custom is not null).ToDictionary(field => field.Key, field => field.Value.Custom!),
-        KeptFunctions = [.. _functions.Where(found => !found.Toggle.IsOn).Select(found => found.Function.Name)],
+        KeptFunctions = [.. _functions.Where(found => found.Off.IsChecked != true).Select(found => found.Function.Name)],
         FoldersVisited = _foldersVisited,
         Folders = [.. _projectFolders],
         RestToSecond = RestToSecond.IsChecked == true,
@@ -81,8 +83,8 @@ public partial class ChecklistPage
         PersonaWhere = _personaSecond ? 1 : Math.Max(0, _meetWhere.Chosen),
         Office = _officeWanted,
         Stats = _statsWanted,
-        PlaceSeen = _placeSeen,
-        Place = _placeChoice.Chosen,
+        AccountsSeen = _accountsSeen,
+        StartupSeen = _startupSeen,
         RunAtStartup = RunAtStartup.IsChecked == true,
         CheckUpdates = CheckUpdates.IsChecked == true,
     };
@@ -116,8 +118,8 @@ public partial class ChecklistPage
         _meetWhere.Show(answers.PersonaWhere);
         _officeWanted = answers.Office;
         _statsWanted = answers.Stats;
-        _placeSeen = answers.PlaceSeen;
-        _placeChoice.Show(answers.Place);
+        _accountsSeen = answers.AccountsSeen;
+        _startupSeen = answers.StartupSeen;
         RunAtStartup.IsChecked = answers.RunAtStartup;
         CheckUpdates.IsChecked = answers.CheckUpdates;
 
@@ -133,7 +135,7 @@ public partial class ChecklistPage
 
         foreach (var found in _functions.Where(found => answers.KeptFunctions.Contains(found.Function.Name)))
         {
-            found.Toggle.TurnOff();
+            found.Off.IsChecked = false;
         }
     }
 

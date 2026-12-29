@@ -26,10 +26,6 @@ sealed class PlanLook(IReadOnlyList<OfficeStore> stores)
     /// The room between a deck icon and its name.
     public const double IconGap = 8;
 
-    /// The room between a deck icon and its name in a table, as the register of decks: the
-    /// mockups keep 6 there.
-    public const double TableIconGap = 6;
-
     /// The deck of a code in any environment: a code is one deck in the whole Office (D-529).
     public OfficeDeck? Deck(string code) =>
         code.Length == 0 ? null : stores.Select(store => store.Office.FindDeck(code)).FirstOrDefault(deck => deck is not null);
@@ -37,12 +33,37 @@ sealed class PlanLook(IReadOnlyList<OfficeStore> stores)
     /// The name of a deck; the cards without a deck are «Другое».
     public string DeckName(string code) => code.Length == 0 ? Strings.PlanOther : Deck(code)?.Name ?? code;
 
+    /// The brush of a deck in a bar or a chart. «Другое» has BarTrack, a grey that no deck gets: Muted
+    /// is one of the thirteen colours, so the rest looked like a deck of that colour.
+    public Brush BarBrush(string? code) => string.IsNullOrEmpty(code) ? Tokens.Brush("BarTrack") : OfficeLook.DeckBrush(Deck(code)?.Color);
+
     /// The icon of a deck in its colour; «Другое» has the box in Muted.
-    public FrameworkElement DeckIcon(string code)
+    public FrameworkElement DeckIcon(string code) => DeckIcon(code, "Muted");
+
+    /// The icon of a deck in the list that names the colours of a chart: «Другое» has the grey of its bar.
+    public FrameworkElement LegendIcon(string code) => DeckIcon(code, "BarTrack");
+
+    private FrameworkElement DeckIcon(string code, string rest)
     {
-        var icon = Deck(code) is { } deck ? OfficeLook.DeckIcon(deck, GlyphSize.List) : Glyph.Draw("box", GlyphSize.List, "Muted");
+        var icon = Deck(code) is { } deck ? OfficeLook.DeckIcon(deck, GlyphSize.List) : Glyph.Draw("box", GlyphSize.List, rest);
         icon.Margin = new Thickness(0, 0, IconGap, 0);
         return icon;
+    }
+
+    /// The step above the head of a group in a column: of a deck on the Plan, of a release in a deck.
+    public static double HeadStep => Tokens.Get<double>("Space8");
+
+    /// The step above a release by months, which has no head over it.
+    public static double ReleaseStep => Tokens.Get<double>("Space6");
+
+    /// The words of an empty column, on the line of the first row of the columns beside it. step: what
+    /// that row has above it, HeadStep or ReleaseStep.
+    public static TextBlock EmptyColumn(string words, double step)
+    {
+        var empty = Small(words, "QuietText");
+        empty.TextWrapping = TextWrapping.Wrap;
+        empty.Margin = new Thickness(0, step, 0, 0);
+        return empty;
     }
 
     /// The head of a deck group: its icon, its name and its count on the right. Selected, the name
@@ -50,7 +71,7 @@ sealed class PlanLook(IReadOnlyList<OfficeStore> stores)
     /// Not lit, it goes under the veil with its rows.
     public FrameworkElement DeckHead(string code, int? count, bool selected, Action click, bool lit = true)
     {
-        var row = new DockPanel { Background = Brushes.Transparent, Cursor = Cursors.Hand, Margin = new Thickness(0, 8, 0, 3) };
+        var row = new DockPanel { Background = Brushes.Transparent, Cursor = Cursors.Hand, Margin = new Thickness(0, HeadStep, 0, 4) };
         if (count is { } shown)
         {
             var number = Small(shown.ToString(CultureInfo.CurrentCulture), "QuietText");
@@ -92,19 +113,45 @@ sealed class PlanLook(IReadOnlyList<OfficeStore> stores)
     /// to BarTrack; under the mouse a title grows one step brighter.
     public static Grid Row(PlanRow row, string? meta, bool lit, bool selected) => Row(row.Sign, row.Title, row.Done, meta, lit, selected);
 
-    /// A row of any list of the series: the cards of a deck draw with it too.
-    public static Grid Row(StateSign? sign, string title, bool done, string? meta, bool lit, bool selected)
+    /// A row of any list of the series: the cards of a deck draw with it too. under: what stands below
+    /// the title in a taller row, as the line and the bar of a release by months. signs: false in a list where no row can have a sign:
+    /// its titles start at the edge of the column, under its head.
+    public static Grid Row(StateSign? sign, string title, bool done, string? meta, bool lit, bool selected, FrameworkElement? under = null, bool signs = true)
     {
-        var grid = new Grid { Background = Brushes.Transparent, Cursor = Cursors.Hand, Margin = new Thickness(0, 2, 0, 2) };
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(SignWidth + SignGap) });
+        // A chosen row stands on a plate of Raised that reaches half of the gap between two columns
+        // on both sides (D-628, Cyberlution); the words keep their places.
+        var reach = selected ? Tokens.Get<double>("Space10") : 0;
+        var step = under is null ? Tokens.Get<double>("Space2") : ReleaseStep;
+        var grid = new Grid
+        {
+            Background = selected ? Tokens.Brush("Raised") : Brushes.Transparent,
+            Cursor = Cursors.Hand,
+            Margin = selected ? new Thickness(-reach, 0, -reach, 0) : new Thickness(0, step, 0, step),
+        };
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(reach + (signs ? SignWidth + SignGap : 0)) });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(reach) });
+        // The plate takes the room of the row's own step above and below, so the rows keep their places.
+        var inside = selected ? new Thickness(0, step, 0, step) : default;
+        if (under is not null)
+        {
+            grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            under.Margin = new Thickness(0, 0, 0, inside.Bottom);
+            inside.Bottom = 0;
+            Grid.SetRow(under, 1);
+            Grid.SetColumn(under, 1);
+            Grid.SetColumnSpan(under, 2);
+            grid.Children.Add(under);
+        }
 
         if (sign is { } state)
         {
             var mark = Lined(SignMark.Create(state));
             mark.HorizontalAlignment = HorizontalAlignment.Left;
             mark.VerticalAlignment = VerticalAlignment.Top;
+            mark.Margin = new Thickness(reach, inside.Top, 0, inside.Bottom);
             grid.Children.Add(mark);
         }
 
@@ -112,6 +159,7 @@ sealed class PlanLook(IReadOnlyList<OfficeStore> stores)
         var words = Small(title, tone);
         words.TextWrapping = TextWrapping.Wrap;
         words.VerticalAlignment = VerticalAlignment.Top;
+        words.Margin = inside;
         Grid.SetColumn(words, 1);
         grid.Children.Add(words);
         if (!selected)
@@ -123,7 +171,7 @@ sealed class PlanLook(IReadOnlyList<OfficeStore> stores)
         {
             var right = Small(meta, "QuietText");
             right.VerticalAlignment = VerticalAlignment.Top;
-            right.Margin = new Thickness(SignGap, 0, 0, 0);
+            right.Margin = new Thickness(SignGap, inside.Top, 0, inside.Bottom);
             Grid.SetColumn(right, 2);
             grid.Children.Add(right);
         }
@@ -219,6 +267,7 @@ sealed class PlanLook(IReadOnlyList<OfficeStore> stores)
         label.Margin = new Thickness(0, 0, 8, 0);
         grid.Children.Add(label);
         var text = Body(value, over ? "Caution" : "Ink");
+        text.TextWrapping = TextWrapping.Wrap;
         text.VerticalAlignment = VerticalAlignment.Top;
         Grid.SetColumn(text, 1);
         grid.Children.Add(text);
@@ -279,13 +328,5 @@ sealed class PlanLook(IReadOnlyList<OfficeStore> stores)
             e.Handled = true;
             click();
         };
-    }
-
-    private static void AddNumber(Grid grid, string text, int column, bool head)
-    {
-        var number = Small(text, head ? "QuietText" : "Ink");
-        number.HorizontalAlignment = HorizontalAlignment.Right;
-        Grid.SetColumn(number, column);
-        grid.Children.Add(number);
     }
 }

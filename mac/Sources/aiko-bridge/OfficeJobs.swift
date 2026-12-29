@@ -87,11 +87,15 @@ extension Bridge {
                 return OfficeServer.answerAcross(line, inputs)
             }
 
-            // Only the deck codes, to find where the call goes: a spoiled Office has none and is
-            // answered as spoiled below if the call goes there.
+            // The deck codes and the numbers, to find where the call goes: a spoiled Office has none
+            // and is answered as spoiled below if the call goes there.
             let decks = try all.map { environment in
-                OfficeRouteEnvironment(
-                    environment.name, try OfficeDisk.readChecked(environment.officeFolder!, now.day).book.office.decks.map(\.code))
+                let office = try OfficeDisk.readChecked(environment.officeFolder!, now.day).book.office
+                return OfficeRouteEnvironment(
+                    environment.name, office.decks.map(\.code), releases: office.releases.map(\.number), cards: office.cards.map(\.number))
+            }
+            if let ask = OfficeServer.askWhere(line, decks, here: environments.here.name) {
+                return ask
             }
             let target = OfficeServer.targetOf(line, decks, here: environments.here.name)
             let there = all.first { $0.name == target } ?? environments.here
@@ -104,6 +108,7 @@ extension Bridge {
 
             var input = empty
             input.environment = there.name
+            input.here = environments.here.name
             input.others = { OfficeDisk.readOthers(all.filter { $0 != there }, now.day) }
             return try OfficeDisk.change(there.officeFolder!, now.day) { book, spoiled in
                 // A spoiled file reads as an empty Office: the agent must neither read it nor fill it.

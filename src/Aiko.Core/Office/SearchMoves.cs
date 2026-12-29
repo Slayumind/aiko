@@ -20,6 +20,11 @@ public static class SearchMoves
     /// The groups of the filter row: the ones that found something, in the order of the screen.
     public static IReadOnlyList<SearchGroup> Groups(SearchFound found) => [.. found.Groups.Select(group => group.Group)];
 
+    /// How many rows a filter of the row keeps; null when it keeps all of them, and the line of the
+    /// query has said that number.
+    public static int? FilterCount(SearchFound found, SearchGroup group) =>
+        found.CountOf(group) is var count && count == found.Count ? null : count;
+
     /// The filter after Tab: all, then each group that found something, then all again.
     public static SearchGroup? NextFilter(SearchFound found, SearchGroup? only)
     {
@@ -69,10 +74,10 @@ public static class SearchMoves
     public static bool Archived(SearchKey? pick) => pick?.Group == SearchGroup.Archive;
 
     /// The pairs of the keys line. While the red strip asks: hold Enter to delete, Esc to cancel. On
-    /// a card of the archive: R returns it, Del asks to delete it. Elsewhere the arrows, Enter, Tab and
-    /// Esc, which clears the selection or goes back. A selected card or release puts Ctrl+Enter to
-    /// session first.
-    public static IReadOnlyList<KeyPair> Keys(SearchKey? pick, bool asking, bool? session = null)
+    /// a card of the archive: R returns it, Del asks to delete it. Elsewhere the arrows and Tab while
+    /// something is found, Enter on a selected row, and Esc, which clears the selection or goes back
+    /// (D-609). A selected card or release puts Ctrl+Enter to session first.
+    public static IReadOnlyList<KeyPair> Keys(SearchKey? pick, bool found, bool asking, bool? session = null)
     {
         if (asking)
         {
@@ -84,14 +89,24 @@ public static class SearchMoves
             return [new(InputMap.Key(InputAction.Restore), Strings.SearchKeyRestore), KeyPairs.Delete, new(InputMap.Key(InputAction.Back), Strings.PlanKeyClear)];
         }
 
-        return
-        [
-            .. KeyPairs.SessionFirst(session),
-            new(InputMap.Key(InputAction.Pick), Strings.KeysPick),
-            new(InputMap.Key(InputAction.Open), Strings.PlanKeyOpen),
-            new(InputMap.Key(InputAction.SwitchView), Strings.SearchKeyGroup),
-            new(InputMap.Key(InputAction.Back), pick is null ? Strings.SearchKeyBack : Strings.PlanKeyClear),
-        ];
+        List<KeyPair> keys = [.. KeyPairs.SessionFirst(session)];
+        if (found)
+        {
+            keys.Add(new(InputMap.Key(InputAction.Pick), Strings.KeysPick));
+        }
+
+        if (pick is not null)
+        {
+            keys.Add(new(InputMap.Key(InputAction.Open), Strings.PlanKeyOpen));
+        }
+
+        if (found)
+        {
+            keys.Add(new(InputMap.Key(InputAction.SwitchView), Strings.SearchKeyGroup));
+        }
+
+        keys.Add(new(InputMap.Key(InputAction.Back), pick is null ? Strings.SearchKeyBack : Strings.PlanKeyClear));
+        return keys;
     }
 
     private static int IndexOf(IReadOnlyList<SearchGroup> groups, SearchGroup group)

@@ -23,8 +23,8 @@ body:
       description: The shortest way to get there from a fresh start.
       placeholder: |
         1. Open the settings window
-        2. Turn on the island
-        3. The ring stays in the tray
+        2. Turn off "Start with Windows"
+        3. Aiko still starts with Windows
     validations:
       required: true
 

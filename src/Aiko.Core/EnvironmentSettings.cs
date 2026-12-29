@@ -5,20 +5,24 @@ namespace Aiko.Core;
 
 /// One environment: a name the user chose and the Claude Code config folders inside it.
 /// In 0.1 each environment has one folder, but the core keeps a list from the start.
-/// An agent an environment works with. Claude Code is the only one for now; each environment keeps
-/// its own list, because work and personal may use different ones (D-420).
-public enum AgentProvider
-{
-    Claude,
-}
-
 public sealed record AikoEnvironment(string Name, IReadOnlyList<string> ConfigDirectories)
 {
-    public static readonly IReadOnlyList<AgentProvider> DefaultProviders = [AgentProvider.Claude];
+    public static readonly IReadOnlyDictionary<string, string> NoFolders = new Dictionary<string, string>();
 
-    /// The agents of this environment. A file without the list means Claude alone, as every file
-    /// written before the list existed.
-    public IReadOnlyList<AgentProvider> Providers { get; init; } = DefaultProviders;
+    /// The folders of the agents beside Claude Code, by the id of their description: each keeps the
+    /// account of this environment (D-649). One this version does not know stays in the file.
+    public IReadOnlyDictionary<string, string> AgentFolders { get; init; } = NoFolders;
+
+    /// The agents of this environment: Claude, then those with a folder, in the order of the catalog.
+    public IReadOnlyList<string> Agents =>
+        [AgentCatalog.ClaudeId, .. AgentCatalog.All.Select(agent => agent.Id).Where(id => id != AgentCatalog.ClaudeId && AgentFolders.ContainsKey(id))];
+
+    /// The choice the person made for new conversations; null is Claude.
+    public string? ChosenAgent { get; init; }
+
+    /// The agent of a conversation started from a card, a release or a deck. A choice whose account
+    /// is gone falls back to Claude.
+    public string DefaultAgent => ChosenAgent is { } chosen && Agents.Contains(chosen) ? chosen : AgentCatalog.ClaudeId;
 
     public bool DirectMode { get; init; }
 
@@ -58,35 +62,24 @@ public sealed record EnvironmentSettings(IReadOnlyList<AikoEnvironment> Environm
     /// 4 added the Office folder. Older files get one when Aiko starts (OfficeFolders.Ensure).
     /// 5 added the answer about the Office and the parked Office folder (D-601). A file of schema 4
     /// has no answer: OfficeConsent.Migrate gives one from what its Offices hold.
-    public const int CurrentSchema = 5;
+    /// 6 added the folders of the other agents and the agent of new conversations. Older files read
+    /// with Claude alone.
+    public const int CurrentSchema = 6;
 
-    /// The tray has a ring and a dot, so Aiko keeps two environments (D-152).
+    /// Aiko keeps two environments (D-152).
     public const int MaxEnvironments = 2;
 
     public static readonly EnvironmentSettings Empty = new([]);
 
     public bool HasEnvironments => Environments.Count > 0;
 
-    /// Which environment the ring shows. The click on the tray icon swaps it, so it is a name,
-    /// not an index: renaming an environment must not silently point at the other one.
-    public string? RingEnvironment { get; init; }
-
-    /// Which environment runs in folders bound to none. A name, for the same reason as the ring.
+    /// Which environment runs in folders bound to none. A name, not an index: renaming an environment
+    /// must not silently point at the other one.
     public string? DefaultEnvironment { get; init; }
 
     /// The answer to the step «Офис» of the checklist, for every environment at once (D-601):
     /// true keeps the plan in the Office, false is «not now», null is not asked yet.
     public bool? OfficeWanted { get; init; }
-
-    public AikoEnvironment? Ring =>
-        Environments.FirstOrDefault(e => e.Name == RingEnvironment) ?? Environments.FirstOrDefault();
-
-    public AikoEnvironment? Dot =>
-        Environments.Count < 2 ? null : Environments.FirstOrDefault(e => e.Name != Ring?.Name);
-
-    /// The click swaps the ring and the dot; with one environment there is nothing to swap.
-    public EnvironmentSettings SwapRing() =>
-        Dot is { } other ? this with { RingEnvironment = other.Name } : this;
 
     /// Environment 1 is always the one in .claude: the VS Code panel, Claude Desktop and a plain
     /// claude all use that folder, whatever Aiko says (D-156).
@@ -96,28 +89,7 @@ public sealed record EnvironmentSettings(IReadOnlyList<AikoEnvironment> Environm
     /// The environment beside the one in .claude. Without a .claude environment there is no
     /// second one either: the wizard sets up environment 1 first.
     public AikoEnvironment? Second(string userProfile) =>
-        First(userProfile) is null ? null : Kept(userProfile).Skip(1).FirstOrDefault();
-
-    /// Environments beyond the two Aiko keeps. A list from before the two-environment rule can
-    /// have them. The core never drops one by itself: removing an environment also takes Aiko's
-    /// line out of that folder's settings, and that is the person's call in settings.
-    public IReadOnlyList<AikoEnvironment> Extras(string userProfile)
-    {
-        var kept = Kept(userProfile);
-        return Environments.Where(e => !kept.Contains(e)).ToList();
-    }
-
-    /// Environment 1 first, then the others with the ring ahead of the rest: the ring was the
-    /// person's own choice of what to watch.
-    private IReadOnlyList<AikoEnvironment> Kept(string userProfile)
-    {
-        var first = First(userProfile);
-        var others = Environments
-            .Where(e => e != first)
-            .OrderBy(e => e.Name == RingEnvironment ? 0 : 1);
-
-        return (first is null ? others : others.Prepend(first)).Take(MaxEnvironments).ToList();
-    }
+        First(userProfile) is { } first ? Environments.FirstOrDefault(e => e != first) : null;
 
     public AikoEnvironment? Default(string userProfile) =>
         Environments.FirstOrDefault(e => e.Name == DefaultEnvironment)
@@ -147,7 +119,8 @@ public sealed record EnvironmentSettings(IReadOnlyList<AikoEnvironment> Environm
                     Persona = e.Persona,
                     CustomCommand = string.IsNullOrWhiteSpace(e.Command) ? null : e.Command,
                     ProjectFolders = e.ProjectFolders?.Where(p => !string.IsNullOrWhiteSpace(p)).ToList() ?? [],
-                    Providers = ProvidersFrom(e.Providers),
+                    AgentFolders = e.Agents?.Where(a => !string.IsNullOrWhiteSpace(a.Value)).ToDictionary() ?? AikoEnvironment.NoFolders,
+                    ChosenAgent = string.IsNullOrWhiteSpace(e.DefaultAgent) ? null : e.DefaultAgent,
                     OfficeFolder = string.IsNullOrWhiteSpace(e.OfficeFolder) ? null : e.OfficeFolder,
                     OfficeParked = string.IsNullOrWhiteSpace(e.OfficeParked) ? null : e.OfficeParked,
                 })
@@ -156,7 +129,6 @@ public sealed record EnvironmentSettings(IReadOnlyList<AikoEnvironment> Environm
             return environments.Count > 0
                 ? new EnvironmentSettings(environments)
                 {
-                    RingEnvironment = file.RingEnvironment,
                     DefaultEnvironment = file.DefaultEnvironment,
                     OfficeWanted = file.OfficeWanted,
                 }
@@ -173,7 +145,6 @@ public sealed record EnvironmentSettings(IReadOnlyList<AikoEnvironment> Environm
             new SettingsFile
             {
                 SchemaVersion = CurrentSchema,
-                RingEnvironment = RingEnvironment ?? Ring?.Name,
                 DefaultEnvironment = DefaultEnvironment,
                 OfficeWanted = OfficeWanted,
                 Environments = Environments
@@ -185,7 +156,8 @@ public sealed record EnvironmentSettings(IReadOnlyList<AikoEnvironment> Environm
                         Persona = e.Persona,
                         Command = e.CustomCommand,
                         ProjectFolders = e.ProjectFolders.Count > 0 ? e.ProjectFolders : null,
-                        Providers = e.Providers.SequenceEqual(AikoEnvironment.DefaultProviders) ? null : [.. e.Providers.Select(p => p.ToString().ToLowerInvariant())],
+                        Agents = e.AgentFolders.Count > 0 ? e.AgentFolders.ToDictionary() : null,
+                        DefaultAgent = e.ChosenAgent,
                         OfficeFolder = e.OfficeFolder,
                         OfficeParked = e.OfficeParked,
                     })
@@ -193,22 +165,9 @@ public sealed record EnvironmentSettings(IReadOnlyList<AikoEnvironment> Environm
             },
             EnvironmentsJson.Default.SettingsFile) + Environment.NewLine;
 
-    /// Names the file gives, read without regard to case; a name Aiko does not know is left out,
-    /// and a list left empty means Claude.
-    private static IReadOnlyList<AgentProvider> ProvidersFrom(IReadOnlyList<string>? names)
-    {
-        var known = (names ?? [])
-            .Select(name => Enum.TryParse<AgentProvider>(name, ignoreCase: true, out var provider) ? provider : (AgentProvider?)null)
-            .OfType<AgentProvider>()
-            .Distinct()
-            .ToList();
-        return known.Count > 0 ? known : AikoEnvironment.DefaultProviders;
-    }
-
     internal sealed class SettingsFile
     {
         public int SchemaVersion { get; set; }
-        public string? RingEnvironment { get; set; }
         public string? DefaultEnvironment { get; set; }
         public bool? OfficeWanted { get; set; }
         public List<EnvironmentFile>? Environments { get; set; }
@@ -222,7 +181,8 @@ public sealed record EnvironmentSettings(IReadOnlyList<AikoEnvironment> Environm
         public bool Persona { get; set; }
         public string? Command { get; set; }
         public IReadOnlyList<string>? ProjectFolders { get; set; }
-        public IReadOnlyList<string>? Providers { get; set; }
+        public Dictionary<string, string>? Agents { get; set; }
+        public string? DefaultAgent { get; set; }
         public string? OfficeFolder { get; set; }
         public string? OfficeParked { get; set; }
     }

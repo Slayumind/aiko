@@ -96,11 +96,6 @@ sealed partial class OfficeDeckView
                 }, DispatcherPriority.Input);
             }
         };
-        field.Loaded += (_, _) =>
-        {
-            Keyboard.Focus(field);
-            field.CaretIndex = field.Text.Length;
-        };
         var hint = PlanLook.Small(Strings.OfficeNewCard, "QuietText");
         hint.IsHitTestVisible = false;
         hint.VerticalAlignment = VerticalAlignment.Center;
@@ -108,9 +103,18 @@ sealed partial class OfficeDeckView
         void ShowHint() => hint.Visibility = field.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
         field.TextChanged += (_, _) => ShowHint();
         ShowHint();
-        var place = new Grid { Margin = new Thickness(0, 8, 0, 3) };
+        var place = new Grid { Margin = new Thickness(0, 8, 0, 4) };
         place.Children.Add(field);
         place.Children.Add(hint);
+        field.Loaded += (_, _) =>
+        {
+            Keyboard.Focus(field);
+            field.CaretIndex = field.Text.Length;
+
+            // The field stands in Later, which a narrow window has past its edge. The focus scrolls to it
+            // only after a key, not after a click.
+            IntoSight(place, _scroll);
+        };
         return place;
     }
 }

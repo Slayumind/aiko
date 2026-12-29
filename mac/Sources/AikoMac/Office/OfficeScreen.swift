@@ -125,12 +125,16 @@ class OfficeScreen: ObservableObject {
         }
     }
 
-    /// The pairs while a page is in the panel, after the pair of the column; a release in the panel
-    /// also opens whole with Enter (D-595). Nil without a page.
+    /// The pairs while a page is in the panel, and the pair of the column; a release in the panel
+    /// also opens whole with Enter (D-595). A page that asks has only its answers. Nil without a page.
     var pageKeys: [KeyAction]? {
         guard let page, let scene else { return nil }
+        if page.deleting { return page.keyActions }
         var actions = page.keyActions
         if page is ReleasePage, selected?.kind == .release {
+            // In place of the Enter of the page itself: «to the deck» of a shipped release or a reached
+            // goal is on the whole page.
+            actions.removeAll { $0.pair.key == InputMap.key(.open) }
             actions.insert(KeyAction(InputMap.pair(.open, Strings.keysWhole)) { [weak self] in self?.openWhole() }, at: min(1, actions.count))
         }
         return scene.withColumn(actions)
@@ -139,7 +143,7 @@ class OfficeScreen: ObservableObject {
     /// One step along its row: of the selected from the screen, of its own card or release from the page
     /// (D-588). The change refuses at an end of the row and for a done card; the selection stays on
     /// what moved.
-    private func move(_ direction: Int, _ moved: OfficeWork? = nil) {
+    func move(_ direction: Int, _ moved: OfficeWork? = nil) {
         guard let work = moved ?? selected else { return }
         scene?.change(work.store) { office in
             work.kind == .card
@@ -210,6 +214,8 @@ struct ScreenSplit<Screen: OfficeScreen, Stage: View, Panel: View>: View {
     /// Whether the screen has words of its own for the panel while no page stands in it.
     let says: Bool
     var panelId: AnyHashable = 0
+    /// Whether the panel takes the whole width of the stage, with its saved width (StageSplit).
+    var panelOnly: (CGFloat, Double?) -> Bool = { _, _ in false }
     @ViewBuilder let stage: () -> Stage
     @ViewBuilder let panel: () -> Panel
 
@@ -217,7 +223,7 @@ struct ScreenSplit<Screen: OfficeScreen, Stage: View, Panel: View>: View {
         StageSplit(
             pane: pane, memory: memory, shown: screen.page != nil || says,
             panelId: screen.page.map { AnyHashable(ObjectIdentifier($0)) } ?? panelId,
-            dismissed: { screen.page?.close() ?? screen.clearSelection() }, stage: stage
+            dismissed: { screen.page?.close() ?? screen.clearSelection() }, panelOnly: panelOnly, stage: stage
         ) {
             if let page = screen.page {
                 DocumentPageView(page: page)

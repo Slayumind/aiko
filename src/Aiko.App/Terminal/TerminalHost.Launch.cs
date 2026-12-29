@@ -40,7 +40,7 @@ sealed partial class TerminalHost
         terminal.Exited += code => Ended(session.Id, code);
         terminal.StartFailed += error =>
         {
-            TerminalLog.StartFailed(session.Environment, session.Kind == SessionKind.Shell, error);
+            TerminalLog.StartFailed(session.Environment, AgentIn(session), error);
             // Let go the way a closed session is: out of the panel, and the pseudo console closed.
             if (_terminals.Remove(session.Id, out var failed))
             {
@@ -61,14 +61,8 @@ sealed partial class TerminalHost
             terminal.FindClosed += () => _panel.Editor.FocusText();
         }
 
-        terminal.FullScreenChanged += on =>
-        {
-            // vim and less read the keys themselves; back in the blocks, the editor has them again.
-            if (!on && _model.Session(_sessions)?.Id == session.Id)
-            {
-                _panel.Editor.FocusText();
-            }
-        };
+        // vim and less read the keys themselves: the editor goes and comes back with the keys (EditorSession.FullScreen).
+        terminal.FullScreenChanged += _ => Draw();
         terminal.DrawnFirst += () =>
         {
             // The loader gives way to the terminal; the keys stay with the editor.
@@ -78,7 +72,7 @@ sealed partial class TerminalHost
                 _panel.Editor.FocusText();
             }
         };
-        if (session.Kind == SessionKind.Claude)
+        if (session.Kind == SessionKind.Agent)
         {
             terminal.TitleChanged += title => TitleCame(session.Id, title);
             terminal.Typed += () => Typed(session.Id);
@@ -92,7 +86,7 @@ sealed partial class TerminalHost
         _seenAt[session.Id] = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
 
         var shell = session.Kind == SessionKind.Shell;
-        TerminalLog.Started(session.Environment, shell, session.Started);
+        TerminalLog.Started(session.Environment, AgentIn(session), session.Started);
         if (!shell && !session.Started)
         {
             // From now on the conversation is Claude Code's, and the next start resumes it.
@@ -104,8 +98,20 @@ sealed partial class TerminalHost
         return terminal;
     }
 
-    /// The official page on installing Claude Code.
-    private const string ClaudeInstallPage = "https://code.claude.com/docs/en/setup";
+    /// The official page on installing the agent of the open session.
+    private string InstallPage() =>
+        (_model.Session(_sessions) is { } session ? AgentOf(session).Account?.InstallPage : null) ?? "https://code.claude.com/docs/en/setup";
+
+    private static AgentDescription AgentOf(TerminalSession session) => AgentCatalog.Find(session.Agent) ?? AgentCatalog.Claude;
+
+    /// The agent that runs in the session; null for a shell.
+    private static AgentDescription? AgentIn(TerminalSession session) => session.Kind == SessionKind.Shell ? null : AgentOf(session);
+
+    /// The agents of the environment for the plus: its own first.
+    private IReadOnlyList<AgentDescription> AgentsHere() =>
+        Environment() is { } environment
+            ? [.. environment.Agents.Select(AgentCatalog.Find).OfType<AgentDescription>().OrderByDescending(agent => agent.Id == environment.DefaultAgent)]
+            : [AgentCatalog.Claude];
 
     /// "Start again": the session tries once more, with Claude Code found or the folder back.
     private void RetryStart()
@@ -117,20 +123,26 @@ sealed partial class TerminalHost
         }
     }
 
-    /// Whether Claude Code saved the conversation, in any project folder of the environment: the
-    /// folder of the session may have moved since, and a long name gets a tail of Claude Code's own.
-    private static bool ConversationOnDisk(string config, string id)
+    /// Whether the agent saved the conversation (ConversationSaved). It writes the file only after the
+    /// first message, so a session closed before one has nothing to resume. Only names are looked at.
+    private static bool ConversationOnDisk(AgentDescription agent, string config, string id) =>
+        ConversationSaved.OnDisk(agent.Saved, config, id, LookAt);
+
+    /// The names in a folder for ConversationSaved; null where no folder is.
+    private static FolderLook? LookAt(string path)
     {
-        var projects = Path.Combine(config, "projects");
+        if (!Directory.Exists(path))
+        {
+            return null;
+        }
+
         try
         {
-            return Directory.Exists(projects)
-                && Directory.EnumerateDirectories(projects).Any(folder => File.Exists(Path.Combine(folder, id + ".jsonl")));
+            return new FolderLook([.. Directory.EnumerateFileSystemEntries(path).Select(Path.GetFileName).OfType<string>()]);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            // Unsure: resuming is what a started session did before.
-            return true;
+            return FolderLook.Unreadable;
         }
     }
 
@@ -148,12 +160,25 @@ sealed partial class TerminalHost
 
         if (session.Kind == SessionKind.Shell)
         {
-            var plan = ClaudeLaunchPlan.ForShell(config, home, inherited);
+            var plan = AgentLaunchPlan.ForShell(config, home, inherited);
             var shell = _shellFound = ShellLaunch.Find();
             return new PtyLaunch(shell.CommandLine, folder, Variables(plan));
         }
 
-        if (ClaudeLauncher.FindClaude() is not { } claude)
+        // Claude Code keeps its account in the folder of the environment; the others in their own.
+        var agent = AgentOf(session);
+        var account = config;
+        if (agent.Account is not null)
+        {
+            if (environment.AgentFolders.GetValueOrDefault(agent.Id) is not { } own)
+            {
+                return null;
+            }
+
+            config = own;
+        }
+
+        if ((agent.Account is null ? ClaudeLauncher.FindClaude() : AgentSignIn.Find(agent)) is not { } program)
         {
             return null;
         }
@@ -162,22 +187,28 @@ sealed partial class TerminalHost
         // there to come back to, so the session keeps the one it has.
         var conversation = TerminalEvents.LastConversation(session.Id);
         conversation = conversation.Length > 0 ? conversation : session.Conversation;
-        if (conversation.Length > 0 && !ConversationOnDisk(config, conversation))
+        if (conversation.Length > 0 && !ConversationOnDisk(agent, config, conversation))
         {
             conversation = "";
         }
 
-        var claudePlan = ClaudeLaunchPlan.For(
-            new LaunchRequest(
-                config, home, environment.Name, session.Id, session.Started, TerminalEvents.HooksFile(),
-                session.Started && ConversationOnDisk(config, conversation.Length > 0 ? conversation : session.Id),
-                conversation,
-                ThisComputer.Folders.PicturesFolder(session.Id),
-                _firstPrompts.Remove(session.Id, out var prompt) ? prompt : "",
-                _planning.Remove(session.Id)),
-            inherited);
+        var request = new LaunchRequest(
+            config, home, environment.Name, session.Id, session.Started, TerminalEvents.HooksFile(),
+            session.Started && ConversationOnDisk(agent, config, agent.ConversationOf(session.Id, conversation)),
+            conversation,
+            ThisComputer.Folders.PicturesFolder(session.Id),
+            _firstPrompts.Remove(session.Id, out var prompt) ? prompt : "",
+            _planning.Remove(session.Id),
+            BridgePath.Current() ?? "",
+            account,
+            environment.OfficeFolder is not null,
+            AgentSandbox.Works(agent, config),
+            environment.Persona);
+        var hooks = AgentLaunchPlan.HooksArguments(agent, request);
+        AskHooks(session.Id, config, AgentLaunchPlan.HooksText(agent, request), () => AgentHooks.Trusted(agent, config, folder, hooks));
+        var agentPlan = AgentLaunchPlan.For(agent, request, inherited);
         var voice = ((System.Windows.Media.SolidColorBrush)Tokens.Brush("VoiceInk")).Color;
-        return new PtyLaunch(CommandLine(claude, claudePlan.Arguments), folder, Variables(claudePlan))
+        return new PtyLaunch(CommandLine(program, agentPlan.Arguments), folder, Variables(agentPlan))
         {
             Tint = environment.Persona ? new VoiceTint(voice.R, voice.G, voice.B) : null,
         };

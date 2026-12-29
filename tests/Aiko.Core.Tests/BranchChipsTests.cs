@@ -27,7 +27,9 @@ public class BranchChipsTests
         {
             var want = row.GetProperty("face");
             AikoFace? expected = want.ValueKind == JsonValueKind.Null ? null : Enum.Parse<AikoFace>(want.GetString()!);
-            Assert.Equal(expected, BranchChips.Face(Counts(row), [.. row.GetProperty("limits").EnumerateArray().Select(Maybe)], row.GetProperty("persona").GetBoolean()));
+            IReadOnlyList<int?> Percents(string name) => [.. row.GetProperty(name).EnumerateArray().Select(Maybe)];
+            var face = BranchChips.Face(Counts(row), Percents("rooms"), Percents("fullest"), row.GetProperty("persona").GetBoolean());
+            Assert.True(expected == face, $"{row}: {face}");
         }
     }
 
@@ -82,8 +84,9 @@ public class BranchChipsTests
     {
         foreach (var row in Cases.GetProperty("fit").EnumerateArray())
         {
-            var fit = BranchChips.Fit(row.GetProperty("room").GetDouble(), row.GetProperty("name").GetDouble(), row.GetProperty("mark").GetDouble(), row.GetProperty("percent").GetDouble());
-            Assert.Equal((row.GetProperty("showMark").GetBoolean(), row.GetProperty("showPercent").GetBoolean()), fit);
+            var fit = BranchChips.Fit(row.GetProperty("room").GetDouble(), row.GetProperty("name").GetDouble(), row.GetProperty("mark").GetDouble(), row.GetProperty("percent").GetDouble(),
+                row.TryGetProperty("agent", out var agent) ? agent.GetDouble() : 0);
+            Assert.Equal((row.GetProperty("showMark").GetBoolean(), row.GetProperty("showPercent").GetBoolean(), row.TryGetProperty("showAgent", out var shown) && shown.GetBoolean()), fit);
         }
     }
 

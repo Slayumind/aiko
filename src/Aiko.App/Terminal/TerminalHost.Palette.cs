@@ -25,7 +25,7 @@ sealed partial class TerminalHost
         palette.Picked += (folder, control) =>
         {
             _panel.ClosePalette();
-            var kind = control ? SessionKind.Shell : SessionKind.Claude;
+            var kind = control ? SessionKind.Shell : SessionKind.Agent;
             if (folder != OtherFolder)
             {
                 StartIn(folder, kind);

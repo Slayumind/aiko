@@ -3,7 +3,7 @@ import SwiftUI
 
 /// The column of decks in the Office (D-595): the decks of both environments in the order of their
 /// Offices, under the name of the environment and its limit from 50 % (D-608). The column is the
-/// legend of the screen: on the right of a deck its weight there, «·» for none. The pointer on a deck
+/// legend of the screen: on the right of a deck its weight there, nothing for none. The pointer on a deck
 /// lights its rows on the screen; a click opens the deck. The «+» of an environment makes a new deck.
 /// The twin of DeckLegend.cs.
 struct DeckLegend: View {
@@ -14,11 +14,11 @@ struct DeckLegend: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(Array(scene.stores.enumerated()), id: \.offset) { at, store in
-                    LegendHead(name: store.environment, percent: scene.limitPercent(store.environment)) { scene.newDeck(store) }
+                    LegendHead(name: store.environment, limit: scene.limit(store.environment)) { scene.newDeck(store) }
                     if at == 0, scene.noDecks { firstDeck }
                     ForEach(store.office.decks, id: \.code) { deck in
                         let id = DeckId(store.environment, deck.code)
-                        LegendRow(deck: deck, weight: weights.map { DeckWeights.of($0, id) }, open: id == open) { inside in
+                        LegendRow(deck: deck, weight: weights?[id], open: id == open) { inside in
                             light(id, inside)
                         } click: {
                             scene.go(OfficePlace(.deck, deck: deck.code, environment: store.environment))
@@ -60,7 +60,7 @@ struct DeckLegend: View {
 /// shows under the pointer.
 private struct LegendHead: View {
     let name: String
-    let percent: Int?
+    let limit: LimitBadge?
     let add: () -> Void
 
     @State private var hovered = false
@@ -68,8 +68,12 @@ private struct LegendHead: View {
     var body: some View {
         HStack(spacing: 0) {
             Text(name).foregroundStyle(Theme.quietText)
-            if let words = BranchChips.percent(percent) {
-                Text(" " + words).foregroundStyle(LimitTint.name(BranchChips.tone(percent)))
+            if let limit, let words = BranchChips.percent(limit.percent) {
+                let tone = LimitTint.name(BranchChips.tone(limit.percent))
+                if AgentSign.has(limit.agent) {
+                    AgentSign(agent: limit.agent, tone: tone).padding(.leading, 6).padding(.trailing, -2)
+                }
+                Text(" " + words).foregroundStyle(tone)
             }
             Spacer(minLength: 4)
             // The button takes no height: the name keeps the rhythm of the column (D-595).
@@ -107,7 +111,7 @@ private struct LegendRow: View {
                 .padding(.leading, 10)
             Spacer(minLength: 0)
             if let weight {
-                Text(weight).font(Theme.mono(Theme.textSmall)).foregroundStyle(Theme.quietText).fixedSize().padding(.leading, 10)
+                Text(weight).font(Theme.mono(Theme.textSmall)).foregroundStyle(Lit(Theme.quietText)).fixedSize().padding(.leading, 10)
             }
         }
         .padding(.leading, Theme.pageGutter)

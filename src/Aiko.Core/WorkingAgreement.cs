@@ -17,9 +17,6 @@ public static class WorkingAgreement
     /// Whether the command asks for the agreement. Words after it are ignored, as for "hook".
     public static bool IsRequest(IReadOnlyList<string> args) => args.Count >= 1 && args[0] == Argument;
 
-    /// additionalContext goes to the model; the person does not see it.
-    public static string HookOutput() => MemoryBridge.HookOutput("SessionStart", Text);
-
     private static string ReadText()
     {
         using var stream = typeof(WorkingAgreement).Assembly.GetManifestResourceStream("working-agreement.md")!;

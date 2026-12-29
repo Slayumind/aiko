@@ -36,9 +36,9 @@ struct OfficePlanCaseTests {
             #expect(want["over"]?.boolValue == column.over)
             let bar = (want["bar"]?.arrayValue ?? []).map { block -> String in
                 let parts = block.arrayValue ?? []
-                return "\(parts[0].stringValue ?? "nil") \(Self.int(parts[1])) \(Self.int(parts[2]))"
+                return "\(parts[0].stringValue ?? "nil") \(Self.int(parts[1]))"
             }
-            #expect(bar == column.bar.map { "\($0.group ?? "nil") \($0.width) \($0.level)" })
+            #expect(bar == column.bar.map { "\($0.group ?? "nil") \($0.level)" })
         }
     }
 
@@ -84,6 +84,19 @@ struct OfficePlanCaseTests {
         let pick = PlanPick.ofDeck("GPA")
 
         #expect(today.bar.map { PlanSelection.lit(pick, today, $0, .day) } == [false, false, true, false, true])
+    }
+
+    /// A picked row keeps every bar bright (Cyberlution): the bars say where the row can go by
+    /// Shift+arrows, so they never go dark under the veil of the rows.
+    @Test
+    func aPickedRowKeepsEveryDivisionBright() {
+        for scale in [PlanScale.day, .month] {
+            let board = Self.board(scale)
+            let pick = PlanSelection.ofRow(board.rows[0], scale)
+            for column in board.columns {
+                #expect(column.bar.allSatisfy { PlanSelection.lit(pick, column, $0, scale) })
+            }
+        }
     }
 
     @Test

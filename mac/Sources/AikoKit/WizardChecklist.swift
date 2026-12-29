@@ -11,7 +11,7 @@ public enum ChecklistItem: Sendable, Equatable, CaseIterable {
     case meetAiko
     case office
     case privacy
-    case place
+    case startup
 }
 
 public enum ItemState: Sendable, Equatable {
@@ -32,10 +32,16 @@ public enum ItemState: Sendable, Equatable {
 public struct WizardFacts: Sendable, Equatable {
     public var claudeInstalled = false
     public var firstSignedIn = false
+
+    /// An agent beside Claude Code has no account here yet, and the step that offers one was not shown
+    /// (AIKO-721).
+    public var offersAgent = false
+
     public var secondSignedIn = false
     public var secondSkipped = false
     public var accessGranted: Bool?
     public var commandsWanted: Bool?
+    /// The person went on from the step of the folders. With none bound it is put off.
     public var foldersVisited = false
     public var boundFolders = 0
 
@@ -50,9 +56,9 @@ public struct WizardFacts: Sendable, Equatable {
     /// "don't" is what happens until it is.
     public var statsWanted: Bool?
 
-    /// The person has seen where Aiko lives. The place has an answer from the start (the tray), so
-    /// it is never missing, but it counts as done only once it was shown (D-421).
-    public var placeSeen = false
+    /// The person has seen how Aiko starts and updates. Both have an answer from the start, so it is
+    /// never missing, but it counts as done only once it was shown (D-421).
+    public var startupSeen = false
 
     public init() {}
 }
@@ -64,10 +70,10 @@ public struct WizardFacts: Sendable, Equatable {
 public enum WizardChecklist {
     public static let order = ChecklistItem.allCases
 
-    /// Project folders can be left empty, the persona can wait, and where Aiko shows already has an
-    /// answer: the tray.
+    /// Project folders can be left empty, the persona can wait, and how Aiko starts already has an
+    /// answer.
     public static func isOptional(_ item: ChecklistItem) -> Bool {
-        item == .projectFolders || item == .meetAiko || item == .place
+        item == .projectFolders || item == .meetAiko || item == .startup
     }
 
     public static func stateOf(_ item: ChecklistItem, _ facts: WizardFacts) -> ItemState {
@@ -93,7 +99,8 @@ public enum WizardChecklist {
         // Bindings choose between two environments, so they wait for the second one.
         case .projectFolders:
             if !facts.secondSignedIn { return .locked }
-            return facts.foldersVisited || facts.boundFolders > 0 ? .done : .open
+            if facts.boundFolders > 0 { return .done }
+            return facts.foldersVisited ? .skipped : .open
 
         // The persona goes into an environment, so it waits for the first one.
         case .meetAiko:
@@ -108,14 +115,18 @@ public enum WizardChecklist {
         case .privacy:
             return answered(facts.firstSignedIn, facts.statsWanted)
 
-        case .place:
-            return facts.placeSeen ? .done : .open
+        case .startup:
+            return facts.startupSeen ? .done : .open
         }
     }
 
-    /// The first item that can be done now. Nil when nothing is left to do.
+    /// The first item that can be done now. Nil when nothing is left to do. The accounts open once even
+    /// with Claude Code signed in, while another agent can be connected there: passed in silence, the
+    /// step would tell nobody of it.
     public static func nextToOpen(_ facts: WizardFacts) -> ChecklistItem? {
-        order.first { stateOf($0, facts) == .open }
+        order.first {
+            stateOf($0, facts) == .open || ($0 == .firstAccount && facts.claudeInstalled && facts.offersAgent)
+        }
     }
 
     /// "3 of 7 done". A skipped item counts as done: it has an answer.

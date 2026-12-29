@@ -26,13 +26,18 @@ ROOT = os.path.dirname(HERE)
 XAML = os.path.join(ROOT, "src", "Aiko.App", "Theme", "Tokens.xaml")
 SWIFT = os.path.join(ROOT, "mac", "Sources", "AikoMac", "Theme.swift")
 
+# Values of keyline that no part of Aiko draws with. The break of a word: keyline keeps it for a number that
+# crosses a step, and the limits have no such number in Aiko since the rings went (D-673). The cut corners of
+# a small plate at the edge of the screen: Aiko has none since the island went (D-674).
+LEFT_OUT = ("ShiftSmall", "GlitchFrames", "CutSmall")
+
 BEGIN = "BEGIN tools/tokens.py: do not edit by hand"
 END = "END tools/tokens.py"
 
 
 def load():
     with io.open(os.path.join(HERE, "tokens.json"), encoding="utf-8") as file:
-        return json.load(file)["tokens"]
+        return [token for token in json.load(file)["tokens"] if token["name"] not in LEFT_OUT]
 
 
 def numeric(token):

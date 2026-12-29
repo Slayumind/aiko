@@ -25,9 +25,6 @@ sealed partial class OfficeDeckView : OfficeView
     private const double ColumnGap = 22;
     private static double Edge => OfficeParts.Gutter;
 
-    /// The narrowest a column of the row gets before the board scrolls sideways (mock-hz).
-    private const double MinColumn = 240;
-
     private readonly Grid _root = new() { Background = Tokens.Brush("Background") };
     private readonly StageSplit _split;
     private readonly ColumnDrag _drag;
@@ -58,6 +55,9 @@ sealed partial class OfficeDeckView : OfficeView
     /// The release the deck was opened on, and the head of its group: it comes into view once.
     private int? _openedOn;
     private FrameworkElement? _releaseHead;
+
+    /// The heads of the columns, small while a column is narrower than OfficeParts.HeadRoom (the Plan's rule).
+    private readonly List<Head> _heads = [];
 
     private DeckBoard? _board;
     private DeckPick? _pick;
@@ -98,7 +98,7 @@ sealed partial class OfficeDeckView : OfficeView
                 Refresh();
             }
         };
-        _layer = new DeckPanelLayer(_root, Scene);
+        _layer = new DeckPanelLayer(_root, Scene, () => Keys);
         _root.Loaded += (_, _) =>
         {
             Scene.PreviewKeyDown += OnKey;
@@ -106,6 +106,7 @@ sealed partial class OfficeDeckView : OfficeView
         };
         _root.Unloaded += (_, _) => Scene.PreviewKeyDown -= OnKey;
         SidewaysWheel.Attach(_scroll, _headScroll);
+        ScrollEdges.Attach(_scroll);
         _scroll.ScrollChanged += (_, e) =>
         {
             _headScroll.ScrollToHorizontalOffset(_scroll.HorizontalOffset);
@@ -175,6 +176,7 @@ sealed partial class OfficeDeckView : OfficeView
         var offset = _scroll.VerticalOffset;
         _drag.Clear();
         _shown.Clear();
+        _heads.Clear();
         var stage = new DockPanel { Background = Brushes.Transparent, LastChildFill = true };
         var head = Head();
         DockPanel.SetDock(head, Dock.Top);
@@ -215,46 +217,49 @@ sealed partial class OfficeDeckView : OfficeView
     }
 
     /// «[icon] Aiko  продукт · 85 карточек · Harness for two 14 из 28» and «[день] месяц» at the right
-    /// (D-595). The release of this month selects it, as a click on its row does.
-    private FrameworkElement Head()
+    /// (D-595). The release of this month selects it, as a click on its row does. A long name is cut
+    /// first; the words, the release and the scale keep their letters.
+    private StageTop Head()
     {
-        var head = new DockPanel { Margin = OfficeParts.Head };
-        var scale = new BracketChoice([Strings.DeckScaleDay, Strings.DeckScaleMonth], (int)_scale) { Margin = new Thickness(14, 0, 0, 0) };
-        scale.Picked += index => Rescale((DeckScale)index);
-        DockPanel.SetDock(scale, Dock.Right);
-        head.Children.Add(scale);
-        var icon = _look.DeckIcon(Deck);
-        DockPanel.SetDock(icon, Dock.Left);
-        head.Children.Add(icon);
-        var name = Widgets.Text(_board?.Deck.Name ?? Deck, "TextBody", "Ink", FontWeights.Medium);
-        DockPanel.SetDock(name, Dock.Left);
+        var name = Name();
+        var words = PlanLook.Body(_board is { } board ? (board.Area ? Strings.DecksArea : Strings.DecksProduct) + " · " + OfficeLook.Cards(board.Total) : "", "QuietText");
+        var head = new StageTop { Cut = name, Grow = words, Margin = OfficeParts.Head };
         head.Children.Add(name);
-        if (_board is { } board)
+        head.Children.Add(words);
+        if (_board?.Releases.FirstOrDefault() is { } now && OfficeReleases.ColumnOf(now, OfficeStore.Today) == RoadmapColumn.ThisMonth)
         {
-            // The release of this month keeps its name; the words before it give way first.
-            if (board.Releases.FirstOrDefault() is { } now && OfficeReleases.ColumnOf(now, OfficeStore.Today) == RoadmapColumn.ThisMonth)
-            {
-                var release = NowRelease(now);
-                DockPanel.SetDock(release, Dock.Right);
-                head.Children.Add(release);
-            }
-
-            var words = PlanLook.Body((board.Area ? Strings.DecksArea : Strings.DecksProduct) + " · " + OfficeLook.Cards(board.Total), "QuietText");
-            words.Margin = new Thickness(14, 0, 0, 0);
-            words.TextTrimming = TextTrimming.CharacterEllipsis;
-            head.Children.Add(words);
+            head.Children.Add(NowRelease(now));
         }
 
+        var scale = new BracketChoice([Strings.DeckScaleDay, Strings.DeckScaleMonth], (int)_scale);
+        scale.Picked += index => Rescale((DeckScale)index);
+        head.Children.Add(scale);
         return head;
     }
 
-    /// « · Harness for two 14 из 28»: the release of this month in the head; a click selects it.
+    /// The icon and the name of the deck as one part of the head.
+    private Grid Name()
+    {
+        var part = new Grid { ColumnDefinitions = { new ColumnDefinition { Width = GridLength.Auto }, new ColumnDefinition() } };
+        var name = PlanLook.Lined(Widgets.Text(_board?.Deck.Name ?? Deck, "TextBody", "Ink", FontWeights.Medium));
+        name.TextTrimming = TextTrimming.CharacterEllipsis;
+        Grid.SetColumn(name, 1);
+
+        // The name comes first: the head reads the baseline of the part from its first text.
+        part.Children.Add(name);
+        part.Children.Add(_look.DeckIcon(Deck));
+        return part;
+    }
+
+    /// «Harness for two 14 из 28»: the release of this month in the head, apart from the words before it
+    /// by the gap of the line; a click selects it.
     private FrameworkElement NowRelease(OfficeRelease release)
     {
         var selected = _pick is { Kind: DeckPickKind.Release } pick && pick.Number == release.Number;
-        var text = PlanLook.Body(" · ", "QuietText");
+        var text = PlanLook.Body("", "QuietText");
         text.Inlines.Add(new System.Windows.Documents.Run(BracketChoice.Bracketed(release.Name, selected)) { Foreground = Tokens.Brush(BracketChoice.Tone(selected)) });
         text.Inlines.Add(new System.Windows.Documents.Run(" " + ProgressWords.Of(release.Criteria, c => c.Done)) { Foreground = Tokens.Brush("QuietText") });
+        text.TextTrimming = TextTrimming.CharacterEllipsis;
         var holder = new Border { Background = Brushes.Transparent, Cursor = Cursors.Hand, Child = text };
         Hover.On(holder);
         PlanLook.OnClick(holder, () => Select(DeckPick.OfRelease(release.Number)));
@@ -297,12 +302,37 @@ sealed partial class OfficeDeckView : OfficeView
     }
 
     /// The name of the column and its count; Today counts its done cards of the day too: «2 из 6».
-    private static FrameworkElement ColumnHead(DeckColumn column)
+    private FrameworkElement ColumnHead(DeckColumn column)
     {
         var count = column.When == Horizon.Today && column.Count > 0
             ? PlanLook.CountOf(column.Done, column.Count)
             : column.Total.ToString(CultureInfo.CurrentCulture);
-        return OfficeParts.ColumnHead(PlanLook.Small(OfficeLook.WhenName(column.When), "QuietText"), PlanLook.Small(count, "Muted"));
+        // Done has no bar: a bar is the work in hand, and a hundred done cards do not read.
+        return Headline(OfficeLook.WhenName(column.When), count, above: null, column.When == Horizon.Done ? null : column.Bar);
+    }
+
+    /// A head of the set and its count, and the bar of the column under them, as over a column of the Plan.
+    private FrameworkElement Headline(string name, string count, string? above, IReadOnlyList<BarBlock>? bar)
+    {
+        var (top, head) = OfficeParts.Headline(name, count, "Muted", above);
+        _heads.Add(head);
+        // On the foot of the row of heads: a head with a month over its count is taller, and the others
+        // stand on its line, not over it.
+        var block = new StackPanel { VerticalAlignment = VerticalAlignment.Bottom };
+        block.Children.Add(top);
+        top.Margin = new Thickness(0, 0, 0, Tokens.Get<double>("Space10"));
+        if (bar is null)
+        {
+            // Done and Shipped have no bar, only its room: their heads stand on the line of the others.
+            block.Children.Add(new Border { Height = FlatBar.Thick });
+            return block;
+        }
+
+        var line = new FlatBar { Height = FlatBar.Thick, Background = Tokens.Brush("Background") };
+        var colour = OfficeLook.DeckBrush(_board?.Deck.Color);
+        line.Show(FlatBar.From(bar, _ => colour));
+        block.Children.Add(line);
+        return block;
     }
 
     /// The rows of the five columns in one scroll.
@@ -315,7 +345,7 @@ sealed partial class OfficeDeckView : OfficeView
         return _rowGrid;
     }
 
-    /// The columns share the width of the stage, and never get narrower than MinColumn: past that
+    /// The columns share the width of the stage, and never get narrower than OfficeParts.ColumnMin: past that
     /// the board is wider than the stage and scrolls sideways.
     private void FitColumns()
     {
@@ -325,11 +355,16 @@ sealed partial class OfficeDeckView : OfficeView
         }
 
         var columns = _scale == DeckScale.Month ? _months.Count : _board.Columns.Count;
-        var least = (columns * MinColumn) + ((columns - 1) * ColumnGap);
+        var least = (columns * OfficeParts.ColumnMin) + ((columns - 1) * ColumnGap);
         var room = _scroll.ViewportWidth > 0 ? _scroll.ViewportWidth - Edge - (Edge - OfficeParts.BarRoom) : least;
         var width = Math.Max(least, room);
         _rowGrid.Width = width;
         _headGrid.Width = width;
+        var column = (width - ((columns - 1) * ColumnGap)) / columns;
+        foreach (var head in _heads)
+        {
+            head.Small = column < OfficeParts.HeadRoom;
+        }
     }
 
     private StackPanel ColumnRows(DeckBoard board, DeckColumn column, int index)
@@ -342,9 +377,7 @@ sealed partial class OfficeDeckView : OfficeView
 
         if (column.Count == 0 && column.Shipped.Count == 0 && !(column.When == Horizon.Later && _adding))
         {
-            var empty = PlanLook.Small(InputMap.Fill(EmptyWords(board, column.When)), "QuietText");
-            empty.TextWrapping = TextWrapping.Wrap;
-            panel.Children.Add(empty);
+            panel.Children.Add(PlanLook.EmptyColumn(InputMap.Fill(EmptyWords(board, column.When)), PlanLook.HeadStep));
         }
 
         foreach (var group in column.Groups)
@@ -382,6 +415,11 @@ sealed partial class OfficeDeckView : OfficeView
         }
 
         head.Cursor = Cursors.Hand;
+        if (!DeckSelection.Selected(_pick, group))
+        {
+            Widgets.FadeOnHover(head, head.Children.OfType<TextBlock>().Last(), "Muted");
+        }
+
         head.PreviewMouseLeftButtonDown += (_, e) =>
         {
             if (e.ClickCount == 2)
@@ -401,7 +439,7 @@ sealed partial class OfficeDeckView : OfficeView
     /// A name over its rows and a quiet count at the right; selected, the name is in brackets.
     private static DockPanel Head(string name, string? meta, bool selected)
     {
-        var row = new DockPanel { Background = Brushes.Transparent, Margin = new Thickness(0, 8, 0, 3) };
+        var row = new DockPanel { Background = Brushes.Transparent, Margin = new Thickness(0, PlanLook.HeadStep, 0, 4) };
         if (meta is not null)
         {
             var number = PlanLook.Small(meta, "QuietText");
@@ -532,7 +570,7 @@ sealed partial class OfficeDeckView : OfficeView
         _pick = _scale == DeckScale.Month ? BoardStep.Months(_months, _pick, step) : BoardStep.Deck(_board, _pick, step);
         _selectedRow = null;
         Draw();
-        IntoSight(_selectedRow);
+        IntoSight(_selectedRow, _scroll);
     }
 
     /// A card was let go in a column: it takes that place of the row and stays in its group, above
@@ -555,7 +593,11 @@ sealed partial class OfficeDeckView : OfficeView
     /// The group of the release the deck was opened on comes into view once.
     private void ShowRelease()
     {
-        _releaseHead?.BringIntoView();
+        if (_releaseHead is { } head)
+        {
+            WithGutters(head, _scroll);
+        }
+
         _releaseHead = null;
         _openedOn = null;
     }

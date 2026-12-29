@@ -21,7 +21,30 @@ extension TerminalHost {
 
     /// The questions first, then the page in place of a terminal, the Office, and the window.
     func keyDown(_ event: NSEvent) -> Bool {
-        guardKey(event) || closingKey(event) || settingsKey(event) || mainKey(event) || officeKey(event) || workKey(event) || renameKey(event) || keyPressed(event)
+        guardKey(event) || questionKey(event) || hooksKey(event) || closingKey(event) || settingsKey(event) || mainKey(event) || officeKey(event) || workKey(event) || renameKey(event) || keyPressed(event)
+    }
+
+    /// A key while a question before a delete or a close is open (OpenQuestion): the held key and Esc
+    /// answer it, the keys of macOS keep their way, and every other key changes nothing.
+    private func questionKey(_ event: NSEvent) -> Bool {
+        guard OpenQuestion.holds(window) else { return false }
+        // A dictation that goes on is stopped with its key also now; a new one waits.
+        if voice?.listens == true, KeyNames.of(event) == InputMap.key(.dictate) {
+            editor.pressVoice()
+            return true
+        }
+        guard OpenQuestion.passes(event) else {
+            OpenQuestion.show(in: window)
+            return true
+        }
+        guard OpenQuestion.answers(KeyNames.of(event)) else { return false }
+
+        // A field with the caret gives the keys up: Space and Esc would be letters there.
+        if window?.firstResponder is NSText {
+            window?.makeFirstResponder(state.workPage?.deleting == true ? workView : nil)
+        }
+        _ = closingKey(event) || settingsKey(event) || mainKey(event) || officeKey(event) || workKey(event)
+        return true
     }
 
     /// A key while a page stands in place of a terminal, or its program ended: its pair runs (D-609).
@@ -40,10 +63,10 @@ extension TerminalHost {
         return office == nil && settings == nil && KeyActions.release(event, in: state.mainActions)
     }
 
-    /// A key without Cmd that the window takes before the program: F2 (D-557).
+    /// A key without Cmd that the window takes before the program: F2 (D-557), unless the program needs it.
     private func renameKey(_ event: NSEvent) -> Bool {
         guard office == nil, paletteCover == nil, let name = KeyNames.of(event),
-              TerminalKeys.plain(name, keyState()) == .rename else { return false }
+              TerminalKeys.plain(name, keyState(of: name)) == .rename else { return false }
         startRename(model.sessionId)
         return true
     }
@@ -76,13 +99,16 @@ extension TerminalHost {
         return run(action)
     }
 
-    private func keyState() -> TerminalKeyState {
+    private func keyState(of key: String = "") -> TerminalKeyState {
         let inTerminal = window?.firstResponder is TerminalView
+        let session = model.session(sessions)
         return TerminalKeyState(
             settingsOpen: settings != nil,
-            claudeSession: model.session(sessions)?.kind == .claude,
+            claudeSession: session?.kind == .agent,
             inTerminal: inTerminal,
-            hasSelection: false)
+            hasSelection: false,
+            agentsKey: session.map { $0.kind == .agent && Self.agentOf($0).ownKeys.contains(key) } ?? false,
+            fullScreen: programHasScreen)
     }
 
     /// Does what the table said. Copy and paste go through the Edit menu, as in every Mac app: the

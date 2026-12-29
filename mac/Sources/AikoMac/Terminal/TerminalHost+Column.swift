@@ -44,59 +44,24 @@ extension TerminalHost {
         office?.showKeys()
     }
 
-    /// The column slides to its width or folds away; its inside keeps its width, so it is cut, not
-    /// squeezed.
+    /// The column slides to its width or folds away.
     func placeColumn(slide: Bool) {
         let folded = columnFolded
         if state.columnFolded != folded { state.columnFolded = folded }
-        columnDivider?.isHidden = folded || settings != nil
-        let width = (panes.shown(.sessions, window: windowWidth) * zoom).rounded()
-        zoomedSizes?.list.constant = width
-        if let columnRoom { move(columnRoom, to: folded ? 0 : width, slide: slide) }
+        columnPane?.handle?.isHidden = folded || settings != nil
+        columnPane?.stand(folded: folded, slide: slide)
     }
 
-    /// The room of a side panel goes to a width, at once or sliding over the time of a screen.
-    func move(_ room: NSLayoutConstraint, to width: CGFloat, slide: Bool) {
-        guard room.constant != width else { return }
-        guard slide, !Motion.reduceMotion else {
-            room.constant = width
-            return
-        }
-        NSAnimationContext.runAnimationGroup { context in
-            context.duration = Motion.screen
-            context.timingFunction = Motion.timing(Motion.standard)
-            context.allowsImplicitAnimation = true
-            room.animator().constant = width
-            window?.contentView?.layoutSubtreeIfNeeded()
-        }
+    /// Let go far to the left, the column folds as Cmd+B does.
+    func makeColumnPane(holder: NSView, inside: NSView) -> SidePane {
+        SidePane(
+            .sessions, onRight: false, holder: holder, inside: inside, memory: panes, window: paneRoom,
+            place: { [weak self] in self?.placeColumn(slide: false) },
+            folded: { [weak self] in self?.toggleColumn() })
     }
 
-    func columnDividerView() -> PaneDivider {
-        PaneDivider(
-            panelOnRight: false,
-            startWidth: { [weak self] in self.map { $0.panes.shown(.sessions, window: $0.windowWidth) } ?? 0 },
-            dragged: { [weak self] width, dropped in self?.dragColumn(width, dropped) },
-            reset: { [weak self] in
-                self?.panes.reset(.sessions)
-                self?.placeColumn(slide: false)
-            })
-    }
-
-    /// The line of the column was dragged; let go far to the left, the column folds as Cmd+B does.
-    private func dragColumn(_ width: CGFloat, _ dropped: Bool) {
-        let drop = PaneWidths.dropped(width, window: windowWidth)
-        guard dropped else {
-            let shown = (CGFloat(drop.width) * zoom).rounded()
-            if !drop.folded { zoomedSizes?.list.constant = shown }
-            columnRoom?.constant = shown
-            return
-        }
-        if drop.folded {
-            toggleColumn()
-        } else {
-            panes.keep(.sessions, drop.width)
-            placeColumn(slide: false)
-        }
+    var paneRoom: () -> SidePane.Room {
+        { [weak self] in self.map { ($0.windowWidth, $0.zoom) } ?? (0, 1) }
     }
 
     // ---- the keys line ----
@@ -111,20 +76,29 @@ extension TerminalHost {
             office.showKeys()
             return
         }
+        // The question before the agents stop stands in place of the page: only its answers.
+        if case .ask = state.stage {
+            state.keys = state.mainActions
+            return
+        }
         let session = model.session(sessions)
         let hasSession = session != nil && state.stage == .none
         // The question of the guard comes first: the agent stands until it is answered (D-594).
         let mode: ListMode = state.guardStrip != nil && state.stage == .none ? .guarding
-            : state.closing != nil ? .closing : state.renaming != nil ? .renaming : .browse
+            : state.closing != nil ? .closing : state.renaming != nil ? .renaming
+            : state.stage != .none ? .browse : hooksHold ? .hooks : problem != nil ? .notStarted : .browse
         // While the keys are in the panel of the work, its page says the pairs (D-590).
         if mode != .guarding, workInKeys, let page = state.workPage {
             state.keys = page.keyActions
             return
         }
         let pairs = SessionKeys.of(
-            mode, hasSession: hasSession, folded: columnFolded, input: hasSession && !stopped ? session?.kind : nil)
-        if state.keys.map(\.pair) != pairs.map(\.pair) {
-            state.keys = pairs.map { key -> KeyAction in
+            mode, hasSession: hasSession, folded: columnFolded, input: SessionKeys.inputOf(session?.kind, runs: hasSession && !stopped, fullScreen: programHasScreen),
+            agentsRename: programHasScreen || session.map { $0.kind == .agent && Self.agentOf($0).ownKeys.contains(InputMap.key(.rename)) } ?? false)
+        // What can be done about a session with no program stands first.
+        let first = mode == .notStarted ? state.mainActions : []
+        if state.keys.map(\.pair) != first.map(\.pair) + pairs.map(\.pair) {
+            state.keys = first + pairs.map { key -> KeyAction in
                 let run: @MainActor () -> Void = { [weak self] in self?.run(key.action) }
                 let release: @MainActor () -> Void = { [weak self] in self?.state.closeHold.release() }
                 return KeyAction(key.pair, run, release: key.pair.holds ? release : nil)
@@ -152,18 +126,22 @@ extension TerminalHost {
         case .allowSession: answerGuard(.allowSession)
         case .refuse: answerGuard(.refuse)
         case .later: answerGuard(.back)
+        case .showHooks: answerHooks(show: true)
+        case .hooksLater: answerHooks(show: false)
         }
     }
 
-    /// The pairs of the page in place of a terminal, and of a session whose program ended.
+    /// The pairs of the page in place of a terminal, and of a session whose program ended or did not start.
     func showMainActions() {
         switch state.stage {
         case .none:
-            state.mainActions = stopped ? [KeyAction(MainKeys.resume) { [weak self] in self?.resume() }] : []
+            if let problem {
+                state.mainActions = MainKeys.notStarted(problem).map { pair in KeyAction(pair) { [weak self] in self?.solve(pair, problem) } }
+            } else {
+                state.mainActions = stopped ? [KeyAction(MainKeys.resume) { [weak self] in self?.resume() }] : []
+            }
         case .noSessions:
             state.mainActions = []
-        case .problem(let problem, _, _):
-            state.mainActions = MainKeys.notStarted(problem).map { pair in KeyAction(pair) { [weak self] in self?.solve(pair, problem) } }
         case .ask(let question):
             let pairs = MainKeys.stop(question)
             let hold = HoldModel()
@@ -177,10 +155,9 @@ extension TerminalHost {
     }
 
     private func solve(_ pair: KeyPair, _ problem: StartProblem) {
-        switch InputMap.actionOf(pair.key, [.open, .delete, .openFile]) {
-        case .delete: model.sessionId.map(closeSession)
+        switch InputMap.actionOf(pair.key, [.open, .openFile]) {
         case .openFile where problem == .failed: NSWorkspace.shared.open(URL(fileURLWithPath: Log.filePath))
-        case .openFile: URL(string: Self.claudeInstallPage).map { _ = NSWorkspace.shared.open($0) }
+        case .openFile: URL(string: installPage).map { _ = NSWorkspace.shared.open($0) }
         default: retry()
         }
     }
@@ -209,8 +186,8 @@ extension TerminalHost {
         showKeys()
     }
 
-    /// While a row asks, Space down starts the hold; Esc takes the question back. Any other key
-    /// means the person goes on working: the question goes and the key keeps its way.
+    /// While a row asks, Space down starts the hold; Esc takes the question back. The other keys wait
+    /// for the answer (questionKey).
     func closingKey(_ event: NSEvent) -> Bool {
         guard state.closing != nil, office == nil, settings == nil, paletteCover == nil else { return false }
         switch KeyNames.of(event) {
@@ -221,7 +198,6 @@ extension TerminalHost {
             dropQuestion()
             return true
         default:
-            dropQuestion()
             return false
         }
     }
@@ -255,5 +231,21 @@ extension TerminalHost {
 struct KeysLineHost: View {
     @ObservedObject var state: TerminalState
 
-    var body: some View { KeysLine(actions: state.keys) }
+    var body: some View {
+        if let settings = state.openedSettings, !settings.firstRun {
+            SettingsKeysLine(actions: state.keys, settings: settings)
+        } else {
+            KeysLine(actions: state.keys)
+        }
+    }
+}
+
+/// The keys line of the settings: «Saved» stands at its right end for a moment after a change.
+private struct SettingsKeysLine: View {
+    let actions: [KeyAction]
+    @ObservedObject var settings: SettingsState
+
+    var body: some View {
+        KeysLine(actions: actions) { SavedMark(shown: settings.saved, change: settings.changes) }
+    }
 }

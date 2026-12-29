@@ -46,6 +46,10 @@ public sealed record TerminalEvent(TerminalEventKind Kind, string Detail, long A
     /// The argument the bridge answers to with this hook.
     public const string HookArgument = "terminal-event";
 
+    /// The agent of the hook, written after the argument; Claude Code when nothing is.
+    public static AgentDescription AgentFrom(IReadOnlyList<string> args) =>
+        (args.Count > 1 ? AgentCatalog.Find(args[1]) : null) ?? AgentCatalog.Claude;
+
     /// The events the hook of the terminal is called for.
     public static readonly IReadOnlyList<string> HookEvents =
     [
@@ -56,12 +60,6 @@ public sealed record TerminalEvent(TerminalEventKind Kind, string Detail, long A
     public const int DetailLength = 40;
 
     private static readonly HashSet<string> QuestionNotifications = ["elicitation_dialog", "agent_needs_input"];
-
-    /// Tools that stop the turn until the person answers: a question with choices and a plan to
-    /// approve. Their start says the session waits (RESEARCH, D-539); in the plan mode Claude Code
-    /// also asks a PermissionRequest for ExitPlanMode, which stays a question, not a permission
-    /// (D-580).
-    private static readonly HashSet<string> QuestionTools = ["AskUserQuestion", "ExitPlanMode"];
 
     public bool IsWaiting => Kind is TerminalEventKind.AsksPermission or TerminalEventKind.AsksQuestion;
 
@@ -83,7 +81,7 @@ public sealed record TerminalEvent(TerminalEventKind Kind, string Detail, long A
 
     /// Null for an event that changes nothing in the row, or for input that is not a hook call.
     /// now is in milliseconds since 1970.
-    public static TerminalEvent? FromHook(string? json, long now)
+    public static TerminalEvent? FromHook(string? json, long now, AgentDescription agent)
     {
         if (Parse(json) is not { } root)
         {
@@ -97,13 +95,15 @@ public sealed record TerminalEvent(TerminalEventKind Kind, string Detail, long A
             "UserPromptSubmit" => (TerminalEventKind.Thinking, ""),
             // Only the start of a tool: async hooks overtake each other, and the end of one tool
             // came seconds after the start of the next (a live check, D-366).
-            "PreToolUse" => ToolEvent(tool, input),
-            "PermissionRequest" when QuestionTools.Contains(tool) => (TerminalEventKind.AsksQuestion, ""),
-            "PermissionRequest" => (TerminalEventKind.AsksPermission, ToolEvent(tool, input).Detail),
+            "PreToolUse" => ToolEvent(agent, tool, input),
+            // In the plan mode Claude Code asks a permission for ExitPlanMode: it stays a question (D-580).
+            "PermissionRequest" when agent.Questions.Contains(tool) => (TerminalEventKind.AsksQuestion, ""),
+            "PermissionRequest" => (TerminalEventKind.AsksPermission, ToolEvent(agent, tool, input).Detail),
             // A permission prompt is told by PermissionRequest six seconds earlier (spike 2026-10),
             // and with the detail; the notification would only wipe it.
             "Notification" when QuestionNotifications.Contains(Text(root, "notification_type") ?? "") => (TerminalEventKind.AsksQuestion, ""),
-            "Stop" => (TerminalEventKind.Finished, ""),
+            // The person stopped the turn: it is over, and the next move is theirs.
+            "Stop" or "Interrupt" => (TerminalEventKind.Finished, ""),
             "StopFailure" => (Text(root, "error_type") == "rate_limit" ? TerminalEventKind.OutOfLimit : TerminalEventKind.Failed, ""),
             _ => null,
         };
@@ -141,23 +141,41 @@ public sealed record TerminalEvent(TerminalEventKind Kind, string Detail, long A
         return new TerminalEvent(Enum.Parse<TerminalEventKind>(kind), Short(Text(root, "detail") ?? ""), time, ConversationIn(root, "conversation"));
     }
 
-    private static (TerminalEventKind Kind, string Detail) ToolEvent(string tool, JsonObject? input) => tool switch
+    /// A tool that stops the turn until the person answers, such as a question with choices, says
+    /// that the session waits (RESEARCH, D-539). A tool the description does not name says its name.
+    private static (TerminalEventKind Kind, string Detail) ToolEvent(AgentDescription agent, string tool, JsonObject? input)
     {
-        _ when QuestionTools.Contains(tool) => (TerminalEventKind.AsksQuestion, ""),
-        "Read" or "NotebookRead" => (TerminalEventKind.Reading, FileOf(input)),
-        "Edit" or "MultiEdit" or "Write" or "NotebookEdit" => (TerminalEventKind.Editing, FileOf(input)),
-        "Bash" or "PowerShell" => (TerminalEventKind.Running, FirstLine(Text(input, "command"))),
-        "Grep" or "Glob" => (TerminalEventKind.Searching, FirstLine(Text(input, "pattern"))),
-        "WebFetch" => (TerminalEventKind.Browsing, Host(Text(input, "url"))),
-        "WebSearch" => (TerminalEventKind.Browsing, FirstLine(Text(input, "query"))),
-        "Task" or "Agent" => (TerminalEventKind.Delegating, FirstLine(Text(input, "description"))),
-        _ => (TerminalEventKind.Using, ToolName(tool)),
-    };
+        if (agent.Questions.Contains(tool))
+        {
+            return (TerminalEventKind.AsksQuestion, "");
+        }
+
+        if (!agent.Tools.TryGetValue(tool, out var meaning))
+        {
+            return (TerminalEventKind.Using, ToolName(tool));
+        }
+
+        var text = meaning.Fields.Select(field => Text(input, field)).FirstOrDefault(value => value is not null);
+        return (meaning.Does, meaning.Detail switch
+        {
+            ToolDetail.File => NameOf(text ?? ""),
+            ToolDetail.Patch => NameOf(FileOfPatch(text)),
+            ToolDetail.Host => Host(text),
+            _ => FirstLine(text),
+        });
+    }
+
+    /// The first file of a patch: «*** Update File: src/a.cs». Nothing else of the patch is read.
+    private static string FileOfPatch(string? patch)
+    {
+        const string mark = " File: ";
+        var line = (patch ?? "").Split('\n').FirstOrDefault(one => one.StartsWith("*** ", StringComparison.Ordinal) && one.Contains(mark, StringComparison.Ordinal));
+        return line is null ? "" : line[(line.IndexOf(mark, StringComparison.Ordinal) + mark.Length)..].Trim();
+    }
 
     /// The name of the file only: a folder may hold names the person would not show.
-    private static string FileOf(JsonObject? input)
+    private static string NameOf(string path)
     {
-        var path = Text(input, "file_path") ?? Text(input, "notebook_path") ?? "";
         var cut = path.TrimEnd('/', '\\');
         var at = cut.LastIndexOfAny(['/', '\\']);
         return at >= 0 ? cut[(at + 1)..] : cut;
@@ -285,7 +303,9 @@ public static class TerminalPulse
 
     public static TerminalActivity Of(ClaudeTitle? title, TerminalEvent? last, long seenAt, long answeredAt)
     {
-        if (last is { IsWaiting: true } && last.At > answeredAt)
+        // A title that asks stays until the question is answered, so a key that only moves in the
+        // list of answers changes nothing.
+        if (title is { Asks: true } || (last is { IsWaiting: true } && last.At > answeredAt))
         {
             return TerminalActivity.Waiting;
         }
@@ -298,10 +318,23 @@ public static class TerminalPulse
         return last is { IsEnd: true } && last.At > seenAt ? TerminalActivity.Done : TerminalActivity.Idle;
     }
 
+    /// What the second line of the row says the session does (D-661); null when it does nothing of
+    /// its own now. The line is always in sight, so it says only what is true at this moment:
+    /// - a session that waits with no event of its own asks a question, only its title told so;
+    /// - a session that works again after an answer or a new message thinks, whatever came before;
+    /// - at rest only a turn that broke has something to say.
+    public static TerminalEvent? Says(TerminalActivity activity, TerminalEvent? last) => activity switch
+    {
+        TerminalActivity.Waiting => last is { IsWaiting: true } ? last : new TerminalEvent(TerminalEventKind.AsksQuestion, "", last?.At ?? 0),
+        TerminalActivity.Working => last is { IsWaiting: false, IsEnd: false } ? last : new TerminalEvent(TerminalEventKind.Thinking, "", last?.At ?? 0),
+        _ => last is { Kind: TerminalEventKind.Failed or TerminalEventKind.OutOfLimit } ? last : null,
+    };
+
     /// Whether input that went to the program was typed by the person. The terminal also sends
     /// sequences of its own: focus in and out, answers about the cursor. Those are control
     /// sequences (ESC [ ... final) and say nothing. Arrows are such sequences too, but a prompt is
-    /// answered with Enter, a digit or Esc, and those count.
+    /// answered with Enter, a digit or Esc, and those count, also when the key itself comes as a
+    /// sequence (IsKeyWithSign).
     public static bool IsTyped(string input)
     {
         for (var at = 0; at < input.Length; at++)
@@ -334,9 +367,39 @@ public static class TerminalPulse
                 return true;
             }
 
+            if (IsKeyWithSign(input[(at + 2)..end], input[end]))
+            {
+                return true;
+            }
+
             at = end;
         }
 
         return false;
     }
+
+    /// Whether a sequence is a key with a sign that went down. The pseudo console of Windows asks the
+    /// terminal for every key as ESC [ key ; scan ; sign ; down ; state ; count _, and a program may
+    /// ask for the kitty protocol: ESC [ sign:other ; modifiers:event u, where event 3 is a key let
+    /// go. An arrow, F2 or Shift alone has no sign.
+    private static bool IsKeyWithSign(string parameters, char final)
+    {
+        var parts = parameters.Split(';');
+        return final switch
+        {
+            '_' => NumberAt(parts, 3) == 1 && NumberAt(parts, 2) > 0,
+            'u' => IsKittySign(NumberAt(parts, 0)) && (parts.Length < 2 || NumberAt(parts[1].Split(':'), 1) != KittyLetGo),
+            _ => false,
+        };
+    }
+
+    private const int KittyLetGo = 3;
+
+    /// The kitty protocol gives keys with no sign the numbers of a private range of Unicode; the
+    /// digits, the signs and Enter of the number pad stand there too.
+    private static bool IsKittySign(int key) => key is (> 0 and < 0xE000) or (>= 57399 and <= 57416) or > 0xF8FF;
+
+    /// The number at this place, up to the first colon; 0 when there is none.
+    private static int NumberAt(string[] parts, int at) =>
+        at < parts.Length && int.TryParse(parts[at].Split(':')[0], System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var number) ? number : 0;
 }

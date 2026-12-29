@@ -1,0 +1,38 @@
+{
+  "id": "claude",
+  "name": "Claude",
+  "program": "Claude Code",
+  "config": { "variable": "CLAUDE_CONFIG_DIR", "folder": ".claude" },
+  "conversation": "given",
+  "saved": "projects/*/{conversation}.jsonl",
+  "title": "named",
+  "arguments": [
+    { "when": "new", "add": ["--session-id", "{conversation}"] },
+    { "when": "back", "add": ["--resume", "{conversation}"] },
+    { "when": "hooks", "add": ["--settings", "{hooks}"] },
+    { "when": "pictures", "add": ["--allowedTools", "{picturesRule}"] },
+    { "when": "planning", "add": ["--permission-mode", "plan"] },
+    { "when": "prompt", "add": ["--", "{prompt}"] }
+  ],
+  "leftovers": [
+    "CLAUDECODE", "CLAUDE_PID", "CLAUDE_EFFORT", "CLAUDE_CODE_ENTRYPOINT", "CLAUDE_CODE_CHILD_SESSION",
+    "CLAUDE_CODE_EXECPATH", "CLAUDE_CODE_SSE_PORT", "CLAUDE_CODE_SESSION_*", "CLAUDE_CODE_MESSAGING_*"
+  ],
+  "questions": ["AskUserQuestion", "ExitPlanMode"],
+  "tools": {
+    "Read": ["reading", "file", "file_path", "notebook_path"],
+    "NotebookRead": ["reading", "file", "file_path", "notebook_path"],
+    "Edit": ["editing", "file", "file_path", "notebook_path"],
+    "MultiEdit": ["editing", "file", "file_path", "notebook_path"],
+    "Write": ["editing", "file", "file_path", "notebook_path"],
+    "NotebookEdit": ["editing", "file", "file_path", "notebook_path"],
+    "Bash": ["running", "line", "command"],
+    "PowerShell": ["running", "line", "command"],
+    "Grep": ["searching", "line", "pattern"],
+    "Glob": ["searching", "line", "pattern"],
+    "WebFetch": ["browsing", "host", "url"],
+    "WebSearch": ["browsing", "line", "query"],
+    "Task": ["delegating", "line", "description"],
+    "Agent": ["delegating", "line", "description"]
+  }
+}

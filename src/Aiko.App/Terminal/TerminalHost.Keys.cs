@@ -20,10 +20,11 @@ sealed partial class TerminalHost
         var selected = copies && (inTerminal || shift) && !SettingsOpen ? OpenTerminal()?.TakeSelectedText() : null;
         var state = new TerminalKeyState(
             SettingsOpen,
-            _model.Session(_sessions)?.Kind == SessionKind.Claude,
+            _model.Session(_sessions)?.Kind == SessionKind.Agent,
             inTerminal,
             inTerminal && selected is not null,
-            _officeScene is not null);
+            _officeScene is not null,
+            FullScreen: OpenTerminal()?.FullScreen == true);
 
         switch (TerminalKeys.For(name, shift, state))
         {
@@ -98,16 +99,31 @@ sealed partial class TerminalHost
         }
     }
 
-    /// A key without Ctrl that the window takes before the program: F2 (D-557).
+    /// A key without Ctrl that the window takes before the program: F2 (D-557), unless the program needs it.
     private bool PlainKeyPressed(System.Windows.Input.Key key, bool inTerminal)
     {
-        var state = new TerminalKeyState(SettingsOpen || _officeScene is not null, _model.Session(_sessions)?.Kind == SessionKind.Claude, inTerminal, false);
+        var session = _model.Session(_sessions);
+        var agents = session?.Kind == SessionKind.Agent && AgentOf(session).OwnKeys.Contains(key.ToString());
+        var state = new TerminalKeyState(
+            SettingsOpen || _officeScene is not null, session?.Kind == SessionKind.Agent, inTerminal, false, AgentsKey: agents, FullScreen: OpenTerminal()?.FullScreen == true);
         if (TerminalKeys.Plain(key.ToString(), state) != TerminalKeyAction.Rename)
         {
             return false;
         }
 
         _panel.StartRename();
+        return true;
+    }
+
+    /// A dictation that goes on is stopped with its key also while a question is open; a new one waits.
+    private bool StopVoice(System.Windows.Input.Key key, System.Windows.Input.ModifierKeys modifiers)
+    {
+        if (!_voice.Listens || InputKeys.NameOf(key, modifiers) != Aiko.Core.Series.InputMap.Key(Aiko.Core.Series.InputAction.Dictate))
+        {
+            return false;
+        }
+
+        _panel.Editor.PressVoice();
         return true;
     }
 

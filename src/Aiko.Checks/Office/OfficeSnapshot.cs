@@ -28,7 +28,7 @@ static class OfficeSnapshot
             return 1;
         }
 
-        _ = Tips.Install(new Application());
+        _ = AppLook.Install(new Application());
         var deck = args.Length > 4 && args[4] != "-" ? args[4] : null;
         var newDeck = deck;
         var width = args.Length > 5 && double.TryParse(args[5], out var w) ? w : 1200;
@@ -47,7 +47,7 @@ static class OfficeSnapshot
         }
 
         var watch = System.Diagnostics.Stopwatch.StartNew();
-        var scene = Scene(folder, other, page, deck);
+        var scene = Scene(folder, other, page, deck, TryLimits());
         var frame = new Border { Width = width, Height = height, Child = scene };
         frame.Measure(new Size(width, height));
         frame.Arrange(new Rect(0, 0, width, height));
@@ -158,6 +158,41 @@ static class OfficeSnapshot
     /// folder the first environment is named Aiko and the other Work, as on the mockups (D-521).
     /// AIKO_TRY_CONVERSATIONS=<config folder>;<config folder> gives the search the conversations
     /// Claude Code keeps there, one folder per environment in their order, as the window reads them.
+    /// AIKO_TRY_LIMITS=75,90 gives the first environment a five-hour window at 75% and the second at
+    /// 90%, as the status line of Claude would: the summary of the dashboard and the chips show their
+    /// steps. AIKO_TRY_LIMITS_CODEX=40 gives each environment Codex too, at that percent: with two
+    /// agents the limit names its agent by its sign.
+    private static OfficeLive? TryLimits()
+    {
+        if (Environment.GetEnvironmentVariable("AIKO_TRY_LIMITS") is not { Length: > 0 } asked)
+        {
+            return null;
+        }
+
+        var percents = asked.Split(',').Select(p => int.TryParse(p, out var n) ? n : 0).ToList();
+        var now = DateTimeOffset.Now;
+        IReadOnlyList<Aiko.Core.Terminal.AgentLimit> Limits(string environment)
+        {
+            var at = environment is "Aiko" or "Snapshot" ? 0 : 1;
+            if (at >= percents.Count)
+            {
+                return [];
+            }
+
+            var windows = new List<LimitWindow> { new(LimitKind.FiveHour, percents[at], now.AddHours(2)), new(LimitKind.SevenDay, 40, now.AddDays(3)) };
+            var claude = new Aiko.Core.Terminal.AgentLimit(Aiko.Core.AgentCatalog.ClaudeId, new LimitSnapshot(environment, LimitSource.StatusLine, now, windows));
+            if (!int.TryParse(Environment.GetEnvironmentVariable("AIKO_TRY_LIMITS_CODEX"), out var codex))
+            {
+                return [claude];
+            }
+
+            var other = new List<LimitWindow> { new(LimitKind.FiveHour, codex, now.AddHours(1)) };
+            return [claude, new Aiko.Core.Terminal.AgentLimit("codex", new LimitSnapshot(environment, LimitSource.StatusLine, now, other))];
+        }
+
+        return new OfficeLive(Limits, () => Aiko.Core.Terminal.SessionCounts.None);
+    }
+
     public static OfficeScene Scene(string folder, string? other, OfficePage page, string? deck, OfficeLive? live = null, (string First, string Second)? names = null)
     {
         var (first, second) = names ?? ("Aiko", "Work");

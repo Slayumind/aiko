@@ -10,8 +10,8 @@ using static Aiko.App.Widgets;
 
 namespace Aiko.App;
 
-/// The list of sessions (D-557): the folders, and in each row the state sign at the left, the name
-/// and the time at the right. The chosen row has the ground of the list from edge to edge.
+/// The list of sessions (D-557, D-661): the folders, and rows of two lines. The first has the state
+/// sign, the name and the time; the second has the sign of the agent and what the session does. The chosen row has the ground of the list from edge to edge.
 sealed partial class TerminalPanel
 {
     /// The room left of the column of signs, so the sign stands under the name of the folder: 20 as
@@ -20,6 +20,11 @@ sealed partial class TerminalPanel
 
     /// The room right of the time of a row.
     private const double RowRight = 16;
+
+    /// The two lines of a row and the room over and under them: 46 in all (D-661).
+    private const double RowTop = 5;
+    private const double NameLine = 19;
+    private const double DoesLine = 17;
 
     private void ShowList(TerminalView view)
     {
@@ -67,16 +72,26 @@ sealed partial class TerminalPanel
         _listHolder.Content = _rows;
     }
 
-    /// The folder of a group, and on hover three quiet buttons: a session of Claude Code and a
-    /// command line in this folder, with no question (D-350), and the folder in Explorer (D-408).
+    /// The folder of a group, and on hover three quiet buttons: a command line in this folder
+    /// (D-350), the folder in Explorer (D-408), and at the edge the plus of a session. The names of
+    /// the agents open over the place of the other two, so the name of the folder keeps its own.
     /// A folder of the environment with no open session stays, so there is a place to start one.
     private UIElement GroupHeader(RowGroup group)
     {
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, Opacity = 0 };
+        var plus = new AgentPlus(_view?.Agents ?? [AgentCatalog.Claude], agent => GroupCreateAsked?.Invoke(group.Folder, SessionKind.Agent, agent));
+        plus.IsKeyboardFocusWithinChanged += (_, _) => Hover.Fade(buttons, on: plus.IsKeyboardFocusWithin);
+        var beside = new StackPanel { Orientation = Orientation.Horizontal };
+        plus.Changed += (open, covers) =>
+        {
+            beside.Visibility = covers ? Visibility.Collapsed : Visibility.Visible;
+            _openPlus = open ? group.Folder : _openPlus == group.Folder ? null : _openPlus;
+        };
+        buttons.Children.Add(beside);
+        buttons.Children.Add(plus);
         foreach (var (icon, tip, click) in new (UIElement, string, Action<Button>)[]
         {
-            (Glyph.Draw("plus", GlyphSize.Small, "Muted"), Strings.TerminalGroupNewSession, _ => GroupCreateAsked?.Invoke(group.Folder, SessionKind.Claude)),
-            (Marks.Prompt(), Strings.TerminalGroupNewShell, _ => GroupCreateAsked?.Invoke(group.Folder, SessionKind.Shell)),
+            (Marks.Prompt(), Strings.TerminalGroupNewShell, _ => GroupCreateAsked?.Invoke(group.Folder, SessionKind.Shell, null)),
             (Glyph.Draw("folder-open", GlyphSize.Small, "Muted"), Strings.TerminalGroupOpenFolder, button => OpenFolder(button, group.Folder)),
         })
         {
@@ -86,10 +101,15 @@ sealed partial class TerminalPanel
             // The keyboard reaches them too: a button in focus is shown.
             button.GotKeyboardFocus += (_, _) => Hover.Fade(buttons, on: true);
             button.LostKeyboardFocus += (_, _) => Hover.Fade(buttons, on: false);
-            buttons.Children.Add(button);
+            beside.Children.Add(button);
         }
 
-        var header = new DockPanel { Margin = new Thickness(20, 12, 12, 4), Background = Brushes.Transparent, ToolTip = group.Folder };
+        if (_openPlus == group.Folder)
+        {
+            plus.KeepOpen();
+        }
+
+        var header = new DockPanel { Margin = new Thickness(Tokens.Get<double>("Space20"), Tokens.Get<double>("Space12"), Tokens.Get<double>("Space12"), Tokens.Get<double>("Space4")), Background = Brushes.Transparent, ToolTip = group.Folder };
 
         // The buttons take no height: the name keeps the rhythm of the column (D-595).
         buttons.Margin = new Thickness(0, -6, 0, -6);
@@ -101,6 +121,7 @@ sealed partial class TerminalPanel
         _glitches.Add(name);
         name.VerticalAlignment = VerticalAlignment.Center;
         name.TextTrimming = TextTrimming.CharacterEllipsis;
+        name.Margin = new Thickness(0, 0, 8, 0);
         header.Children.Add(name);
         _kept.Keep(header, buttons, "group:" + group.Folder, () => !buttons.IsKeyboardFocusWithin);
         return header;
@@ -128,14 +149,18 @@ sealed partial class TerminalPanel
     /// What the mouse was over in the list when it was drawn last (KeptLight).
     private readonly KeptLight _kept = new();
 
+    /// The folder whose plus is open into the names of the agents: a list drawn anew keeps it open.
+    private string? _openPlus;
+
     /// For the snapshot: the buttons of the first group shown, and the hover of its first button.
     internal void ShowGroupHoverForSnapshot()
     {
         if (_rows.Children.OfType<DockPanel>().FirstOrDefault() is { } header
-            && header.Children[0] is StackPanel { Children: [Button first, ..] } buttons)
+            && header.Children[0] is StackPanel { Children: [.., AgentPlus plus] } buttons)
         {
             buttons.Opacity = 1;
-            first.RaiseEvent(new MouseEventArgs(Mouse.PrimaryDevice, 0) { RoutedEvent = Mouse.MouseEnterEvent });
+            plus.Open(true);
+            plus.Children[0].RaiseEvent(new MouseEventArgs(Mouse.PrimaryDevice, 0) { RoutedEvent = Mouse.MouseEnterEvent });
         }
     }
 
@@ -167,11 +192,10 @@ sealed partial class TerminalPanel
             face.Children.Add(_closeFill!);
         }
 
-        // A row of the column is 26 high, as the decks of the Office beside it (D-595).
-        face.Children.Add(new Border { Padding = new Thickness(RowLeft, 4, RowRight, 5), Child = line });
+        face.Children.Add(new Border { Padding = new Thickness(RowLeft, RowTop, RowRight, RowTop), Child = line });
         if (!asking)
         {
-            Hover.Brighten(face, hover);
+            Hover.Brighten(name, hover);
         }
 
         var back = new Border
@@ -179,11 +203,10 @@ sealed partial class TerminalPanel
             Background = asking ? HoldFill.AskingGround : selected ? Tokens.Brush("Raised") : Brushes.Transparent,
             Cursor = Cursors.Hand,
             Child = face,
-            // What the session did last, when the hook said it: the row has one line (D-557).
-            ToolTip = row.Line.Length > 0 ? row.Line : null,
         };
         _kept.Keep(back, hover, "row:" + row.Id);
-        _drag.Watch(back, row.Id, folder, () => RowLine(row, now, selected: false, asking: false).Line);
+        // A row moves among the sessions of its agent in its folder (D-661).
+        _drag.Watch(back, row.Id, $"{folder}|{row.Agent}", () => RowLine(row, now, selected: false, asking: false).Line);
         back.MouseLeftButtonUp += (_, _) =>
         {
             // The click that lets a dragged row go opens nothing.
@@ -197,46 +220,79 @@ sealed partial class TerminalPanel
         return back;
     }
 
-    /// One line of a row: the sign of its state in the column of signs, the name, and at the right
-    /// the time it waits for the person or sleeps, quiet (D-552, D-557). A row that asks to close is
-    /// red, and its question stands in place of the time.
-    private (DockPanel Line, TextBlock Name) RowLine(SessionRow row, DateTimeOffset now, bool selected, bool asking)
+    /// The two lines of a row (D-661). The first: the sign of the state in the column of signs, the
+    /// name, and at the right the time it waits for the person or sleeps (D-552, D-557). The second,
+    /// quiet: the sign of the agent under the sign of the state, and what the session does. A row
+    /// that asks to close is red, and its question takes the second line.
+    private (Grid Line, TextBlock Name) RowLine(SessionRow row, DateTimeOffset now, bool selected, bool asking)
     {
-        var line = new DockPanel();
-        var sign = SessionRows.Sign(row) is { } state ? SignMark.Create(state) : new TextBlock { Width = SignMark.ColumnWidth };
-        sign.VerticalAlignment = VerticalAlignment.Center;
-        DockPanel.SetDock(sign, Dock.Left);
-        line.Children.Add(sign);
+        var line = new Grid { VerticalAlignment = VerticalAlignment.Center };
+        line.RowDefinitions.Add(new RowDefinition { Height = new GridLength(NameLine) });
+        line.RowDefinitions.Add(new RowDefinition { Height = new GridLength(DoesLine) });
+        line.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(SignMark.ColumnWidth) });
+        line.ColumnDefinitions.Add(new ColumnDefinition());
+        line.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
-        var right = asking ? SessionRows.CloseQuestion(row.State)
-            : SessionRows.Time(row, now.ToUnixTimeSeconds()) is { } time ? SessionRows.TimeText(time)
-            : "";
-        if (right.Length > 0)
+        void Put(FrameworkElement part, int at, int column, int span = 1)
         {
-            var aside = Text(right, "TextSmall", "QuietText", FontWeights.Normal);
-            aside.VerticalAlignment = VerticalAlignment.Center;
-            aside.Margin = new Thickness(10, 0, 0, 0);
-            DockPanel.SetDock(aside, Dock.Right);
-            line.Children.Add(aside);
+            part.VerticalAlignment = VerticalAlignment.Center;
+            Grid.SetRow(part, at);
+            Grid.SetColumn(part, column);
+            Grid.SetColumnSpan(part, span);
+            line.Children.Add(part);
         }
 
-        var tone = selected ? "Ink" : SessionRows.Quiet(row.State) ? "QuietText" : "Muted";
-        var name = Text(row.Name, "TextBody", tone, FontWeights.Normal);
+        var quiet = asking ? "Destructive" : "QuietText";
+        if (SessionRows.Sign(row) is { } state)
+        {
+            var sign = SignMark.Create(state);
+            if (asking)
+            {
+                sign.Foreground = Tokens.Brush("Destructive");
+            }
+
+            Put(sign, 0, 0);
+        }
+
+        var name = Text(row.Name, "TextBody", asking ? "Destructive" : selected ? "Ink" : SessionRows.Quiet(row.State) ? "QuietText" : "Muted", FontWeights.Normal);
         name.TextTrimming = TextTrimming.CharacterEllipsis;
-        name.Margin = new Thickness(6, 0, 0, 0);
-        line.Children.Add(name);
+        name.Margin = new Thickness(Tokens.Get<double>("Space6"), 0, 0, 0);
+        Put(name, 0, 1);
         // Near the end of a limit the names glitch (D-614); the chosen one keeps no broken letter.
         _glitches.Add(name, whole: selected);
 
-        if (asking)
+        if (SessionRows.Time(row, now.ToUnixTimeSeconds()) is { } time)
         {
-            foreach (var text in line.Children.OfType<TextBlock>())
-            {
-                text.Foreground = Tokens.Brush("Destructive");
-            }
+            var words = Text(SessionRows.TimeText(time), "TextSmall", quiet, FontWeights.Normal);
+            words.Margin = new Thickness(Tokens.Get<double>("Space10"), 0, 0, 0);
+            Put(words, 0, 2);
         }
 
+        if (AgentSign.Draw(row.Agent, quiet) is { } mark)
+        {
+            mark.HorizontalAlignment = HorizontalAlignment.Center;
+            mark.ToolTip = AgentCatalog.Find(row.Agent)?.Name;
+            Put(mark, 1, 0);
+        }
+
+        var does = Text(asking ? SessionRows.CloseQuestion(row.State) : SessionRows.Says(row), "TextSmall", quiet, FontWeights.Normal);
+        does.TextTrimming = TextTrimming.CharacterEllipsis;
+        does.Margin = name.Margin;
+        TipWhenCut(does);
+        Put(does, 1, 1, span: 2);
         return (line, name);
+    }
+
+    /// The whole words in a tip, only while the row cuts them.
+    private static void TipWhenCut(TextBlock words)
+    {
+        words.ToolTip = words.Text;
+        words.ToolTipOpening += (_, e) =>
+        {
+            var whole = new TextBlock { Text = words.Text, FontFamily = words.FontFamily, FontSize = words.FontSize };
+            whole.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            e.Handled = whole.DesiredSize.Width <= words.ActualWidth + 0.5;
+        };
     }
 
     // ---- the question of closing (D-557) ----
@@ -260,6 +316,7 @@ sealed partial class TerminalPanel
         // A closed session can be found again: one second is enough (D-561).
         _closeFill = new HoldFill();
         _closeFill.Confirmed += () => Close(id);
+        OpenQuestion.Take(_closeFill);
         ShowList(view);
         ShowKeys(view);
         Dispatcher.BeginInvoke(() => Keyboard.Focus(_sessionKeys), System.Windows.Threading.DispatcherPriority.Input);
@@ -274,8 +331,7 @@ sealed partial class TerminalPanel
         }
 
         _closeFill?.Release();
-        _closing = null;
-        _closeFill = null;
+        EndQuestion();
         if (_view is { } view)
         {
             ShowList(view);
@@ -290,9 +346,19 @@ sealed partial class TerminalPanel
 
     private void Close(string id)
     {
+        EndQuestion();
+        RowClosed?.Invoke(id);
+    }
+
+    private void EndQuestion()
+    {
+        if (_closeFill is { } fill)
+        {
+            OpenQuestion.Leave(fill);
+        }
+
         _closing = null;
         _closeFill = null;
-        RowClosed?.Invoke(id);
     }
 
     /// While a row asks, Space down starts the hold and Space up ends it; Esc takes the question
@@ -325,11 +391,40 @@ sealed partial class TerminalPanel
         }
     }
 
-    /// The keys went back to the terminal while a row asked: the question goes, as Space would now
-    /// reach the program.
+    /// The keys of the window go to the question of a row while it waits. False when no row asks.
+    public bool FocusQuestion()
+    {
+        if (_closing is null || _closeFill is not { IsVisible: true })
+        {
+            return false;
+        }
+
+        Keyboard.Focus(_sessionKeys);
+        return true;
+    }
+
+    /// The keys left while a row asks. The question stays until it is answered: the keys come back to
+    /// it from another part of the window, and wait with it while another program is in front. A row
+    /// that is out of sight asks nobody, so its question goes.
     private void QuestionLostKeys()
     {
-        if (_closing is not null && _closeFill is { Hold.Holding: false })
+        if (_closing is null)
+        {
+            return;
+        }
+
+        var window = System.Windows.Window.GetWindow(this);
+        if (OpenQuestion.Holds(window))
+        {
+            Dispatcher.BeginInvoke(() =>
+            {
+                if (window is { IsActive: true } && OpenQuestion.Holds(window))
+                {
+                    FocusQuestion();
+                }
+            }, System.Windows.Threading.DispatcherPriority.Input);
+        }
+        else if (_closeFill is { Hold.Holding: false })
         {
             DropQuestion(focusBack: false);
         }
@@ -381,13 +476,14 @@ sealed partial class TerminalPanel
 
     /// The name becomes a field with all of it selected: Enter or leaving the field keeps the new
     /// name, Esc keeps the old one. An empty name changes nothing (TerminalSessions.Rename).
-    private void Rename(SessionRow row, DockPanel line, TextBlock name)
+    private void Rename(SessionRow row, Grid line, TextBlock name)
     {
         var field = new TextBox { Text = row.Name, MaxLength = 100 };
         Field(field);
         field.Padding = new Thickness(0, 1, 0, 1);
-        // The field takes the whole row: the time at the right steps aside while the name changes.
-        foreach (var other in line.Children.OfType<UIElement>().Skip(1).ToList())
+        // The field takes the first line after the sign: the time steps aside while the name changes,
+        // and the second line stays (D-661).
+        foreach (var other in line.Children.OfType<UIElement>().Where(part => Grid.GetRow(part) == 0 && Grid.GetColumn(part) > 0).ToList())
         {
             line.Children.Remove(other);
         }
@@ -396,6 +492,9 @@ sealed partial class TerminalPanel
         // shows with the thin caret after it, as in the input of the terminal.
         field.CaretIndex = field.Text.Length;
         field.Margin = new Thickness(2, -2, 1 - RowRight, -2);
+        field.VerticalAlignment = VerticalAlignment.Center;
+        Grid.SetColumn(field, 1);
+        Grid.SetColumnSpan(field, 2);
         line.Children.Add(field);
         _renaming = row.Id;
         _renamingIn = _view?.Environment;
@@ -487,6 +586,9 @@ sealed partial class TerminalPanel
         _finishRename?.Invoke(true);
     }
 
+    /// For the tests and the snapshot: a row held this far from its place (RowDrag).
+    internal RowDrag DragForCheck => _drag;
+
     /// For --try-rename: starts a change of the name of the first row, as a double click would.
     internal bool StartRenameForCheck()
     {
@@ -549,43 +651,12 @@ sealed partial class TerminalPanel
     /// The line of the list was let go far to the left: the list folds away, as Ctrl+B does.
     public event Action? ListFoldAsked;
 
-    /// The width of the list in this window: the one the person gave it, kept by the rule.
-    private double ListWidth => PaneWidths.Shown(Pane.Sessions, Panes.Saved(Pane.Sessions), ActualWidth);
-
-    /// The window changed its width or the list got its default back: the list stands at its width.
-    private void ShowListWidth()
+    /// The window changed its width or the person set the one of the list: the list stands at it.
+    private void PlaceList(bool slide)
     {
-        if (_view is not { } view || ColumnFolded(view))
+        if (_view is { } view && !ColumnFolded(view))
         {
-            return;
+            _listPane.Stand(_listPane.Width, slide);
         }
-
-        var width = ListWidth;
-        _columnInner.Width = width;
-        _listSlide.To(width, slide: false);
-    }
-
-    private void DragList(double width, bool dropped)
-    {
-        var drop = PaneWidths.Dropped(width, ActualWidth);
-        if (!dropped)
-        {
-            if (!drop.Folded)
-            {
-                _columnInner.Width = drop.Width;
-            }
-
-            _listSlide.To(drop.Width, slide: false);
-            return;
-        }
-
-        if (drop.Folded)
-        {
-            ListFoldAsked?.Invoke();
-            return;
-        }
-
-        Panes.Save(Pane.Sessions, drop.Width);
-        ShowListWidth();
     }
 }

@@ -10,12 +10,9 @@ public enum OfficeLens: Sendable {
 
 /// The weight of each deck on the right of the column of decks (D-595): on the Plan the cards (or
 /// releases) the Plan shows, on the dashboard the things done in its window, in Spend the share.
-/// A deck without weight shows «·». A deck screen shows no weights. Rows: spec/cases/office-decks,
+/// A deck without weight shows nothing (D-660). A deck screen shows no weights. Rows: spec/cases/office-decks,
 /// "weights". The twin of DeckWeights.cs.
 public enum DeckWeights {
-    /// The mark of a deck that weighs nothing.
-    public static let empty = "·"
-
     public static func ofPlan(_ board: PlanBoard) -> [DeckId: String] {
         counted(board.rows.map { DeckId($0.key.environment, $0.deck) })
     }
@@ -35,11 +32,6 @@ public enum DeckWeights {
             let share = value * 100 / all
             return share >= 1 ? "\(Int(share.rounded(.toNearestOrAwayFromZero)))%" : "<1%"
         }
-    }
-
-    /// The weight of one deck, «·» when it has none.
-    public static func of(_ weights: [DeckId: String], _ deck: DeckId) -> String {
-        weights[deck] ?? empty
     }
 
     private static func counted(_ decks: [DeckId]) -> [DeckId: String] {

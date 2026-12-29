@@ -9,9 +9,11 @@ using Aiko.Core.Terminal;
 namespace Aiko.App;
 
 /// The settings of the terminal: the zoom, the notices, voice input, who recognises it, the model and the key (D-313, D-315, D-396).
-public partial class TerminalPage : UserControl, IKeyedPage
+public partial class TerminalPage : UserControl, IKeyedPage, IHeadedPage
 {
     private static readonly AikoLanguage[] SpeechLanguages = [AikoLanguage.System, AikoLanguage.Russian, AikoLanguage.English];
+
+    private static readonly VoiceEngine[] Engines = [VoiceEngine.Local, VoiceEngine.OpenAI];
 
     private static readonly long TotalMegabytes = VoiceModel.Megabytes(VoiceModel.Bytes);
 
@@ -20,6 +22,9 @@ public partial class TerminalPage : UserControl, IKeyedPage
     /// Filling the controls raises their events, and those events save. See GeneralPage.
     private bool _filling;
     private bool _failed;
+
+    /// The engine the page shows: the one in the settings, or the one a snapshot asks for.
+    private VoiceEngine _engine;
 
     private readonly SettingsQuestion _removeModel;
     private readonly SettingsQuestion _removeKey;
@@ -37,6 +42,8 @@ public partial class TerminalPage : UserControl, IKeyedPage
         _removeKey = new SettingsQuestion(Keys, Strings.SettingsKeyRemoveKey, Strings.SettingsKeyAsk);
         _removeKey.Confirmed += RemoveKey;
         KeyQuestionHost.Content = _removeKey;
+        RemoveKeyPair.Content = Keys.Pair(SettingsKeys.OpenAiKey(stored: true), _removeKey.Ask);
+        OfferSave(open: true);
         Fill();
         Track.SizeChanged += (_, _) => ShowModel();
 
@@ -55,6 +62,8 @@ public partial class TerminalPage : UserControl, IKeyedPage
 
     public PageKeys Keys { get; } = new();
 
+    Head IHeadedPage.Head => Heading;
+
     /// Raised after a change was saved, so the navigation can redraw its line under the item.
     public event Action? Saved;
 
@@ -62,9 +71,8 @@ public partial class TerminalPage : UserControl, IKeyedPage
     {
         _filling = true;
         VoiceOn.IsChecked = _settings.VoiceInput;
-        var engine = SettingsScene.VoiceEngine ?? _settings.VoiceEngine;
-        Local.IsChecked = engine == VoiceEngine.Local;
-        Cloud.IsChecked = engine == VoiceEngine.OpenAI;
+        _engine = SettingsScene.VoiceEngine ?? _settings.VoiceEngine;
+        FillEngine();
         FillSpeech();
         FillZoom();
         Sound.IsChecked = _settings.NotifySound;
@@ -86,7 +94,7 @@ public partial class TerminalPage : UserControl, IKeyedPage
     {
         var steps = WindowZoom.Steps.ToList();
         var words = steps.Select(step => string.Format(System.Globalization.CultureInfo.CurrentCulture, Strings.ZoomStep, step)).ToList();
-        var choice = new BracketChoice(words, steps.IndexOf(WindowZoom.Read(_settings.WindowZoom)));
+        var choice = Choice(words, steps.IndexOf(WindowZoom.Read(_settings.WindowZoom)));
         choice.Picked += at => Save(settings => settings with { WindowZoom = steps[at] });
         ZoomSteps.Content = choice;
     }
@@ -94,12 +102,24 @@ public partial class TerminalPage : UserControl, IKeyedPage
     /// The language Whisper hears, as words in brackets.
     private void FillSpeech()
     {
-        var choice = new BracketChoice(
+        var choice = Choice(
             [Strings.LanguageSystem, Strings.LanguageRussian, Strings.LanguageEnglish],
             Math.Max(0, Array.IndexOf(SpeechLanguages, _settings.VoiceLanguage)));
         choice.Picked += at => Save(settings => settings with { VoiceLanguage = SpeechLanguages[at] });
         SpeechChoice.Content = choice;
     }
+
+    /// Who recognises, as words in brackets.
+    private void FillEngine()
+    {
+        var choice = Choice([Strings.VoiceLocalTitle, Strings.VoiceCloudTitle], Array.IndexOf(Engines, _engine));
+        choice.Picked += at => PickEngine(Engines[at]);
+        EngineChoice.Content = choice;
+        ShowEngine();
+    }
+
+    private static BracketChoice Choice(IReadOnlyList<string> words, int chosen) =>
+        new(words, chosen, "TextBody") { TakesKeyboard = true };
 
     /// The change goes to what the file holds now, not to the copy the page read when it opened:
     /// the terminal window may have changed its zoom or its header since.
@@ -125,15 +145,22 @@ public partial class TerminalPage : UserControl, IKeyedPage
         }
     }
 
-    private void OnEngineChanged(object sender, RoutedEventArgs e)
+    private void PickEngine(VoiceEngine engine)
     {
-        Save(settings => settings with { VoiceEngine = Cloud.IsChecked == true ? VoiceEngine.OpenAI : VoiceEngine.Local });
-        if (!_filling && _settings.VoiceInput && _settings.VoiceEngine == VoiceEngine.Local)
+        _engine = engine;
+        Keys.Cancel();
+        ShowEngine();
+        Save(settings => settings with { VoiceEngine = engine });
+        if (_settings.VoiceInput && engine == VoiceEngine.Local)
         {
             StartDownload();
         }
+    }
 
-        ShowKey();
+    private void ShowEngine()
+    {
+        LocalPanel.Visibility = _engine == VoiceEngine.Local ? Visibility.Visible : Visibility.Collapsed;
+        CloudPanel.Visibility = _engine == VoiceEngine.OpenAI ? Visibility.Visible : Visibility.Collapsed;
     }
 
     // ---- the model ----
@@ -145,17 +172,12 @@ public partial class TerminalPage : UserControl, IKeyedPage
         ShowModel();
     }
 
-    /// Stops a download or starts one; a model that is here goes only after its question.
+    /// Stops a download or starts one. A model that is here goes only through its question.
     private void ModelAction()
     {
         if (ModelDownload.Running)
         {
             ModelDownload.Stop();
-        }
-        else if (ModelDownload.ModelBytes == VoiceModel.Bytes)
-        {
-            _removeModel.Ask();
-            return;
         }
         else
         {
@@ -176,61 +198,78 @@ public partial class TerminalPage : UserControl, IKeyedPage
     /// One line and one button: what the model is now and the thing to do with it.
     private void ShowModel()
     {
-        var ready = ModelDownload.ModelBytes == VoiceModel.Bytes;
-        var running = ModelDownload.Running;
-        var done = VoiceModel.Megabytes(ModelDownload.Done);
+        var model = SettingsScene.Model ?? new ModelState(
+            Ready: ModelDownload.ModelBytes == VoiceModel.Bytes, ModelDownload.Running, _failed, ModelDownload.Done);
+        var failed = model is { Failed: true, Ready: false, Running: false };
+        var done = VoiceModel.Megabytes(model.Done);
 
-        Track.Visibility = running ? Visibility.Visible : Visibility.Collapsed;
-        if (running && Track.ActualWidth > 0)
+        // A download that stopped keeps what it has, and goes on from there.
+        var part = model.Running || (!model.Ready && !failed && model.Done > 0);
+        Track.Visibility = part ? Visibility.Visible : Visibility.Collapsed;
+        if (part && Track.ActualWidth > 0)
         {
-            TrackFill.Width = Track.ActualWidth * ModelDownload.Done / VoiceModel.Bytes;
+            TrackFill.Width = Track.ActualWidth * model.Done / VoiceModel.Bytes;
         }
 
-        ModelLine.Text = ready ? string.Format(Strings.VoiceModelReady, TotalMegabytes)
-            : running ? string.Format(Strings.VoiceModelDownloaded, done, TotalMegabytes)
-            : _failed ? Strings.VoiceModelFailed
-            : ModelDownload.Done > 0 ? string.Format(Strings.VoiceModelStopped, done, TotalMegabytes)
+        ModelLine.Text = model.Ready ? string.Format(Strings.VoiceModelReady, TotalMegabytes)
+            : model.Running ? string.Format(Strings.VoiceModelDownloaded, done, TotalMegabytes)
+            : failed ? Strings.VoiceModelFailed
+            : model.Done > 0 ? string.Format(Strings.VoiceModelStopped, done, TotalMegabytes)
             : string.Format(Strings.VoiceModelWillDownload, TotalMegabytes);
-        ModelPair.Content = Keys.Pair(SettingsKeys.Model(running, ready), ModelAction);
+        ModelLine.Foreground = Tokens.Brush(failed ? "Caution" : "Muted");
+        ModelPair.Content = Keys.Pair(SettingsKeys.Model(model.Running, model.Ready), model is { Ready: true, Running: false } ? _removeModel.Ask : ModelAction);
     }
 
     // ---- the key ----
 
+    /// A stored key is masked, with its removal beside it; with none there is the field and saving.
     private void ShowKey()
     {
-        KeyPanel.Visibility = Cloud.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
-        var stored = VoiceKey.Load();
+        var stored = SettingsScene.Key is { } made ? (made.Length > 0 ? made : null) : VoiceKey.Load();
         KeyMask.Text = stored is null ? "" : VoiceModel.MaskKey(stored);
-        KeyMask.Visibility = stored is null ? Visibility.Collapsed : Visibility.Visible;
-        KeyBox.Visibility = stored is null ? Visibility.Visible : Visibility.Collapsed;
-        KeyPairHost.Content = Keys.Pair(SettingsKeys.OpenAiKey(stored is not null), KeyAction);
+        StoredKey.Visibility = stored is null ? Visibility.Collapsed : Visibility.Visible;
+        NewKey.Visibility = stored is null ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    /// Saving waits, quiet, while the field holds what is not a key.
+    private void OfferSave(bool open)
+    {
+        var pair = SettingsKeys.OpenAiKey(stored: false);
+        SaveKeyPair.Content = Keys.Pair(open ? pair : pair with { Tone = KeyTone.Closed }, SaveKey);
     }
 
     private void OnKeyBoxKey(object sender, KeyEventArgs e)
     {
         if (InputKeys.IsKey(e.Key, InputAction.Open))
         {
-            KeyAction();
+            SaveKey();
         }
     }
 
-    /// Saves the key typed in the field; a stored key goes only after its question.
-    private void KeyAction()
+    /// Another letter in the field: what was wrong with the last try is over.
+    private void OnKeyTyped(object sender, RoutedEventArgs e)
     {
-        KeyProblem.Visibility = Visibility.Collapsed;
-        if (VoiceKey.Stored)
+        if (KeyProblem.Visibility == Visibility.Visible)
         {
-            _removeKey.Ask();
-            return;
+            KeyProblem.Visibility = Visibility.Collapsed;
+            OfferSave(open: true);
         }
+    }
 
+    /// Saves the key typed in the field. A key that does not fit stays there, to be put right.
+    private void SaveKey()
+    {
         if (VoiceModel.CleanKey(KeyBox.Password) is not { } key)
         {
             Problem(Strings.VoiceKeyBad);
+            OfferSave(open: false);
+            return;
         }
-        else if (!VoiceKey.Save(key))
+
+        if (!VoiceKey.Save(key))
         {
             Problem(Strings.VoiceKeyNotSaved);
+            return;
         }
 
         KeyBox.Clear();

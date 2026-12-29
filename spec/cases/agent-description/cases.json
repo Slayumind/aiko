@@ -1,0 +1,104 @@
+{
+  "comment": "An agent is a description, not code: src/Aiko.Core/AgentDescriptions/<id>.json says which variable points at its folder, who gives a conversation its id, the arguments in order, what its sessions leave in the environment and what its tools do. The agent here is made up and works like a program that names its conversations itself: Aiko passes nothing to a new one and has nothing to resume until a hook tells the id. A part of the arguments is added when its word holds: new and back are the two kinds of start; hooks, pictures, planning and prompt are there when the request has them, and the last two only in a new conversation. A value is put in place of a whole argument only, so a first message that looks like {conversation} stays as it was typed. The leftovers of every agent Aiko knows are removed for any of them, with every AIKO_ variable. A name that ends in * is a prefix. Broken descriptions read as none.",
+  "platform": "windows",
+  "userProfile": "C:\\Users\\someone",
+  "agent": {
+    "id": "other",
+    "config": { "variable": "OTHER_HOME", "folder": ".other" },
+    "conversation": "own",
+    "arguments": [
+      { "when": "back", "add": ["resume", "{conversation}"] },
+      { "when": "prompt", "add": ["--", "{prompt}"] }
+    ],
+    "leftovers": ["OTHER_SESSION", "OTHER_CHILD_*"],
+    "questions": ["ask_person"],
+    "tools": {
+      "shell": ["running", "line", "command"],
+      "open": ["reading", "file", "path"],
+      "fetch": ["browsing", "host", "url"]
+    }
+  },
+  "starts": [
+    {
+      "name": "a new conversation gets no id from Aiko",
+      "configDirectory": "C:\\Users\\someone\\.other-work",
+      "sessionId": "s-1",
+      "started": false,
+      "conversationId": "",
+      "firstPrompt": "",
+      "planning": false,
+      "hooksFile": "",
+      "inherited": ["PATH"],
+      "arguments": [],
+      "config": "C:\\Users\\someone\\.other-work"
+    },
+    {
+      "name": "a session that ran comes back with the id the agent gave",
+      "configDirectory": "C:\\Users\\someone\\.other-work",
+      "sessionId": "s-1",
+      "started": true,
+      "conversationId": "c-9",
+      "firstPrompt": "",
+      "planning": false,
+      "hooksFile": "",
+      "inherited": [],
+      "arguments": ["resume", "c-9"],
+      "config": "C:\\Users\\someone\\.other-work"
+    },
+    {
+      "name": "a session that ran and never told its id starts a new conversation",
+      "configDirectory": "C:\\Users\\someone\\.other-work",
+      "sessionId": "s-1",
+      "started": true,
+      "conversationId": "",
+      "firstPrompt": "",
+      "planning": false,
+      "hooksFile": "",
+      "inherited": [],
+      "arguments": [],
+      "config": "C:\\Users\\someone\\.other-work"
+    },
+    {
+      "name": "the folder the agent uses by itself is left out, and what it has no words for is not passed",
+      "configDirectory": "C:\\Users\\someone\\.other",
+      "sessionId": "s-1",
+      "started": false,
+      "conversationId": "",
+      "firstPrompt": "{conversation}",
+      "planning": true,
+      "hooksFile": "C:\\hooks.json",
+      "inherited": ["OTHER_HOME", "other_session", "OTHER_CHILD_1", "OTHER_THEME", "CLAUDECODE", "CLAUDE_CODE_SESSION_ID", "AIKO_LAUNCH_OLD"],
+      "arguments": ["--", "{conversation}"],
+      "config": null,
+      "removed": ["OTHER_HOME", "other_session", "OTHER_CHILD_1", "CLAUDECODE", "CLAUDE_CODE_SESSION_ID", "AIKO_LAUNCH_OLD"]
+    },
+    {
+      "name": "a conversation that comes back has had its first message",
+      "configDirectory": "C:\\Users\\someone\\.other-work",
+      "sessionId": "s-1",
+      "started": true,
+      "conversationId": "c-9",
+      "firstPrompt": "hello",
+      "planning": false,
+      "hooksFile": "",
+      "inherited": [],
+      "arguments": ["resume", "c-9"],
+      "config": "C:\\Users\\someone\\.other-work"
+    }
+  ],
+  "tools": [
+    { "name": "a command", "tool": "shell", "input": { "command": "dotnet test\nsecond line" }, "kind": "running", "detail": "dotnet test" },
+    { "name": "a file without its folder", "tool": "open", "input": { "path": "C:\\work\\secret\\notes.md" }, "kind": "reading", "detail": "notes.md" },
+    { "name": "a page", "tool": "fetch", "input": { "url": "https://example.com/a?b=c" }, "kind": "browsing", "detail": "example.com" },
+    { "name": "a question", "tool": "ask_person", "input": {}, "kind": "asksQuestion", "detail": "" },
+    { "name": "a tool of Claude Code means nothing here", "tool": "Bash", "input": { "command": "ls" }, "kind": "using", "detail": "Bash" },
+    { "name": "a tool of a server", "tool": "mcp__office__office_show", "input": {}, "kind": "using", "detail": "office_show" }
+  ],
+  "broken": [
+    { "name": "not JSON", "text": "{" },
+    { "name": "no id", "text": "{ \"config\": { \"variable\": \"A\", \"folder\": \".a\" }, \"conversation\": \"own\", \"arguments\": [], \"tools\": {} }" },
+    { "name": "nobody gives the id", "text": "{ \"id\": \"a\", \"config\": { \"variable\": \"A\", \"folder\": \".a\" }, \"arguments\": [], \"tools\": {} }" },
+    { "name": "a word of a part that is not known", "text": "{ \"id\": \"a\", \"config\": { \"variable\": \"A\", \"folder\": \".a\" }, \"conversation\": \"own\", \"arguments\": [ { \"when\": \"sometimes\", \"add\": [\"-x\"] } ], \"tools\": {} }" },
+    { "name": "a tool that does what Aiko has no word for", "text": "{ \"id\": \"a\", \"config\": { \"variable\": \"A\", \"folder\": \".a\" }, \"conversation\": \"own\", \"arguments\": [], \"tools\": { \"x\": [\"dancing\", \"line\", \"y\"] } }" }
+  ]
+}

@@ -74,11 +74,17 @@ public enum PlanSelection {
         pick == nil || group.rows.contains { lit(pick, $0, scale) }
     }
 
-    /// Whether a division of a bar stays bright: a free place of the norm always, a division when
-    /// any row it stands for is lit.
+    /// Whether a division of a bar stays bright: a free place of the norm always, every division
+    /// while a card or a release is picked (the bars say where it can go by Shift+arrows), and
+    /// otherwise a division when any row it stands for is lit.
     public static func lit(_ pick: PlanPick?, _ column: PlanColumn, _ block: BarBlock, _ scale: PlanScale) -> Bool {
+        if block.free || pick?.kind == .card || pick?.kind == .release {
+            return true
+        }
+
         let rows = column.rows
-        return block.free || block.items.contains { lit(pick, rows[$0], scale) }
+        guard let at = block.item else { return false }
+        return lit(pick, rows[at], scale)
     }
 
     /// The selection after the scale changed, from the board of the old scale: a card becomes its

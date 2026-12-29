@@ -12,12 +12,18 @@ struct BracketChoice: View {
     var size = Theme.textSmall
     /// A click on the chosen word takes the choice away, and picked says nil.
     var clears = false
+    /// The agents the words name, by place: each word has the sign of its agent before it, in the tone
+    /// of the word. Empty for words that name none.
+    var agents: [String] = []
     let picked: (Int?) -> Void
 
     var body: some View {
         Flow(gap: Theme.wordGap) {
             ForEach(Array(words.enumerated()), id: \.offset) { at, word in
-                BracketWord(word: word, chosen: at == chosen, size: size, fixed: at == chosen && !clears) {
+                BracketWord(
+                    word: word, chosen: at == chosen, agent: agents.indices.contains(at) ? agents[at] : "", size: size,
+                    fixed: at == chosen && !clears
+                ) {
                     picked(at == chosen ? nil : at)
                 }
             }
@@ -26,12 +32,17 @@ struct BracketChoice: View {
 
     /// The chosen word in brackets, the others as they are, for a text that is not a control.
     static func bracketed(_ word: String, _ chosen: Bool) -> String { chosen ? "[" + word + "]" : word }
+
+    /// The tone of a word of a choice that is not a control: ink when chosen, muted when not.
+    static func tone(_ chosen: Bool) -> Color { chosen ? Theme.ink : Theme.muted }
 }
 
 /// One word of a choice.
 struct BracketWord: View {
     let word: String
     let chosen: Bool
+    /// The agent whose sign stands before the word, inside the brackets: «[✳ Claude]». Empty for none.
+    var agent = ""
     var size = Theme.textSmall
     /// The chosen word of a choice that always has one: it takes no click.
     var fixed = false
@@ -40,13 +51,23 @@ struct BracketWord: View {
     @State private var hovered = false
 
     var body: some View {
-        Text(BracketChoice.bracketed(word, chosen))
-            .font(Theme.mono(size))
-            .foregroundStyle(chosen || hovered ? Theme.ink : Theme.muted)
-            .lineLimit(1)
-            .contentShape(Rectangle())
-            .onHoverFading { hovered = $0 && !fixed }
-            .onTapGesture { if !fixed { pick() } }
+        let tone = chosen || hovered ? Theme.ink : Theme.muted
+
+        return HStack(spacing: 0) {
+            if AgentSign.has(agent) {
+                if chosen { Text("[") }
+                AgentSign(agent: agent, tone: tone).padding(.trailing, Theme.space6)
+                Text(chosen ? word + "]" : word)
+            } else {
+                Text(BracketChoice.bracketed(word, chosen))
+            }
+        }
+        .font(Theme.mono(size))
+        .foregroundStyle(tone)
+        .lineLimit(1)
+        .contentShape(Rectangle())
+        .onHoverFading { hovered = $0 && !fixed }
+        .onTapGesture { if !fixed { pick() } }
     }
 }
 

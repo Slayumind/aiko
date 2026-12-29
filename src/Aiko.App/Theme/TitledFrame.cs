@@ -91,15 +91,19 @@ internal sealed class TitledFrame : PixelElement
     protected override Size ArrangeOverride(Size finalSize)
     {
         var top = LabelHeight();
+
+        // Each label stands in the middle of the band of the taller one, so the two read on one
+        // line with the rule between them.
+        double Middle(UIElement label) => Math.Round((top - label.DesiredSize.Height) / 2);
         if (_title is not null)
         {
-            _title.Arrange(new Rect(new Point(TitleLeft, 0), _title.DesiredSize));
+            _title.Arrange(new Rect(new Point(TitleLeft, Middle(_title)), _title.DesiredSize));
         }
 
         if (_aside is not null)
         {
             var left = Math.Max(0, finalSize.Width - TitleLeft - _aside.DesiredSize.Width);
-            _aside.Arrange(new Rect(new Point(left, 0), _aside.DesiredSize));
+            _aside.Arrange(new Rect(new Point(left, Middle(_aside)), _aside.DesiredSize));
         }
 
         if (_backdrop is not null)

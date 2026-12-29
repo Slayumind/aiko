@@ -100,13 +100,23 @@ public class NoticesTests
         Assert.Equal(3, new[] { Aiko.Core.Series.SignTone.Positive, Aiko.Core.Series.SignTone.Caution, Aiko.Core.Series.SignTone.Critical }.Select(Notices.FileOf).Distinct().Count());
     }
 
-    /// Tabs and the island draw the marks the most important first: / ? ~, then * works (D-584,
-    /// D-587).
+    /// Tabs draw the marks the most important first: / ? ~, then * works (D-584, D-587).
     [Fact]
     public void Marks_go_red_then_yellow_then_green_then_working()
     {
         Assert.Equal(
             [Aiko.Core.Series.StateSign.Stopped, Aiko.Core.Series.StateSign.AsksYou, Aiko.Core.Series.StateSign.YourTurn, Aiko.Core.Series.StateSign.Working],
             new SessionCounts(1, 1, 1, 1, null).Marks.Select(mark => mark.Sign));
+    }
+
+    [Fact]
+    public void While_somebody_waits_the_number_takes_the_tray_icon()
+    {
+        foreach (var row in SpecCases.Json("notices").GetProperty("tray").GetProperty("rows").EnumerateArray())
+        {
+            var badge = new SessionBadge(Enum.Parse<BadgeKind>(row[0].GetString()!), row[1].GetInt32());
+            Assert.Equal(row[2].GetString(), badge.Text);
+            Assert.Equal(row[3].GetBoolean(), badge.FillsIcon);
+        }
     }
 }

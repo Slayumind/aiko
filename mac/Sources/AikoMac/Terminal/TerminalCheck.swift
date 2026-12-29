@@ -204,8 +204,8 @@ enum TerminalCheck {
         let kept = host.placeForCheck(saved)
         let gone = host.placeForCheck(WindowPlace(left: 99_999, top: 99_999, width: 900, height: 600, maximized: false))
         _ = host.placeForCheck(nil)
-        func describe(_ box: Box?) -> String {
-            box.map { "\(Int($0.x)),\(Int($0.y)) \(Int($0.width))x\(Int($0.height))" } ?? "none"
+        func describe(_ area: ScreenArea?) -> String {
+            area.map { "\(Int($0.left)),\(Int($0.top)) \(Int($0.width))x\(Int($0.height))" } ?? "none"
         }
         Log.write("self test: terminal window place: saved 120,140 900x600 opens at \(describe(kept)), "
             + "a place off every screen opens at \(describe(gone))")
@@ -301,7 +301,7 @@ enum TerminalCheck {
     private static func holdStopped(_ host: TerminalHost) {
         let folder = (NSTemporaryDirectory() as NSString).appendingPathComponent("aiko-try-editor")
         try? FileManager.default.createDirectory(atPath: folder, withIntermediateDirectories: true)
-        host.startForCheck(in: folder, kind: .claude)
+        host.startForCheck(in: folder, kind: .agent)
         after(5) { host.openTerminal()?.send(txt: "\u{03}") }
         after(5.5) { host.openTerminal()?.send(txt: "\u{03}") }
     }
@@ -334,7 +334,7 @@ enum TerminalCheck {
             return
         }
 
-        host.startForCheck(in: folder, kind: .claude)
+        host.startForCheck(in: folder, kind: .agent)
         after(4) {
             _ = host.pressForCheck(5, shift: false)
             if view == "editor-mention" {
@@ -393,7 +393,7 @@ enum TerminalCheck {
         let point = NSPoint(x: 400, y: 400)
         Tips.show(Strings.settings, at: point)
         let short = Tips.sizeForCheck
-        Tips.show(String(repeating: Strings.terminalNotStartedBody + " ", count: 3), at: point)
+        Tips.show(String(repeating: Strings.format(Strings.terminalNotStartedBody, AgentCatalog.claude.program) + " ", count: 3), at: point)
         let long = Tips.sizeForCheck
         Tips.cancel()
         func describe(_ size: NSSize?) -> String { size.map { "\(Int($0.width))x\(Int($0.height))" } ?? "missing" }

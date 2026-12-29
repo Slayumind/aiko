@@ -55,8 +55,6 @@ sealed class ColumnDrag
 
     public bool Dragging => _drag is not null;
 
-    public Canvas Layer => _layer;
-
     /// The screen is drawn anew: the old columns and rows are forgotten.
     public void Clear()
     {
@@ -175,6 +173,7 @@ sealed class ColumnDrag
             Visibility = Visibility.Collapsed,
         };
 
+        InputManager.Current.PreProcessInput += OnKey;
         _drag = new Drag
         {
             Row = row,
@@ -229,6 +228,18 @@ sealed class ColumnDrag
         if (_drag is { Landing: false })
         {
             Follow(e.GetPosition(_host));
+        }
+    }
+
+    /// Esc while a row is in the air puts it back where it came from: the keyboard stays with the
+    /// screen during a drag, so the drag hears the key before anyone else does.
+    private void OnKey(object sender, PreProcessInputEventArgs e)
+    {
+        if (e.StagingItem.Input is KeyEventArgs { Handled: false } key && key.RoutedEvent == Keyboard.PreviewKeyDownEvent
+            && InputKeys.IsKey(key.Key, Aiko.Core.Series.InputAction.Back) && InputKeys.Held == ModifierKeys.None && Dragging)
+        {
+            key.Handled = true;
+            Land(drop: false);
         }
     }
 
@@ -460,6 +471,7 @@ sealed class ColumnDrag
             }
 
             _drag = null;
+            InputManager.Current.PreProcessInput -= OnKey;
             Ended?.Invoke();
         }
 

@@ -11,8 +11,9 @@ public sealed record SpendDay(DateOnly Day, IReadOnlyList<SpendPart> Parts)
 /// A deck in a day or in the window; Deck null is «other»: work outside the folders of the decks.
 public sealed record SpendPart(string? Deck, double Weight);
 
-/// A row of a cut on the right: a name and its weight. Release rows carry their deck.
-public sealed record SpendRow(string Name, double Weight, string? Deck = null);
+/// A row of a cut on the right: a name and its weight. Release rows carry their environment and
+/// their deck.
+public sealed record SpendRow(string Name, double Weight, string? Deck = null, string? Environment = null);
 
 /// The spend picture of a window (D-556, mock-sp): days, the weights of the environments, and the
 /// cuts by deck, release, skill and subagent. Environment: one environment picked, or null for both.
@@ -28,6 +29,10 @@ public sealed record SpendView(
     public double Total => Days.Sum(d => d.Total);
 
     public bool Empty => Total <= 0;
+
+    /// What each agent spent: Claude, Codex. Their tokens are in the one sum with the same weights: it is
+    /// the size of the work, not money.
+    public IReadOnlyList<SpendRow> Providers { get; init; } = [];
 }
 
 /// Spend in the unit of the dashboard (D-556): tokens weighted by price, so the most expensive work
@@ -68,10 +73,13 @@ public static class SpendBoard
             columns,
             [.. all.GroupBy(c => c.Environment).Select(g => new SpendRow(g.Key, g.Sum(Weight))).OrderByDescending(r => r.Weight)],
             decks,
-            [.. mine.Where(c => c.Release is not null).GroupBy(c => (c.Deck, c.Release)).Select(g => new SpendRow(g.Key.Release!.Value.ToString(CultureInfo.InvariantCulture), g.Sum(Weight), g.Key.Deck)).OrderByDescending(r => r.Weight).Take(6)],
+            Releases(mine),
             Top(mine, c => c.Skill),
             Top(mine, c => c.Agent),
-            environment);
+            environment)
+        {
+            Providers = Top(mine, c => c.Provider),
+        };
     }
 
     /// A weight in the words of the dashboard: «1 234 млн», «4,2 млн», «<1 млн» for both
@@ -85,8 +93,8 @@ public static class SpendBoard
         }
 
         var millions = weight / 1_000_000;
-        return millions >= 10 ? string.Format(CultureInfo.CurrentCulture, Strings.SpendMillions, millions.ToString("N0", CultureInfo.CurrentCulture))
-            : millions >= 1 ? string.Format(CultureInfo.CurrentCulture, Strings.SpendMillions, millions.ToString("0.0", CultureInfo.CurrentCulture))
+        return millions >= 10 ? string.Format(CultureInfo.CurrentCulture, Strings.SpendMillions, millions.ToString("N0", DateWords.Culture))
+            : millions >= 1 ? string.Format(CultureInfo.CurrentCulture, Strings.SpendMillions, millions.ToString("0.0", DateWords.Culture))
             : string.Format(CultureInfo.CurrentCulture, Strings.SpendMillions, "<1");
     }
 
@@ -97,6 +105,11 @@ public static class SpendBoard
         return view.Environment is null ? words.Split(' ')[0] : words;
     }
 
+    /// Whether a day has its name under its column: every day of a week, and in 30 days Mondays and
+    /// today. A column of 30 days is narrower than a name, so a Monday right before today has none.
+    public static bool Named(DateOnly day, DateOnly today, int days) =>
+        days == 7 || day == today || (day.DayOfWeek == DayOfWeek.Monday && today.DayNumber - day.DayNumber > 2);
+
     /// The weight of each deck of each environment in the window, for the column of decks.
     public static IReadOnlyDictionary<DeckId, double> ByDeck(IReadOnlyList<SpendCount> counts, DateOnly today, int days)
     {
@@ -106,6 +119,20 @@ public static class SpendBoard
             .GroupBy(c => new DeckId(c.Environment, c.Deck!))
             .ToDictionary(g => g.Key, g => g.Sum(Weight));
     }
+
+    /// A release is one row of its environment, whatever folders its work came from: its deck is the
+    /// deck that spent most on it (Cyberlution, hole 18). The same number in two environments is two
+    /// releases.
+    private static IReadOnlyList<SpendRow> Releases(IReadOnlyList<SpendCount> counts) =>
+    [
+        .. counts.Where(c => c.Release is not null).GroupBy(c => (c.Environment, c.Release))
+            .Select(g => new SpendRow(
+                g.Key.Release!.Value.ToString(CultureInfo.InvariantCulture),
+                g.Sum(Weight),
+                g.GroupBy(c => c.Deck).OrderByDescending(d => d.Sum(Weight)).First().Key,
+                g.Key.Environment))
+            .OrderByDescending(r => r.Weight).Take(6),
+    ];
 
     private static IReadOnlyList<SpendRow> Top(IReadOnlyList<SpendCount> counts, Func<SpendCount, string?> name) =>
         [.. counts.Where(c => name(c) is not null).GroupBy(name).Select(g => new SpendRow(g.Key!, g.Sum(Weight))).OrderByDescending(r => r.Weight).Take(6)];

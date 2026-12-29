@@ -5,8 +5,7 @@ import Testing
 
 /// The rules of the terminal window that came to the Mac before the window itself (D-425), from the
 /// same case files as the Windows tests: notices, title-tabs, window-zoom, count-query, terminal-keys. The twins
-/// of NoticesTests, WindowZoomTests, CountQueryTests, TerminalKeysTests, EnvironmentInitialTests and
-/// CountFormTests.
+/// of NoticesTests, WindowZoomTests, CountQueryTests, TerminalKeysTests and CountFormTests.
 struct TerminalRulesTests {
     private static func activity(_ name: String?) -> TerminalActivity? {
         name.flatMap { TerminalActivity(rawValue: $0.prefix(1).lowercased() + $0.dropFirst()) }
@@ -89,8 +88,7 @@ struct TerminalRulesTests {
         }
     }
 
-    /// Chips and the island draw the marks the most important first: / ? ~, then * works (D-584,
-    /// D-587).
+    /// Chips draw the marks the most important first: / ? ~, then * works (D-584, D-587).
     @Test
     func marksGoRedThenYellowThenGreenThenWorking() {
         let all = SessionCounts(working: 1, waiting: 1, done: 1, stopped: 1, firstWaiting: nil)
@@ -175,6 +173,17 @@ struct TerminalRulesTests {
         }
     }
 
+    @Test
+    func thePrivacyPageSaysWhatGoesWithTheTwoSwitchesAsTheyAre() {
+        let rows = SpecCases.json("count-query")["sentNow"]?.arrayValue ?? []
+        #expect(rows.count == 4)
+        for row in rows {
+            let line = CountQuery.sentNow(
+                updates: row["updates"]?.boolValue ?? false, stats: row["stats"]?.boolValue ?? false)
+            #expect(line == row["line"]?.stringValue.map { Strings.get($0) })
+        }
+    }
+
     // ---- terminal-keys ----
 
     @Test
@@ -191,7 +200,8 @@ struct TerminalRulesTests {
                     claudeSession: flag("claudeSession"),
                     inTerminal: flag("inTerminal"),
                     hasSelection: flag("hasSelection"),
-                    inOffice: flag("inOffice")))
+                    inOffice: flag("inOffice"),
+                    fullScreen: flag("fullScreen")))
             let expected = row["action"]?.stringValue ?? ""
             #expect(action.rawValue == expected.prefix(1).lowercased() + expected.dropFirst(), "\(row["key"]?.stringValue ?? "")")
         }
@@ -209,18 +219,15 @@ struct TerminalRulesTests {
                     settingsOpen: flag("settingsOpen"),
                     claudeSession: flag("claudeSession"),
                     inTerminal: flag("inTerminal"),
-                    hasSelection: flag("hasSelection")))
+                    hasSelection: flag("hasSelection"),
+                    agentsKey: flag("agentsKey"),
+                    fullScreen: flag("fullScreen")))
             let expected = row["action"]?.stringValue ?? ""
             #expect(action.rawValue == expected.prefix(1).lowercased() + expected.dropFirst(), "\(row["key"]?.stringValue ?? "")")
         }
     }
 
-    // ---- the letter of an environment and the form of a word ----
-
-    @Test(arguments: [("Aiko", "A"), ("work · Kodiaks", "W"), ("  личное", "Л"), ("2nd", "2"), ("· ·", ""), ("", "")])
-    func anEnvironmentShowsItsFirstLetter(_ name: String, _ letter: String) {
-        #expect(EnvironmentInitial.of(name) == letter)
-    }
+    // ---- the form of a word ----
 
     @Test(arguments: [
         (Int64(1), CountForm.one), (21, .one), (101, .one), (2, .few), (24, .few), (5, .many),
@@ -295,6 +302,17 @@ struct TerminalRulesTests {
         for row in cases["json"]?.arrayValue ?? [] {
             #expect(ReleaseNotes.fromGitHubJson(row["answer"]?.stringValue ?? "", russian: row["russian"]?.boolValue ?? false)
                 == strings(row["titles"]))
+        }
+    }
+
+    @Test
+    func whileSomebodyWaitsTheNumberTakesTheTrayIcon() {
+        for row in SpecCases.json("notices")["tray"]?["rows"]?.arrayValue ?? [] {
+            let parts = row.arrayValue ?? []
+            let kind = BadgeKind(rawValue: (parts[0].stringValue ?? "").lowercased()) ?? .none
+            let badge = SessionBadge(kind: kind, count: Int(parts[1].int64Value ?? 0))
+            #expect(badge.text == parts[2].stringValue)
+            #expect(badge.fillsIcon == parts[3].boolValue)
         }
     }
 }

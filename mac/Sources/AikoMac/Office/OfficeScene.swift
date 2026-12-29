@@ -117,15 +117,22 @@ final class OfficeScene: ObservableObject, DocumentHost {
         return stores.lazy.compactMap { $0.office.findDeck(code) }.first
     }
 
+    /// The colour of a deck in a bar or a chart. «Другое» has barTrack, a grey that no deck gets: muted
+    /// is one of the thirteen colours, so the rest looked like a deck of that colour.
+    func barColour(_ code: String?) -> Color {
+        guard let code, !code.isEmpty else { return Theme.barTrack }
+        return OfficeLook.deckColour(deck(code)?.color)
+    }
+
     /// The name of a deck; the cards without a deck are «Другое».
     func deckName(_ code: String?) -> String {
         guard let code, !code.isEmpty else { return Strings.planOther }
         return deck(code)?.name ?? code
     }
 
-    /// The fullest window of an environment in percent, nil without numbers.
-    func limitPercent(_ environment: String) -> Int? {
-        live.limits(environment).flatMap { LimitBadge.forSnapshot($0, Date()) }?.percent
+    /// The limit of an environment, as its chip shows it; nil without numbers.
+    func limit(_ environment: String) -> LimitBadge? {
+        LimitBadge.nearest(live.limits(environment), Date())
     }
 
     /// The lens the Office came through to the screen that is open: a release opened whole keeps the
@@ -207,9 +214,13 @@ final class OfficeScene: ObservableObject, DocumentHost {
         guard deckPanel == nil else { return }
         panel.onClosed = { [weak self] in self?.closeDeckPanel() }
         deckPanel = panel
+        showKeys()
     }
 
-    func closeDeckPanel() { deckPanel = nil }
+    func closeDeckPanel() {
+        deckPanel = nil
+        showKeys()
+    }
 
     // ---- changes ----
 
@@ -239,21 +250,27 @@ final class OfficeScene: ObservableObject, DocumentHost {
 
     // ---- the keys ----
 
-    /// The pairs of a screen as a keys line, the pair of the column first; with no deck yet also the
+    /// The pairs of a screen as a keys line, the pair of the column last; with no deck yet also the
     /// pair of the first one.
     func keys(_ pairs: [KeyPair], _ act: (KeyPair) -> KeyAction) -> [KeyAction] {
         withColumn((noDecks ? [newDeckKey] : []) + pairs.map(act))
     }
 
+    /// The keys line of a page: the pair of the column last, and only the answers while it asks.
+    func keysOf(_ page: DocumentPage) -> [KeyAction] {
+        page.deleting ? page.keyActions : withColumn(page.keyActions)
+    }
+
     func withColumn(_ actions: [KeyAction]) -> [KeyAction] {
-        [KeyAction(PaneWidths.withToggle([], folded: columnFolded())[0]) { [weak self] in self?.columnToggle() }] + actions
+        actions + [KeyAction(PaneWidths.toggle(folded: columnFolded())) { [weak self] in self?.columnToggle() }]
     }
 
     var newDeckKey: KeyAction {
         KeyAction(OfficeDecks.newDeckPair) { [weak self] in self.map { $0.newDeck($0.stores[0]) } }
     }
 
-    func showKeys() { onKeys?(screen.keyActions) }
+    /// The keys line of the screen; while the panel of a deck is open, its pairs alone (as on Windows).
+    func showKeys() { onKeys?(deckPanel?.keyActions ?? screen.keyActions) }
 
     /// A key of the keyboard while no field takes it. Esc goes back a screen; on the first screen it
     /// stays: the Office is a branch, and the agents are Cmd+1 away (D-595).
@@ -311,7 +328,7 @@ final class OfficeScene: ObservableObject, DocumentHost {
 
     private func aroundNow() -> String {
         let signs = stores.flatMap { store in store.office.sessions.map { "\($0.session)=\(sessionSign?($0.session)?.rawValue ?? "")" } }
-        let limits = stores.map { "\(limitPercent($0.environment) ?? -1)" }
+        let limits = stores.map { limit($0.environment).map { "\($0.agent)\($0.percent)" } ?? "" }
         let sessions = live.sessions()
         return (signs + limits + ["\(sessions.waiting)", sessions.firstWaiting ?? ""]).joined(separator: ",")
     }

@@ -46,8 +46,8 @@ sealed class OfficeNewDeckPanel : FloatingPanel
         _editing = editing;
 
         // A new deck takes the first colour no deck has yet, so decks stay apart from the start.
-        var used = stores.SelectMany(store => store.Office.Decks).Select(d => d.Color).ToHashSet();
-        _color = OfficeDecks.Colors.FirstOrDefault(c => !used.Contains(c)) ?? OfficeDecks.Colors[0];
+        var used = stores.SelectMany(store => store.Office.Decks).Select(d => OfficeDecks.SeenColor(d.Color)).ToHashSet();
+        _color = OfficeDecks.ChoiceColors.FirstOrDefault(c => !used.Contains(c)) ?? OfficeDecks.ChoiceColors[0];
         if (editing is not null)
         {
             _name.Text = editing.Name;
@@ -58,11 +58,14 @@ sealed class OfficeNewDeckPanel : FloatingPanel
             _folder = editing.Folders.FirstOrDefault();
         }
 
-        Width = 520;
-        HorizontalAlignment = HorizontalAlignment.Center;
+        // In the middle of a wide window; a narrow one keeps the edge of its pages at both sides.
+        MaxWidth = 520;
         VerticalAlignment = VerticalAlignment.Top;
-        Margin = new Thickness(0, 52, 0, 12);
-        Padding = new Thickness(20, 18, 20, 16);
+        Margin = new Thickness(OfficeParts.Gutter, 52, OfficeParts.Gutter, 12);
+        // The focus of an icon or a colour reaches past it, and the scroll cuts what leaves its content:
+        // that much of the room of the panel is inside the scroll.
+        var reach = Tokens.Get<double>("FocusRing");
+        Padding = new Thickness(20 - reach, 20 - reach, 20 - reach, 20 - reach);
 
         Field(_name);
         _name.Padding = new Thickness(10, 6, 10, 6);
@@ -74,7 +77,7 @@ sealed class OfficeNewDeckPanel : FloatingPanel
         _hint.TextWrapping = TextWrapping.Wrap;
         _hint.Margin = new Thickness(0, 10, 0, 0);
 
-        var body = new StackPanel();
+        var body = new StackPanel { Margin = new Thickness(reach) };
         body.Children.Add(Text(editing is null ? Strings.OfficeNewDeck : Strings.OfficeEditDeck, "TextBody", "Ink", FontWeights.Medium));
         body.Children.Add(Label(Strings.OfficeNewDeckName));
         body.Children.Add(_name);
@@ -102,7 +105,6 @@ sealed class OfficeNewDeckPanel : FloatingPanel
         body.Children.Add(Label(Strings.OfficeNewDeckColour));
         _colors.Margin = new Thickness(0, 2, 0, 0);
         body.Children.Add(_colors);
-        body.Children.Add(Buttons());
 
         Child = new ScrollViewer
         {
@@ -120,12 +122,12 @@ sealed class OfficeNewDeckPanel : FloatingPanel
                 e.Handled = true;
                 Closed?.Invoke();
             }
-            else if (e.OriginalSource is not TextBox && Keyboard.Modifiers == ModifierKeys.None && InputKeys.IsKey(e.Key, InputAction.New))
+            else if (e.OriginalSource is not TextBox && InputKeys.Held == ModifierKeys.None && InputKeys.IsKey(e.Key, InputAction.New))
             {
                 e.Handled = true;
                 PickFolder();
             }
-            else if (e.OriginalSource is not TextBox && Keyboard.Modifiers == ModifierKeys.None && InputKeys.IsKey(e.Key, InputAction.Delete) && _folder is not null)
+            else if (e.OriginalSource is not TextBox && InputKeys.Held == ModifierKeys.None && InputKeys.IsKey(e.Key, InputAction.Delete) && _folder is not null)
             {
                 e.Handled = true;
                 ClearFolder();
@@ -211,18 +213,13 @@ sealed class OfficeNewDeckPanel : FloatingPanel
         Margin = new Thickness(0, 14, 0, 10),
     };
 
-    /// «Enter create · Esc cancel» at the foot of the panel, pairs as everywhere (D-609); «save»
-    /// when a deck is edited.
-    private FrameworkElement Buttons()
-    {
-        var row = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 16, 0, 0) };
-        var make = new KeyPair(InputMap.Key(InputAction.Open), _editing is null ? Strings.KeysCreate : Strings.KeysSave);
-        row.Children.Add(KeysLine.Pair(new KeyAction(make, Create)));
-        var cancel = KeysLine.Pair(new KeyAction(KeyPairs.Cancel, () => Closed?.Invoke()));
-        cancel.Margin = new Thickness(KeysLine.PairGap, 0, 0, 0);
-        row.Children.Add(cancel);
-        return row;
-    }
+    /// «Enter create · Esc cancel», or «save» when a deck is edited: the pairs of the panel, shown in
+    /// the keys line of the window while it is open, as on the mockup (D-609).
+    public IReadOnlyList<KeyAction> KeyActions =>
+    [
+        new(new KeyPair(InputMap.Key(InputAction.Open), _editing is null ? Strings.KeysCreate : Strings.KeysSave), Create),
+        new(KeyPairs.Cancel, () => Closed?.Invoke()),
+    ];
 
     /// The folders of the deck after the panel: the chosen one first, the others kept; no folder
     /// takes them all away. Unchanged, they stay as they were.
@@ -358,14 +355,14 @@ sealed class OfficeNewDeckPanel : FloatingPanel
         foreach (var key in OfficeDecks.Icons)
         {
             var on = key == _icon;
-            var face = new Grid { Width = 32, Height = 28, Margin = new Thickness(0, 0, 2, 2) };
+            var face = new Grid { Width = 32, Height = 28 };
             face.Children.Add(new Border { Background = on ? Tokens.Brush("Raised") : Brushes.Transparent });
             face.Children.Add(Glyph.Draw(key, GlyphSize.Medium, on ? "Ink" : "Muted"));
             var button = Choice(face, () =>
             {
                 _icon = key;
                 DrawIcons();
-            });
+            }, gap: 2);
             button.ToolTip = key;
             if (!on)
             {
@@ -379,29 +376,30 @@ sealed class OfficeNewDeckPanel : FloatingPanel
     private void DrawColors()
     {
         _colors.Children.Clear();
-        foreach (var color in OfficeDecks.Colors)
+        foreach (var color in OfficeDecks.ChoiceColors)
         {
-            var face = new Grid { Width = 18, Height = 18, Margin = new Thickness(0, 0, 4, 4) };
+            var face = new Grid { Width = 18, Height = 18 };
             face.Children.Add(new Border { Background = OfficeLook.DeckBrush(color) });
-            if (color == _color)
+            if (color == OfficeDecks.SeenColor(_color))
             {
-                // The chosen colour has a line of Ink 2 px away from it.
-                face.Children.Add(new PixelBorder { BorderBrush = Tokens.Brush("Ink"), BorderThickness = new Thickness(1), Margin = new Thickness(-3) });
+                // The chosen colour carries the sign of a yes: a line around it is the focus of the keyboard.
+                face.Children.Add(SignMark.On(StateSign.Done, "Background"));
             }
 
             var button = Choice(face, () =>
             {
                 _color = color;
                 DrawColors();
-            });
+            }, gap: 4);
             button.ToolTip = color;
             _colors.Children.Add(button);
         }
     }
 
-    private static Button Choice(FrameworkElement face, Action pick)
+    /// gap: the room to the next one, outside the button, so its focus stands around the face alone.
+    private static Button Choice(FrameworkElement face, Action pick, double gap)
     {
-        var button = new Button { Content = face, Cursor = Cursors.Hand, Template = Bare(), FocusVisualStyle = FocusRing() };
+        var button = new Button { Content = face, Margin = new Thickness(0, 0, gap, gap), Cursor = Cursors.Hand, Template = Bare(), FocusVisualStyle = FocusRing() };
         button.Click += (_, _) => pick();
         Motion.SetPress(button, true);
         return button;
@@ -419,16 +417,20 @@ sealed class OfficeNewDeckPanel : FloatingPanel
 
 /// The layer of the deck panel over a screen: the register opens it for a new deck (N), a deck for
 /// its edit (E). A click beside the panel closes it, as a menu does; the focus goes back to the scene.
+/// The stage under it lies under the scrim, still there and quieter; the column of the window does not.
 sealed class DeckPanelLayer
 {
-    private readonly Grid _over = new() { Background = Brushes.Transparent, Visibility = Visibility.Collapsed };
+    private readonly Grid _over = new() { Background = Tokens.Brush("Scrim"), Visibility = Visibility.Collapsed };
     private readonly OfficeScene _scene;
+    private readonly Func<KeysLine?> _keys;
     private OfficeNewDeckPanel? _panel;
 
-    /// host: the screen; the layer goes over all of it.
-    public DeckPanelLayer(Panel host, OfficeScene scene)
+    /// host: the screen; the layer goes over all of it. keys: the keys line of the window under it,
+    /// which shows the pairs of the panel while it is open.
+    public DeckPanelLayer(Panel host, OfficeScene scene, Func<KeysLine?> keys)
     {
         _scene = scene;
+        _keys = keys;
         host.Children.Add(_over);
         _over.MouseDown += (_, e) =>
         {
@@ -452,6 +454,7 @@ sealed class DeckPanelLayer
 
         _panel = panel;
         _panel.Closed += Close;
+        _keys()?.Over(panel.KeyActions);
         _over.Children.Add(_panel);
         _over.Visibility = Visibility.Visible;
         Motion.Appear(_panel);
@@ -468,6 +471,7 @@ sealed class DeckPanelLayer
         _over.Children.Clear();
         _over.Visibility = Visibility.Collapsed;
         _panel = null;
+        _keys()?.Over(null);
         _scene.Focus();
     }
 }

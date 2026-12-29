@@ -112,20 +112,20 @@ struct SeriesTests {
 
             let expected = (row["blocks"]?.arrayValue ?? []).map { block -> String in
                 let parts = block.arrayValue ?? []
-                return "\(parts[0].stringValue ?? "free") \(parts[1].int64Value ?? 0) \(parts[2].int64Value ?? 0)"
+                return "\(parts[0].stringValue ?? "free") \(parts[1].int64Value ?? 0)"
             }
-            #expect(blocks.map { "\($0.group ?? "free") \($0.width) \($0.level)" } == expected, "\(row["name"]?.stringValue ?? "")")
+            #expect(blocks.map { "\($0.group ?? "free") \($0.level)" } == expected, "\(row["name"]?.stringValue ?? "")")
         }
     }
 
     @Test
-    func aBlockOfAGroupNamesEveryItemOfIt() {
+    func thirtyItemsAreThirtyDivisionsOfOneItemEach() {
         let items = (0..<30).map { BarItem($0 % 2 == 0 ? "A" : "B", 1) }
 
         let blocks = StepBars.layout(items)
 
-        #expect(blocks[0].items == (0..<15).map { $0 * 2 })
-        #expect(!blocks[0].free)
+        #expect(blocks.count == 30)
+        #expect(blocks.enumerated().allSatisfy { $0.element.item == $0.offset })
     }
 
     @Test

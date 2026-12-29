@@ -5,7 +5,6 @@ import Foundation
 public struct DiagnosticsFacts: Sendable, Equatable {
     public var version = ""
     public var system = ""
-    public var place = AikoPlace.tray
     public var language = AikoLanguage.system
     public var startsAtLogin = false
     public var checksUpdates = false
@@ -27,7 +26,6 @@ public enum DiagnosticsText {
         [
             "Aiko \(facts.version)",
             facts.system,
-            "shown in: \(facts.place == .island ? "the island" : "the menu bar")",
             "language: \(languageName(facts.language))",
             "starts at login: \(yesNo(facts.startsAtLogin))",
             "checks for updates: \(yesNo(facts.checksUpdates))",

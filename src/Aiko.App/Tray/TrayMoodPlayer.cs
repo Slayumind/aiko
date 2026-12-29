@@ -1,76 +1,117 @@
 using System.Windows.Threading;
 using Aiko.Core;
+using Aiko.Core.Terminal;
 
 namespace Aiko.App;
 
-/// Turns session and limit changes into a face for two seconds (D-199, D-211). What face and for how
-/// long is decided in Aiko.Core.TrayMood; this class only listens and keeps the one short timer.
+/// The face Aiko has now: the one at rest, which follows the limits (D-673), and for two seconds after an
+/// event the one of the event (D-199, D-211). Which face and for how long is decided in
+/// Aiko.Core.TrayMood; this class only listens and keeps two short timers: one runs while the face of an
+/// event stays, the other only while a limit that is shown somewhere is still to turn over.
 ///
-/// With the persona off everywhere nothing is watched at all, and the timer only runs while a face
-/// is showing.
+/// With the persona off everywhere no session is watched, and she is calm.
 sealed class TrayMoodPlayer : IDisposable
 {
     private readonly Dispatcher _dispatcher;
     private readonly DispatcherTimer _timer;
-    private readonly Dictionary<string, int?> _percents = new(StringComparer.OrdinalIgnoreCase);
+    private readonly DispatcherTimer _look;
+    private int? _room;
 
     private ActivityWatcher? _activity;
     private HashSet<string> _talking = new(StringComparer.OrdinalIgnoreCase);
+    private IReadOnlyList<(string Environment, IReadOnlyList<AgentLimit> Agents)> _limits = [];
+    private AikoFace _rest = AikoFace.Fresh;
     private FaceMoment? _showing;
 
     public TrayMoodPlayer(Dispatcher dispatcher)
     {
         _dispatcher = dispatcher;
         // The face needs a moment to arrive; the two seconds count from when it is there.
-        _timer = new DispatcherTimer(DispatcherPriority.Normal, dispatcher) { Interval = TrayMood.ShowFor + TrayFaceMotion.Arrival };
-        _timer.Tick += (_, _) => Hide();
+        _timer = new DispatcherTimer(DispatcherPriority.Normal, dispatcher) { Interval = TrayMood.ShowFor + Motion.Screen.TimeSpan };
+        _timer.Tick += (_, _) => EndMoment();
+        _look = new DispatcherTimer(DispatcherPriority.Background, dispatcher);
+        _look.Tick += (_, _) => LimitsDue?.Invoke();
     }
 
-    /// The face to draw, or null for the rings. Raised on the dispatcher thread.
-    public event Action<AikoFace?>? FaceChanged;
+    /// The face to draw changed. Raised on the dispatcher thread.
+    public event Action<FaceNow>? FaceChanged;
+
+    /// The limits are to be shown again with no new number to say so: one may have turned over, or a session
+    /// of Claude Code outside the window came or went.
+    public event Action? LimitsDue;
+
+    /// Whether Claude Code works in this environment outside the window of Aiko (D-675).
+    public bool WorksOutside(AikoEnvironment environment) =>
+        _activity?.AnyOutside(Names(environment).ToHashSet(StringComparer.OrdinalIgnoreCase)) == true;
+
+    /// The names of an environment in the files of its sessions.
+    private static IEnumerable<string> Names(AikoEnvironment environment) =>
+        environment.ConfigDirectories.Select(SnapshotName.For).Append(environment.Name);
+
+    private FaceNow Now => _showing is { } moment ? new FaceNow(moment.Face, IsMoment: true) : new FaceNow(_rest, IsMoment: false);
 
     /// Called at startup and after every settings change.
     public void Follow(EnvironmentSettings environments)
     {
         _talking = environments.Environments
             .Where(e => e.Persona)
-            .SelectMany(e => e.ConfigDirectories.Select(SnapshotName.For).Append(e.Name))
+            .SelectMany(Names)
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
         if (TrayMood.HasFace(environments) && _activity is null)
         {
             _activity = new ActivityWatcher();
             _activity.Changed += OnActivity;
+            _activity.OutsideEnded += OnOutsideEnded;
         }
         else if (!TrayMood.HasFace(environments) && _activity is not null)
         {
-            _activity.Changed -= OnActivity;
-            _activity.Dispose();
+            StopWatching(_activity);
             _activity = null;
-            _percents.Clear();
-            Hide();
+            _room = null;
+            EndMoment();
         }
+
+        Rest();
     }
 
-    /// Called with every new limit snapshot, named by environment.
-    public void OnLimits(IEnumerable<LimitSnapshot> snapshots)
+    /// Called with the limits of the agents of every environment, whenever a number changes. A limit brings
+    /// a face of its own only when no environment where she talks has an agent with room left.
+    public void OnLimits(IReadOnlyList<(string Environment, IReadOnlyList<AgentLimit> Agents)> environments)
     {
+        _limits = environments;
+        Rest();
         if (_activity is null)
         {
             return;
         }
 
         var now = DateTimeOffset.Now;
-        foreach (var snapshot in snapshots.Where(s => _talking.Contains(s.Environment)))
+        var room = TrayMood.Room([.. environments.Where(one => _talking.Contains(one.Environment)).Select(one => LimitBadge.Room(one.Agents, now))]);
+        var before = _room;
+        _room = room;
+        if (TrayMood.ForLimit(before, room) is { } face)
         {
-            var percent = TrayMood.HighestPercent(snapshot, now);
-            _percents.TryGetValue(snapshot.Environment, out var before);
-            _percents[snapshot.Environment] = percent;
+            // Rested again is how she is now: another limit may still keep her tired.
+            Show(face == AikoFace.Fresh ? _rest : face);
+        }
+    }
 
-            if (TrayMood.ForLimit(before, percent) is { } face)
-            {
-                Show(face);
-            }
+    /// The face at rest, by the limits known last.
+    private void Rest()
+    {
+        var now = DateTimeOffset.Now;
+        Tell(() => _rest = TrayMood.Rest(
+            [.. _limits.Select(one => LimitBadge.Nearest(one.Agents, now)?.Percent)],
+            [.. _limits.Select(one => LimitBadge.Room(one.Agents, now))],
+            persona: _activity is not null));
+
+        _look.Stop();
+        var reset = _limits.SelectMany(one => one.Agents).Select(agent => agent.Snapshot.NextReset(now)).Min();
+        if (TrayMood.LookAgainIn(reset, now) is { } wait)
+        {
+            _look.Interval = wait;
+            _look.Start();
         }
     }
 
@@ -81,50 +122,60 @@ sealed class TrayMoodPlayer : IDisposable
             {
                 Show(face);
             }
+
+            if (after.Outside && before?.Outside != true)
+            {
+                LimitsDue?.Invoke();
+            }
         });
+
+    private void OnOutsideEnded() => _dispatcher.BeginInvoke(() => LimitsDue?.Invoke());
+
+    private void StopWatching(ActivityWatcher activity)
+    {
+        activity.Changed -= OnActivity;
+        activity.OutsideEnded -= OnOutsideEnded;
+        activity.Dispose();
+    }
 
     private void Show(AikoFace face)
     {
-        var now = DateTimeOffset.Now;
-        var next = TrayMood.Next(_showing, face, now);
+        var next = TrayMood.Next(_showing, face, DateTimeOffset.Now);
         if (next == _showing)
         {
             return;
         }
 
-        var changed = next.Face != _showing?.Face;
-        _showing = next;
-
         // Restarted, so a new face gets its full two seconds.
         _timer.Stop();
         _timer.Start();
-
-        if (changed)
-        {
-            Log.Write($"face: {face}");
-            FaceChanged?.Invoke(face);
-        }
+        Tell(() => _showing = next);
     }
 
-    private void Hide()
+    private void EndMoment()
     {
         _timer.Stop();
-        if (_showing is null)
-        {
-            return;
-        }
+        Tell(() => _showing = null);
+    }
 
-        _showing = null;
-        FaceChanged?.Invoke(null);
+    private void Tell(Action change)
+    {
+        var before = Now;
+        change();
+        if (Now != before)
+        {
+            Log.Write($"face: {Now.Face}{(Now.IsMoment ? "" : ", at rest")}");
+            FaceChanged?.Invoke(Now);
+        }
     }
 
     public void Dispose()
     {
         _timer.Stop();
+        _look.Stop();
         if (_activity is not null)
         {
-            _activity.Changed -= OnActivity;
-            _activity.Dispose();
+            StopWatching(_activity);
         }
     }
 }

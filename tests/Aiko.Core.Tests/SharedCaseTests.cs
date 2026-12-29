@@ -141,7 +141,8 @@ public class SharedCaseTests
                     row.GetProperty("invokedAs").GetString()!,
                     row.GetProperty("workingDirectory").GetString()!,
                     settings,
-                    userProfile);
+                    userProfile,
+                    row.TryGetProperty("configured", out var configured) ? configured.GetString() : null);
 
                 var where = $"{group.GetProperty("name").GetString()}: {row.GetProperty("invokedAs").GetString()}";
                 Assert.Equal(row.GetProperty("environment").GetString(), plan.Environment?.Name);
@@ -213,6 +214,35 @@ public class SharedCaseTests
             Assert.Equal(
                 face is null ? null : Enum.Parse<AikoFace>(face),
                 TrayMood.ForLimit(Percent("before"), Percent("after")));
+        }
+
+        foreach (var row in cases.GetProperty("rest").EnumerateArray())
+        {
+            IReadOnlyList<int?> Percents(string name) =>
+                [.. row.GetProperty(name).EnumerateArray().Select(value => value.ValueKind == JsonValueKind.Null ? (int?)null : value.GetInt32())];
+
+            var face = TrayMood.Rest(Percents("fullest"), Percents("rooms"), row.GetProperty("persona").GetBoolean());
+
+            Assert.True(face == Enum.Parse<AikoFace>(row.GetProperty("face").GetString()!), $"{row}: {face}");
+        }
+
+        foreach (var row in cases.GetProperty("lookAgain").EnumerateArray())
+        {
+            TimeSpan? Seconds(string name) =>
+                row.GetProperty(name).ValueKind == JsonValueKind.Null ? null : TimeSpan.FromSeconds(row.GetProperty(name).GetInt32());
+
+            var wait = TrayMood.LookAgainIn(now + Seconds("resetIn"), now);
+
+            Assert.True(wait == Seconds("seconds"), $"{row}: {wait}");
+        }
+
+        foreach (var row in cases.GetProperty("nextReset").EnumerateArray())
+        {
+            var windows = row.GetProperty("windows").EnumerateArray()
+                .Select(window => new LimitWindow(LimitKind.FiveHour, window[0].GetInt32(), now.AddSeconds(window[1].GetInt32())));
+            var next = new LimitSnapshot("Work", LimitSource.StatusLine, now, [.. windows]).NextReset(now);
+
+            Assert.True((next - now)?.TotalSeconds == (row.GetProperty("resetIn").ValueKind == JsonValueKind.Null ? null : row.GetProperty("resetIn").GetInt32()), $"{row}: {next}");
         }
     }
 
@@ -444,7 +474,7 @@ public class SharedCaseTests
                 row.TryGetProperty("firstPrompt", out var prompt) ? prompt.GetString()! : "",
                 row.TryGetProperty("planning", out var planning) && planning.GetBoolean());
 
-            var plan = ClaudeLaunchPlan.For(request, Strings(row.GetProperty("inherited")));
+            var plan = AgentLaunchPlan.For(AgentCatalog.Claude, request, Strings(row.GetProperty("inherited")));
 
             Assert.Equal(Strings(row.GetProperty("arguments")), plan.Arguments);
             Assert.Equal(
@@ -463,7 +493,7 @@ public class SharedCaseTests
 
         foreach (var row in cases.GetProperty("shells").EnumerateArray())
         {
-            var plan = ClaudeLaunchPlan.ForShell(
+            var plan = AgentLaunchPlan.ForShell(
                 row.GetProperty("configDirectory").GetString()!, home, Strings(row.GetProperty("inherited")));
 
             Assert.Empty(plan.Arguments);
@@ -526,7 +556,7 @@ public class SharedCaseTests
         foreach (var row in cases.GetProperty("hooks").EnumerateArray())
         {
             var input = row.GetProperty("input");
-            var found = TerminalEvent.FromHook(input.ValueKind == JsonValueKind.String ? input.GetString() : input.GetRawText(), now);
+            var found = TerminalEvent.FromHook(input.ValueKind == JsonValueKind.String ? input.GetString() : input.GetRawText(), now, AgentCatalog.Claude);
             var expected = row.GetProperty("event");
             var name = row.GetProperty("name").GetString();
 
@@ -704,7 +734,7 @@ public class SharedCaseTests
             var state = row.GetProperty("state");
             var press = EditorKeys.For(
                 new EditorState(
-                    state[0].GetString() == "shell" ? SessionKind.Shell : SessionKind.Claude,
+                    state[0].GetString() == "shell" ? SessionKind.Shell : SessionKind.Agent,
                     state[1].GetBoolean(), state[2].GetBoolean(), state[3].GetBoolean(), state[4].GetBoolean(),
                     state.GetArrayLength() > 5 && state[5].GetBoolean()),
                 Enum.Parse<EditorKey>(row.GetProperty("key").GetString()!, ignoreCase: true),
@@ -927,7 +957,7 @@ public class SharedCaseTests
         {
             var described = SessionsDescribed(row);
 
-            foreach (var part in new[] { "saved", "groups", "toOpen" }.Where(part => row.TryGetProperty(part, out _)))
+            foreach (var part in new[] { "saved", "groups", "toOpen", "opensOn" }.Where(part => row.TryGetProperty(part, out _)))
             {
                 Assert.True(
                     JsonNode.DeepEquals(JsonNode.Parse(row.GetProperty(part).GetRawText()), described[part]),
@@ -957,7 +987,8 @@ public class SharedCaseTests
                 "add" => sessions.Add(
                     Word("id"), Word("environment"), Word("folder"), Word("name"),
                     step.GetProperty("now").GetInt64(),
-                    step.TryGetProperty("kind", out var kind) && kind.GetString() == "shell" ? SessionKind.Shell : SessionKind.Claude),
+                    step.TryGetProperty("kind", out var kind) && kind.GetString() == "shell" ? SessionKind.Shell : SessionKind.Agent,
+                    step.TryGetProperty("agent", out var agent) ? agent.GetString()! : AgentCatalog.ClaudeId),
                 "rename" => sessions.Rename(Word("id"), Word("name")),
                 "titled" => sessions.Titled(Word("id"), Word("name")),
                 "reopen" => sessions.Reopen(Word("id"), step.GetProperty("now").GetInt64()),
@@ -966,6 +997,7 @@ public class SharedCaseTests
                 "started" => sessions.MarkStarted(Word("id")),
                 "used" => sessions.Used(Word("id"), step.GetProperty("now").GetInt64()),
                 "opened" => sessions.Opened(Word("id")),
+                "shown" => sessions.Showing(Word("environment"), sessions.ToOpen(Word("environment"))?.Id),
                 "close" => sessions.Close(Word("id")),
                 "moved" => sessions.Moved(Word("id"), step.TryGetProperty("before", out var before) ? before.GetString() : null),
                 "placed" => sessions.Placed(new WindowPlace(
@@ -989,6 +1021,9 @@ public class SharedCaseTests
                 ["sessions"] = new JsonArray([.. group.Sessions.Select(session => (JsonNode)session.Name)]),
             })]),
             ["toOpen"] = sessions.ToOpen(environment)?.Id,
+            ["opensOn"] = row.TryGetProperty("environments", out var names) && TerminalWindowModel.Opened(sessions, Strings(names)) is { } opened
+                ? new JsonArray(JsonValue.Create(opened.Environment), opened.SessionId is { } id ? JsonValue.Create(id) : null)
+                : null,
         };
     }
 
@@ -1107,6 +1142,13 @@ public class SharedCaseTests
             Assert.True(SessionRows.Sign(RowOf(row))?.ToString() == row[1].GetString(), row.GetRawText());
         }
 
+        foreach (var row in cases.GetProperty("says").EnumerateArray())
+        {
+            var says = SessionRows.Says(RowOf(row) with { Kind = Enum.Parse<SessionKind>(row[1].GetString()!, ignoreCase: true), Line = row[2].GetString()! });
+            var word = row[3].GetString()!;
+            Assert.True(says == (Aiko.Core.Strings.Table.ContainsKey(word) ? Aiko.Core.Strings.Get(word) : word), $"{row.GetRawText()} gave {says}");
+        }
+
         foreach (var row in cases.GetProperty("times").EnumerateArray())
         {
             var time = SessionRows.Time(RowOf(row, row[1].GetInt64()), row[2].GetInt64());
@@ -1131,8 +1173,22 @@ public class SharedCaseTests
                 Enum.Parse<ListMode>(row.GetProperty("mode").GetString()!, ignoreCase: true),
                 row.GetProperty("hasSession").GetBoolean(),
                 row.GetProperty("folded").GetBoolean(),
-                row.TryGetProperty("input", out var input) ? Enum.Parse<SessionKind>(input.GetString()!, ignoreCase: true) : null);
+                row.TryGetProperty("input", out var input) ? Enum.Parse<SessionKind>(input.GetString()!, ignoreCase: true) : null,
+                row.TryGetProperty("agentsRename", out var agents) && agents.GetBoolean());
             Assert.True(JsonNode.DeepEquals(JsonNode.Parse(row.GetProperty("pairs").GetRawText()), Pairs(keys)), $"{row.GetRawText()} gave {Pairs(keys).ToJsonString()}");
+        }
+    }
+
+    [Fact]
+    public void Every_input_names_the_keys_the_session_takes()
+    {
+        static SessionKind? Kind(JsonElement kind) =>
+            kind.GetString() is { } name ? Enum.Parse<SessionKind>(name, ignoreCase: true) : null;
+
+        foreach (var row in SpecCases.Json("terminal-window").GetProperty("inputs").EnumerateArray())
+        {
+            var input = SessionKeys.InputOf(Kind(row.GetProperty("kind")), row.GetProperty("runs").GetBoolean(), row.GetProperty("fullScreen").GetBoolean());
+            Assert.True(input == Kind(row.GetProperty("input")), $"{row.GetRawText()} gave {input}");
         }
     }
 

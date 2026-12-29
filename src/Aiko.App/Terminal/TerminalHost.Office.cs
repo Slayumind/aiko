@@ -14,8 +14,6 @@ sealed partial class TerminalHost
     /// The window has been shown once: the Plan opens only the first time (D-549, D-607).
     private bool _shownOnce;
 
-    public bool OfficeOpen => _officeScene is not null;
-
     /// Where the Office was left: the branch opens there again while the window lives.
     private OfficePlace? _officeLeft;
 
@@ -142,9 +140,9 @@ sealed partial class TerminalHost
             return null;
         }
 
-        var scene = new OfficeScene(stores, place, new OfficeLive(_limitsOf, () => _counts), _panes)
+        var scene = new OfficeScene(stores, place, new OfficeLive(LimitsOfAgents, () => _counts), _panes)
         {
-            ColumnFolded = () => _model.ListFolded,
+            ColumnFolded = () => _panel.ColumnIsFolded,
             ColumnToggle = ToggleList,
         };
         scene.SessionAsked += StartForCard;
@@ -230,7 +228,7 @@ sealed partial class TerminalHost
         var folder = OfficeRefs.SessionFolder(store.Office, deck, store.Folder);
         CloseOffice();
         _model = _model.ToEnvironment(store.Environment.Name, _sessions);
-        return StartIn(folder, SessionKind.Claude, prompt, planning);
+        return StartIn(folder, SessionKind.Agent, prompt, planning);
     }
 
     /// The conversations Claude Code keeps in the folders of the environments, read in the

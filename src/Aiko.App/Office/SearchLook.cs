@@ -16,10 +16,9 @@ namespace Aiko.App;
 /// title, place and date, and the words of dates, months and columns.
 sealed class SearchLook(PlanLook plan)
 {
-    /// The columns of a row, as on the mockup: 4ch of signs, the title, the place, 7ch of date. The
-    /// place is a little wider than the 17em of the mockup, so «Garden Planner App · сделать» fits.
+    /// The columns of a row, as on the mockup of Cyberlution: 4ch of signs, the title, the deck at most
+    /// 132 wide with its name cut and its icon kept, and when: at least 7ch, wider for «на неделе».
     private const double SignColumn = 30;
-    private const double WhereColumn = 222;
     private const double DateColumn = 50;
     private const double Gap = 10;
 
@@ -59,15 +58,20 @@ sealed class SearchLook(PlanLook plan)
         return line;
     }
 
-    /// One filter of the filter row: «[все] 4» when chosen, «релизы 1» when not. A click chooses it.
-    public FrameworkElement Filter(string label, int count, bool chosen, Action click)
+    /// One filter of the filter row: «[все]» when chosen, «релизы 1» when not. The line of the query says
+    /// how many there are in all. A click chooses it.
+    public FrameworkElement Filter(string label, int? count, bool chosen, Action click)
     {
         var row = new StackPanel { Orientation = Orientation.Horizontal, Background = Brushes.Transparent, Cursor = Cursors.Hand };
         var name = PlanLook.Lined(BracketChoice.Option(label, chosen));
         row.Children.Add(name);
-        var number = PlanLook.Small(count.ToString(CultureInfo.CurrentCulture), "Muted");
-        number.Margin = new Thickness(6, 0, 0, 0);
-        row.Children.Add(number);
+        if (count is { } shown)
+        {
+            var number = PlanLook.Small(shown.ToString(CultureInfo.CurrentCulture), "Muted");
+            number.Margin = new Thickness(6, 0, 0, 0);
+            row.Children.Add(number);
+        }
+
         if (!chosen)
         {
             Widgets.FadeOnHover(row, name, "QuietText", "Ink");
@@ -77,14 +81,11 @@ sealed class SearchLook(PlanLook plan)
         return row;
     }
 
-    /// «Разговоры 1» over the rows of a group.
+    /// «Разговоры» over the rows of a group: its filter has the count.
     public FrameworkElement GroupHead(SearchFoundGroup group, bool first)
     {
         var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, first ? 8 : 14, 0, 4) };
         row.Children.Add(PlanLook.Small(GroupName(group.Group), "Muted"));
-        var count = PlanLook.Small(group.Total.ToString(CultureInfo.CurrentCulture), "QuietText");
-        count.Margin = new Thickness(8, 0, 0, 0);
-        row.Children.Add(count);
         return row;
     }
 
@@ -92,40 +93,44 @@ sealed class SearchLook(PlanLook plan)
     public FrameworkElement More(int more)
     {
         var text = PlanLook.Small(string.Format(CultureInfo.CurrentCulture, Strings.SearchMore, more), "QuietText");
-        text.Margin = new Thickness(SignColumn + Gap, 3, 0, 3);
+        text.Margin = new Thickness(SignColumn + Gap, 2, 0, 2);
         return text;
     }
 
-    /// A row: the sign, the title with the match in ink and a release's «13/28» quiet at its right,
-    /// as on the Plan, the place with the deck icon, the date. A row not chosen while another is goes under the veil of the light; under the mouse the title grows
+    /// A row as on the Plan (Cyberlution): the sign, the title with the match in ink, which wraps and
+    /// takes all the room, a release's «13/28» quiet at its right, the deck with its icon and when,
+    /// both on the first line of the title: the month of a release, the horizon of a card, the day of
+    /// what is archived and the time of a conversation. A row not chosen while another is goes under the veil of the light; under the mouse the title grows
     /// brighter. The selected title is ink.
-    public Grid Row(SearchItem item, string where, bool lit, bool selected)
+    public Grid Row(SearchItem item, string where, string when, bool lit, bool selected)
     {
-        var grid = new Grid { Background = Brushes.Transparent, Cursor = Cursors.Hand, Margin = new Thickness(0, 3, 0, 3) };
+        var grid = new Grid { Background = Brushes.Transparent, Cursor = Cursors.Hand, Margin = new Thickness(0, 2, 0, 2) };
         foreach (var width in new[] { SignColumn, Gap })
         {
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(width) });
         }
 
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        foreach (var width in new[] { Gap, WhereColumn, Gap, DateColumn })
-        {
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(width) });
-        }
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(Gap) });
+
+        // As wide in every row as the longest word of when, so the decks stand in one line.
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto, MinWidth = DateColumn, SharedSizeGroup = "When" });
 
         Put(grid, 0, Sign(item));
         var tone = selected ? "Ink" : "Muted";
         var title = Title(item.Title, tone);
-        Put(grid, 2, WithCount(title, item.Count));
+        title.TextTrimming = TextTrimming.None;
+        title.TextWrapping = TextWrapping.Wrap;
+        Put(grid, 2, new TitleAndPlace(WithCount(title, item.Count), Where(item, where), Gap, hasIcon: item.Group != SearchGroup.Conversations));
         if (!selected)
         {
             Widgets.FadeOnHover(grid, title, tone, "Ink");
         }
 
-        Put(grid, 4, Where(item, where));
-        var date = PlanLook.Small(Date(item.When), "QuietText");
+        var date = PlanLook.Small(when, "QuietText");
         date.HorizontalAlignment = HorizontalAlignment.Right;
-        Put(grid, 6, date);
+        date.VerticalAlignment = VerticalAlignment.Top;
+        Put(grid, 4, date);
         if (!lit)
         {
             Spotlight.Shade(grid);
@@ -158,6 +163,7 @@ sealed class SearchLook(PlanLook plan)
         _ => Strings.SearchArchive,
     };
 
+
     /// The month of a release inside a line, as each language writes it: «декабрь», "December";
     /// «позже» for later.
     public static string MonthWord(DateOnly? month)
@@ -170,19 +176,10 @@ sealed class SearchLook(PlanLook plan)
         return DateWords.Month(day.Month);
     }
 
-
     /// «4 дек», "Dec 4" at the right of a row: three letters of the month in both languages, where
     /// Russian would write «нояб.».
-    public static string Date(DateTimeOffset? when)
-    {
-        if (when is not { } at)
-        {
-            return "";
-        }
-
-        var local = at.ToLocalTime();
-        return string.Format(CultureInfo.CurrentCulture, Strings.SearchRowDate, local.Day, DateWords.ShortMonth(local.Month));
-    }
+    public static string Date(DateTimeOffset? when) =>
+        when is { } at ? DateWords.ShortDay(DateOnly.FromDateTime(at.LocalDateTime)) : "";
 
     /// «25 ноября», "November 25" in the panel.
     public static string Day(DateTimeOffset when) => DateWords.DayMonth(when.LocalDateTime);
@@ -193,6 +190,7 @@ sealed class SearchLook(PlanLook plan)
     {
         TextBlock mark = item.Sign is { } sign ? PlanLook.Lined(SignMark.Create(sign)) : PlanLook.Small("", "QuietText");
         mark.Width = SignColumn;
+        mark.VerticalAlignment = VerticalAlignment.Top;
         mark.TextAlignment = TextAlignment.Center;
         return mark;
     }
@@ -200,7 +198,7 @@ sealed class SearchLook(PlanLook plan)
     /// The place of a row with the icon of its deck in its colour; a conversation has no deck.
     private FrameworkElement Where(SearchItem item, string where)
     {
-        var row = new DockPanel();
+        var row = new DockPanel { VerticalAlignment = VerticalAlignment.Top };
         if (item.Group != SearchGroup.Conversations)
         {
             var icon = plan.DeckIcon(item.Deck ?? "");

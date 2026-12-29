@@ -60,6 +60,7 @@ extension TerminalHost {
         settingsCover?.removeFromSuperview()
         settingsCover = nil
         self.state.settingsOpen = false
+        self.state.openedSettings = nil
         self.state.firstRun = false
         placeColumn(slide: false)
         placeWork(slide: false)
@@ -126,7 +127,7 @@ extension TerminalHost {
         guard let state = settings, let window, let root = window.contentView, let bar, let keysHost else { return }
         settingsCover?.removeFromSuperview()
 
-        let panel = zoomed(SettingsPanelView(state: state, menuWidth: Self.listWidth))
+        let panel = zoomed(SettingsPanelView(state: state, listWidth: Self.listWidth))
         panel.translatesAutoresizingMaskIntoConstraints = false
         root.addSubview(panel, positioned: .below, relativeTo: bar)
         NSLayoutConstraint.activate([
@@ -137,6 +138,7 @@ extension TerminalHost {
         ])
         settingsCover = panel
         self.state.settingsOpen = true
+        self.state.openedSettings = state
         self.state.firstRun = state.firstRun
         placeColumn(slide: false)
         placeWork(slide: false)

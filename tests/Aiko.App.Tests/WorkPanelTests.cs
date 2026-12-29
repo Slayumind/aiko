@@ -1,5 +1,4 @@
 using System.IO;
-using System.Runtime.InteropServices;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
@@ -84,8 +83,7 @@ public sealed class WorkPanelTests : IDisposable
         {
             RootVisual = new StackPanel { Children = { elsewhere, panel } },
         };
-        LockSetForegroundWindow(Lock);
-        try
+        Window.Behind(() =>
         {
             var work = new SessionWork(store, panel.WorkHolder, _ => null, panel.ShowWork, _ => { }, _ => { }, (_, _, _) => { });
             panel.ShowWork(work.Page(WorkKind.Card, 1, () => { }));
@@ -95,19 +93,6 @@ public sealed class WorkPanelTests : IDisposable
             Assert.Same(elsewhere, Keyboard.FocusedElement);
 
             test(panel, holder, panel.Work!);
-        }
-        finally
-        {
-            LockSetForegroundWindow(Unlock);
-        }
+        });
     }
-
-    /// The window of the test must not come over the program in front: the keys of WPF need only the
-    /// focus of their own thread. So the test also says that the panel works behind another program.
-    private const uint Lock = 1;
-    private const uint Unlock = 2;
-
-    [DllImport("user32.dll")]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool LockSetForegroundWindow(uint code);
 }

@@ -1,0 +1,73 @@
+{
+  "comment": "Aiko in an agent beside Claude Code (AIKO-714). The working agreement comes to every agent by the start hook \"agreement\"; the same hook adds the persona of Aiko, with the temperament of the owner, when the session of Aiko it runs for is of an environment where the persona is on and its agent is not Claude Code, which gets her by its style of answers. The session is the one the variable AIKO_TERMINAL_SESSION names. The memory comes to the same sessions, by hooks of its own that say nothing in the others, and by a server that a start has only where the persona is on. Since the command of the hook stays the same, the agent does not ask to review its hooks again.",
+  "environments": [
+    {
+      "name": "Personal",
+      "persona": true
+    },
+    {
+      "name": "Work",
+      "persona": false
+    }
+  ],
+  "sessions": [
+    {
+      "id": "s-codex",
+      "environment": "Personal",
+      "agent": "codex"
+    },
+    {
+      "id": "s-claude",
+      "environment": "Personal",
+      "agent": "claude"
+    },
+    {
+      "id": "s-work",
+      "environment": "Work",
+      "agent": "codex"
+    },
+    {
+      "id": "s-gone",
+      "environment": "Gone",
+      "agent": "codex"
+    },
+    {
+      "id": "s-shell",
+      "environment": "Personal",
+      "agent": "claude",
+      "kind": "shell"
+    }
+  ],
+  "rows": [
+    {
+      "name": "a Codex session where the persona is on gets her",
+      "session": "s-codex",
+      "persona": true
+    },
+    {
+      "name": "Claude Code gets her by its style of answers, not twice",
+      "session": "s-claude",
+      "persona": false
+    },
+    {
+      "name": "an environment with the persona off keeps it off in Codex too",
+      "session": "s-work",
+      "persona": false
+    },
+    {
+      "name": "a session of an environment that is gone gets nothing",
+      "session": "s-gone",
+      "persona": false
+    },
+    {
+      "name": "a hook outside a session of Aiko gets nothing",
+      "session": null,
+      "persona": false
+    },
+    {
+      "name": "a session Aiko does not know gets nothing",
+      "session": "s-unknown",
+      "persona": false
+    }
+  ]
+}

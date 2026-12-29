@@ -31,6 +31,7 @@ sealed partial class TerminalPanel
     /// The face of the Agents chip: it stays from one drawing to the next, so a new face fades in
     /// over the old one only when the most important state changed (D-595).
     private readonly Grid _face = new() { Width = (double)GlyphSize.Medium, Height = (double)GlyphSize.Medium };
+    private FaceView _chibi = new();
     private AikoFace? _faceShown;
     private bool _faceDrawn;
 
@@ -93,19 +94,35 @@ sealed partial class TerminalPanel
         null);
 
     /// The chibi of the most important state of all agents, or square-terminal without a persona
-    /// (D-199). A new face fades in over the old one in 180 ms.
+    /// (D-199). One face turns to another as on the tray icon; the chibi and the sign fade over each other.
     private FrameworkElement AgentsFace(SessionCounts agents, TerminalView view)
     {
-        var face = BranchChips.Face(agents, [.. view.Tabs.Select(tab => tab.Limit?.Percent)], view.Persona);
+        var face = BranchChips.Face(agents, [.. view.Tabs.Select(tab => tab.Room)], [.. view.Tabs.Select(tab => tab.Limit?.Percent)], view.Persona);
         (_face.Parent as Panel)?.Children.Remove(_face);
         if (_faceDrawn && face == _faceShown)
         {
             return _face;
         }
 
-        UIElement picture = face is { } shown
-            ? new Image { Source = FaceDrawing.For(shown, FaceGround.Dark, (double)GlyphSize.Medium), Width = (double)GlyphSize.Medium, Height = (double)GlyphSize.Medium }
-            : Glyph.Draw(BranchChips.NoFaceIcon, GlyphSize.List, "QuietText");
+        if (face is { } next && _faceShown is not null)
+        {
+            _chibi.Show(next);
+            _faceShown = next;
+            return _face;
+        }
+
+        UIElement picture;
+        if (face is { } first)
+        {
+            _chibi = new FaceView { Width = (double)GlyphSize.Medium, Height = (double)GlyphSize.Medium };
+            _chibi.Show(first, animate: false);
+            picture = _chibi;
+        }
+        else
+        {
+            picture = Glyph.Draw(BranchChips.NoFaceIcon, GlyphSize.List, "QuietText");
+        }
+
         if (picture is FrameworkElement element)
         {
             element.HorizontalAlignment = HorizontalAlignment.Center;
@@ -140,7 +157,7 @@ sealed partial class TerminalPanel
         var mark = tab.Selected ? null : BranchChips.Mark(tab.Sessions);
         var percent = tab.Limit?.Percent;
         return Chip(null, tab.Name, tab.Selected, mark, BranchChips.Percent(percent), BranchChips.Tone(percent),
-            BranchChips.Row(tab.Sessions) is { Length: > 0 } row ? row : null, () => TabPicked?.Invoke(tab.Name), element => _environmentChips[tab.Name] = element);
+            BranchChips.Row(tab.Sessions) is { Length: > 0 } row ? row : null, () => TabPicked?.Invoke(tab.Name), element => _environmentChips[tab.Name] = element, tab.Limit?.Agent ?? "");
     }
 
     /// Chips side by side with 8 between them: equal columns, or by what they hold when a content
@@ -197,7 +214,7 @@ sealed partial class TerminalPanel
     /// and the text in Ink and no ground. A glyph takes the tone of its text; the face of the persona
     /// is a picture and keeps its colours. The mark is the sign in its colour and the number in Ink; the
     /// percent of a limit stands after the name, and a narrow chip drops it before the mark.
-    private FrameworkElement Chip(FrameworkElement? icon, string word, bool chosen, ChipMark? mark, string? percent, LimitStep tone, string? tip, Action click, Action<FrameworkElement> keep)
+    private FrameworkElement Chip(FrameworkElement? icon, string word, bool chosen, ChipMark? mark, string? percent, LimitStep tone, string? tip, Action click, Action<FrameworkElement> keep, string agent = "")
     {
         var row = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
         if (icon is not null)
@@ -219,10 +236,18 @@ sealed partial class TerminalPanel
         name.TextTrimming = TextTrimming.CharacterEllipsis;
         row.Children.Add(name);
         TextBlock? limit = null;
+        FrameworkElement? who = null;
         if (percent is not null)
         {
+            who = AgentSign.Draw(agent, LimitSteps.Token(tone));
+            if (who is not null)
+            {
+                who.Margin = new Thickness(6, 0, -2, 0);
+                row.Children.Add(who);
+            }
+
             limit = Text(percent, "TextSmall", LimitSteps.Token(tone), FontWeights.Normal);
-            limit.Margin = new Thickness(8, 0, 0, 0);
+            limit.Margin = new Thickness(who is null ? 8 : 6, 0, 0, 0);
             limit.VerticalAlignment = VerticalAlignment.Center;
             row.Children.Add(limit);
         }
@@ -253,17 +278,23 @@ sealed partial class TerminalPanel
             Hover.On(chip);
         }
 
-        // In a narrow chip the percent goes first, then the mark (BranchChips.Fit). The pair runs
+        // In a narrow chip the sign of the agent goes first, then the percent, then the mark (BranchChips.Fit). The pair runs
         // the fit again after it weighs the chips, as their width may stay the same.
         void Refit()
         {
+            who?.ClearValue(VisibilityProperty);
             limit?.ClearValue(VisibilityProperty);
             sign?.ClearValue(VisibilityProperty);
             row.UpdateLayout();
             var room = chip.ActualWidth - chip.Padding.Left - chip.Padding.Right - 2;
             var fixedWidth = (icon?.ActualWidth ?? 0) + (icon?.Margin.Right ?? 0) + name.DesiredSize.Width;
             // DesiredSize holds the margin of an element already.
-            var fit = BranchChips.Fit(room, fixedWidth, sign?.DesiredSize.Width ?? 0, limit?.DesiredSize.Width ?? 0);
+            var fit = BranchChips.Fit(room, fixedWidth, sign?.DesiredSize.Width ?? 0, limit?.DesiredSize.Width ?? 0, who?.DesiredSize.Width ?? 0);
+            if (who is not null && !fit.Agent)
+            {
+                who.Visibility = Visibility.Collapsed;
+            }
+
             if (limit is not null && !fit.Percent)
             {
                 limit.Visibility = Visibility.Collapsed;

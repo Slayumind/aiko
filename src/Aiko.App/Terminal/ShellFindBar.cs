@@ -22,7 +22,7 @@ sealed class ShellFindBar : PixelBorder
         HorizontalAlignment = HorizontalAlignment.Right;
         VerticalAlignment = VerticalAlignment.Top;
         Margin = new Thickness(0, 8, 16, 0);
-        Padding = new Thickness(10, 5, 10, 5);
+        Padding = new Thickness(10, 6, 10, 6);
         Background = Tokens.Brush("Background");
         BorderBrush = Tokens.Brush("Hairline");
         BorderThickness = new Thickness(1);
@@ -83,7 +83,7 @@ sealed class ShellFindBar : PixelBorder
         // Enter finds the next match; with Shift held, the one before.
         if (InputKeys.IsKey(e.Key, InputAction.Open))
         {
-            _view.FindNext(Keyboard.Modifiers.HasFlag(ModifierKeys.Shift) ? 1 : -1);
+            _view.FindNext(InputKeys.Held.HasFlag(ModifierKeys.Shift) ? 1 : -1);
             _count.Text = _view.FindStatus;
             e.Handled = true;
         }

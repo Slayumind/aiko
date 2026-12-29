@@ -6,14 +6,12 @@ namespace Aiko.Core.Tests;
 public class AppSettingsTests
 {
     [Fact]
-    public void By_default_Aiko_sits_in_the_tray_and_starts_with_Windows()
+    public void By_default_Aiko_starts_with_Windows_and_speaks_its_language()
     {
         var settings = AppSettings.Default;
 
-        Assert.Equal(AikoPlace.Tray, settings.Place);
         Assert.True(settings.RunAtStartup);
         Assert.Equal(AikoLanguage.System, settings.Language);
-        Assert.True(settings.HideIslandInFullScreen);
     }
 
     [Fact]
@@ -71,14 +69,11 @@ public class AppSettingsTests
     {
         var settings = new AppSettings
         {
-            Place = AikoPlace.Island,
             RunAtStartup = false,
             CheckUpdates = true,
             SendStats = true,
             PrivacyAsked = true,
             Language = AikoLanguage.Russian,
-            HideIslandInFullScreen = false,
-            Island = new IslandPosition(ScreenEdge.Right, 0.25),
             VoiceInput = true,
             VoiceEngine = VoiceEngine.OpenAI,
             VoiceLanguage = AikoLanguage.English,
@@ -94,9 +89,9 @@ public class AppSettingsTests
     [Fact]
     public void Choices_are_written_as_words()
     {
-        var json = new AppSettings { Place = AikoPlace.Island, Language = AikoLanguage.English }.ToJson();
+        var json = new AppSettings { VoiceEngine = VoiceEngine.OpenAI, Language = AikoLanguage.English }.ToJson();
 
-        Assert.Contains("\"Island\"", json);
+        Assert.Contains("\"OpenAI\"", json);
         Assert.Contains("\"English\"", json);
     }
 
@@ -104,7 +99,7 @@ public class AppSettingsTests
     [InlineData("")]
     [InlineData("   ")]
     [InlineData("not json at all")]
-    [InlineData("{ \"place\": ")]
+    [InlineData("{ \"language\": ")]
     public void A_broken_file_reads_as_the_defaults(string json)
     {
         Assert.Equal(AppSettings.Default, AppSettings.FromJson(json));
@@ -113,31 +108,82 @@ public class AppSettingsTests
     [Fact]
     public void Fields_we_do_not_know_are_ignored()
     {
-        var json = "{ \"place\": \"Island\", \"somethingFromALaterVersion\": 42 }";
+        var json = "{ \"language\": \"Russian\", \"somethingFromALaterVersion\": 42 }";
 
         var settings = AppSettings.FromJson(json);
 
-        Assert.Equal(AikoPlace.Island, settings.Place);
+        Assert.Equal(AikoLanguage.Russian, settings.Language);
         Assert.True(settings.RunAtStartup);
     }
 
     [Fact]
     public void A_choice_we_do_not_know_reads_as_the_defaults()
     {
-        // A newer Aiko may write a place this one has never heard of. Better the whole file falls
+        // A newer Aiko may write a language this one has never heard of. Better the whole file falls
         // back than the app starts with half of it applied.
-        var settings = AppSettings.FromJson("{ \"place\": \"Wallpaper\" }");
+        var settings = AppSettings.FromJson("{ \"language\": \"Klingon\", \"runAtStartup\": false }");
 
         Assert.Equal(AppSettings.Default, settings);
+    }
+
+    /// Up to 0.8 Aiko could sit in an island at the edge of the screen (D-674). Whoever had it there gets
+    /// the tray after the update, keeps every other choice, and the next save takes the island out of the
+    /// file. A word nobody knows any more must not send the whole file back to the defaults.
+    [Theory]
+    [InlineData("Right")]
+    [InlineData("Top")]
+    public void A_file_with_the_island_keeps_every_other_choice(string edge)
+    {
+        var old = $$"""
+            {
+              "schemaVersion": 3,
+              "place": "Island",
+              "runAtStartup": false,
+              "checkUpdates": true,
+              "sendStats": true,
+              "privacyAsked": true,
+              "memoryShown": true,
+              "language": "Russian",
+              "hideIslandInFullScreen": false,
+              "island": { "edge": "{{edge}}", "along": 0.25 },
+              "meetAikoShown": true,
+              "voiceInput": true,
+              "voiceEngine": "OpenAI",
+              "terminalShown": true,
+              "openTerminalAtStartup": true,
+              "windowZoom": 130,
+              "notifySound": false
+            }
+            """;
+
+        var settings = AppSettings.FromJson(old);
+
+        Assert.Equal(new AppSettings
+        {
+            RunAtStartup = false,
+            CheckUpdates = true,
+            SendStats = true,
+            PrivacyAsked = true,
+            MemoryShown = true,
+            Language = AikoLanguage.Russian,
+            MeetAikoShown = true,
+            VoiceInput = true,
+            VoiceEngine = VoiceEngine.OpenAI,
+            TerminalShown = true,
+            OpenTerminalAtStartup = true,
+            WindowZoom = 130,
+            NotifySound = false,
+        }, settings);
+        Assert.DoesNotContain("island", settings.ToJson(), StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("\"place\"", settings.ToJson());
     }
 
     [Fact]
     public void Meet_Aiko_has_not_been_shown_in_a_file_from_0_1()
     {
-        var settings = AppSettings.FromJson("{ \"schemaVersion\": 1, \"place\": \"Island\" }");
+        var settings = AppSettings.FromJson("{ \"schemaVersion\": 1, \"place\": \"Tray\" }");
 
         Assert.False(settings.MeetAikoShown);
-        Assert.Equal(AikoPlace.Island, settings.Place);
     }
 
     [Fact]

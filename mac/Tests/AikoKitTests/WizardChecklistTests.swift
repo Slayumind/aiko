@@ -18,7 +18,7 @@ struct WizardChecklistTests {
         #expect(WizardChecklist.nextToOpen(Self.freshMachine) == .install)
         #expect(WizardChecklist.stateOf(.firstAccount, Self.freshMachine) == .locked)
         #expect(WizardChecklist.stateOf(.access, Self.freshMachine) == .locked)
-        #expect(WizardChecklist.stateOf(.place, Self.freshMachine) == .open)
+        #expect(WizardChecklist.stateOf(.startup, Self.freshMachine) == .open)
         #expect(WizardChecklist.progress(Self.freshMachine) == (0, 10))
         #expect(!WizardChecklist.canFinish(Self.freshMachine))
     }
@@ -30,6 +30,24 @@ struct WizardChecklistTests {
 
         #expect(WizardChecklist.nextToOpen(facts) == .firstAccount)
         #expect(WizardChecklist.stateOf(.secondEnvironment, facts) == .locked)
+    }
+
+    /// Somebody who was signed in to Claude Code before Aiko came is still shown the step once, while
+    /// another agent waits for its account (AIKO-721).
+    @Test
+    func theAccountsOpenOnceWhileAnotherAgentCanBeConnected() {
+        var signedIn = Self.freshMachine
+        signedIn.claudeInstalled = true
+        signedIn.firstSignedIn = true
+        var offered = signedIn
+        offered.offersAgent = true
+        var fresh = Self.freshMachine
+        fresh.offersAgent = true
+
+        #expect(WizardChecklist.nextToOpen(offered) == .firstAccount)
+        #expect(WizardChecklist.stateOf(.firstAccount, offered) == .done)
+        #expect(WizardChecklist.nextToOpen(signedIn) == .secondEnvironment)
+        #expect(WizardChecklist.nextToOpen(fresh) == .install)
     }
 
     @Test
@@ -68,19 +86,22 @@ struct WizardChecklistTests {
     }
 
     @Test
-    func projectFoldersAreOptionalAndDoneOnceLookedAt() {
+    func projectFoldersPassedWithNoneBoundArePutOffAndDoneOnceOneIsBound() {
         var visited = Self.twoAccountsFound
         visited.foldersVisited = true
         var bound = Self.twoAccountsFound
         bound.boundFolders = 2
 
         #expect(WizardChecklist.isOptional(.projectFolders))
-        #expect(WizardChecklist.stateOf(.projectFolders, visited) == .done)
+        #expect(WizardChecklist.stateOf(.projectFolders, Self.twoAccountsFound) == .open)
+        #expect(WizardChecklist.stateOf(.projectFolders, visited) == .skipped)
         #expect(WizardChecklist.stateOf(.projectFolders, bound) == .done)
+        visited.boundFolders = 1
+        #expect(WizardChecklist.stateOf(.projectFolders, visited) == .done)
     }
 
     @Test
-    func thePlaceComesLastAndCountsOnceItWasSeen() {
+    func startupComesLastAndCountsOnceItWasSeen() {
         var facts = Self.twoAccountsFound
         facts.accessGranted = true
         facts.commandsWanted = true
@@ -89,7 +110,7 @@ struct WizardChecklistTests {
         facts.officeWanted = true
         facts.statsWanted = false
 
-        #expect(WizardChecklist.nextToOpen(facts) == .place)
+        #expect(WizardChecklist.nextToOpen(facts) == .startup)
         #expect(WizardChecklist.progress(facts) == (9, 10))
         #expect(WizardChecklist.canFinish(facts))
     }
@@ -103,7 +124,7 @@ struct WizardChecklistTests {
         facts.personaWanted = false
         facts.officeWanted = true
         facts.statsWanted = false
-        facts.placeSeen = true
+        facts.startupSeen = true
 
         #expect(WizardChecklist.progress(facts) == (10, 10))
         #expect(WizardChecklist.nextToOpen(facts) == nil)
@@ -185,12 +206,12 @@ struct WizardChecklistTests {
     }
 
     @Test
-    func theOfficeAndPrivacyComeAfterMeetingAikoAndBeforeThePlace() {
+    func theOfficeAndPrivacyComeAfterMeetingAikoAndBeforeStartup() {
         let order = WizardChecklist.order
 
         #expect(order.firstIndex(of: .meetAiko)! + 1 == order.firstIndex(of: .office)!)
         #expect(order.firstIndex(of: .office)! + 1 == order.firstIndex(of: .privacy)!)
-        #expect(order.firstIndex(of: .privacy)! + 1 == order.firstIndex(of: .place)!)
+        #expect(order.firstIndex(of: .privacy)! + 1 == order.firstIndex(of: .startup)!)
     }
 
     @Test

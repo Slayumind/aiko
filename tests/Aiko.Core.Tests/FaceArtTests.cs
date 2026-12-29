@@ -1,81 +1,75 @@
-using System.Text.RegularExpressions;
+using System.Text.Json;
 
 namespace Aiko.Core.Tests;
 
+/// The faces are made by the design system and come as tools/faces.json (D-669). tools/faces.py writes
+/// them into both cores, and these tests find a core that is behind the list.
 public class FaceArtTests
 {
-    public static TheoryData<AikoFace, FaceGround, bool> EveryFace()
-    {
-        var data = new TheoryData<AikoFace, FaceGround, bool>();
-        foreach (var face in Enum.GetValues<AikoFace>())
-        {
-            foreach (var ground in Enum.GetValues<FaceGround>())
-            {
-                data.Add(face, ground, false);
-                data.Add(face, ground, true);
-            }
-        }
+    private static readonly JsonElement List =
+        JsonDocument.Parse(File.ReadAllText(Path.Combine(SpecCases.Repository(), "tools", "faces.json"))).RootElement.GetProperty("faces");
 
-        return data;
-    }
-
-    private static readonly HashSet<string> Palette =
-        [FaceArt.Ink, FaceArt.Paper, FaceArt.Muted, FaceArt.Caution, FaceArt.Pink, FaceArt.Drop];
-
-    // Only the commands the mockup used, with plain numbers: a comma for a decimal point from a
-    // Russian Windows would break every face.
-    private static readonly Regex PathData = new(@"^[MLHVCQTAZ0-9 .\-]+$");
+    public static TheoryData<double> EverySize => [16, 32, 33];
 
     [Theory]
-    [MemberData(nameof(EveryFace))]
-    public void Every_face_is_drawn_in_the_palette_with_readable_path_data(AikoFace face, FaceGround ground, bool small)
+    [MemberData(nameof(EverySize))]
+    public void Every_mood_is_drawn_as_the_design_system_drew_it(double pixels)
     {
-        var picture = FaceArt.Draw(face, ground, small);
-        var shapes = picture.Groups.SelectMany(g => g.Shapes).ToList();
-
-        Assert.NotEmpty(shapes);
-        Assert.All(shapes, shape =>
+        Assert.Equal(List.GetProperty("moods").EnumerateObject().Select(mood => mood.Name), Enum.GetNames<AikoMood>().Select(Lower));
+        Assert.All(Enum.GetValues<AikoMood>(), mood =>
         {
-            Assert.Matches(PathData, shape.Data);
-            Assert.All(shape.Holes ?? [], hole => Assert.Matches(PathData, hole));
-            Assert.True(shape.Fill is not null || shape.Stroke is not null);
-            Assert.True(shape.Fill is null || Palette.Contains(shape.Fill), shape.Fill);
-            Assert.True(shape.Stroke is null || Palette.Contains(shape.Stroke), shape.Stroke);
-            Assert.InRange(shape.Opacity, 0.1, 1);
+            var picture = FaceArt.Draw(mood, pixels);
+            Assert.Equal(Head(Size(pixels)), picture.Head);
+            Assert.Equal(Features(Lower(mood.ToString()), null, Size(pixels)), picture.Features);
+            Assert.Equal(Frame(Size(pixels)), picture.Frame);
         });
     }
 
-    [Fact]
-    public void The_chibi_head_has_an_outline_only_on_a_light_taskbar()
-    {
-        var dark = FaceArt.Draw(AikoFace.Fresh, FaceGround.Dark, small: true).Groups[0].Shapes[0];
-        var light = FaceArt.Draw(AikoFace.Fresh, FaceGround.Light, small: true).Groups[0].Shapes[0];
-
-        Assert.Null(dark.Stroke);
-        Assert.Equal(FaceArt.Ink, light.Stroke);
-        Assert.Equal(3.26, light.StrokeWidth);
-    }
-
-    [Fact]
-    public void A_small_chibi_uses_thicker_lines_and_a_tighter_view()
-    {
-        var big = FaceArt.Draw(AikoFace.Done, FaceGround.Dark, small: false);
-        var small = FaceArt.Draw(AikoFace.Done, FaceGround.Dark, small: true);
-
-        Assert.Equal((0, 0, 64), (big.ViewLeft, big.ViewTop, big.ViewSize));
-        Assert.Equal((3, 1, 59), (small.ViewLeft, small.ViewTop, small.ViewSize));
-        Assert.True(small.Groups[1].Shapes[0].StrokeWidth > big.Groups[1].Shapes[0].StrokeWidth);
-    }
-
     [Theory]
-    [InlineData(AikoFace.Tired, FaceArt.Drop)]
-    [InlineData(AikoFace.Error, FaceArt.Drop)]
-    [InlineData(AikoFace.Waiting, FaceArt.Caution)]
-    public void Signs_sit_outside_the_face_group(AikoFace face, string color)
+    [MemberData(nameof(EverySize))]
+    public void Every_state_wears_its_mood_and_its_sign(double pixels)
     {
-        var picture = FaceArt.Draw(face, FaceGround.Dark, small: true);
-
-        Assert.Contains(picture.Groups[^1].Shapes, s => s.Fill == color);
-        Assert.DoesNotContain(picture.Groups[1].Shapes, s => s.Fill == color);
+        var states = List.GetProperty("states");
+        Assert.Equal(states.EnumerateObject().Select(state => state.Name).Order(), Enum.GetNames<AikoFace>().Order());
+        Assert.All(Enum.GetValues<AikoFace>(), face =>
+        {
+            var state = states.GetProperty(face.ToString());
+            var picture = FaceArt.Draw(face, pixels);
+            Assert.Equal(Head(Size(pixels)), picture.Head);
+            Assert.Equal(Features(state.GetProperty("mood").GetString()!, Text(state, "sign"), Size(pixels)), picture.Features);
+        });
     }
+
+    /// The button of the window and the pin beside it draw the face in many sizes: the head is as large in
+    /// each as on the icon of the app.
+    [Fact]
+    public void An_icon_has_the_square_of_the_icon_of_the_app_in_every_size() =>
+        Assert.All([16.0, 32, 48, 64], pixels => Assert.Equal(Frame("icon"), FaceArt.Icon(AikoFace.Tired, pixels).Frame));
+
+    private static string Size(double pixels) => pixels <= List.GetProperty("smallUpTo").GetDouble() ? "small" : "large";
+
+    private static FaceFrame Frame(string size)
+    {
+        var view = List.GetProperty("view").GetProperty(size);
+        return new FaceFrame(view[0].GetDouble(), view[1].GetDouble(), view[2].GetDouble());
+    }
+
+    private static FaceShape Head(string size) => Shape(List.GetProperty("head").GetProperty(size));
+
+    /// The features of the mood, and the sign over them.
+    private static IEnumerable<FaceShape> Features(string mood, string? sign, string size)
+    {
+        IEnumerable<JsonElement> shapes = [
+            .. List.GetProperty("moods").GetProperty(mood).GetProperty(size).EnumerateArray(),
+            .. sign is null ? [] : List.GetProperty("signs").GetProperty(sign).EnumerateArray().ToArray(),
+        ];
+        return shapes.Select(Shape);
+    }
+
+    private static FaceShape Shape(JsonElement one) =>
+        new(Text(one, "path")!, Text(one, "fill"), Text(one, "line"), one.TryGetProperty("wide", out var wide) ? wide.GetDouble() : 0);
+
+    private static string? Text(JsonElement one, string name) => one.TryGetProperty(name, out var value) ? value.GetString() : null;
+
+    private static string Lower(string name) => char.ToLowerInvariant(name[0]) + name[1..];
 }

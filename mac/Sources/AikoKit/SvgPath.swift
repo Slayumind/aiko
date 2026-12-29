@@ -1,5 +1,17 @@
 import Foundation
 
+/// A place in the square of a drawing, with y growing downwards. The core has its own, so it does not
+/// need the drawing layer.
+public struct Point: Sendable, Equatable {
+    public let x: Double
+    public let y: Double
+
+    public init(_ x: Double, _ y: Double) {
+        self.x = x
+        self.y = y
+    }
+}
+
 /// One step of an outline. Every curve is a cubic: arcs and quadratic curves are turned into
 /// cubics here, so the drawing layer has three shapes to draw instead of seven.
 public enum PathStep: Sendable, Equatable {

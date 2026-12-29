@@ -6,13 +6,13 @@ public struct ChecklistWords: Sendable, Equatable {
     /// The name of environment 2, as typed. Empty while there is no second environment.
     public var secondName = ""
 
+    /// The agents beside Claude Code whose accounts are connected.
+    public var connected: [AgentDescription] = []
+
     /// The launch commands in the fields, in order.
     public var commands: [String] = []
 
     public var boundFolders = 0
-
-    /// Where Aiko will show: the island, or the menu bar item that is the default here (D-250).
-    public var island = false
 
     public init() {}
 }
@@ -46,7 +46,7 @@ public enum ChecklistLayout {
         case .meetAiko: return Strings.itemMeetAiko
         case .office: return Strings.office
         case .privacy: return Strings.wizardStats
-        case .place: return Strings.wizardStepWhere
+        case .startup: return Strings.wizardStepStartup
         }
     }
 
@@ -74,7 +74,7 @@ public enum ChecklistLayout {
         case .install:
             return done ? Strings.stateInstalled : Strings.stateWaiting
         case .firstAccount:
-            return done ? Strings.stateConnected : Strings.stateSignInNeeded
+            return ChecklistKeys.accountsStatus(claudeSignedIn: done, connected: words.connected)
         case .secondEnvironment:
             return done ? words.secondName : ""
         case .access:
@@ -91,8 +91,8 @@ public enum ChecklistLayout {
             return done ? Strings.stateOfficeOn : ""
         case .privacy:
             return done ? Strings.statsStateOn : Strings.statsStateUnset
-        case .place:
-            return words.island ? Strings.stateIsland : Strings.stateMenuBar
+        case .startup:
+            return done ? "" : Strings.stateOptional
         }
     }
 }

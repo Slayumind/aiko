@@ -36,7 +36,7 @@ sealed class FirstRunHost
         };
     }
 
-    /// Raised after every change, so the tray, the island and direct mode follow it at once.
+    /// Raised after every change, so the tray and direct mode follow it at once.
     public event Action? SettingsChanged;
 
     /// "Quit Aiko", from the checklist's own pages.

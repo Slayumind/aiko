@@ -107,7 +107,7 @@ sealed partial class TerminalPanel
             return;
         }
 
-        if (InputKeys.IsKey(e.Key, InputAction.Back) && Keyboard.Modifiers == ModifierKeys.None)
+        if (InputKeys.IsKey(e.Key, InputAction.Back) && InputKeys.Held == ModifierKeys.None)
         {
             if (!page.CloseQuestion())
             {
@@ -118,7 +118,7 @@ sealed partial class TerminalPanel
             return;
         }
 
-        e.Handled = page.PressKey(InputKeys.Pressed(e), Keyboard.Modifiers, e.IsRepeat, typing: false);
+        e.Handled = page.PressKey(InputKeys.Pressed(e), InputKeys.Held, e.IsRepeat, typing: false);
     }
 
     /// The keys line has the pairs of the page while the keys are in the panel, and the pairs of

@@ -139,8 +139,8 @@ final class ChoiceRow: NSView {
         NSLayoutConstraint.activate([
             label.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 8 * zoom),
             label.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -8 * zoom),
-            label.topAnchor.constraint(equalTo: topAnchor, constant: 5 * zoom),
-            label.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -5 * zoom),
+            label.topAnchor.constraint(equalTo: topAnchor, constant: 4 * zoom),
+            label.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -4 * zoom),
         ])
     }
 

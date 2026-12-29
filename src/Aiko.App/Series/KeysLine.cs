@@ -15,7 +15,9 @@ sealed record KeyAction(KeyPair Pair, Action Run, Action? Release = null);
 /// it, then the pairs «key verb» 16 px apart, the key muted and the verb quiet. Ready is ink,
 /// Closed keeps its key as any key and only its verb stands at 45 %, Danger is red always. Every pair is a button: a click does what its key
 /// does, and under the mouse the pair grows brighter with the one fade. The line never wraps; a pair
-/// that does not fit is left out whole, with the ones after it (WholeRow), never cut in a word.
+/// that does not fit is left out whole, with the ones after it (WholeRow), never cut in a word. The
+/// pairs of the window, the search and the fold of the column (KeyPairs.OfWindow), keep their place at
+/// the right end, so a narrow window loses the pairs of the screen before them instead.
 ///
 ///     var keys = new KeysLine();
 ///     keys.Show([new KeyAction(KeyPairs.Search, OpenSearch), new KeyAction(KeyPairs.Cancel, Back)]);
@@ -32,7 +34,16 @@ sealed class KeysLine : DockPanel
     public static double ClosedOpacity => Tokens.Get<double>("OffOpacity");
 
     private readonly WholeRow _pairs = new() { VerticalAlignment = VerticalAlignment.Center };
+    private readonly StackPanel _end = new() { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+    private readonly Border _said = new() { VerticalAlignment = VerticalAlignment.Center };
     private IReadOnlyList<KeyAction> _shown = [];
+
+    /// The pairs of the line now, for a check.
+    internal IEnumerable<KeyPair> PairsForCheck => _shown.Select(action => action.Pair);
+
+    /// The pairs the screen asked for, and those of a panel over it that stand in their place.
+    private IReadOnlyList<KeyAction> _asked = [];
+    private IReadOnlyList<KeyAction>? _over;
 
     public KeysLine()
     {
@@ -40,23 +51,60 @@ sealed class KeysLine : DockPanel
         Background = Tokens.Brush("Background");
         ClipToBounds = true;
         LastChildFill = true;
-        var rule = new Rule();
+        OpenQuestion.SetAnswers(this, true);
+        var rule = new Rule { OnFirstPixel = true };
         SetDock(rule, Dock.Top);
         Children.Add(rule);
         var gutter = Tokens.Get<double>("PageGutter");
-        Children.Add(new Border { Padding = new Thickness(gutter, 0, gutter, 0), Child = _pairs });
+        var row = new DockPanel { LastChildFill = true };
+        SetDock(_said, Dock.Right);
+        row.Children.Add(_said);
+        SetDock(_end, Dock.Right);
+        row.Children.Add(_end);
+        row.Children.Add(_pairs);
+        Children.Add(new Border { Padding = new Thickness(gutter, 0, gutter, 0), Child = row });
     }
 
     /// The pairs as they are now: the line is drawn anew. A key stands in it once: of two pairs
     /// with one key the first is kept, so the line never offers a pair its key cannot reach.
     public void Show(IReadOnlyList<KeyAction> actions)
     {
+        _asked = actions;
+        Draw(_over ?? actions);
+    }
+
+    /// A word the screen says at the right end of the line for a moment, such as «Saved» (.kl-said).
+    /// It stays when the pairs change.
+    public UIElement? Said
+    {
+        get => _said.Child;
+        set => _said.Child = value;
+    }
+
+    /// A panel over the screen takes the line while it is open: its pairs stand alone, and the pairs
+    /// the screen asked for come back when it closes (null).
+    public void Over(IReadOnlyList<KeyAction>? actions)
+    {
+        _over = actions;
+        Draw(_over ?? _asked);
+    }
+
+    private void Draw(IReadOnlyList<KeyAction> actions)
+    {
         actions = Once(actions);
         _shown = actions;
         _pairs.Children.Clear();
+        _end.Children.Clear();
         foreach (var action in actions)
         {
             var pair = Pair(action);
+            if (KeyPairs.OfWindow(action.Pair))
+            {
+                pair.Margin = new Thickness(PairGap, 0, 0, 0);
+                _end.Children.Add(pair);
+                continue;
+            }
+
             if (_pairs.Children.Count > 0)
             {
                 pair.Margin = new Thickness(PairGap, 0, 0, 0);
@@ -71,10 +119,10 @@ sealed class KeysLine : DockPanel
     /// A held pair is left to the screen that holds it. True when a pair ran.
     public bool Press(KeyEventArgs e)
     {
-        var pressed = (InputKeys.Pressed(e), Keyboard.Modifiers);
+        var pressed = (InputKeys.Pressed(e), InputKeys.Held);
         foreach (var action in _shown)
         {
-            if (action.Pair.Tone != KeyTone.Closed && !action.Pair.Holds && InputKeys.KeyOf(action.Pair.Key) == pressed)
+            if (action.Pair.Tone != KeyTone.Closed && !action.Pair.Holds && InputKeys.KeyOf(action.Pair) == pressed)
             {
                 action.Run();
                 return true;

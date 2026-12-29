@@ -1,5 +1,6 @@
 using System.IO;
 using Aiko.Core;
+using Aiko.Core.Terminal;
 
 namespace Aiko.App;
 
@@ -11,30 +12,30 @@ sealed class ShellNumbers(SnapshotWatcher watcher)
     /// Direct mode, once the shell has made it. In a check it has no answers: a check asks no server.
     public DirectPoller? Direct { get; set; }
 
-    /// Every environment we know about, in the order the settings hold them. The card shows all of
-    /// them, including the ones with nothing reported yet: an empty block says so in words.
+    /// The reader of the limits of the agents beside Claude Code, once the shell has made it.
+    public AgentLimitsWatch? Agents { get; set; }
+
+    /// Every environment with the limits of all its agents, in the order the settings hold them.
+    public IReadOnlyList<(string Environment, IReadOnlyList<AgentLimit> Agents)> Limits() =>
+        [.. SettingsStore.LoadEnvironments().Environments.Select(environment =>
+        {
+            var claude = SnapshotFor(environment.Name);
+            return (environment.Name, Agents?.All(environment, claude) ?? [new AgentLimit(AgentCatalog.ClaudeId, claude ?? LimitSnapshot.NoData(environment.Name))]);
+        })];
+
+    /// What the tooltip says: each environment by one of its agents (LimitBadge.Told), the one on its button
+    /// in the window while somebody works there. An environment with nothing reported yet says so in words.
     public IReadOnlyList<CardState> Cards()
     {
         var now = DateTimeOffset.Now;
-
-        // Read every time: the settings window can rename an environment while Aiko runs, and the
-        // file is small.
-        var environments = SettingsStore.LoadEnvironments();
-
-        var direct = Direct?.Latest;
-
-        return EnvironmentSnapshots.Combine(environments, watcher.ByFile)
-            // Two sources for one environment: the fresher answer wins. Direct mode is asked
-            // rarely, the status line speaks on every reply, so neither is always ahead. Whether a
-            // session is working comes from the status line alone, whichever answer wins.
-            .Select(snapshot => direct is not null && direct.TryGetValue(snapshot.Environment, out var fromApi)
-                ? CardState.From(LimitSnapshot.Newer(snapshot, fromApi), now) with { WorkingUntil = CardState.WorkingUntilFor(snapshot) }
-                : CardState.From(snapshot, now))
-            .ToList();
+        return [.. Limits().Select(one =>
+            CardState.From((LimitBadge.Told(one.Agents, now) ?? one.Agents[0]).Snapshot, now) with { Environment = one.Environment })];
     }
 
-    /// The latest limits of one environment, from whichever source spoke last. Null when nothing
-    /// was reported for it yet.
+    /// The latest limits of Claude Code in one environment, from whichever source spoke last: direct mode
+    /// is asked rarely, the status line speaks on every reply, so neither is always ahead. Null when
+    /// nothing was reported yet. The settings are read every time: the window can rename an environment
+    /// while Aiko runs, and the file is small.
     public LimitSnapshot? SnapshotFor(string environment)
     {
         var direct = Direct?.Latest;
@@ -45,10 +46,6 @@ sealed class ShellNumbers(SnapshotWatcher watcher)
                 : snapshot)
             .FirstOrDefault();
     }
-
-    /// The ring shows one environment and the dot the other.
-    public (CardRow? Ring, CardRow? Dot) IconRows() =>
-        Core.IconRows.Choose(Cards(), SettingsStore.LoadEnvironments().RingEnvironment);
 
     /// Plan and sign-in per environment. Read when the card opens, not on every new number:
     /// .claude.json can be large, and neither the plan nor the sign-in changes between two answers.
@@ -84,28 +81,5 @@ sealed class ShellNumbers(SnapshotWatcher watcher)
         }
 
         _noAccess = missing;
-    }
-
-    /// The environment the ring does not show, when there is one. Null with a single environment,
-    /// and then the menu leaves the item out rather than showing one that does nothing.
-    public static string? OtherEnvironment() => SettingsStore.LoadEnvironments().Dot?.Name;
-
-    /// The chosen environment is kept in the environments file, not in a field here. It is a
-    /// choice the user made, and a choice that quietly goes back to the other environment on the
-    /// next start is worse than no choice at all.
-    ///
-    /// True when the ring now shows the other environment, so the caller draws the icon again.
-    public static bool SwapRing()
-    {
-        var environments = SettingsStore.LoadEnvironments();
-        var swapped = environments.SwapRing();
-        if (ReferenceEquals(swapped, environments))
-        {
-            // One environment: there is nothing to swap with.
-            return false;
-        }
-
-        SettingsStore.SaveEnvironments(swapped);
-        return true;
     }
 }

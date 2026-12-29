@@ -129,6 +129,27 @@ struct SkillPluginTests {
         }
     }
 
+    /// The skills go to Claude Code and to Codex alike. A tool that only one of them has comes with the
+    /// way for the other, the rules of a project have two names, and no agent is promised to show where
+    /// a skill lies.
+    @Test
+    func everyShippedSkillWorksForCodexToo() throws {
+        let onlyClaude = ["ScheduleWakeup", "CronCreate", "AskUserQuestion", "claude.ai", "Claude settings", "Claude's connector"]
+        let skills = Self.pluginFolder().appendingPathComponent(SkillPlugin.skillsFolder)
+        for name in Self.shippedSkills() {
+            let folder = skills.appendingPathComponent(name)
+            let paths = try FileManager.default.subpathsOfDirectory(atPath: folder.path).filter { $0.hasSuffix(".md") }
+            for path in paths {
+                let text = try String(contentsOf: folder.appendingPathComponent(path), encoding: .utf8)
+                    .replacingOccurrences(of: "\r\n", with: "\n")
+
+                #expect(!onlyClaude.contains { text.contains($0) } || text.contains("Codex"), "\(name)/\(path)")
+                #expect(!text.contains("CLAUDE.md") || text.contains("AGENTS.md"), "\(name)/\(path)")
+                #expect(!text.replacingOccurrences(of: "\n", with: " ").contains("when the skill loads"), "\(name)/\(path)")
+            }
+        }
+    }
+
     @Test
     func thePublicMarketplaceListsTheOnePlugin() throws {
         let path = Self.repository().appendingPathComponent(".claude-plugin/marketplace.json")

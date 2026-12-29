@@ -9,6 +9,12 @@ namespace Aiko.App;
 /// finds a Key.X compared anywhere else.
 static class InputKeys
 {
+    /// The modifiers held now, the one place that asks the keyboard. A test says them itself: it sends
+    /// a key, and Shift under the hand of the person at this computer must not change it.
+    public static ModifierKeys Held => HeldNow();
+
+    internal static Func<ModifierKeys> HeldNow { get; set; } = () => Keyboard.Modifiers;
+
     /// Whether the key, with the modifiers held now, is the key of the action.
     public static bool Is(KeyEventArgs e, InputAction action) => Of(e, [action]) == action;
 
@@ -31,6 +37,10 @@ static class InputKeys
 
     /// The key pressed: with Alt held Windows reports Key.System and the key itself in SystemKey.
     public static Key Pressed(KeyEventArgs e) => e.Key == Key.System ? e.SystemKey : e.Key;
+
+    /// A key that only changes another one, such as Ctrl or Shift.
+    public static bool IsModifier(Key key) =>
+        key is Key.LeftCtrl or Key.RightCtrl or Key.LeftShift or Key.RightShift or Key.LeftAlt or Key.RightAlt or Key.LWin or Key.RWin;
 
     /// Backspace in a line typed without a field, such as the query of the search: it takes a
     /// letter away, and with Ctrl a word. Typing, not an action of the map.
@@ -65,7 +75,12 @@ static class InputKeys
 
     /// The action of the key among those the screen offers, or null.
     public static InputAction? Of(KeyEventArgs e, IEnumerable<InputAction> offered) =>
-        NameOf(e.Key == Key.System ? e.SystemKey : e.Key, Keyboard.Modifiers) is { } name ? InputMap.ActionOf(name, offered) : null;
+        NameOf(e.Key == Key.System ? e.SystemKey : e.Key, Held) is { } name ? InputMap.ActionOf(name, offered) : null;
+
+    /// The key a pair answers to. A held pair writes its seconds beside the key, "Space 0.5s", and
+    /// that is no name of a key: read as one, the question before a quit never heard Space.
+    public static (Key Key, ModifierKeys Modifiers)? KeyOf(KeyPair pair) =>
+        pair.Holds ? KeyOf(InputMap.Key(InputAction.Hold)) : KeyOf(pair.Key);
 
     /// The place of a key on the keyboard for a name of the map, "Del" or "Ctrl+Shift+T"; null for
     /// a name that is not one key, as "↑↓" or "/".

@@ -39,16 +39,20 @@ static class OfficeParts
     /// it. The columns stand this much closer to it, so they keep the widths of their heads.
     public const double BarRoom = 9;
 
+    /// A column narrower than this takes the small head of the set: the Plan and a deck alike.
+    public const double HeadRoom = 300;
+
+    /// The narrowest a column of the Plan or a deck gets; past that the board scrolls sideways (D-595).
+    /// D-595 says 220; 218 lets three columns fit whole beside the column of a window of 1000, as on the mockup.
+    public const double ColumnMin = 218;
+
     /// Where the head of a screen stands (its title line and its choices): on the edge of the page,
     /// with the same air above and under it on every screen of the Office (D-609).
-    public static Thickness Head => new(Gutter, 18, Gutter, 16);
+    public static Thickness Head => new(Gutter, 20, Gutter, 16);
 
     /// The label of a section of a page (D-518): a quiet word in lower case, such as "checklist 3
     /// of 12" over the checklist. The style SectionLabel of the settings is the same.
     public static TextBlock SectionLabel(string text) => new() { Text = text, Style = StyleOf("SectionLabel"), Margin = new Thickness(0) };
-
-    /// The gap between a section label and its list.
-    public const double LabelGap = 14;
 
     /// What an empty column or page says, in one width (D-518): "Empty." in a column.
     /// The inset of a side panel of the Office and of a document (the tokens PanelSide, PanelTop).
@@ -56,14 +60,32 @@ static class OfficeParts
 
     /// The head of a column: its name, quiet and cut short when the column is narrow, and its count
     /// at the right. The Plan and the deck screen take it, each with its own tones.
-    public static DockPanel ColumnHead(TextBlock name, TextBlock count)
+    /// The head of a column of the Plan (Keyline .kx-headline): the name of the horizon as a head of
+    /// the set, its count at the right in the title size, and over the count a quiet line when the
+    /// count needs a reason, such as the norm of an over-full day. The two stand on one bottom line.
+    public static (DockPanel Line, Aiko.App.Head Name) Headline(string name, string count, string countTone, string? above)
     {
-        var top = new DockPanel();
-        DockPanel.SetDock(count, Dock.Right);
-        top.Children.Add(count);
-        name.TextTrimming = TextTrimming.CharacterEllipsis;
-        top.Children.Add(name);
-        return top;
+        var head = new Aiko.App.Head { Text = name, VerticalAlignment = VerticalAlignment.Bottom };
+        var right = new StackPanel
+        {
+            VerticalAlignment = VerticalAlignment.Bottom,
+            Margin = new Thickness(Tokens.Get<double>("Space12"), 0, 0, 0),
+        };
+        if (above is not null)
+        {
+            var reason = Widgets.Text(above, "TextSmall", "QuietText", FontWeights.Normal);
+            reason.HorizontalAlignment = HorizontalAlignment.Right;
+            right.Children.Add(reason);
+        }
+
+        var number = Widgets.Text(count, "TextTitle", countTone, FontWeights.Normal);
+        number.HorizontalAlignment = HorizontalAlignment.Right;
+        right.Children.Add(number);
+        var line = new DockPanel();
+        DockPanel.SetDock(right, Dock.Right);
+        line.Children.Add(right);
+        line.Children.Add(head);
+        return (line, head);
     }
 
     public static TextBlock Empty(string text) => Empty(text, new Thickness(Gutter, 12, Gutter, 12));
@@ -146,7 +168,7 @@ static class OfficeParts
     /// A word of Aiko on a page, after a hairline at the left as a quote: «Мы молодцы» (D-591).
     public static FrameworkElement Quote(FrameworkElement words)
     {
-        words.Margin = new Thickness(11, 0, 0, 0);
+        words.Margin = new Thickness(12, 0, 0, 0);
         return new Grid { Children = { new Rule { Orientation = Orientation.Vertical, HorizontalAlignment = HorizontalAlignment.Left }, words } };
     }
 

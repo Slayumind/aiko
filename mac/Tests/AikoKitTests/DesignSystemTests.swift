@@ -33,14 +33,13 @@ struct DesignSystemTests {
     }
 
     /// The colours of the window are numbers only in Theme.swift, and a token is not made weaker on
-    /// a screen: a fraction of one is a new colour. The terminal draws with the ANSI palette of
-    /// TerminalColors, the face and the icon of the menu bar are pictures of their own (D-213), and
-    /// a self test may paint what it checks.
+    /// a screen: a fraction of one is a new colour. The face and the icon of the menu bar are pictures
+    /// of their own (D-213), and a self test may paint what it checks.
     @Test
     func coloursAreWrittenOnlyAmongTheTokens() {
         let found = Self.filesMatching(
-            #"Rgba\(\s*0x|Color\(\s*\.sRGB|Color\(\s*red:|NSColor\(\s*(srgbRed|calibratedRed|red|white):|Color\.white|NSColor\.white|Theme\.\w+\.opacity\(\s*0\."#,
-            allowed: ["Theme.swift", "Series/Oklab.swift", "Terminal/ShellBlocksView.swift", "BadgePaint.swift", "FacePaint.swift", "Terminal/EditorCheck.swift"])
+            #"Rgba\(\s*0x|\brgb\(\s*0x|Color\(\s*\.sRGB|Color\(\s*red:|NSColor\(\s*(srgbRed|calibratedRed|red|white):|Color\.white|NSColor\.white|Theme\.\w+\.opacity\(\s*0\."#,
+            allowed: ["Theme.swift", "BadgePaint.swift", "FacePaint.swift", "SmallLook.swift", "Terminal/EditorCheck.swift"])
         #expect(found.isEmpty, "colours outside the tokens: \(found)")
     }
 
@@ -51,11 +50,10 @@ struct DesignSystemTests {
         #expect(found.isEmpty, "text sizes outside the tokens: \(found)")
     }
 
-    /// The badge on the icon of the menu bar is a pill, as on the tray icon of Windows: it is a
-    /// picture of the icon, not a part of the window. So is the plate of the Dock icon (D-617).
+    /// The plate of the Dock icon is round (D-617): it is a picture of the icon, not a part of the window.
     @Test
     func cornersAreNeverRounded() {
-        let found = Self.filesMatching(#"cornerRadius|RoundedRectangle|Capsule\(|roundedRect"#, allowed: ["BadgePaint.swift", "StatusIcon.swift"])
+        let found = Self.filesMatching(#"cornerRadius|RoundedRectangle|Capsule\(|roundedRect"#, allowed: ["StatusIcon.swift"])
         #expect(found.isEmpty, "rounded corners: \(found)")
     }
 
@@ -78,13 +76,12 @@ struct DesignSystemTests {
 
     /// Every line of a mark, a frame or an icon is the token Theme.iconLine, 1 point (D-506). A
     /// thickness typed as a number is refused, as StrokeThickness on Windows. BarMarks keeps the
-    /// thin line of the marks of the bar as its own token, the twin of Marks.cs. The terminal
-    /// output draws its own blocks, as it does its own colours.
+    /// thin line of the marks of the bar as its own token, the twin of Marks.cs.
     @Test
     func lineThicknessComesFromTheToken() {
         let found = Self.filesMatching(
             #"lineWidth:\s*[\d.]|lineWidth\s*=\s*[\d.]|lineWidth:\s*CGFloat\s*=\s*[\d.]|setLineWidth\(\s*[\d.]"#,
-            allowed: ["Theme.swift", "Glyph.swift", "Terminal/BarMarks.swift", "Terminal/ShellBlocksView.swift"])
+            allowed: ["Theme.swift", "Glyph.swift", "Terminal/BarMarks.swift"])
         #expect(found.isEmpty, "line thickness typed as a number: \(found)")
     }
 
@@ -157,10 +154,63 @@ struct DesignSystemTests {
     /// grow brighter through Lit, and nothing lays a ground. A ground means "chosen".
     @Test
     func hoverNeverLaysAGround() {
-        let grounds = Self.filesMatching(#"\b(hoverLayer|HoverLayer|nsHoverLayer)\b|Theme\.(raised|softFill)\.opacity\((hovering|hovered)\b"#)
+        let grounds = Self.filesMatching(#"\b(hoverLayer|HoverLayer|nsHoverLayer)\b|Theme\.raised\.opacity\((hovering|hovered)\b"#)
         #expect(grounds.isEmpty, "a ground under the mouse: \(grounds)")
         let own = Self.filesMatching(#"easeOut\(duration:\s*0\.12\)"#)
         #expect(own.isEmpty, "a hover with a time of its own: \(own)")
+    }
+
+    /// A part that lights up under the mouse lights up whole: the second line of a step of the first run
+    /// and the weight of a deck took their quiet colour past Lit and stayed dark beside the name.
+    @Test
+    func aLitPartHasNoWordsPastTheLight() {
+        let past = Self.sources.flatMap { file, text in
+            text.split(separator: /(?m)^(?=(?:private |final )*(?:struct|class|extension) )/)
+                .filter { $0.contains(".lit(") && $0.contains(/foregroundStyle\((?:[^()\n]*\? [^()\n]* : )?Theme\.(?:quietText|muted)\)/) }
+                .map { "\(file): \($0.prefix(60))" }
+        }
+        #expect(past.isEmpty, "words that stay dark under the mouse: \(past.sorted())")
+    }
+
+    /// SwiftUI casts the shadow of every part of a view on its own: in the deck panel each square of
+    /// colour lay in the shadow of the next one and came out with a gradient. liftShadow puts the view
+    /// together first, and it is the only place that casts a shadow.
+    @Test
+    func aFloatingThingCastsOneShadow() throws {
+        let found = Self.filesMatching(#"\.shadow\("#, allowed: ["ThemeParts.swift"])
+        #expect(found.isEmpty, "a shadow of its own: \(found)")
+        let parts = try #require(Self.sources["ThemeParts.swift"])
+        #expect(parts.matches(of: /\.shadow\(/).count == parts.matches(of: /compositingGroup\(\)\s*\.shadow\(/).count)
+    }
+
+    /// The window is 480 at its narrowest, and its stage is less. The panel of a new deck and the question
+    /// before quitting had a width of their own and went past the edge: a wide thing takes a maximum.
+    @Test
+    func nothingWideHasAFixedWidth() {
+        let found = Self.filesMatching(#"\.frame\(width: [3-9][0-9]{2}\b"#)
+        #expect(found.isEmpty, "a fixed width in a window that can be narrower: \(found)")
+    }
+
+    /// Geist Mono has no italics and SwiftUI then shows upright letters: the words of Aiko are leaned by
+    /// Theme.leaned, and the terminal gets them from the font manager of the app.
+    @Test
+    func theWordsOfAikoAreLeanedByUs() throws {
+        let found = Self.filesMatching(#"\.italic\("#)
+        #expect(found.isEmpty, "italics the font does not have: \(found)")
+        let start = try #require(Self.sources["main.swift"])
+        let manager = try #require(start.range(of: "setFontManagerFactory(LeaningFontManager.self)"))
+        let application = try #require(start.range(of: "NSApplication.shared"))
+        #expect(manager.lowerBound < application.lowerBound)
+    }
+
+    /// Selected text of a field was the blue of the system, while the terminal had a ground of the
+    /// palette: every field of the window takes the same one.
+    @Test
+    func selectedTextOfAFieldStandsOnTheGroundOfTheTerminal() throws {
+        let window = try #require(Self.sources["Office/OfficeFields.swift"])
+        #expect(window.contains("selectedTextAttributes = [.backgroundColor: Theme.nsBarTrack]"))
+        let terminal = try #require(Self.sources["Terminal/TerminalHost.swift"])
+        #expect(terminal.contains("selectedTextBackgroundColor = Theme.nsBarTrack"))
     }
 
     /// Brightness says "under the mouse" (D-540), so a state is never told by a brighter icon.

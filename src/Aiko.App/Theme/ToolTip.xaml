@@ -1,5 +1,5 @@
 <!--
-  The tip of every window: the island, the terminal window and the settings. It is merged into the
+  The tip of every window: the terminal window and the settings. It is merged into the
   application, not into one window, so a tip looks the same wherever it opens. The look is the one
   of the right-click menu: Surface, one line, radius 8, the small sans text. It takes the zoom of
   the window it opens over (PopupZoom).
@@ -14,7 +14,7 @@
 
   <!-- The face of a tip. The tip snapshot of Aiko.Checks draws it too, where a real ToolTip cannot stand. -->
   <ControlTemplate x:Key="TipTemplate" TargetType="ContentControl">
-    <local:PixelBorder Padding="8,4,8,5" MaxWidth="320"
+    <local:PixelBorder Padding="8,4" MaxWidth="320"
             Background="{StaticResource Background}" BorderBrush="{StaticResource Hairline}" BorderThickness="1">
       <ContentPresenter TextElement.FontFamily="{StaticResource Mono}"
                         TextElement.FontSize="{StaticResource TextSmall}"
