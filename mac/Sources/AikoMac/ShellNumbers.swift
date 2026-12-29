@@ -38,13 +38,13 @@ final class ShellNumbers {
         }
     }
 
-    /// What the tooltip says: each environment by its agent whose limit is closest to the end, the one on
-    /// its button in the window. An environment with nothing reported yet says so in words.
+    /// What the tooltip says: each environment by one of its agents (LimitBadge.told), the one on its button
+    /// in the window while somebody works there. An environment with nothing reported yet says so in words.
     func cards() -> [CardState] {
         let now = Date()
         // TODO: direct mode has no poller on macOS yet, so the status line is the only source of Claude Code.
         return limits().map { one in
-            let card = CardState.from((LimitBadge.nearestAgent(one.agents, now) ?? one.agents[0]).snapshot, now)
+            let card = CardState.from((LimitBadge.told(one.agents, now) ?? one.agents[0]).snapshot, now)
             return CardState(
                 environment: one.name, freshness: card.freshness, updatedAt: card.updatedAt, rows: card.rows, workingUntil: card.workingUntil)
         }

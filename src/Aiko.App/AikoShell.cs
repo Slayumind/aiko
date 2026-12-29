@@ -65,6 +65,7 @@ sealed class AikoShell : IDisposable
         _mood.LimitsDue += ShowLimits;
         _agentLimits = new AgentLimitsWatch(_application.Dispatcher);
         _agentLimits.Changed += OnSnapshotsChanged;
+        _agentLimits.WorksOutside = _mood.WorksOutside;
         _numbers.Agents = _agentLimits;
         FollowMoods();
 
@@ -416,6 +417,7 @@ sealed class AikoShell : IDisposable
         {
             _terminal = null;
             ShowSessions(SessionCounts.None);
+            ShowLimits();
             // "Start over" took every environment away: the window closed, and the first run comes.
             if (!SettingsStore.LoadEnvironments().HasEnvironments)
             {
@@ -425,6 +427,7 @@ sealed class AikoShell : IDisposable
         terminal.OnTaskbarChanged += FollowTerminal;
         terminal.NoticeAsked += PlayNotice;
         terminal.SessionsChanged += ShowSessions;
+        terminal.AgentsInUseChanged += OnSnapshotsChanged;
         // Changes apply at once (D-179): direct mode and our access follow each one while
         // the settings are still open.
         terminal.SettingsChanged += FollowSettings;

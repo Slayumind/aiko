@@ -4,7 +4,7 @@ import AppKit
 /// The face Aiko has now: the one at rest, which follows the limits (D-673), and for two seconds after an
 /// event the one of the event (D-199, D-211). Which face and for how long is decided in AikoKit's
 /// TrayMood; this only listens and keeps two short timers: one runs while the face of an event stays, the
-/// other only while she is tired.
+/// other only while a limit that is shown somewhere is still to turn over.
 ///
 /// The twin of Tray/TrayMoodPlayer.cs. With the persona off everywhere no session is watched, and she is
 /// calm.
@@ -25,24 +25,30 @@ final class MoodPlay {
     /// The face to draw changed.
     var faceChanged: ((AikoFace) -> Void)?
 
-    /// She is tired, and a limit may have turned over since with no new number to say so: the limits are to
-    /// be shown again.
+    /// The limits are to be shown again with no new number to say so: one may have turned over, or a session
+    /// of Claude Code outside the window came or went.
     var limitsDue: (() -> Void)?
+
+    /// Whether Claude Code works in this environment outside the window of Aiko (D-675).
+    func worksOutside(_ environment: AikoEnvironment) -> Bool {
+        activity?.anyOutside(Self.names(environment)) ?? false
+    }
+
+    /// The names of an environment in the files of its sessions, lower cased.
+    private static func names(_ environment: AikoEnvironment) -> Set<String> {
+        Set((environment.configDirectories.map(SnapshotName.forConfigDirectory) + [environment.name]).map { $0.lowercased() })
+    }
 
     private var face: AikoFace { showing?.face ?? atRest }
 
     /// Called at startup and after every settings change.
     func follow(_ environments: EnvironmentSettings) {
-        talking = Set(environments.environments
-            .filter(\.persona)
-            .flatMap { environment in
-                environment.configDirectories.map(SnapshotName.forConfigDirectory) + [environment.name]
-            }
-            .map { $0.lowercased() })
+        talking = Set(environments.environments.filter(\.persona).flatMap(Self.names))
 
         if TrayMood.hasFace(environments), activity == nil {
             let watch = ActivityWatch(folder: Store.folders.activityFolder)
             watch.changed = { [weak self] before, after in self?.onActivity(before, after) }
+            watch.outsideEnded = { [weak self] in self?.limitsDue?() }
             activity = watch
         } else if !TrayMood.hasFace(environments), activity != nil {
             activity?.stop()
@@ -93,7 +99,7 @@ final class MoodPlay {
         look?.invalidate()
         look = nil
         let reset = limits.flatMap(\.agents).compactMap { $0.snapshot.nextReset(now) }.min()
-        if let wait = TrayMood.lookAgainIn(atRest, reset, now) {
+        if let wait = TrayMood.lookAgainIn(reset, now) {
             look = Timer.scheduledTimer(withTimeInterval: wait, repeats: false) { _ in
                 MainActor.assumeIsolated { self.limitsDue?() }
             }
@@ -101,12 +107,12 @@ final class MoodPlay {
     }
 
     private func onActivity(_ before: ActivityRecord?, _ after: ActivityRecord) {
-        guard talking.contains(after.environment.lowercased()),
-              let face = TrayMood.forActivity(before, after, Date()) else {
-            return
+        if talking.contains(after.environment.lowercased()), let face = TrayMood.forActivity(before, after, Date()) {
+            show(face)
         }
-
-        show(face)
+        if after.outside, before?.outside != true {
+            limitsDue?()
+        }
     }
 
     private func show(_ face: AikoFace) {

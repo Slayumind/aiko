@@ -23,13 +23,13 @@ sealed class ShellNumbers(SnapshotWatcher watcher)
             return (environment.Name, Agents?.All(environment, claude) ?? [new AgentLimit(AgentCatalog.ClaudeId, claude ?? LimitSnapshot.NoData(environment.Name))]);
         })];
 
-    /// What the tooltip says: each environment by its agent whose limit is closest to the end, the one on
-    /// its button in the window. An environment with nothing reported yet says so in words.
+    /// What the tooltip says: each environment by one of its agents (LimitBadge.Told), the one on its button
+    /// in the window while somebody works there. An environment with nothing reported yet says so in words.
     public IReadOnlyList<CardState> Cards()
     {
         var now = DateTimeOffset.Now;
         return [.. Limits().Select(one =>
-            CardState.From((LimitBadge.NearestAgent(one.Agents, now) ?? one.Agents[0]).Snapshot, now) with { Environment = one.Environment })];
+            CardState.From((LimitBadge.Told(one.Agents, now) ?? one.Agents[0]).Snapshot, now) with { Environment = one.Environment })];
     }
 
     /// The latest limits of Claude Code in one environment, from whichever source spoke last: direct mode

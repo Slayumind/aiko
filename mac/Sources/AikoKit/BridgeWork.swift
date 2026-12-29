@@ -174,14 +174,16 @@ public enum BridgeWork {
     }
 
     /// One session event. The file of a session is read back first, because the same activity is
-    /// not written again every few seconds: PostToolUse comes after every tool (D-206).
+    /// not written again every few seconds: PostToolUse comes after every tool (D-206). outside: the session
+    /// does not run in the window of Aiko.
     public static func activity(
         folders: AikoFolders,
         configDirectory: String,
         input: String,
         readFile: (String) -> String?,
         now: Date,
-        offsetSeconds: Int
+        offsetSeconds: Int,
+        outside: Bool
     ) -> ActivityStep {
         guard let hook = HookEvent.fromJson(input) else {
             return .nothing
@@ -201,7 +203,7 @@ public enum BridgeWork {
         }
 
         let record = ActivityRecord(
-            environment: environment, activity: hook.activity, at: now, offsetSeconds: offsetSeconds)
+            environment: environment, activity: hook.activity, at: now, offsetSeconds: offsetSeconds, outside: outside)
         return .write(FileWrite(path: path, text: record.toJson()))
     }
 

@@ -24,6 +24,13 @@ sealed class AgentLimitsWatch(Dispatcher dispatcher)
     private readonly HashSet<string> _reading = [];
     private readonly HashSet<string> _again = [];
 
+    /// Whether a session of an agent runs in the window of Aiko, by the environment and the agent; null while
+    /// the window is closed.
+    public Func<string, string, bool>? RunsHere { get; set; }
+
+    /// Whether Claude Code works in an environment outside the window. Without it nobody can tell.
+    public Func<AikoEnvironment, bool>? WorksOutside { get; set; }
+
     /// New numbers came. Raised on the window's thread.
     public event Action? Changed;
 
@@ -33,11 +40,18 @@ sealed class AgentLimitsWatch(Dispatcher dispatcher)
             .Where(folder => AgentCatalog.Find(folder.Key)?.Journal is not null)
             .Select(folder => new AgentLimit(folder.Key, _known.GetValueOrDefault(folder.Value) ?? LimitSnapshot.NoData(environment.Name)));
 
-    /// Every agent of an environment with what is known of its limits: Claude Code by its own snapshot,
-    /// the agent of the environment first.
+    /// Every agent of an environment with what is known of its limits and whether the person works with it
+    /// now: Claude Code by its own snapshot, the agent of the environment first.
     public IReadOnlyList<AgentLimit> All(AikoEnvironment environment, LimitSnapshot? claude) =>
         [.. Of(environment).Prepend(new AgentLimit(AgentCatalog.ClaudeId, claude ?? LimitSnapshot.NoData(environment.Name)))
-            .OrderByDescending(limit => limit.Agent == environment.DefaultAgent)];
+            .OrderByDescending(limit => limit.Agent == environment.DefaultAgent)
+            .Select(limit => limit with { InUse = InUse(environment, limit.Agent) })];
+
+    /// The hooks that tell of the sessions outside come with the persona (D-206).
+    private bool InUse(AikoEnvironment environment, string agent) => AgentLimit.Works(
+        agent,
+        RunsHere?.Invoke(environment.Name, agent) == true,
+        environment.Persona ? WorksOutside?.Invoke(environment) : null);
 
     /// When the last turn of a conversation ended on the limit; null when it did not, or is not known.
     public DateTimeOffset? EndOf(string conversation) => _ends.TryGetValue(conversation, out var end) ? end : null;

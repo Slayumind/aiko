@@ -7,7 +7,7 @@ namespace Aiko.App;
 /// The face Aiko has now: the one at rest, which follows the limits (D-673), and for two seconds after an
 /// event the one of the event (D-199, D-211). Which face and for how long is decided in
 /// Aiko.Core.TrayMood; this class only listens and keeps two short timers: one runs while the face of an
-/// event stays, the other only while she is tired.
+/// event stays, the other only while a limit that is shown somewhere is still to turn over.
 ///
 /// With the persona off everywhere no session is watched, and she is calm.
 sealed class TrayMoodPlayer : IDisposable
@@ -36,9 +36,17 @@ sealed class TrayMoodPlayer : IDisposable
     /// The face to draw changed. Raised on the dispatcher thread.
     public event Action<FaceNow>? FaceChanged;
 
-    /// She is tired, and a limit may have turned over since with no new number to say so: the limits are
-    /// to be shown again.
+    /// The limits are to be shown again with no new number to say so: one may have turned over, or a session
+    /// of Claude Code outside the window came or went.
     public event Action? LimitsDue;
+
+    /// Whether Claude Code works in this environment outside the window of Aiko (D-675).
+    public bool WorksOutside(AikoEnvironment environment) =>
+        _activity?.AnyOutside(Names(environment).ToHashSet(StringComparer.OrdinalIgnoreCase)) == true;
+
+    /// The names of an environment in the files of its sessions.
+    private static IEnumerable<string> Names(AikoEnvironment environment) =>
+        environment.ConfigDirectories.Select(SnapshotName.For).Append(environment.Name);
 
     private FaceNow Now => _showing is { } moment ? new FaceNow(moment.Face, IsMoment: true) : new FaceNow(_rest, IsMoment: false);
 
@@ -47,18 +55,18 @@ sealed class TrayMoodPlayer : IDisposable
     {
         _talking = environments.Environments
             .Where(e => e.Persona)
-            .SelectMany(e => e.ConfigDirectories.Select(SnapshotName.For).Append(e.Name))
+            .SelectMany(Names)
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
         if (TrayMood.HasFace(environments) && _activity is null)
         {
             _activity = new ActivityWatcher();
             _activity.Changed += OnActivity;
+            _activity.OutsideEnded += OnOutsideEnded;
         }
         else if (!TrayMood.HasFace(environments) && _activity is not null)
         {
-            _activity.Changed -= OnActivity;
-            _activity.Dispose();
+            StopWatching(_activity);
             _activity = null;
             _room = null;
             EndMoment();
@@ -100,7 +108,7 @@ sealed class TrayMoodPlayer : IDisposable
 
         _look.Stop();
         var reset = _limits.SelectMany(one => one.Agents).Select(agent => agent.Snapshot.NextReset(now)).Min();
-        if (TrayMood.LookAgainIn(_rest, reset, now) is { } wait)
+        if (TrayMood.LookAgainIn(reset, now) is { } wait)
         {
             _look.Interval = wait;
             _look.Start();
@@ -114,7 +122,21 @@ sealed class TrayMoodPlayer : IDisposable
             {
                 Show(face);
             }
+
+            if (after.Outside && before?.Outside != true)
+            {
+                LimitsDue?.Invoke();
+            }
         });
+
+    private void OnOutsideEnded() => _dispatcher.BeginInvoke(() => LimitsDue?.Invoke());
+
+    private void StopWatching(ActivityWatcher activity)
+    {
+        activity.Changed -= OnActivity;
+        activity.OutsideEnded -= OnOutsideEnded;
+        activity.Dispose();
+    }
 
     private void Show(AikoFace face)
     {
@@ -153,8 +175,7 @@ sealed class TrayMoodPlayer : IDisposable
         _look.Stop();
         if (_activity is not null)
         {
-            _activity.Changed -= OnActivity;
-            _activity.Dispose();
+            StopWatching(_activity);
         }
     }
 }

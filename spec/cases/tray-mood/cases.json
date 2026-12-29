@@ -1,5 +1,5 @@
 {
-  "comment": "Which face an event brings, and the face at rest. A session that changes what it does brings its face once; a limit brings one only when it crosses a line, and never on the first number. rest: the face while nothing happens (D-673), from the limit of each environment closest to its end (fullest) and the one of its freest agent (rooms); null is an environment without numbers. One limit at 75 % makes Aiko tired, no agent with room left puts her to sleep, and without a persona anywhere she is calm. lookAgain: in how many seconds she looks at the limits by herself while she is tired, when resetIn is the time to the next reset; null is never.",
+  "comment": "Which face an event brings, and the face at rest. A session that changes what it does brings its face once; a limit brings one only when it crosses a line, and never on the first number. rest: the face while nothing happens (D-673), from the limit closest to its end of the agents in use in each environment (fullest, D-675; null when nobody works there) and the one of its freest agent (rooms; null is an environment without numbers). One limit at 75 % makes Aiko tired, no agent with room left puts her to sleep, and without a persona anywhere she is calm. nextReset: in how many seconds the first limit that is shown, from 50 %, turns over; a window is its percent and the seconds to its reset. lookAgain: in how many seconds she looks at the limits by herself after that, with a persona or without; null is never.",
   "forActivity": [
     {
       "before": null,
@@ -294,33 +294,116 @@
       ],
       "persona": false,
       "face": "Fresh"
+    },
+    {
+      "fullest": [
+        null
+      ],
+      "rooms": [
+        96
+      ],
+      "persona": true,
+      "face": "Fresh"
+    },
+    {
+      "fullest": [
+        null,
+        40
+      ],
+      "rooms": [
+        6,
+        40
+      ],
+      "persona": true,
+      "face": "Fresh"
+    },
+    {
+      "fullest": [
+        null,
+        null
+      ],
+      "rooms": [
+        100,
+        100
+      ],
+      "persona": true,
+      "face": "Asleep"
     }
   ],
   "lookAgain": [
     {
-      "face": "Tired",
       "resetIn": 60,
       "seconds": 61
     },
     {
-      "face": "Asleep",
       "resetIn": 599,
       "seconds": 600
     },
     {
-      "face": "Tired",
       "resetIn": 7200,
       "seconds": 600
     },
     {
-      "face": "Tired",
       "resetIn": null,
       "seconds": null
+    }
+  ],
+  "nextReset": [
+    {
+      "windows": [
+        [
+          80,
+          60
+        ],
+        [
+          60,
+          7200
+        ]
+      ],
+      "resetIn": 60
     },
     {
-      "face": "Fresh",
-      "resetIn": 60,
-      "seconds": null
+      "windows": [
+        [
+          49,
+          60
+        ],
+        [
+          50,
+          7200
+        ]
+      ],
+      "resetIn": 7200
+    },
+    {
+      "windows": [
+        [
+          88,
+          -60
+        ],
+        [
+          80,
+          7200
+        ]
+      ],
+      "resetIn": 7200
+    },
+    {
+      "windows": [
+        [
+          88,
+          -60
+        ],
+        [
+          12,
+          7200
+        ]
+      ],
+      "resetIn": null
+    },
+    {
+      "windows": [],
+      "resetIn": null
     }
   ]
 }

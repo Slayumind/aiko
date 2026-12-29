@@ -108,8 +108,8 @@ public class BridgeWorkTests
 
     private static string ActivityPath => Folders.Platform.Join(Folders.ActivityFolder, ActivityRecord.FileName("claude-work", "session-1"));
 
-    private static ActivityStep Activity(string input, string? existing = null, DateTimeOffset? now = null) =>
-        BridgeWork.Activity(Folders, ConfigDirectory, input, _ => existing, now ?? Noon);
+    private static ActivityStep Activity(string input, string? existing = null, DateTimeOffset? now = null, bool outside = false) =>
+        BridgeWork.Activity(Folders, ConfigDirectory, input, _ => existing, now ?? Noon, outside);
 
     private static string Hook(string name) => $$"""{ "hook_event_name": "{{name}}", "session_id": "session-1" }""";
 
@@ -121,6 +121,13 @@ public class BridgeWorkTests
         Assert.Equal(ActivityPath, step.Write!.Path);
         var record = ActivityRecord.FromJson(step.Write.Text);
         Assert.Equal(("claude-work", SessionActivity.Working), (record!.Environment, record.Activity));
+    }
+
+    [Fact]
+    public void A_session_outside_the_window_of_Aiko_says_so()
+    {
+        Assert.True(ActivityRecord.FromJson(Activity(Hook("UserPromptSubmit"), outside: true).Write!.Text)!.Outside);
+        Assert.False(ActivityRecord.FromJson(Activity(Hook("UserPromptSubmit")).Write!.Text)!.Outside);
     }
 
     [Fact]

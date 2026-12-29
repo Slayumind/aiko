@@ -63,10 +63,10 @@ public enum TrayMood {
         rooms.contains { $0 != nil } ? rooms.map { $0 ?? 0 }.min() : nil
     }
 
-    /// The face while nothing happens (D-673). fullest: the limit of each environment closest to its end
-    /// (LimitBadge.nearest); she is tired as soon as one of them takes a colour, yellow at 75 %. rooms: as
-    /// in room; with no agent left to work she sleeps. Without a persona anywhere she is calm. Rows:
-    /// spec/cases/tray-mood, "rest".
+    /// The face while nothing happens (D-673). fullest: the limit of each environment closest to its end, of
+    /// the agents in use (LimitBadge.nearest, D-675); she is tired as soon as one of them takes a colour,
+    /// yellow at 75 %. rooms: as in room, of every agent; with no agent left to work she sleeps. Without a
+    /// persona anywhere she is calm. Rows: spec/cases/tray-mood, "rest".
     public static func rest(_ fullest: [Int?], _ rooms: [Int?], persona: Bool) -> AikoFace {
         guard persona else { return .fresh }
         if (room(rooms) ?? 0) >= asleepAt { return .asleep }
@@ -74,11 +74,12 @@ public enum TrayMood {
     }
 
     /// How long Aiko waits before she looks at the limits again by herself: a limit turns over with nobody
-    /// at work, and no new number comes to say it. Only while she is tired or asleep, else nil. A second
-    /// after the next reset, and never longer than ten minutes: a computer that slept did not count the
-    /// time. Rows: spec/cases/tray-mood, "lookAgain".
-    public static func lookAgainIn(_ rest: AikoFace, _ nextReset: Date?, _ now: Date) -> TimeInterval? {
-        guard rest != .fresh, let nextReset else { return nil }
+    /// at work, and no new number comes to say it. The face and the percent on the button both follow, so it
+    /// does not ask for a persona. nextReset: LimitSnapshot.nextReset; nil is never. A second after it, and
+    /// never longer than ten minutes: a computer that slept did not count the time. Rows:
+    /// spec/cases/tray-mood, "lookAgain".
+    public static func lookAgainIn(_ nextReset: Date?, _ now: Date) -> TimeInterval? {
+        guard let nextReset else { return nil }
         return min(nextReset.timeIntervalSince(now) + 1, lookAgainWithin)
     }
 

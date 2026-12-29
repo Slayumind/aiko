@@ -136,8 +136,9 @@ public static class BridgeWork
     }
 
     /// One session event. The file of a session is read back first, because the same activity is
-    /// not written again every few seconds: PostToolUse comes after every tool (D-206).
-    public static ActivityStep Activity(AikoFolders folders, string configDirectory, string input, Func<string, string?> readFile, DateTimeOffset now)
+    /// not written again every few seconds: PostToolUse comes after every tool (D-206). outside: the session
+    /// does not run in the window of Aiko.
+    public static ActivityStep Activity(AikoFolders folders, string configDirectory, string input, Func<string, string?> readFile, DateTimeOffset now, bool outside)
     {
         if (HookEvent.FromJson(input) is not { } hook)
         {
@@ -153,7 +154,7 @@ public static class BridgeWork
 
         var written = readFile(path) is { } text ? ActivityRecord.FromJson(text) : null;
         return ActivityRecord.NeedsWrite(written, hook.Activity, now)
-            ? new ActivityStep(null, new FileWrite(path, new ActivityRecord(environment, hook.Activity, now).ToJson()))
+            ? new ActivityStep(null, new FileWrite(path, new ActivityRecord(environment, hook.Activity, now) { Outside = outside }.ToJson()))
             : ActivityStep.Nothing;
     }
 

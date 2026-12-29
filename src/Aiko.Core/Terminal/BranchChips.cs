@@ -23,7 +23,8 @@ public static class BranchChips
     /// stopped, asks, free, then the limit, then working. rooms holds the room of each environment
     /// (LimitBadge.Room), and the freest decides (TrayMood.Room): the limit comes before the work only when
     /// no environment has an agent with room left. With nobody to speak of the face is the one at rest,
-    /// as on the tray (TrayMood.Rest); fullest is the limit of each environment closest to its end.
+    /// as on the tray (TrayMood.Rest); fullest is the limit of each environment closest to its end, of the
+    /// agents in use (LimitBadge.Nearest). While nobody works with any agent, no limit makes her tired (D-675).
     /// Null without a persona in any environment (D-199): the chip shows square-terminal instead.
     public static AikoFace? Face(SessionCounts agents, IReadOnlyList<int?> rooms, IReadOnlyList<int?> fullest, bool persona)
     {
@@ -33,12 +34,13 @@ public static class BranchChips
         }
 
         var limit = TrayMood.Room(rooms) ?? 0;
+        var anyInUse = fullest.Any(one => one is not null);
         AikoFace?[] faces =
         [
             agents.Stopped > 0 ? AikoFace.Error : null,
             agents.Waiting > 0 ? AikoFace.Waiting : null,
             agents.Done > 0 ? AikoFace.Done : null,
-            limit >= TrayMood.AsleepAt ? AikoFace.Asleep : limit >= TrayMood.TiredAt ? AikoFace.Tired : null,
+            limit >= TrayMood.AsleepAt ? AikoFace.Asleep : anyInUse && limit >= TrayMood.TiredAt ? AikoFace.Tired : null,
             agents.Working > 0 ? AikoFace.Working : null,
         ];
         return faces.OfType<AikoFace>().DefaultIfEmpty(TrayMood.Rest(fullest, rooms, persona)).MaxBy(TrayMood.Importance);

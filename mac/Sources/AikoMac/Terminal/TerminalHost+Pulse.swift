@@ -160,6 +160,12 @@ extension TerminalHost {
             onSessionsChanged?(counts)
         }
 
+        let inUse = agentsInUseNow()
+        if inUse != agentsInUse {
+            agentsInUse = inUse
+            onAgentsInUseChanged?()
+        }
+
         var signs: [StateSign?] = []
         let sound = Store.settings().notifySound
         let inFocus = window?.isKeyWindow == true && window?.isVisible == true
@@ -173,6 +179,13 @@ extension TerminalHost {
         if let loudest = Notices.loudest(signs) {
             onSound?(loudest)
         }
+    }
+
+    /// The agents whose sessions run in the window now, each as its environment and its id.
+    func agentsInUseNow() -> Set<[String]> {
+        Set(sessions.sessions
+            .filter { $0.kind == .agent && terminals[$0.id] != nil && exitedAt[$0.id] == nil }
+            .map { [$0.environment, Self.agentOf($0).id] })
     }
 
     /// What a session counts as: a stop the person has seen since is no longer news.

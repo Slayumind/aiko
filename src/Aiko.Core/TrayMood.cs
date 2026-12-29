@@ -86,10 +86,10 @@ public static class TrayMood
     public static int? Room(IReadOnlyList<int?> rooms) =>
         rooms.Any(room => room is not null) ? rooms.Min(room => room ?? 0) : null;
 
-    /// The face while nothing happens (D-673). fullest: the limit of each environment closest to its end
-    /// (LimitBadge.Nearest); she is tired as soon as one of them takes a colour, yellow at 75 %. rooms: as
-    /// in Room; with no agent left to work she sleeps. Without a persona anywhere she is calm. Rows:
-    /// spec/cases/tray-mood, "rest".
+    /// The face while nothing happens (D-673). fullest: the limit of each environment closest to its end, of
+    /// the agents in use (LimitBadge.Nearest, D-675); she is tired as soon as one of them takes a colour,
+    /// yellow at 75 %. rooms: as in Room, of every agent; with no agent left to work she sleeps. Without a
+    /// persona anywhere she is calm. Rows: spec/cases/tray-mood, "rest".
     public static AikoFace Rest(IReadOnlyList<int?> fullest, IReadOnlyList<int?> rooms, bool persona) =>
         !persona ? AikoFace.Fresh
         : Room(rooms) >= AsleepAt ? AikoFace.Asleep
@@ -97,11 +97,12 @@ public static class TrayMood
         : AikoFace.Fresh;
 
     /// How long Aiko waits before she looks at the limits again by herself: a limit turns over with nobody
-    /// at work, and no new number comes to say it. Only while she is tired or asleep, else null. A second
-    /// after the next reset, and never longer than ten minutes: a computer that slept did not count the
-    /// time. Rows: spec/cases/tray-mood, "lookAgain".
-    public static TimeSpan? LookAgainIn(AikoFace rest, DateTimeOffset? nextReset, DateTimeOffset now) =>
-        rest == AikoFace.Fresh || nextReset is not { } at ? null
+    /// at work, and no new number comes to say it. The face and the percent on the button both follow, so it
+    /// does not ask for a persona. nextReset: LimitSnapshot.NextReset; null is never. A second after it, and
+    /// never longer than ten minutes: a computer that slept did not count the time. Rows:
+    /// spec/cases/tray-mood, "lookAgain".
+    public static TimeSpan? LookAgainIn(DateTimeOffset? nextReset, DateTimeOffset now) =>
+        nextReset is not { } at ? null
         : TimeSpan.FromSeconds(Math.Min((at - now).TotalSeconds + 1, LookAgainWithin.TotalSeconds));
 
     /// What is on the icon after an event. A face that asks for the person, or says something went

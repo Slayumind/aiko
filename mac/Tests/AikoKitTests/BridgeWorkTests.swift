@@ -154,14 +154,17 @@ struct BridgeWorkTests {
 
     // ---- the session events behind the face ----
 
-    static func activity(_ input: String, existing: String? = nil, now: Date = utc(2026, 9, 12, 12)) -> ActivityStep {
+    static func activity(
+        _ input: String, existing: String? = nil, now: Date = utc(2026, 9, 12, 12), outside: Bool = false
+    ) -> ActivityStep {
         BridgeWork.activity(
             folders: folders,
             configDirectory: configDirectory,
             input: input,
             readFile: { _ in existing },
             now: now,
-            offsetSeconds: 0)
+            offsetSeconds: 0,
+            outside: outside)
     }
 
     static func hook(_ event: String, session: String = "session-1") -> String {
@@ -183,6 +186,16 @@ struct BridgeWorkTests {
         #expect(record?.environment == "claude-work")
         #expect(record?.activity == .working)
         #expect(record?.at == utc(2026, 9, 12, 12))
+    }
+
+    @Test(arguments: [true, false])
+    func aSessionOutsideTheWindowOfAikoSaysSo(outside: Bool) {
+        guard case .write(let file) = Self.activity(Self.hook("UserPromptSubmit"), outside: outside) else {
+            Issue.record("expected a file to be written")
+            return
+        }
+
+        #expect(ActivityRecord.fromJson(file.text)?.outside == outside)
     }
 
     @Test

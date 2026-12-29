@@ -229,8 +229,18 @@ struct SharedCaseTests {
         #expect(cases["lookAgain"]?.arrayValue?.isEmpty == false)
         for row in cases["lookAgain"]?.arrayValue ?? [] {
             let reset = row["resetIn"]?.doubleValue.map(now.addingTimeInterval)
-            let wait = TrayMood.lookAgainIn(Self.face(row["face"]?.stringValue ?? ""), reset, now)
+            let wait = TrayMood.lookAgainIn(reset, now)
             #expect(wait == row["seconds"]?.doubleValue, "\(row.toJsonString(escaping: .relaxed))")
+        }
+
+        #expect(cases["nextReset"]?.arrayValue?.isEmpty == false)
+        for row in cases["nextReset"]?.arrayValue ?? [] {
+            let windows = (row["windows"]?.arrayValue ?? []).compactMap(\.arrayValue).map { window in
+                LimitWindow(
+                    kind: .fiveHour, percent: Int(window[0].int64Value ?? 0), resetsAt: now.addingTimeInterval(window[1].doubleValue ?? 0))
+            }
+            let next = LimitSnapshot(environment: "Work", source: .statusLine, receivedAt: now, windows: windows).nextReset(now)
+            #expect(next?.timeIntervalSince(now) == row["resetIn"]?.doubleValue, "\(row.toJsonString(escaping: .relaxed))")
         }
     }
 

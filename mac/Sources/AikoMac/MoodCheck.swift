@@ -22,9 +22,16 @@ enum MoodCheck {
         play.onLimits(at(100))
         check("without a persona she stays calm", told == [.tired, .fresh], told)
 
+        // The owner closed the last session of an agent at its end: it troubles nobody (D-675).
+        play.onLimits(withRoomyClaude(codexInUse: false))
+        play.follow(settings(persona: true))
+        told = []
+        play.onLimits(withRoomyClaude(codexInUse: true))
+        play.onLimits(withRoomyClaude(codexInUse: false))
+        check("an agent nobody works with does not make her tired", told == [.tired, .fresh], told)
+
         // A limit turns over with nobody at work, and no new number comes to say it.
         play.onLimits(at(40))
-        play.follow(settings(persona: true))
         told = []
         let limits = at(80, resetsIn: 0.3)
         play.limitsDue = { play.onLimits(limits) }
@@ -40,6 +47,11 @@ enum MoodCheck {
         var main = AikoEnvironment("Main", ["/made-up/.claude"])
         main.persona = persona
         return EnvironmentSettings([main])
+    }
+
+    private static func withRoomyClaude(codexInUse: Bool) -> [(name: String, agents: [AgentLimit])] {
+        let codex = AgentLimit("codex", at(100)[0].agents[0].snapshot, inUse: codexInUse)
+        return [("Main", at(6)[0].agents + [codex])]
     }
 
     private static func at(_ percent: Int, resetsIn seconds: TimeInterval = 10_800) -> [(name: String, agents: [AgentLimit])] {

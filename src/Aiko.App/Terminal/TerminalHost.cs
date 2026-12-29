@@ -102,7 +102,12 @@ sealed partial class TerminalHost
         // The shell keeps the limits of the agents for the tray too; a check makes its own.
         _agentLimits = agentLimits ?? new AgentLimitsWatch(_window.Dispatcher);
         _agentLimits.Changed += LimitsChanged;
-        _window.Closed += (_, _) => _agentLimits.Changed -= LimitsChanged;
+        _agentLimits.RunsHere = (environment, agent) => AgentsInUse().Contains((environment, agent));
+        _window.Closed += (_, _) =>
+        {
+            _agentLimits.Changed -= LimitsChanged;
+            _agentLimits.RunsHere = null;
+        };
         foreach (var environment in settings.Environments)
         {
             _agentLimits.Read(environment);
@@ -978,6 +983,18 @@ sealed partial class TerminalHost
 
     private SessionCounts _counts = SessionCounts.None;
 
+    /// An agent came into use or out of it: its first session started, or its last one ended. The tray and
+    /// the buttons then show other limits (D-675).
+    public event Action? AgentsInUseChanged;
+
+    private HashSet<(string Environment, string Agent)> _inUse = [];
+
+    /// The agents whose sessions run in the window now.
+    private HashSet<(string Environment, string Agent)> AgentsInUse() =>
+        [.. _sessions.Sessions
+            .Where(session => session.Kind == SessionKind.Agent && _terminals.ContainsKey(session.Id) && !_exited.ContainsKey(session.Id))
+            .Select(session => (session.Environment, AgentOf(session).Id))];
+
     /// A session came to a sign that wants the person and its sound is due (D-375, D-584): the
     /// most important of the tick. The shell plays it.
     public event Action<Aiko.Core.Series.StateSign>? NoticeAsked;
@@ -996,6 +1013,13 @@ sealed partial class TerminalHost
             _counts = counts;
             Button.ShowBadge(counts.Badge);
             SessionsChanged?.Invoke(counts);
+        }
+
+        var inUse = AgentsInUse();
+        if (!inUse.SetEquals(_inUse))
+        {
+            _inUse = inUse;
+            AgentsInUseChanged?.Invoke();
         }
 
         var sounds = new List<Aiko.Core.Series.StateSign?>();

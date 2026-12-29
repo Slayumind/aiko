@@ -17,7 +17,7 @@ stamp, not a table (D-255).
 | `launch-command/` | the command name of an environment, and what makes a command bad (`LaunchCommand`) |
 | `shim-launch/` | which environment a start of Claude Code belongs to (`ShimLaunch`) |
 | `hook-events/` | what a hook of the persona plugin says a session is doing (`HookEvent`, `ActivityRecord`) |
-| `tray-mood/` | which face an event brings, which one Aiko has while nothing happens, and when she looks at the limits again by herself (`TrayMood`) |
+| `tray-mood/` | which face an event brings, which one Aiko has while nothing happens, which reset comes next and when she looks at the limits again by herself (`TrayMood`, `LimitSnapshot`) |
 | `snapshot-name/` | the file name one environment reports into (`SnapshotName`) |
 | `stored-file/` | what Aiko does with its own file after a read: use it, set it aside as .bad, or keep it from saves when it could not be read (`StoredFile`) |
 | `snapshot-leftovers/` | temporary files of a bridge that Aiko removes when it starts (`SnapshotLeftovers`) |
@@ -28,7 +28,7 @@ stamp, not a table (D-255).
 | `memory-limits/` | how long a fact may be with its meaning and keys (`MemoryRules`) |
 | `agent-account/` | where the program of Codex is found, the folder that keeps the sign-in of an environment, and what the settings say at every stage (`AgentAccounts`, `AccountLine`) |
 | `agent-description/` | an agent known only by its description: how it starts and comes back, what its tools do, and which descriptions are broken (`AgentDescription`, `AgentLaunchPlan`) |
-| `agent-limits/` | the limits of Codex from the file of its session, which agent an environment shows, and the rows of the panel of Spend (`CodexJournal`, `LimitBadge`, `AccountView`) |
+| `agent-limits/` | the limits of Codex from the file of its session, which agent is in use (D-675), which one an environment and the tooltip show, and the rows of the panel of Spend (`CodexJournal`, `LimitBadge`, `AccountView`) |
 | `agent-persona/` | which session of an agent beside Claude Code gets the persona of Aiko by its start hook (`AgentPersona`) |
 | `codex-session/` | a session of Codex: the settings its start brings, what its hooks and its title say, the sign both bring to the tab, what the guard prints for it, and whether its hooks are reviewed (`AgentLaunchPlan`, `TerminalEvent`, `TerminalPulse`, `GuardHook`, `HooksReview`) |
 | `launch-plan/` | the arguments and the environment of the Claude Code a conversation starts (`AgentLaunchPlan`) |

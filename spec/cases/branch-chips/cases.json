@@ -1,5 +1,5 @@
 {
-  "comment": "The chips of the left column of the window (D-595, D-597). faces: the face of the Agents chip from all agents of both environments (stopped, waiting, done, working) and the limits of each environment, in the order of D-584. rooms is the limit of the freest agent of each environment, and the freest environment decides whether the limit comes before the work; null is an environment without numbers and counts as free (D-623). fullest is the limit closest to its end; with nobody to speak of, one of them at 75 % makes her tired (D-673). The face is null without a persona (the chip shows square-terminal). marks: one sign and the number of all who wait, the rule of the tray; agents that only work show * and their number, on the Agents chip and on the chip of an environment not chosen alike (D-600). rows: the full row of the tip, most important first. percents: the limit on an environment chip from 50 %, Light (LimitMuted) from 50 %, Soft (LimitSoft) from 75 %, Strong (LimitStrong) from 90 % (D-597, D-608). shares: the widths of a pair, equal while each content fits in half, else by content; when the contents hold more than the room, the chosen chip keeps all it needs and the others share the rest (D-608), unless the chosen one alone is wider than the room. fit: what stays on a narrow chip, the percent goes first. where: the words after Aiko in the title bar. A row of fit with agent has the sign of the agent whose limit it is: it goes first.",
+  "comment": "The chips of the left column of the window (D-595, D-597). faces: the face of the Agents chip from all agents of both environments (stopped, waiting, done, working) and the limits of each environment, in the order of D-584. rooms is the limit of the freest agent of each environment, and the freest environment decides whether the limit comes before the work; null is an environment without numbers and counts as free (D-623). fullest is the limit closest to its end of the agents in use, null when nobody works there (D-675); with nobody to speak of, one of them at 75 % makes her tired (D-673), and with nobody at work anywhere she is calm until no agent has room. The face is null without a persona (the chip shows square-terminal). marks: one sign and the number of all who wait, the rule of the tray; agents that only work show * and their number, on the Agents chip and on the chip of an environment not chosen alike (D-600). rows: the full row of the tip, most important first. percents: the limit on an environment chip from 50 %, Light (LimitMuted) from 50 %, Soft (LimitSoft) from 75 %, Strong (LimitStrong) from 90 % (D-597, D-608). shares: the widths of a pair, equal while each content fits in half, else by content; when the contents hold more than the room, the chosen chip keeps all it needs and the others share the rest (D-608), unless the chosen one alone is wider than the room. fit: what stays on a narrow chip, the percent goes first. where: the words after Aiko in the title bar. A row of fit with agent has the sign of the agent whose limit it is: it goes first.",
   "faces": [
     {
       "stopped": 0,
@@ -352,6 +352,66 @@
       ],
       "persona": false,
       "face": null
+    },
+    {
+      "stopped": 0,
+      "waiting": 0,
+      "done": 0,
+      "working": 0,
+      "rooms": [
+        92
+      ],
+      "fullest": [
+        null
+      ],
+      "persona": true,
+      "face": "Fresh"
+    },
+    {
+      "stopped": 0,
+      "waiting": 0,
+      "done": 0,
+      "working": 0,
+      "rooms": [
+        92,
+        95
+      ],
+      "fullest": [
+        null,
+        95
+      ],
+      "persona": true,
+      "face": "Tired"
+    },
+    {
+      "stopped": 0,
+      "waiting": 0,
+      "done": 0,
+      "working": 0,
+      "rooms": [
+        100
+      ],
+      "fullest": [
+        null
+      ],
+      "persona": true,
+      "face": "Asleep"
+    },
+    {
+      "stopped": 0,
+      "waiting": 0,
+      "done": 0,
+      "working": 0,
+      "rooms": [
+        6,
+        40
+      ],
+      "fullest": [
+        null,
+        40
+      ],
+      "persona": true,
+      "face": "Fresh"
     }
   ],
   "marks": [
