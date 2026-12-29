@@ -278,8 +278,7 @@ public sealed class SettingsLookTests : IDisposable
         ContentControl control = style == "Tick" ? new CheckBox() : new Button();
         control.Style = (Style)OfficeParts.Controls[style];
         control.Content = words;
-        using var source = new System.Windows.Interop.HwndSource(new System.Windows.Interop.HwndSourceParameters("garden") { Width = 400, Height = 200, WindowStyle = 0 }) { RootVisual = control };
-        PointerDoor.Pump(TimeSpan.FromMilliseconds(100));
+        Window.Laid(control);
         Assert.Equal(Tokens.Colour(rest), ((SolidColorBrush)words.Foreground).Color);
 
         PointerDoor.Enter(control);

@@ -161,12 +161,16 @@ internal static class Hover
 
         var light = Light();
         control.SetValue(LightProperty, light);
-        control.MouseEnter += (_, _) => Fade(light, on: true);
+        control.MouseEnter += (_, _) =>
+        {
+            Follow(control, light);
+            Fade(light, on: true);
+        };
         control.MouseLeave += (_, _) => Fade(light, on: false);
-        control.Loaded += (_, _) => Follow(control, light);
     }
 
-    /// Binds the parts of the template once it is applied; Loaded may come again later.
+    /// Binds the parts of the template and the words in it when the mouse comes: the template is applied by
+    /// then, and words that were changed since the last time are bound too.
     private static void Follow(Control control, FrameworkElement light)
     {
         if (control.Template?.FindName("Content", control) is FrameworkElement content
