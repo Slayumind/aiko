@@ -303,7 +303,9 @@ sealed class OfficeReleasePage : OfficeDocumentPage
         {
             var block = new StackPanel { Margin = new Thickness(0, 0, 20, 6) };
             block.Children.Add(Text(number, "TextBody", "Ink", FontWeights.Medium));
-            block.Children.Add(Text(words, "TextSmall", "QuietText", FontWeights.Normal));
+            var under = Text(words, "TextSmall", "QuietText", FontWeights.Normal);
+            under.TextWrapping = TextWrapping.Wrap;
+            block.Children.Add(under);
             return block;
         }
     }
