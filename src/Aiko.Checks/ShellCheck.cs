@@ -133,7 +133,7 @@ static class ShellCheck
 
     /// The icons of the taskbar button during a face. Every picture the button gave Windows has a pixel
     /// that is not see-through: Windows draws an icon without one as a black square. Every icon the
-    /// window holds, read every 30 ms, is still alive: Explorer reads it a little later.
+    /// window holds, read every 30 ms, lives on after a newer one took its place (IconWatch).
     private static async Task<(int Seen, bool Alive)> ButtonIcons(AikoShell shell)
     {
         var window = Application.Current.Windows.OfType<TerminalWindow>().FirstOrDefault();
@@ -143,7 +143,7 @@ static class ShellCheck
         }
 
         var handle = new System.Windows.Interop.WindowInteropHelper(window).Handle;
-        var seen = new HashSet<IntPtr>();
+        var icons = new IconWatch(Alive, TaskbarButton.ReplacedLives);
         // Each picture is looked at twice: as the PNG that was drawn, and as the two icons Windows
         // got from it, read back at once while they are surely alive.
         var pictures = 0;
@@ -159,21 +159,20 @@ static class ShellCheck
         shell.ShowFaceForCheck(AikoFace.Done);
         for (var i = 0; i < 25; i++)
         {
-            seen.Add(GetIcon(handle, 0x007F, 1, IntPtr.Zero));
+            icons.Look(GetIcon(handle, 0x007F, 1, IntPtr.Zero), Environment.TickCount64);
             await Task.Delay(30);
         }
 
         shell.ShowFaceForCheck(null);
         for (var i = 0; i < 25; i++)
         {
-            seen.Add(GetIcon(handle, 0x007F, 1, IntPtr.Zero));
+            icons.Look(GetIcon(handle, 0x007F, 1, IntPtr.Zero), Environment.TickCount64);
             await Task.Delay(30);
         }
 
         shell.WatchButtonForCheck(null);
-        seen.Remove(IntPtr.Zero);
         Log.Write($"--try-shell: the button gave {pictures} pictures, {blank} of them with no pixel in the picture or its icons");
-        return (seen.Count, pictures > 0 && blank == 0 && seen.All(Alive));
+        return (icons.Seen, pictures > 0 && blank == 0 && icons.AllLived);
     }
 
     /// GetIconInfo answers for a live icon only, and makes copies of its two pictures to free.

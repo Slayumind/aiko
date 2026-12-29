@@ -57,50 +57,47 @@ extension TerminalHost {
         keys.translatesAutoresizingMaskIntoConstraints = false
         root.addSubview(keys)
         keysHost = keys
-        let divider = zoomed(columnDividerView())
+        // The list and the work keep their width while their column slides, so they are cut, not squeezed.
+        let column = makeColumnPane(holder: listHolder, inside: list)
+        columnPane = column
+        let divider = zoomed(column.divider())
         divider.translatesAutoresizingMaskIntoConstraints = false
         root.addSubview(divider)
-        columnDivider = divider
-        let workLine = zoomed(workDividerView())
+        column.handle = divider
+        let workSide = makeWorkPane(holder: workHolder, inside: work)
+        workPane = workSide
+        let workLine = zoomed(workSide.divider())
         workLine.translatesAutoresizingMaskIntoConstraints = false
         root.addSubview(workLine)
-        workDivider = workLine
+        workSide.handle = workLine
 
-        // The list keeps its width while its column slides, so it is cut, not squeezed.
-        let listWidth = listHolder.widthAnchor.constraint(equalToConstant: 0)
-        columnRoom = listWidth
         let keysRoom = keys.heightAnchor.constraint(equalToConstant: 0)
         self.keysRoom = keysRoom
-        let workRoom = workHolder.widthAnchor.constraint(equalToConstant: 0)
-        self.workRoom = workRoom
-        let workInner = work.widthAnchor.constraint(equalToConstant: 0)
-        self.workInner = workInner
-        let barHeight = bar.heightAnchor.constraint(equalToConstant: 0)
-        let listInner = list.widthAnchor.constraint(equalToConstant: 0)
-        zoomedSizes = (barHeight, listInner)
+        let barRoom = bar.heightAnchor.constraint(equalToConstant: 0)
+        self.barRoom = barRoom
         NSLayoutConstraint.activate([
             bar.leadingAnchor.constraint(equalTo: root.leadingAnchor),
             bar.trailingAnchor.constraint(equalTo: root.trailingAnchor),
             bar.topAnchor.constraint(equalTo: root.topAnchor),
-            barHeight,
+            barRoom,
             listHolder.leadingAnchor.constraint(equalTo: root.leadingAnchor),
             listHolder.topAnchor.constraint(equalTo: bar.bottomAnchor),
             listHolder.bottomAnchor.constraint(equalTo: keys.topAnchor),
-            listWidth,
+            column.room,
             list.leadingAnchor.constraint(equalTo: listHolder.leadingAnchor),
             list.topAnchor.constraint(equalTo: listHolder.topAnchor),
             list.bottomAnchor.constraint(equalTo: listHolder.bottomAnchor),
-            listInner,
+            column.inside,
             stage.leadingAnchor.constraint(equalTo: listHolder.trailingAnchor),
             stage.trailingAnchor.constraint(equalTo: workHolder.leadingAnchor),
             workHolder.trailingAnchor.constraint(equalTo: root.trailingAnchor),
             workHolder.topAnchor.constraint(equalTo: bar.bottomAnchor),
             workHolder.bottomAnchor.constraint(equalTo: keys.topAnchor),
-            workRoom,
+            workSide.room,
             work.leadingAnchor.constraint(equalTo: workHolder.leadingAnchor),
             work.topAnchor.constraint(equalTo: workHolder.topAnchor),
             work.bottomAnchor.constraint(equalTo: workHolder.bottomAnchor),
-            workInner,
+            workSide.inside,
             workLine.centerXAnchor.constraint(equalTo: workHolder.leadingAnchor),
             workLine.widthAnchor.constraint(equalToConstant: PaneDivider.grip),
             workLine.topAnchor.constraint(equalTo: bar.bottomAnchor),
@@ -164,7 +161,7 @@ extension TerminalHost {
         let zoom = self.zoom
         zoomFollowers = zoomFollowers.filter { $0(zoom) }
         Tips.windowZoom = zoom
-        zoomedSizes?.bar.constant = barHeight
+        barRoom?.constant = barHeight
         keysRoom?.constant = (Theme.keysBar * zoom).rounded()
         followWidth()
         placeColumn(slide: false)

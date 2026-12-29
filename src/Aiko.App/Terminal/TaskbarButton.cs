@@ -45,8 +45,11 @@ sealed class TaskbarButton
     private string? _appId;
     private byte[] _picture = [];
 
+    /// How long an icon lives after a newer one took its place.
+    internal static readonly TimeSpan ReplacedLives = TimeSpan.FromSeconds(3);
+
     /// The icons given to the window; a replaced one lives a few seconds more (ReplacedIcons).
-    private readonly ReplacedIcons<(HICON Big, HICON Small)> _given = new(TimeSpan.FromSeconds(3));
+    private readonly ReplacedIcons<(HICON Big, HICON Small)> _given = new(ReplacedLives);
 
     public TaskbarButton(Window window)
     {

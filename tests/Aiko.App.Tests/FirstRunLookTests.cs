@@ -34,8 +34,11 @@ public sealed class FirstRunLookTests : IDisposable
 
     public FirstRunLookTests()
     {
-        // The last page comes only with Claude Code there. The page looks for it and starts nothing.
+        // The last page comes only with Claude Code there. The page looks for it and starts nothing, so
+        // an empty file stands for it on a machine without one.
         ClaudeLauncher.Missing = false;
+        var programs = Directory.CreateDirectory(Path.Combine(_home.Root, ".local", "bin"));
+        File.WriteAllText(Path.Combine(programs.FullName, RealClaude.ExecutableName(ThisComputer.Platform)), "");
         var folder = Path.Combine(_home.Root, ClaudeConfigFolder.DefaultFolderName);
         Directory.CreateDirectory(folder);
         File.WriteAllText(ClaudeInstall.CredentialsPathIn(ThisComputer.Platform, folder), "{}");

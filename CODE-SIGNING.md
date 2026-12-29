@@ -1,31 +1,20 @@
 # Code signing policy
 
-Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by
-[SignPath Foundation](https://signpath.org).
-
-Signing is being set up. No release is signed yet. This page says which release is the first signed
-one once it is out.
+The macOS build of Aiko is signed and notarized. The Windows build is not signed yet, so SmartScreen
+warns you when you start the installer.
 
 ## What is signed
 
-Only files built from this repository by its GitHub Actions workflow
+A release has only files built from this repository by its GitHub Actions workflow
 ([release.yml](.github/workflows/release.yml)), started by a version tag. Nothing built on a personal
-computer is signed.
+computer gets into it.
 
-On Windows these files are signed:
-
-- `Slayumind.Aiko-win-Setup.exe`, the installer;
-- `Update.exe`, the Velopack updater that the installer puts next to the app;
-- `Aiko.App.exe`, the app;
-- `Aiko.Bridge.exe`, the helper that Claude Code runs for the status line and hooks;
-- `claude.exe`, the small launcher that picks the right Claude Code folder for a project.
-
-Third-party files that come with the app, such as the .NET runtime, keep the signature of their
-own authors.
-
-The macOS build is not signed by SignPath. It is signed with an Apple Developer ID and notarized by
-Apple, in the same workflow: the app, the two small programs inside it and the disk image.
-[SECURITY.md](SECURITY.md) shows how to check that.
+- **macOS.** The app, the two small programs inside it and the disk image are signed with an Apple
+  Developer ID and notarized by Apple, in the same workflow.
+- **Windows.** The files of Aiko have no code signature. Third-party files that come with the app, such
+  as the .NET runtime, keep the signature of their own authors.
+- **Both.** Every release has a list of checksums, a signature of that list and a build attestation of
+  GitHub. Aiko checks the list and its signature before it installs an update.
 
 ## Team
 
@@ -34,9 +23,8 @@ Apple, in the same workflow: the app, the two small programs inside it and the d
 | Committers and reviewers | [Aleksandr Fomichenko](https://github.com/Slayumind) |
 | Approvers | [Aleksandr Fomichenko](https://github.com/Slayumind) |
 
-Every signing request is approved by hand. The approver checks that the request comes from a tag on
-`main` and that the release notes match the changes. Everyone on the team uses multi-factor
-authentication for GitHub and for SignPath.
+Every release is approved by hand. The approver checks that the tag stands on `main` and that the
+release notes match the changes. Everyone on the team uses multi-factor authentication for GitHub.
 
 ## Privacy
 
@@ -60,4 +48,5 @@ Removing Aiko puts all of this back.
 
 ## Checking a download
 
-[SECURITY.md](SECURITY.md) shows how to check the checksums and the build attestation of a release.
+[SECURITY.md](SECURITY.md) shows how to check the checksums, the build attestation and the
+signature of the macOS app.

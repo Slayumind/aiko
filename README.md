@@ -90,8 +90,8 @@ one that fits the task; you can also type its command.
 | `/aiko:glb-for-web` | a Blender model as a `.glb` that web players show correctly |
 | `/aiko:palette` | colours checked against a palette and fixed with the smallest change, in OKLCH |
 
-The `calendar` and `drive` skills need the Google Calendar and Google Drive connectors, turned on in
-Claude's connector settings. The `envoy` skill needs a connector to your work chat, such as Slack.
+The `calendar` and `drive` skills need Google Calendar and Google Drive: connectors in the settings of
+Claude, plugins in Codex. The `envoy` skill needs your work chat, such as Slack, in the same way.
 
 Aiko installs all of this as Claude Code plugins from a marketplace on your own computer, so nothing is
 downloaded. Your own plugins, output style and settings stay as they are. If you set your own output
@@ -114,11 +114,10 @@ An environment can have an OpenAI account too. Connect it in the settings of the
 the OpenAI page in your browser and signs you in itself, so Aiko never sees your password or token. From
 then on the plus of a folder offers Claude and Codex, and you choose which of them opens a card.
 
-A Codex session runs in its own CLI and gets the same Office, working agreement, skills and guard, and the
-personality where it is on. Codex asks you once to allow Aiko's hooks; until then the window says what is
-missing. With the personality
-comes her memory, the same one Claude Code has, so what you told one agent the other knows. The limits come from the session files Codex keeps on
-your computer.
+A Codex session runs in its own CLI and gets the same Office, working agreement, skills and guard, and
+the personality where it is on. Codex asks you once to allow Aiko's hooks; until then the window says
+what is missing. With the personality comes her memory, the same one Claude Code has: what one session
+knows, the others know too. The limits come from the session files Codex keeps on your computer.
 
 Each environment has a Codex folder of its own, such as `.codex-work`. Your usual `.codex` folder and the
 Codex app stay as they are.
@@ -136,8 +135,8 @@ in place of Ctrl.
   later. A card can't be done while its checklist has open items, and a release can't ship while a
   criterion has no tick.
 - **The Plan and the Dashboard.** The Plan shows the cards of the week by day, or the releases by
-  month. The Dashboard shows what was done this week or in 90 days, what is planned, and where the limit went in 7 or 30
-  days, from the logs of Claude Code that are already on your computer.
+  month. The Dashboard shows what was done this week or in 90 days, what is planned, and where the
+  limit went in 7 or 30 days, from the logs of Claude Code and Codex that are already on your computer.
 - **Agents in the Office.** In every environment the agent gets the Office tools. It adds and edits
   cards and ticks what it checked. A change to a release, the archive and deleting need your word,
   and only you ship a release.
@@ -198,9 +197,7 @@ The build isn't signed yet, so **SmartScreen will warn you**. Choose *More info*
 anyway*. Every release comes with `SHA256SUMS.txt` and a build provenance attestation, and
 [SECURITY.md](SECURITY.md) shows how to check them.
 
-Signing is being set up, with free code signing from [SignPath.io](https://about.signpath.io) and a
-certificate from [SignPath Foundation](https://signpath.org). The [code signing policy](CODE-SIGNING.md)
-says what will be signed and who approves each release.
+The [code signing policy](CODE-SIGNING.md) says what is signed and who approves each release.
 
 Windows 11 hides new app icons under the arrow next to the clock. Open the arrow and drag Aiko onto
 the taskbar to see at once when an agent waits for you.
@@ -216,7 +213,7 @@ check the signature yourself.
 
 ## Remove
 
-Press **Remove Aiko** on the **General** page of settings. It asks a second time, then takes
+Press **remove Aiko** on the **General** page of settings. It asks a second time, then takes
 everything back: your status line and the session reminder, the plugins and their marketplace in
 Claude Code, the launch commands, Aiko's folder in PATH, the shell profile, the startup entry and
 Aiko's own folders. On Windows the uninstaller then removes the program; on macOS Aiko moves itself
