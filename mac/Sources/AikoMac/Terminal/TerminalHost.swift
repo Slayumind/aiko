@@ -94,11 +94,10 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
             self.save()
         })
 
-    /// The room of the column, and Cmd+B opened it in a narrow window, where it is folded by itself.
-    var columnRoom: NSLayoutConstraint?
+    /// The left column, and Cmd+B opened it in a narrow window, where it is folded by itself.
+    var columnPane: SidePane?
     var narrow = false
     var narrowShown = false
-    var columnDivider: NSView?
     var holderWatch: NSObjectProtocol?
 
     /// The buttons are being placed: the frame change this makes is not an answer to wait for.
@@ -112,12 +111,12 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
     var loader: NSView?
     weak var loaderFor: NSView?
 
-    /// The views that follow the zoom of the window, and the two sizes of AppKit that grow with it.
+    /// The views that follow the zoom of the window, and the height of the bar, which grows with it.
     var zoomFollowers: [(CGFloat) -> Bool] = []
 
     /// For --try-terminal: whether each zoomed view that is still there sees its room.
     var zoomChecks: [() -> Bool?] = []
-    var zoomedSizes: (bar: NSLayoutConstraint, list: NSLayoutConstraint)?
+    var barRoom: NSLayoutConstraint?
     var bar: NSView?
 
     /// The column of sessions, for a self test that drags a row in it.
@@ -153,13 +152,11 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
     var officeWatchChange: AnyCancellable?
 
     /// The card or release at the right of the terminal (D-590): its host, the session it belongs to,
-    /// its view and room, and the watch of the mouse that gives it the keys.
+    /// its view and panel, and the watch of the mouse that gives it the keys.
     var work: SessionWork?
     var workSession: String?
     var workView: NSView?
-    var workRoom: NSLayoutConstraint?
-    var workInner: NSLayoutConstraint?
-    var workDivider: NSView?
+    var workPane: SidePane?
     var workMouseWatch: Any?
 
     /// The first message of a new session for Claude Code, until its terminal starts (D-484, D-497).
@@ -691,7 +688,7 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
         followWidth()
     }
 
-    var listWidthForCheck: CGFloat { columnRoom?.constant ?? -1 }
+    var listWidthForCheck: CGFloat { columnPane?.room.constant ?? -1 }
 
     /// The page of the open settings, or nil when they are closed.
     var settingsPageForCheck: SettingsPage? { settings?.page }
@@ -727,7 +724,7 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
         let top = content.frame.height
         let rooms = zoomChecks.compactMap { $0() }
         return "zoom \(Int((zoom * 100).rounded())) %, views seeing their room \(rooms.filter { $0 }.count) of \(rooms.count), bar \(Int(top - barFrame.maxY))..\(Int(top - barFrame.minY)), "
-            + "close button middle \(Int(top - button.midY)), list \(Int(columnRoom?.constant ?? -1))"
+            + "close button middle \(Int(top - button.midY)), list \(Int(columnPane?.room.constant ?? -1))"
     }
 
     /// Each row of the list with its state, and what stands in place of the terminal.

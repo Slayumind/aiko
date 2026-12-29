@@ -651,43 +651,12 @@ sealed partial class TerminalPanel
     /// The line of the list was let go far to the left: the list folds away, as Ctrl+B does.
     public event Action? ListFoldAsked;
 
-    /// The width of the list in this window: the one the person gave it, kept by the rule.
-    private double ListWidth => PaneWidths.Shown(Pane.Sessions, Panes.Saved(Pane.Sessions), ActualWidth);
-
-    /// The window changed its width or the list got its default back: the list stands at its width.
-    private void ShowListWidth()
+    /// The window changed its width or the person set the one of the list: the list stands at it.
+    private void PlaceList(bool slide)
     {
-        if (_view is not { } view || ColumnFolded(view))
+        if (_view is { } view && !ColumnFolded(view))
         {
-            return;
+            _listPane.Stand(_listPane.Width, slide);
         }
-
-        var width = ListWidth;
-        _columnInner.Width = width;
-        _listSlide.To(width, slide: false);
-    }
-
-    private void DragList(double width, bool dropped)
-    {
-        var drop = PaneWidths.Dropped(width, ActualWidth);
-        if (!dropped)
-        {
-            if (!drop.Folded)
-            {
-                _columnInner.Width = drop.Width;
-            }
-
-            _listSlide.To(drop.Width, slide: false);
-            return;
-        }
-
-        if (drop.Folded)
-        {
-            ListFoldAsked?.Invoke();
-            return;
-        }
-
-        Panes.Save(Pane.Sessions, drop.Width);
-        ShowListWidth();
     }
 }

@@ -18,8 +18,6 @@ namespace Aiko.App;
 ///     var split = new StageSplit(Pane.Plan, scene.Panes) { Stage = picture, Panel = page };
 sealed class StageSplit : Grid
 {
-    private readonly Pane _pane;
-    private readonly PaneMemory _memory;
     private readonly ContentControl _stage = new() { Focusable = false, HorizontalContentAlignment = HorizontalAlignment.Stretch, VerticalContentAlignment = VerticalAlignment.Stretch };
     private readonly ScrollViewer _panel = new()
     {
@@ -33,8 +31,7 @@ sealed class StageSplit : Grid
     /// The panel and its line. A split starts without a panel, so nothing stands at the right until
     /// one is given: the session screen gives it only on a click (D-590).
     private readonly Grid _side = new() { Visibility = Visibility.Collapsed };
-    private readonly SlidingWidth _slide;
-    private readonly PaneDivider _divider;
+    private readonly SidePane _pane;
     private readonly Crossfade _stageFade;
     private readonly Crossfade _panelFade;
     private bool _fadeNext;
@@ -46,9 +43,6 @@ sealed class StageSplit : Grid
 
     public StageSplit(Pane pane, PaneMemory memory)
     {
-        _pane = pane;
-        _memory = memory;
-        _slide = new SlidingWidth(_side);
         ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         Children.Add(_stage);
@@ -60,16 +54,14 @@ sealed class StageSplit : Grid
         SetColumn(_side, 1);
         Children.Add(_side);
 
-        _divider = new PaneDivider(panelOnRight: true) { StartWidth = () => _side.ActualWidth };
-        _divider.Dragging += width => Drag(width, dropped: false);
-        _divider.Dropped += width => Drag(width, dropped: true);
-        _divider.Reset += () =>
+        _pane = new SidePane(pane, onRight: true, _side, _panel, () => memory, () => ActualWidth, Place);
+        _pane.Folded += () =>
         {
-            _memory.Save(_pane, PaneWidths.Default(_pane));
-            Place(slide: true);
+            Place(slide: false);
+            Dismissed?.Invoke();
         };
-        SetColumn(_divider, 1);
-        Children.Add(_divider);
+        SetColumn(_pane.Handle, 1);
+        Children.Add(_pane.Handle);
         SetColumn(_line, 1);
         Children.Add(_line);
 
@@ -170,39 +162,10 @@ sealed class StageSplit : Grid
         return new Size(Math.Min(size.Width, available.Width), size.Height);
     }
 
-    private double Shown => PaneWidths.Shown(_pane, _memory.Saved(_pane), ActualWidth);
-
-    /// The panel at its width, or folded; its content keeps the whole width while it slides.
+    /// The panel at its width; its content keeps the whole width while it slides.
     private void Place(bool slide)
     {
-        var width = _panelOnly ? ActualWidth : Shown;
-        _panel.Width = width;
-        _divider.Visibility = Panel is null || _panelOnly ? Visibility.Collapsed : Visibility.Visible;
-        _slide.To(width, slide);
-    }
-
-    private void Drag(double width, bool dropped)
-    {
-        var drop = PaneWidths.Dropped(width, ActualWidth);
-        if (!dropped)
-        {
-            if (!drop.Folded)
-            {
-                _panel.Width = drop.Width;
-            }
-
-            _slide.To(drop.Width, slide: false);
-            return;
-        }
-
-        if (drop.Folded)
-        {
-            Place(slide: false);
-            Dismissed?.Invoke();
-            return;
-        }
-
-        _memory.Save(_pane, drop.Width);
-        Place(slide: false);
+        _pane.Handle.Visibility = Panel is null || _panelOnly ? Visibility.Collapsed : Visibility.Visible;
+        _pane.Stand(_panelOnly ? ActualWidth : _pane.Width, slide);
     }
 }

@@ -44,8 +44,7 @@ sealed partial class TerminalPanel : UserControl
     /// The keys line along the whole bottom of the window: the one of the agents or of the screen
     /// of the Office.
     private readonly ContentControl _keysSlot = new() { Focusable = false, HorizontalContentAlignment = HorizontalAlignment.Stretch };
-    private readonly SlidingWidth _listSlide;
-    private readonly PaneDivider _listDivider;
+    private readonly SidePane _listPane;
     private readonly StackPanel _rows = new();
 
     /// The rows with a layer over them for the line of a drag (D-400).
@@ -133,20 +132,13 @@ sealed partial class TerminalPanel : UserControl
 
     public TerminalPanel()
     {
-        _listSlide = new SlidingWidth(_list);
-        _listDivider = new PaneDivider(panelOnRight: false) { StartWidth = () => _list.ActualWidth };
-        _listDivider.Dragging += width => DragList(width, dropped: false);
-        _listDivider.Dropped += width => DragList(width, dropped: true);
-        _listDivider.Reset += () =>
-        {
-            Panes.Save(Pane.Sessions, PaneWidths.Default(Pane.Sessions));
-            ShowListWidth();
-        };
+        _listPane = new SidePane(Pane.Sessions, onRight: false, _list, _columnInner, () => Panes, () => ActualWidth, PlaceList);
+        _listPane.Folded += () => ListFoldAsked?.Invoke();
         SizeChanged += (_, e) =>
         {
             if (e.WidthChanged)
             {
-                ShowListWidth();
+                PlaceList(slide: false);
             }
         };
 
@@ -249,7 +241,7 @@ sealed partial class TerminalPanel : UserControl
         var listSide = new Grid();
         listSide.Children.Add(_list);
         _columns.Children.Add(listSide);
-        listSide.Children.Add(_listDivider);
+        listSide.Children.Add(_listPane.Handle);
         _body.Children.Add(WorkSplit(_main));
         var main = new Grid();
         main.Children.Add(_body);
@@ -380,10 +372,8 @@ sealed partial class TerminalPanel : UserControl
     private void ShowColumn(TerminalView view)
     {
         var folded = ColumnFolded(view);
-        var width = ListWidth;
-        _columnInner.Width = width;
-        _listSlide.To(folded ? 0 : width);
-        _listDivider.Visibility = folded ? Visibility.Collapsed : Visibility.Visible;
+        _listPane.Stand(_listPane.Width, slide: true, folded);
+        _listPane.Handle.Visibility = folded ? Visibility.Collapsed : Visibility.Visible;
         _columnBody.Content = view.Office is not null && _officeHost.Content is OfficeScene scene ? scene.Legend : _listHolder;
     }
 

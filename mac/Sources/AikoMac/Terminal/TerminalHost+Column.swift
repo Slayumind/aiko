@@ -44,59 +44,24 @@ extension TerminalHost {
         office?.showKeys()
     }
 
-    /// The column slides to its width or folds away; its inside keeps its width, so it is cut, not
-    /// squeezed.
+    /// The column slides to its width or folds away.
     func placeColumn(slide: Bool) {
         let folded = columnFolded
         if state.columnFolded != folded { state.columnFolded = folded }
-        columnDivider?.isHidden = folded || settings != nil
-        let width = (panes.shown(.sessions, window: windowWidth) * zoom).rounded()
-        zoomedSizes?.list.constant = width
-        if let columnRoom { move(columnRoom, to: folded ? 0 : width, slide: slide) }
+        columnPane?.handle?.isHidden = folded || settings != nil
+        columnPane?.stand(folded: folded, slide: slide)
     }
 
-    /// The room of a side panel goes to a width, at once or sliding over the time of a screen.
-    func move(_ room: NSLayoutConstraint, to width: CGFloat, slide: Bool) {
-        guard room.constant != width else { return }
-        guard slide, !Motion.reduceMotion else {
-            room.constant = width
-            return
-        }
-        NSAnimationContext.runAnimationGroup { context in
-            context.duration = Motion.screen
-            context.timingFunction = Motion.timing(Motion.standard)
-            context.allowsImplicitAnimation = true
-            room.animator().constant = width
-            window?.contentView?.layoutSubtreeIfNeeded()
-        }
+    /// Let go far to the left, the column folds as Cmd+B does.
+    func makeColumnPane(holder: NSView, inside: NSView) -> SidePane {
+        SidePane(
+            .sessions, onRight: false, holder: holder, inside: inside, memory: panes, window: paneRoom,
+            place: { [weak self] in self?.placeColumn(slide: false) },
+            folded: { [weak self] in self?.toggleColumn() })
     }
 
-    func columnDividerView() -> PaneDivider {
-        PaneDivider(
-            panelOnRight: false,
-            startWidth: { [weak self] in self.map { $0.panes.shown(.sessions, window: $0.windowWidth) } ?? 0 },
-            dragged: { [weak self] width, dropped in self?.dragColumn(width, dropped) },
-            reset: { [weak self] in
-                self?.panes.reset(.sessions)
-                self?.placeColumn(slide: false)
-            })
-    }
-
-    /// The line of the column was dragged; let go far to the left, the column folds as Cmd+B does.
-    private func dragColumn(_ width: CGFloat, _ dropped: Bool) {
-        let drop = PaneWidths.dropped(width, window: windowWidth)
-        guard dropped else {
-            let shown = (CGFloat(drop.width) * zoom).rounded()
-            if !drop.folded { zoomedSizes?.list.constant = shown }
-            columnRoom?.constant = shown
-            return
-        }
-        if drop.folded {
-            toggleColumn()
-        } else {
-            panes.keep(.sessions, drop.width)
-            placeColumn(slide: false)
-        }
+    var paneRoom: () -> SidePane.Room {
+        { [weak self] in self.map { ($0.windowWidth, $0.zoom) } ?? (0, 1) }
     }
 
     // ---- the keys line ----
