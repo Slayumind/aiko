@@ -55,6 +55,9 @@ enum OfficeCheck {
         case "card": if let card { office.openCard(store, card) }
         case "release": if let release { office.go(OfficePlace(.deck, deck: deck, release: release, environment: environment)) }
         case "whole": if let release { office.openWhole(store, release) }
+        case "decision":
+            if let card { office.openCard(store, card) }
+            office.screen.page?.openLink(store.office.findDeck(deck), CardLink(.decision, "D-12", title: "D-12"))
         case "deck": office.go(OfficePlace(.deck, deck: deck, environment: environment))
         case "months":
             office.go(OfficePlace(.deck, deck: deck, environment: environment))
@@ -401,6 +404,7 @@ enum OfficeCheckData {
             deck.icon = icon
             deck.color = color
             deck.kind = kind
+            if code == Self.deck { deck.folders = [project(in: store.folder)] }
             store.change { OfficeCards.addDeck($0, deck, .owner) }
             let release = store.change {
                 OfficeReleases.add($0, code, name + " for spring", "A visitor plans the season alone and comes back for it.",
@@ -431,6 +435,24 @@ enum OfficeCheckData {
             }
         }
         store.leave()
+    }
+
+    /// A project with a log of decisions, for the page of one. It goes away with the Office around it.
+    private static func project(in office: String) -> String {
+        let folder = (office as NSString).appendingPathComponent("project")
+        try? FileManager.default.createDirectory(atPath: folder, withIntermediateDirectories: true)
+        let log = """
+        ## D-12 · 2026-11-18 · A bed keeps its colour all year
+
+        The colour tells the bed, not the season: a visitor finds the same bed in March and in September.
+
+        - The legend shows every colour once.
+        - Two beds that touch never have one colour.
+
+        **Replaces.** The colours by season.
+        """
+        try? log.write(toFile: (folder as NSString).appendingPathComponent("DECISIONS.md"), atomically: true, encoding: .utf8)
+        return folder
     }
 
     private static func iso(_ day: DateOnly) -> String { String(format: "%04d-%02d-%02d", day.year, day.month, day.day) }

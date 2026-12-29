@@ -10,10 +10,17 @@ import SwiftUI
 struct SettingsPanelView: View {
     @ObservedObject var state: SettingsState
 
-    /// The width of the menu: the list of sessions, so the edge between them does not move.
-    let menuWidth: CGFloat
+    /// The width of the list of sessions: the menu is as wide, so the edge between them does not move.
+    let listWidth: CGFloat
+
+    /// The menu in a window too narrow for it: the page keeps a width that reads. The first run keeps
+    /// its steps as wide as they were measured.
+    private static let narrowMenu: CGFloat = 200
+    private static let narrowWindow: CGFloat = 820
 
     @State private var width: CGFloat = 1000
+
+    private var menuWidth: CGFloat { width <= Self.narrowWindow && !state.firstRun ? Self.narrowMenu : listWidth }
 
     var body: some View {
         HStack(spacing: 0) {
