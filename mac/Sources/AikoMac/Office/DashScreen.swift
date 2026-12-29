@@ -208,34 +208,23 @@ struct DashScreenView: View {
         return top(words.0, words.1, window, scale)
     }
 
-    /// The top of the stage (Keyline .top.wraps): the head, its quiet words and the two choices at the
-    /// right, on one line while they fit; else the choices go to a second line. Parts stand Space14
-    /// apart, two choices twice that.
+    /// The top of the stage: the head, its quiet words and the two choices (StageTop). With no words the
+    /// head takes the rest of the line, so the choices still stand at the right edge.
     private func top<Scale: View>(_ title: String, _ words: String, _ window: CGFloat, _ scale: Scale) -> some View {
-        // One under the other where a line has no room for two.
-        let choices = Flow(gap: Theme.space14 * 2) {
-            viewChoice
-            scale.fixedSize()
-        }
-        let lead = HStack(alignment: .lastTextBaseline, spacing: Theme.space14) {
+        StageTop {
             // The words stand on the baseline of the last line of the head (.kx-headline).
             Head(text: title, small: true, windowWidth: window)
                 .alignmentGuide(.lastTextBaseline) { box in
                     box.height - Head.belowBaseline(Head.size(forWindow: window, small: true))
                 }
-            SmallText(words, Theme.quietText)
-        }
-        return ViewThatFits(in: .horizontal) {
-            HStack(alignment: .lastTextBaseline, spacing: Theme.space14) {
-                lead
-                Spacer(minLength: 0)
-                choices
-            }
-            VStack(alignment: .leading, spacing: Theme.space4) {
-                lead
-                choices
+                .stageTop(words.isEmpty ? .grow : .plain)
+            if !words.isEmpty { SmallText(words, Theme.quietText).stageTop(.grow) }
+            Flow.choices {
+                viewChoice
+                scale.fixedSize()
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.top, Theme.panelTop)
         .padding(.bottom, Theme.space16)
         .padding(.horizontal, Theme.pageGutter)
@@ -256,7 +245,7 @@ struct DashScreenView: View {
         let sessions = scene.live.sessions()
         let plan = OfficePlan.board(scene.planOffices, .day, OfficeStore.today)
         let parts = DashSummary.parts(plan, scene.stores.map { ($0.environment, scene.limit($0.environment)?.percent) }, sessions)
-        return Flow(gap: columnGap) {
+        return Flow(gap: columnGap, lineGap: 0) {
             ForEach(Array(parts.enumerated()), id: \.offset) { _, part in
                 if part.kind == .waiting {
                     ClickRow(click: { if let first = sessions.firstWaiting { scene.onSession?(first) } }) {

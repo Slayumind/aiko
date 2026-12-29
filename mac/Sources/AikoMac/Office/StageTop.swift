@@ -110,6 +110,12 @@ struct StageTop: Layout {
     }
 }
 
+extension Flow {
+    /// The two choices of a stage: one part of its top, twice as far from each other as the other parts.
+    /// They go to a new line together, and one stands under the other where a line has no room for both.
+    static var choices: Flow { Flow(gap: Theme.space14 * 2) }
+}
+
 extension View {
     /// How the part behaves in the top of a stage.
     func stageTop(_ part: StageTop.Part) -> some View {

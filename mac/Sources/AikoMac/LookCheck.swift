@@ -94,6 +94,7 @@ enum LookCheck {
         await picture(host, folder, "empty")
         voice(folder)
         heads()
+        tops()
         write(SmallLook(), folder, "small")
         _ = host.startForCheck(in: NSTemporaryDirectory())
         agents(host)
@@ -111,7 +112,9 @@ enum LookCheck {
         await picture(host, folder, "quit")
         OfficeCheck.press("Esc", host)
 
-        for what in ["month", "column", "whole", "release", "months", "adding", "quarter", "day", "spend", "search", "archive"] {
+        // A new name opened the column of a narrow window, and there it is folded by itself.
+        if host.narrow, !host.columnFolded { host.toggleColumn() }
+        for what in ["month", "column", "whole", "release", "decision", "months", "adding", "quarter", "day", "spend", "search", "archive"] {
             host.closeOffice()
             await OfficeCheck.show(host, what, deck: OfficeCheckData.deck)
             await picture(host, folder, "office-" + what)
@@ -192,6 +195,34 @@ enum LookCheck {
             let bottom = inked.last.map { CGFloat($0 + 1) / scale - room } ?? -1
             let stands = abs(bottom - baseline) <= 1 && top >= 0 && bottom <= height
             Log.write("self test: look \(stands ? "ok" : "FAIL") a head of \(Int(size)) ends at \(bottom), its baseline is at \(baseline)")
+        }
+    }
+
+    /// The two choices of a stage stay together: at the right edge of the line of the words, or under it,
+    /// one under the other from the left edge. The twin of StageTopTests on Windows.
+    private static func tops() {
+        for (width, together) in [(224, false), (440, true)] as [(CGFloat, Bool)] {
+            let view = NSHostingView(rootView: StageTop {
+                Theme.ink.frame(width: 100, height: 10).stageTop(.grow)
+                Flow.choices {
+                    Theme.ink.frame(width: 115, height: 10)
+                    Theme.ink.frame(width: 115, height: 10)
+                }
+            }.frame(width: width, alignment: .leading).background(Theme.background))
+            view.frame = NSRect(origin: .zero, size: view.fittingSize)
+            guard let drawn = view.bitmapImageRepForCachingDisplay(in: view.bounds) else {
+                Log.write("self test: look FAIL no picture of the choices at \(Int(width))")
+                continue
+            }
+            view.cacheDisplay(in: view.bounds, to: drawn)
+            let scale = CGFloat(drawn.pixelsWide) / view.bounds.width
+            let lit = { (x: CGFloat, y: Int) in (drawn.colorAt(x: Int(x * scale), y: y)?.brightnessComponent ?? 0) > 0.5 }
+            let rows = (0..<drawn.pixelsHigh).filter { y in stride(from: 1, to: width, by: 1).contains { lit($0, y) } }
+            let right = rows.contains { lit(width - 2, $0) }
+            let left = rows.allSatisfy { lit(1, $0) }
+            let lines = Int((CGFloat(rows.count) / scale / 10).rounded())
+            let stands = left && (together ? lines == 1 && right : lines == 3 && !right)
+            Log.write("self test: look \(stands ? "ok" : "FAIL") the choices of a stage at \(Int(width)): lines \(lines), left \(left), right \(right)")
         }
     }
 

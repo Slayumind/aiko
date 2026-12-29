@@ -127,7 +127,7 @@ extension TerminalHost {
         guard let state = settings, let window, let root = window.contentView, let bar, let keysHost else { return }
         settingsCover?.removeFromSuperview()
 
-        let panel = zoomed(SettingsPanelView(state: state, menuWidth: Self.listWidth))
+        let panel = zoomed(SettingsPanelView(state: state, listWidth: Self.listWidth))
         panel.translatesAutoresizingMaskIntoConstraints = false
         root.addSubview(panel, positioned: .below, relativeTo: bar)
         NSLayoutConstraint.activate([

@@ -139,7 +139,7 @@ struct SpendPanel: View {
 
     /// The quiet head of a cut: Space16 over it, Space6 under it; the first one has nothing over it.
     private func section(_ words: String, first: Bool = false) -> some View {
-        PanelLabel(words).padding(.top, first ? 0 : Theme.space16).padding(.bottom, Theme.space6)
+        PanelLabel(words, first: true).padding(.top, first ? 0 : Theme.space16).padding(.bottom, Theme.space6)
     }
 
     /// What an environment spent, in tokens whichever one is picked.
