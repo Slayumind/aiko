@@ -552,7 +552,7 @@ private struct StartAction: View {
 
     var body: some View {
         HStack(spacing: Theme.keysKeyGap * 2) {
-            Text(pair.key).foregroundStyle(Theme.muted)
+            Text(pair.key).foregroundStyle(Lit(Theme.muted))
             Text(pair.verb).foregroundStyle(Theme.ink)
         }
         .font(Theme.mono(Theme.textTitle, weight: .medium))
@@ -582,19 +582,20 @@ private struct ChoiceLine: View {
         VStack(alignment: .leading, spacing: 2) {
             Text(BracketChoice.bracketed(name, chosen))
                 .font(Theme.mono(Theme.textSmall))
-                .foregroundStyle(chosen || hovering ? Theme.ink : Theme.muted)
+                .foregroundStyle(Lit(chosen ? Theme.ink : Theme.muted))
             if let facts {
                 Text(facts)
                     .font(Theme.mono(Theme.textTiny))
-                    .foregroundStyle(Theme.quietText)
+                    .foregroundStyle(Lit(Theme.quietText))
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.leading, chosen ? 8 : 0)
             }
         }
         .padding(.vertical, 4)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .lit(hovering && !chosen)
         .contentShape(Rectangle())
-        .onHoverFading { hovering = $0 && !chosen }
+        .onHoverFading { hovering = $0 }
         .onTapGesture { if !chosen { pick() } }
     }
 }

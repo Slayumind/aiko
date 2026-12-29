@@ -160,6 +160,18 @@ struct DesignSystemTests {
         #expect(own.isEmpty, "a hover with a time of its own: \(own)")
     }
 
+    /// A part that lights up under the mouse lights up whole: the second line of a step of the first run
+    /// and the weight of a deck took their quiet colour past Lit and stayed dark beside the name.
+    @Test
+    func aLitPartHasNoWordsPastTheLight() {
+        let past = Self.sources.flatMap { file, text in
+            text.split(separator: /(?m)^(?=(?:private |final )*(?:struct|class|extension) )/)
+                .filter { $0.contains(".lit(") && $0.contains(/foregroundStyle\((?:[^()\n]*\? [^()\n]* : )?Theme\.(?:quietText|muted)\)/) }
+                .map { "\(file): \($0.prefix(60))" }
+        }
+        #expect(past.isEmpty, "words that stay dark under the mouse: \(past.sorted())")
+    }
+
     /// SwiftUI casts the shadow of every part of a view on its own: in the deck panel each square of
     /// colour lay in the shadow of the next one and came out with a gradient. liftShadow puts the view
     /// together first, and it is the only place that casts a shadow.

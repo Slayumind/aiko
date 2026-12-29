@@ -111,7 +111,7 @@ private struct LegendRow: View {
                 .padding(.leading, 10)
             Spacer(minLength: 0)
             if let weight {
-                Text(weight).font(Theme.mono(Theme.textSmall)).foregroundStyle(Theme.quietText).fixedSize().padding(.leading, 10)
+                Text(weight).font(Theme.mono(Theme.textSmall)).foregroundStyle(Lit(Theme.quietText)).fixedSize().padding(.leading, 10)
             }
         }
         .padding(.leading, Theme.pageGutter)

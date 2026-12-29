@@ -197,7 +197,7 @@ private struct NavItemView: View {
         VStack(alignment: .leading, spacing: 1) {
             Text(item.title)
                 .font(Theme.mono(Theme.textBody))
-                .foregroundStyle(chosen || hovering ? Theme.ink : Theme.muted)
+                .foregroundStyle(Lit(chosen ? Theme.ink : Theme.muted))
                 .lineLimit(1)
                 .truncationMode(.tail)
 
@@ -270,7 +270,7 @@ private struct ChecklistStepRow: View {
                 if !status.isEmpty {
                     Text(status)
                         .font(Theme.mono(Theme.textSmall))
-                        .foregroundStyle(Theme.quietText)
+                        .foregroundStyle(Lit(Theme.quietText))
                 }
             }
             .lineLimit(1)
@@ -279,6 +279,7 @@ private struct ChecklistStepRow: View {
         .padding(.horizontal, 20)
         .padding(.vertical, 8)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .lit(hovering && state != .locked && !opened)
         .opacity(state == .locked ? Theme.offOpacity : 1)
         .background(opened ? Theme.raised : .clear)
         .contentShape(Rectangle())

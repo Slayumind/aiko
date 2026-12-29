@@ -30,7 +30,8 @@ struct AccountFrame<Pair: View>: View {
             .fixedSize()
         } content: {
             VStack(alignment: .leading, spacing: 0) {
-                ForEach(rows, id: \.name) { row in
+                // A fact that is not known has no row: a name with nothing beside it reads as an error.
+                ForEach(rows.filter { !$0.value.isEmpty }, id: \.name) { row in
                     let lay = page < Self.beside
                         ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
                         : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 0))
