@@ -38,7 +38,8 @@ final class AikoShell {
         host.onSessionsChanged = { [weak self] counts in self?.showSessions(counts) }
         host.onAgentsInUseChanged = { [weak self] in
             // Not inside the drawing that found it.
-            DispatchQueue.main.async { self?.onSnapshotsChanged() }
+            guard let self else { return }
+            DispatchQueue.main.async { self.onSnapshotsChanged() }
         }
         return host
     }()
