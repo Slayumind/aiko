@@ -39,10 +39,13 @@ public struct TerminalKeyState: Sendable, Equatable {
     public let inOffice: Bool
     /// The agent of the chosen session needs the key itself (AgentDescription.ownKeys).
     public let agentsKey: Bool
+    /// A program of the command line has the whole screen, such as vim or less, and there is no field to
+    /// type or dictate into.
+    public let fullScreen: Bool
 
     public init(
         settingsOpen: Bool, claudeSession: Bool, inTerminal: Bool, hasSelection: Bool, inOffice: Bool = false,
-        agentsKey: Bool = false
+        agentsKey: Bool = false, fullScreen: Bool = false
     ) {
         self.settingsOpen = settingsOpen
         self.claudeSession = claudeSession
@@ -50,6 +53,7 @@ public struct TerminalKeyState: Sendable, Equatable {
         self.hasSelection = hasSelection
         self.inOffice = inOffice
         self.agentsKey = agentsKey
+        self.fullScreen = fullScreen
     }
 }
 
@@ -96,10 +100,10 @@ public enum TerminalKeys {
         case .toSession where !state.inOffice: return .newSession
         case .search: return .palette
         // The search in the output of a command line (D-358).
-        case .findInOutput: return .find
+        case .findInOutput where !state.fullScreen: return .find
         case .nextSession: return .nextSession
         case .previousSession: return .previousSession
-        case .dictate: return .voice
+        case .dictate where !state.fullScreen: return .voice
         // The keys of the session list, named in the keys line at the bottom (D-557, D-558).
         case .togglePanel: return .toggleList
         case .closeSession: return .closeSession
@@ -108,10 +112,10 @@ public enum TerminalKeys {
     }
 
     /// A key without Cmd that the window takes before the program: only the key of a new name of
-    /// the chosen session (D-557), and not from an agent that needs it. Rows: spec/cases/terminal-keys,
-    /// "plain".
+    /// the chosen session (D-557), and not from an agent that needs it or a program that has the whole
+    /// screen. Rows: spec/cases/terminal-keys, "plain".
     public static func plain(_ key: String, _ state: TerminalKeyState) -> TerminalKeyAction {
-        key == InputMap.key(.rename) && !state.settingsOpen && !(state.agentsKey && state.inTerminal) ? .rename : .none
+        key == InputMap.key(.rename) && !state.settingsOpen && !((state.agentsKey || state.fullScreen) && state.inTerminal) ? .rename : .none
     }
 
     /// The name of a key in the input map: Comma, Plus and Minus are written as the signs.

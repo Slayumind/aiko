@@ -96,6 +96,9 @@ sealed class OfficeReleasePage : OfficeDocumentPage
 
     private bool New => _number is null;
 
+    /// A new release has no row to move along yet.
+    public override OfficeWork? Work => _number is { } number ? new(Store, WorkKind.Release, number) : null;
+
     private bool Area => Store.Office.FindDeck(_release?.Deck ?? _deck ?? "")?.Kind == DeckKind.Area;
 
     /// A new release shows null until it is made, then its number.
@@ -242,7 +245,7 @@ sealed class OfficeReleasePage : OfficeDocumentPage
         foreach (var line in lines)
         {
             var row = new DockPanel { Margin = new Thickness(0, 4, 0, 0) };
-            var day = DocumentParts.Line(line.Day.ToDateTime(TimeOnly.MinValue).ToString(Strings.Language == StringLanguage.Russian ? "d MMM" : "MMM d", OfficeLook.Culture), "QuietText");
+            var day = DocumentParts.Line(DateWords.ShortDay(line.Day), "QuietText");
             day.Width = FeedDay;
             DockPanel.SetDock(day, Dock.Left);
             row.Children.Add(day);
@@ -298,9 +301,11 @@ sealed class OfficeReleasePage : OfficeDocumentPage
 
         static FrameworkElement Count(string number, string words)
         {
-            var block = new StackPanel { Margin = new Thickness(0, 0, 18, 6) };
+            var block = new StackPanel { Margin = new Thickness(0, 0, 20, 6) };
             block.Children.Add(Text(number, "TextBody", "Ink", FontWeights.Medium));
-            block.Children.Add(Text(words, "TextSmall", "QuietText", FontWeights.Normal));
+            var under = Text(words, "TextSmall", "QuietText", FontWeights.Normal);
+            under.TextWrapping = TextWrapping.Wrap;
+            block.Children.Add(under);
             return block;
         }
     }
@@ -372,7 +377,7 @@ sealed class OfficeReleasePage : OfficeDocumentPage
             }
             Add(Strings.OfficePropSession, Session() is { } link
                 ? DocumentParts.Line(DocumentKeys.Session(EnvironmentOf(link)!, OfficeStore.Now - link.Since), "Ink")
-                : DocumentParts.Line(Strings.OfficeNoSession, "Muted"));
+                : DocumentParts.Line("", "Muted"));
         }
 
         void Add(string key, UIElement value)
@@ -482,7 +487,7 @@ sealed class OfficeReleasePage : OfficeDocumentPage
                 : DocumentParts.Ticked(done, text, "Ink", null, () => RemoveDraft(at), Strings.OfficeCriterionDelete);
             if (at > 0)
             {
-                line.Margin = new Thickness(0, 3, 0, 0);
+                line.Margin = new Thickness(0, 4, 0, 0);
             }
 
             _criteria.Children.Add(line);
@@ -519,11 +524,11 @@ sealed class OfficeReleasePage : OfficeDocumentPage
             var head = DocumentParts.Head(
                 wave?.Name ?? Strings.OfficeNoWave,
                 ProgressWords.Of(inWave, c => c.Done));
-            if (wave is { Live: true } && head is StackPanel words)
+            if (wave is { Live: true })
             {
                 var live = DocumentParts.Line(Strings.OfficeWaveLive, "Positive");
                 live.Margin = new Thickness(8, 0, 0, 0);
-                words.Children.Add(live);
+                head.Children.Add(live);
             }
 
             head.Margin = new Thickness(0, _cards.Children.Count > 0 ? 12 : 4, 0, 4);
@@ -540,7 +545,7 @@ sealed class OfficeReleasePage : OfficeDocumentPage
             var line = DocumentParts.Ticked(card.Done, card.Title, "Muted", () => Scene.OpenCard(Store, card.Number));
             if (!first)
             {
-                line.Margin = new Thickness(0, 3, 0, 0);
+                line.Margin = new Thickness(0, 4, 0, 0);
             }
 
             first = false;
@@ -551,12 +556,13 @@ sealed class OfficeReleasePage : OfficeDocumentPage
     /// «Карточки 2 из 3», and «все на сегодня» that puts the open cards into today (F does it too).
     private FrameworkElement CardsHead(OfficeRelease release, IReadOnlyList<OfficeCard> cards)
     {
-        var head = new StackPanel { Orientation = Orientation.Horizontal };
-        head.Children.Add(DocumentParts.Head(Strings.OfficePropCards, ProgressWords.Of(cards, c => c.Done)));
+        var head = new WrapPanel();
+        var counted = DocumentParts.Head(Strings.OfficePropCards, ProgressWords.Of(cards, c => c.Done));
+        counted.Margin = new Thickness(0, 0, 16, 0);
+        head.Children.Add(counted);
         if (!release.Shipped)
         {
             var today = DocumentParts.Link(Strings.OfficeAllToday, "QuietText", FocusToday);
-            today.Margin = new Thickness(16, 0, 0, 0);
             head.Children.Add(today);
         }
 
@@ -599,7 +605,7 @@ sealed class OfficeReleasePage : OfficeDocumentPage
     {
         var mark = SignMark.Create(Aiko.Core.Series.StateSign.Open);
         mark.Margin = new Thickness(0, 0, DocumentParts.SignGap, 0);
-        var row = new DockPanel { LastChildFill = true, Margin = new Thickness(0, 3, 0, 0) };
+        var row = new DockPanel { LastChildFill = true, Margin = new Thickness(0, 4, 0, 0) };
         DockPanel.SetDock(mark, Dock.Left);
         row.Children.Add(mark);
         row.Children.Add(OfficeFields.Placeholder(field, hint));

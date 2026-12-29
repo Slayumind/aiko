@@ -13,8 +13,6 @@ a window of Aiko stands on top. A click or a key can land in the window of someb
 | Check | What it does |
 |---|---|
 | `--try-settings` | clicks in the settings and presses real keys |
-| `--try-language` | clicks in the list of languages |
-| `--try-dropdown` | clicks in a small window with a list |
 | `--try-island` | drags the island to the left edge |
 
 ## Costs money or limits
@@ -51,6 +49,7 @@ take the keyboard from the person: a key they press may go to the check.
 |---|---|
 | `--try-shell` * | the whole app: an icon in the tray, the window, the menu, the island |
 | `--try-stop` * | the window of the terminal, several times |
+| `--try-full-screen` * | the window with a command line where less and vim run, for about ten seconds |
 | `--try-keyline` * | a window on top, in the corner |
 | `--try-ground` | a window in the corner, red for a moment |
 | `--try-landing` | an island that goes to the bottom edge |
@@ -72,13 +71,20 @@ No window on the screen, nothing taken from the person.
 
 | Check | |
 |---|---|
-| `--try-activity` | `--try-claude` |
-| `--try-column` | `--try-commands` |
-| `--try-crash-guard` | `--try-first-run-sheet` |
-| `--try-idle` | `--try-island-moves` |
-| `--try-office-store` | `--try-pixel-circle` |
-| `--try-pty` | `--try-rename` |
-| `--try-row-close` | `--try-shell-blocks` |
-| `--try-steady` | `--try-stopped` |
-| `--try-surface-leak` | `--try-tab` |
-| `--try-voice` | |
+| `--try-activity` | `--try-calm` |
+| `--try-claude` | `--try-column` |
+| `--try-commands` | `--try-crash-guard` |
+| `--try-first-run-sheet` | `--try-idle` |
+| `--try-island-moves` | `--try-office-store` |
+| `--try-pixel-circle` | `--try-pty` |
+| `--try-rename` | `--try-row-close` |
+| `--try-shell-blocks` | `--try-steady` |
+| `--try-stopped` | `--try-surface-leak` |
+| `--try-tab` | `--try-voice` |
+
+## Doors in the window
+
+What a check does to the computer lives here, in `Aiko.Checks`: the real mouse, made-up sessions, pictures.
+A member named `…ForCheck`, `…ForSnapshot` or `Try…` stays in `Aiko.App`: it reads or sets the private
+state of its class, and moving it out would open that state to the whole window. A test fails when no
+check and no test uses such a door.

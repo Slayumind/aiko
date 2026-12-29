@@ -20,4 +20,16 @@ public class CountQueryTests
             Assert.Equal(row.GetProperty("query").GetString(), query);
         }
     }
+
+    [Fact]
+    public void The_Privacy_page_says_what_goes_with_the_two_switches_as_they_are()
+    {
+        var rows = SpecCases.Json("count-query").GetProperty("sentNow").EnumerateArray().ToList();
+        Assert.Equal(4, rows.Count);
+        foreach (var row in rows)
+        {
+            var line = CountQuery.SentNow(row.GetProperty("updates").GetBoolean(), row.GetProperty("stats").GetBoolean());
+            Assert.Equal(row.GetProperty("line").GetString() is { } key ? Strings.Get(key) : null, line);
+        }
+    }
 }

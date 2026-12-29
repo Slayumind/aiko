@@ -377,9 +377,7 @@ sealed partial class OfficeDeckView : OfficeView
 
         if (column.Count == 0 && column.Shipped.Count == 0 && !(column.When == Horizon.Later && _adding))
         {
-            var empty = PlanLook.Small(InputMap.Fill(EmptyWords(board, column.When)), "QuietText");
-            empty.TextWrapping = TextWrapping.Wrap;
-            panel.Children.Add(empty);
+            panel.Children.Add(PlanLook.EmptyColumn(InputMap.Fill(EmptyWords(board, column.When)), PlanLook.HeadStep));
         }
 
         foreach (var group in column.Groups)
@@ -441,7 +439,7 @@ sealed partial class OfficeDeckView : OfficeView
     /// A name over its rows and a quiet count at the right; selected, the name is in brackets.
     private static DockPanel Head(string name, string? meta, bool selected)
     {
-        var row = new DockPanel { Background = Brushes.Transparent, Margin = new Thickness(0, 8, 0, 3) };
+        var row = new DockPanel { Background = Brushes.Transparent, Margin = new Thickness(0, PlanLook.HeadStep, 0, 4) };
         if (meta is not null)
         {
             var number = PlanLook.Small(meta, "QuietText");
@@ -572,7 +570,7 @@ sealed partial class OfficeDeckView : OfficeView
         _pick = _scale == DeckScale.Month ? BoardStep.Months(_months, _pick, step) : BoardStep.Deck(_board, _pick, step);
         _selectedRow = null;
         Draw();
-        IntoSight(_selectedRow);
+        IntoSight(_selectedRow, _scroll);
     }
 
     /// A card was let go in a column: it takes that place of the row and stays in its group, above
@@ -595,7 +593,11 @@ sealed partial class OfficeDeckView : OfficeView
     /// The group of the release the deck was opened on comes into view once.
     private void ShowRelease()
     {
-        _releaseHead?.BringIntoView();
+        if (_releaseHead is { } head)
+        {
+            WithGutters(head, _scroll);
+        }
+
         _releaseHead = null;
         _openedOn = null;
     }

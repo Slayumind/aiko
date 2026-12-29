@@ -61,7 +61,7 @@ number is typed by hand by mistake.
 python "<skill base directory>/scripts/balance.py" curve --anchor-price 4 --growth 1.3 --min 3 --max 6 --steps 8 --round 5 --name Axe --spike "Old axe:3:6:20"
 ```
 
-The base directory is shown when the skill loads. For those inputs: Axe 3-6 costs 25, Axe +3 7-13
+The base directory is the folder this SKILL.md is in. For those inputs: Axe 3-6 costs 25, Axe +3 7-13
 costs 55, Axe +7 19-38 costs 150. `--round 5` rounds prices to a multiple of 5, because players do
 sums in their head. `--basis min` or `avg` prices by the low end or the middle instead of the top.
 `--csv` writes the table for a spreadsheet.

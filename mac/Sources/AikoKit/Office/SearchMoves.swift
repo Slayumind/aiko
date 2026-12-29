@@ -18,6 +18,13 @@ public enum SearchMoves {
         found.groups.map(\.group)
     }
 
+    /// How many rows a filter of the row keeps; nil when it keeps all of them, and the line of the query
+    /// has said that number.
+    public static func filterCount(_ found: SearchFound, _ group: SearchGroup) -> Int? {
+        let count = found.countOf(group)
+        return count == found.count ? nil : count
+    }
+
     /// The filter after Tab: all, then each group that found something, then all again.
     public static func nextFilter(_ found: SearchFound, _ only: SearchGroup?) -> SearchGroup? {
         let filters = Self.groups(found)
@@ -71,10 +78,10 @@ public enum SearchMoves {
     }
 
     /// The pairs of the keys line. While the red strip asks: hold Enter to delete, Esc to cancel. On
-    /// a card of the archive: R returns it, Del asks to delete it. Elsewhere the arrows, Enter, Tab and
-    /// Esc, which clears the selection or goes back. A selected card or release puts Cmd+Enter to
-    /// session first.
-    public static func keys(_ pick: SearchKey?, asking: Bool, session: Bool? = nil) -> [KeyPair] {
+    /// a card of the archive: R returns it, Del asks to delete it. Elsewhere the arrows and Tab while
+    /// something is found, Enter on a selected row, and Esc, which clears the selection or goes back
+    /// (D-609). A selected card or release puts Cmd+Enter to session first.
+    public static func keys(_ pick: SearchKey?, found: Bool, asking: Bool, session: Bool? = nil) -> [KeyPair] {
         if asking {
             return [KeyPairs.holdToDelete, KeyPairs.cancel]
         }
@@ -83,11 +90,11 @@ public enum SearchMoves {
             return [KeyPair(InputMap.key(.restore), Strings.searchKeyRestore), KeyPairs.delete, KeyPair(InputMap.key(.back), Strings.planKeyClear)]
         }
 
-        return KeyPairs.sessionFirst(session) + [
-            KeyPair(InputMap.key(.pick), Strings.keysPick),
-            KeyPair(InputMap.key(.open), Strings.planKeyOpen),
-            KeyPair(InputMap.key(.switchView), Strings.searchKeyGroup),
-            KeyPair(InputMap.key(.back), pick == nil ? Strings.searchKeyBack : Strings.planKeyClear),
-        ]
+        var keys = Array(KeyPairs.sessionFirst(session))
+        if found { keys.append(KeyPair(InputMap.key(.pick), Strings.keysPick)) }
+        if pick != nil { keys.append(KeyPair(InputMap.key(.open), Strings.planKeyOpen)) }
+        if found { keys.append(KeyPair(InputMap.key(.switchView), Strings.searchKeyGroup)) }
+        keys.append(KeyPair(InputMap.key(.back), pick == nil ? Strings.searchKeyBack : Strings.planKeyClear))
+        return keys
     }
 }

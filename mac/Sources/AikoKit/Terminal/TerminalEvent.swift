@@ -349,19 +349,30 @@ public enum TerminalPulse {
         return .idle
     }
 
-    /// What the row says the session does; nil when the sign alone says it. A session that waits with
-    /// no event of its own asks a question: only its title told so.
+    /// What the second line of the row says the session does (D-661); nil when it does nothing of
+    /// its own now. The line is always in sight, so it says only what is true at this moment:
+    /// - a session that waits with no event of its own asks a question, only its title told so;
+    /// - a session that works again after an answer or a new message thinks, whatever came before;
+    /// - at rest only a turn that broke has something to say.
     public static func says(_ activity: TerminalActivity, _ last: TerminalEvent?) -> TerminalEvent? {
-        if activity == .waiting, last?.isWaiting != true {
+        switch activity {
+        case .waiting:
+            if let last, last.isWaiting { return last }
             return TerminalEvent(kind: .asksQuestion, detail: "", at: last?.at ?? 0)
+        case .working:
+            if let last, !last.isWaiting, !last.isEnd { return last }
+            return TerminalEvent(kind: .thinking, detail: "", at: last?.at ?? 0)
+        case .idle, .done, .exited:
+            guard let last, last.kind == .failed || last.kind == .outOfLimit else { return nil }
+            return last
         }
-        return last?.kind == .finished ? nil : last
     }
 
     /// Whether input that went to the program was typed by the person. The terminal also sends
     /// sequences of its own: focus in and out, answers about the cursor. Those are control
     /// sequences (ESC [ ... final) and say nothing. Arrows are such sequences too, but a prompt is
-    /// answered with Enter, a digit or Esc, and those count.
+    /// answered with Enter, a digit or Esc, and those count, also when the key itself comes as a
+    /// sequence (isKeyWithSign).
     public static func isTyped(_ input: String) -> Bool {
         let units = Array(input.utf16)
         var at = 0
@@ -390,9 +401,45 @@ public enum TerminalPulse {
                 return true
             }
 
+            if isKeyWithSign(String(decoding: units[(at + 2)..<end], as: UTF16.self), final: units[end]) {
+                return true
+            }
+
             at = end
         }
 
         return false
+    }
+
+    /// Whether a sequence is a key with a sign that went down. The pseudo console of Windows asks the
+    /// terminal for every key as ESC [ key ; scan ; sign ; down ; state ; count _, and a program may
+    /// ask for the kitty protocol: ESC [ sign:other ; modifiers:event u, where event 3 is a key let
+    /// go. An arrow, F2 or Shift alone has no sign.
+    private static func isKeyWithSign(_ parameters: String, final: UInt16) -> Bool {
+        let parts = parameters.split(separator: ";", omittingEmptySubsequences: false)
+        switch final {
+        case 0x5F:
+            return number(in: parts, at: 3) == 1 && number(in: parts, at: 2) > 0
+        case 0x75:
+            guard isKittySign(number(in: parts, at: 0)) else { return false }
+            return parts.count < 2
+                || number(in: parts[1].split(separator: ":", omittingEmptySubsequences: false), at: 1) != kittyLetGo
+        default:
+            return false
+        }
+    }
+
+    private static let kittyLetGo = 3
+
+    /// The kitty protocol gives keys with no sign the numbers of a private range of Unicode; the
+    /// digits, the signs and Enter of the number pad stand there too.
+    private static func isKittySign(_ key: Int) -> Bool {
+        (key > 0 && key < 0xE000) || (57399...57416).contains(key) || key > 0xF8FF
+    }
+
+    /// The number at this place, up to the first colon; 0 when there is none.
+    private static func number(in parts: [Substring], at: Int) -> Int {
+        guard at < parts.count else { return 0 }
+        return Int(parts[at].prefix { $0 != ":" }) ?? 0
     }
 }

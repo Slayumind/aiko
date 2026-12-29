@@ -40,10 +40,10 @@ public partial class ChecklistPage : UserControl, IKeyedPage
     private readonly List<ChecklistRow> _rows;
 
     /// The chibi of «Meet Aiko»: it answers the person and is still otherwise (D-656).
-    private readonly ChibiFace _meetFace = new(44);
+    private readonly ChibiFace _meetFace = new();
 
     /// The crimson mass of the last page, the only one of the first run.
-    private readonly Mass _allSet = Mass.With(new Head { Text = Strings.ChecklistAllSet, Small = true });
+    private readonly Mass _allSet = Mass.With(Strings.ChecklistAllSet);
     private readonly List<string> _projectFolders = [];
     private readonly List<(PowerShellProfiles.Found Profile, ProfileFunction Function, CheckBox Off)> _functions = [];
     private readonly Dictionary<int, CommandField> _commandFields = [];
@@ -61,6 +61,7 @@ public partial class ChecklistPage : UserControl, IKeyedPage
     private bool? _statsWanted;
     private bool? _officeWanted;
     private bool _placeSeen;
+    private bool _accountsSeen;
 
     /// "Meet Aiko" was answered with environment 2 rather than environment 1.
     private bool _personaSecond;
@@ -88,13 +89,13 @@ public partial class ChecklistPage : UserControl, IKeyedPage
             }
         }
 
+        MakeAccounts(answers?.AgentFolders ?? AikoEnvironment.NoFolders);
         InstallHow.Text = string.Format(InputMap.Fill(Strings.InstallHowButton), InstallCommandText);
         PlaceChoices();
         if (steps)
         {
             SummaryTitle.Text = Strings.ChecklistFirst;
             ShowLanguage();
-            DonePage.SizeChanged += (_, _) => FitMass();
         }
 
         MeetFace.Content = _meetFace;
@@ -121,8 +122,16 @@ public partial class ChecklistPage : UserControl, IKeyedPage
 
         // The page lives on while the person looks at other pages of the window. Hidden, it stops
         // asking the disk every two seconds; shown again, it asks again for the open item.
-        Unloaded += (_, _) => Wait(null);
-        Loaded += (_, _) => WaitForInstall();
+        Unloaded += (_, _) =>
+        {
+            Wait(null);
+            _agents.ForEach(block => block.Account.StopLooking());
+        };
+        Loaded += (_, _) =>
+        {
+            WaitForInstall();
+            LookAtAgents();
+        };
 
         // In the settings the items stand under each other: the open one comes into sight, also while
         // it unfolds, as it may be the question the page was opened for.
@@ -151,7 +160,11 @@ public partial class ChecklistPage : UserControl, IKeyedPage
     public void OpenItem(ChecklistItem item) => Open(item);
 
     /// Stops waiting for Claude Code or a sign-in, when the window closes.
-    public void Close() => Wait(null);
+    public void Close()
+    {
+        Wait(null);
+        _agents.ForEach(block => block.Leave());
+    }
 
     // ---- facts ----
 
@@ -167,11 +180,7 @@ public partial class ChecklistPage : UserControl, IKeyedPage
             _secondSignedIn = File.Exists(ClaudeInstall.CredentialsPathIn(ThisComputer.Platform, _secondFolder));
         }
 
-        var account = ClaudeAccounts.Read(FirstFolder);
-        FirstAccountLine.Text = string.Join(" · ", new[] { account.Email, account.PlanLabel }.Where(s => !string.IsNullOrEmpty(s)));
-        FirstSignedOut.Visibility = _firstSignedIn ? Visibility.Collapsed : Visibility.Visible;
-        FirstSignedIn.Visibility = _firstSignedIn ? Visibility.Visible : Visibility.Collapsed;
-
+        _claudeEmail = ClaudeAccounts.Read(FirstFolder).Email ?? "";
         FillCandidates();
     }
 
@@ -179,6 +188,7 @@ public partial class ChecklistPage : UserControl, IKeyedPage
     {
         ClaudeInstalled = _claudeInstalled,
         FirstSignedIn = _firstSignedIn,
+        OffersAgent = !_accountsSeen && Agents(connected: false).Count > 0,
         SecondSignedIn = _secondFolder is not null && _secondSignedIn,
         SecondSkipped = _secondSkipped,
         AccessGranted = _accessGranted,
@@ -198,8 +208,9 @@ public partial class ChecklistPage : UserControl, IKeyedPage
 
         // What is already in place counts as answered, so adding a second environment asks only
         // about the second environment.
-        // Somebody who finished the checklist before has seen where Aiko lives.
-        _placeSeen = _existing.HasEnvironments;
+        // Somebody who finished the checklist before has seen where Aiko lives, and connects an agent on
+        // the page of the environment.
+        _placeSeen = _accountsSeen = _existing.HasEnvironments;
         if (_existing.HasEnvironments)
         {
             _accessGranted = _existing.Environments.SelectMany(e => e.ConfigDirectories).All(ClaudeSettingsFile.HasOurLine) ? true : null;
@@ -260,6 +271,7 @@ public partial class ChecklistPage : UserControl, IKeyedPage
             ? Strings.WizardUpdatesVersion + " " + Strings.WizardUpdatesCount
             : Strings.WizardUpdatesVersion);
 
+        ShowAccounts();
         FillSummary();
 
         FillAccessPreview();
@@ -291,7 +303,9 @@ public partial class ChecklistPage : UserControl, IKeyedPage
             child.Visibility = child is ChecklistRow row && row.Item == _opened ? Visibility.Visible : Visibility.Collapsed;
         }
 
-        // What Aiko is and what an environment is stands over the steps that start with nothing.
+        // What Aiko is and what an environment is stands over the steps that start with nothing. No "Saved"
+        // mark stands beside it here, so it has the whole line.
+        Welcome.Margin = Welcome.Margin with { Right = 0 };
         Heading.Visibility = Visibility.Collapsed;
         Welcome.Visibility = _opened is ChecklistItem.Install or ChecklistItem.FirstAccount ? Visibility.Visible : Visibility.Collapsed;
         LanguageHost.Visibility = _opened is null ? Visibility.Collapsed : Visibility.Visible;
@@ -454,7 +468,7 @@ public partial class ChecklistPage : UserControl, IKeyedPage
         return item switch
         {
             ChecklistItem.Install => state is ItemState.Done ? Strings.StateInstalled : Strings.StateWaiting,
-            ChecklistItem.FirstAccount => state is ItemState.Done ? Strings.StateConnected : Strings.StateSignInNeeded,
+            ChecklistItem.FirstAccount => ChecklistKeys.AccountsStatus(_firstSignedIn, Agents(connected: true)),
             ChecklistItem.SecondEnvironment => state is ItemState.Done ? SecondNameText() : "",
             ChecklistItem.Access => state is ItemState.Done ? Strings.StateAdded : "",
             ChecklistItem.Commands => state is ItemState.Done ? string.Join(" · ", CommandsInUse()) : "",
@@ -492,6 +506,7 @@ public partial class ChecklistPage : UserControl, IKeyedPage
         if (another)
         {
             Wait(null);
+            _agents.ForEach(block => block.Account.StopLooking());
             _copyWord = Strings.InstallCopy;
         }
 
@@ -510,6 +525,12 @@ public partial class ChecklistPage : UserControl, IKeyedPage
         }
 
         ShowSteps();
+        if (another && item == ChecklistItem.FirstAccount)
+        {
+            _accountsSeen = true;
+            LookAtAccounts();
+        }
+
         if (another && IsLoaded)
         {
             Arrive(item);
@@ -555,30 +576,6 @@ public partial class ChecklistPage : UserControl, IKeyedPage
         _rows.First(row => row.Item == item).TypeHead();
     }
 
-    /// The height the window has for the page; the window sets it.
-    internal double Room
-    {
-        get => _room;
-        set
-        {
-            _room = value;
-            FitMass();
-        }
-    }
-
-    private double _room = double.PositiveInfinity;
-
-    /// The mass has its full height when the whole last page fits with it. In a lower window it is only
-    /// as high as its words, and the one action of the page stays in sight.
-    private void FitMass()
-    {
-        if (_allSet.ActualHeight > 0)
-        {
-            var rest = DonePage.ActualHeight - _allSet.ActualHeight;
-            _allSet.Height = rest + Mass.FullHeight <= _room ? Mass.FullHeight : double.NaN;
-        }
-    }
-
     /// While the install item is open and Claude Code is not found, the page looks for it.
     private void WaitForInstall()
     {
@@ -602,14 +599,18 @@ public partial class ChecklistPage : UserControl, IKeyedPage
     /// still waiting for its account is not written before «Готово».
     private void Answered()
     {
+        SaveAnswers();
+        MoveOn();
+    }
+
+    private void SaveAnswers()
+    {
         if (KeepsAnswers && (_secondFolder is null || _secondSignedIn))
         {
             Save();
             _existing = SettingsStore.LoadEnvironments();
             AnswerSaved?.Invoke();
         }
-
-        MoveOn();
     }
 
     /// An answer was written in the settings.
@@ -657,26 +658,6 @@ public partial class ChecklistPage : UserControl, IKeyedPage
         _copyWord = Copying.Text(InstallCommandText) ? Strings.Copied : Strings.CopyFailed;
         ShowPairs();
         StepsChanged?.Invoke();
-    }
-
-    // ---- environment 1 ----
-
-    private void SignInFirst()
-    {
-        // A Claude Code that did not open is said under the button, never left in silence.
-        var opened = ClaudeLauncher.Open(FirstFolder, Home);
-        FirstWaiting.Text = opened ? Strings.LoginHow : Strings.ClaudeDidNotOpen;
-        FirstWaiting.Visibility = Visibility.Visible;
-        if (!opened)
-        {
-            return;
-        }
-
-        Wait(Waiter.ForSignIn(FirstFolder, () =>
-        {
-            FirstWaiting.Visibility = Visibility.Collapsed;
-            MoveOn();
-        }));
     }
 
     // ---- environment 2 ----
@@ -1169,7 +1150,7 @@ public partial class ChecklistPage : UserControl, IKeyedPage
         return string.Join(" ", parts);
     }
 
-    private EnvironmentSettings BuildSettings()
+    internal EnvironmentSettings BuildSettings()
     {
         var environments = BuildEnvironments();
 
@@ -1196,7 +1177,8 @@ public partial class ChecklistPage : UserControl, IKeyedPage
             folder,
             _commandFields.TryGetValue(index, out var field) ? field.Custom : null,
             projects,
-            _personaWanted == true && index == PersonaIndex);
+            _personaWanted == true && index == PersonaIndex,
+            index == 0 ? _agentFolders : null);
 
         // The wizard only edits the folders of environment 2. Those of environment 1 stay as they were:
         // a live run lost the personal projects binding here.
@@ -1324,7 +1306,7 @@ public partial class ChecklistPage : UserControl, IKeyedPage
             new(ChecklistKeys.CopyCommand with { Verb = ChecklistKeys.Verb(_copyWord) }, CopyInstall),
             new(ChecklistKeys.InstallPage, OpenInstallPage),
         ],
-        ChecklistItem.FirstAccount when !_firstSignedIn => [new(ChecklistKeys.Answer(Strings.SignIn), SignInFirst)],
+        ChecklistItem.FirstAccount => AccountAnswers(),
         ChecklistItem.SecondEnvironment when !(_secondFolder is not null && _secondSignedIn) =>
         [
             // With the caret in an empty name Enter has nothing to create, and the line says so.
@@ -1361,7 +1343,7 @@ public partial class ChecklistPage : UserControl, IKeyedPage
             host.Content = PageLines.Pairs([.. answers.Select(answer => Keys.Pair(answer.Pair, answer.Run))]);
 
         Put(InstallPairs, AnswersOf(ChecklistItem.Install));
-        Put(FirstPairs, AnswersOf(ChecklistItem.FirstAccount));
+        FirstClaude.Offer = AnswersOf(ChecklistItem.FirstAccount) is [var signIn] ? Keys.Pair(signIn.Pair, signIn.Run) : null;
 
         // «Create and sign in» stands at the name of the new environment, «later» at its own words.
         var second = AnswersOf(ChecklistItem.SecondEnvironment);

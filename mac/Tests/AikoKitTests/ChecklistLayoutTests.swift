@@ -56,7 +56,8 @@ struct ChecklistLayoutTests {
 
         #expect(ChecklistLayout.status(.install, .done, words) == Strings.stateInstalled)
         #expect(ChecklistLayout.status(.install, .open, words) == Strings.stateWaiting)
-        #expect(ChecklistLayout.status(.firstAccount, .done, words) == Strings.stateConnected)
+        #expect(ChecklistLayout.status(.firstAccount, .open, words) == Strings.stateSignInNeeded)
+        #expect(ChecklistLayout.status(.firstAccount, .done, words) == "Claude")
         #expect(ChecklistLayout.status(.secondEnvironment, .done, words) == "Work")
         #expect(ChecklistLayout.status(.access, .done, words) == Strings.stateAdded)
         #expect(ChecklistLayout.status(.commands, .done, words) == "aiko-main · aiko-work")

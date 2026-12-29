@@ -53,7 +53,7 @@ try
     switch (job)
     {
         case BridgeJob.Memory when memoryMode is { } memoryHook:
-            AnswerMemoryHook(memoryHook, input);
+            AnswerMemoryHook(memoryHook, input, MemoryBridge.IsForAgent(args));
             break;
         case BridgeJob.WorkingAgreement:
             WriteOutput(AgreementOutput());
@@ -267,8 +267,13 @@ static void RecordTerminalEvent(string input, AgentDescription agent)
 
 /// The memory hooks of the persona plugin. The rules and the facts go to the model at the start of
 /// a session; a message of the person refreshes facts by their keys and may bring a reminder.
-static void AnswerMemoryHook(MemoryBridgeMode mode, string input)
+static void AnswerMemoryHook(MemoryBridgeMode mode, string input, bool forAgent)
 {
+    if (forAgent && !AgentHasPersona())
+    {
+        return;
+    }
+
     var today = DateOnly.FromDateTime(DateTime.Now);
     var path = ThisComputer.Folders.MemoryFile;
     if (mode == MemoryBridgeMode.Rules)
@@ -283,8 +288,9 @@ static void AnswerMemoryHook(MemoryBridgeMode mode, string input)
         return;
     }
 
-    // Near the end of a limit the persona says so once a step (D-614).
-    var limit = mode == MemoryBridgeMode.Prompt ? LimitVoiceFor(input) : null;
+    // Near the end of a limit the persona says so once a step (D-614). The snapshot has the limits of
+    // Claude Code, so another agent hears nothing.
+    var limit = mode == MemoryBridgeMode.Prompt && !forAgent ? LimitVoiceFor(input) : null;
     var givenPath = ThisComputer.Folders.MemoryGivenFile;
     MemoryBridgeStep step;
     using (MemoryDisk.TakeLock(ThisComputer.Folders.MemoryFile))
@@ -386,13 +392,16 @@ static string? AnswerServerLine(string line, string version)
 /// Claude Code in an environment where she is on (AgentPersona). The session is the one Aiko started.
 static string AgreementOutput()
 {
-    var persona = AgentPersona.For(
-        LoadEnvironments(),
-        Aiko.Core.Terminal.TerminalSessions.FromJson(ReadIfThere(ThisComputer.Folders.TerminalFile)),
-        Environment.GetEnvironmentVariable(Aiko.Core.Terminal.TerminalEvent.SessionVariable));
     var temperament = PersonaSettings.FromJson(ReadIfThere(ThisComputer.Folders.PersonaFile)).Temperament;
-    return AgentPersona.HookOutput(persona, temperament);
+    return AgentPersona.HookOutput(AgentHasPersona(), temperament);
 }
+
+/// Whether the session this hook runs for is of an agent beside Claude Code that gets Aiko, her
+/// persona and her memory.
+static bool AgentHasPersona() => AgentPersona.For(
+    LoadEnvironments(),
+    Aiko.Core.Terminal.TerminalSessions.FromJson(ReadIfThere(ThisComputer.Folders.TerminalFile)),
+    Environment.GetEnvironmentVariable(Aiko.Core.Terminal.TerminalEvent.SessionVariable));
 
 /// The environments Aiko knows: the real file, or the copy AIKO_TRY_ENVIRONMENTS names for a
 /// manual run against a copy of an Office.

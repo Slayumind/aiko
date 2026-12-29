@@ -35,9 +35,6 @@ public sealed record DashColumn(int Index, DateOnly Day, bool Now, bool Ahead, I
     public int Count => Groups.Sum(group => group.Items.Count);
 }
 
-/// One line of the table of decks: what a deck did in the window.
-public sealed record DashDeckLine(string Deck, int Done);
-
 /// The dashboard in one window: its columns, the deck order of the whole window, and how many
 /// weeks or months it stands back from today.
 public sealed record DashBoard(DashScale Scale, int Back, IReadOnlyList<DashColumn> Columns, IReadOnlyList<string> Decks)
@@ -54,10 +51,6 @@ public sealed record DashBoard(DashScale Scale, int Back, IReadOnlyList<DashColu
     public bool CanGoForward => Back > 0;
 
     public DashItem? Find(PlanKey key) => Items.FirstOrDefault(item => item.Key == key);
-
-    /// The table of decks in the deck order of the window, «Другое» last and always there.
-    public IReadOnlyList<DashDeckLine> DeckLines =>
-        [.. Decks.Where(deck => deck.Length > 0).Append("").Select(deck => new DashDeckLine(deck, Items.Count(item => item.Deck == deck)))];
 }
 
 /// The dashboard of the Office (D-550): what was done, laid by time in flat bars of deck colours.

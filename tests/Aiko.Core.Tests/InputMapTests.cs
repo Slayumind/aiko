@@ -64,7 +64,7 @@ public partial class InputMapTests
         Assert.Equal(DeckSelection.DeckKeys(selected: false).Single(p => p.Verb == Strings.KeysNewRelease).Key, PlanSelection.Keys(PlanScale.Month, null).Single(p => p.Verb == Strings.KeysNewRelease).Key);
         // A new session has one key and one verb, «new agent», on a deck as in the list (D-609).
         Assert.Equal(InputMap.Key(InputAction.ToSession), DeckSelection.DeckKeys(selected: false).Single(p => p.Verb == Strings.KeysNewAgent).Key);
-        Assert.Equal(Strings.KeysNewAgent, SessionKeys.For(ListMode.Browse, hasSession: false, folded: false)[1].Pair.Verb);
+        Assert.Equal(Strings.KeysNewAgent, SessionKeys.For(ListMode.Browse, hasSession: false, folded: false)[0].Pair.Verb);
         Assert.Equal("Del", SettingsKeys.RemoveEnvironment.Key);
         Assert.Equal("F2", SettingsKeys.Rename("x").Key);
     }
@@ -75,8 +75,8 @@ public partial class InputMapTests
     public void A_session_has_one_key_everywhere()
     {
         var key = InputMap.Key(InputAction.ToSession);
-        Assert.Equal(key, SessionKeys.For(ListMode.Browse, hasSession: false, folded: false)[1].Pair.Key);
-        Assert.Equal(key, SessionKeys.For(ListMode.Browse, hasSession: true, folded: false)[1].Pair.Key);
+        Assert.Equal(key, SessionKeys.For(ListMode.Browse, hasSession: false, folded: false)[0].Pair.Key);
+        Assert.Equal(key, SessionKeys.For(ListMode.Browse, hasSession: true, folded: false)[0].Pair.Key);
         Assert.Equal(key, DeckSelection.DeckKeys(selected: false)[0].Key);
         Assert.Equal(key, KeyPairs.ToSession(false).Key);
     }
@@ -100,7 +100,7 @@ public partial class InputMapTests
         [
             PlanSelection.Keys(PlanScale.Day, session is null ? null : PlanPick.OfCard(new PlanKey("Aiko", 1)), session: session),
             DeckSelection.DeckKeys(selected: session is not null, session: session),
-            SearchMoves.Keys(session is null ? null : search, asking: false, session),
+            SearchMoves.Keys(session is null ? null : search, found: true, asking: false, session),
             DashSelection.Keys(dash, session is null ? null : DashPick.OfItem(new PlanKey("Aiko", 1)), session),
         ];
 
@@ -185,9 +185,6 @@ public partial class InputMapTests
 
             // Keys passed on to the program in the terminal, by the table of the core (EditorKeys).
             "TerminalEditor.Keys.cs",
-
-            // The keys of a Windows drop-down list: F4, Home, End, the pages.
-            "DropDown.cs",
         ];
         var app = Path.Combine(SpecCases.Repository(), "src", "Aiko.App");
         var found = SourceGuard.Files(app)
@@ -220,7 +217,8 @@ public partial class InputMapTests
     [Fact]
     public void Every_key_in_a_text_comes_from_the_map()
     {
-        Assert.Equal("Search · " + InputMap.Key(InputAction.Search), InputMap.Fill("Search · {key:search}"));
+        Assert.Equal("Search · Ctrl\u2060+\u2060Shift\u2060+\u2060K", InputMap.Fill("Search · {key:search}"));
+        Assert.Equal("Shift\u2060+\u2060←\u2060→ moves", InputMap.Fill("{key:step} moves"));
         Assert.Equal(InputMap.Key(InputAction.Back) + " close", InputMap.Fill("{key:Back} close"));
         var strings = File.ReadAllText(Path.Combine(SpecCases.Repository(), "tools", "strings.json"));
         var holes = KeyHole().Matches(strings).Select(hole => hole.Groups[1].Value).Distinct().ToList();

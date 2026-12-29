@@ -4,7 +4,7 @@ using Aiko.Core.Terminal;
 
 namespace Aiko.App.Tests;
 
-/// A narrow window folds the left column by itself, so the first pair of the keys line says it
+/// A narrow window folds the left column by itself, so its pair in the keys line says it
 /// unfolds the column, and Ctrl+B there turns the pair back to «fold».
 [System.Runtime.Versioning.SupportedOSPlatform("windows10.0.17763")]
 public sealed class ColumnToggleKeyTests

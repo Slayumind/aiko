@@ -46,8 +46,8 @@ sealed class OfficeNewDeckPanel : FloatingPanel
         _editing = editing;
 
         // A new deck takes the first colour no deck has yet, so decks stay apart from the start.
-        var used = stores.SelectMany(store => store.Office.Decks).Select(d => d.Color).ToHashSet();
-        _color = OfficeDecks.Colors.FirstOrDefault(c => !used.Contains(c)) ?? OfficeDecks.Colors[0];
+        var used = stores.SelectMany(store => store.Office.Decks).Select(d => OfficeDecks.SeenColor(d.Color)).ToHashSet();
+        _color = OfficeDecks.ChoiceColors.FirstOrDefault(c => !used.Contains(c)) ?? OfficeDecks.ChoiceColors[0];
         if (editing is not null)
         {
             _name.Text = editing.Name;
@@ -58,14 +58,14 @@ sealed class OfficeNewDeckPanel : FloatingPanel
             _folder = editing.Folders.FirstOrDefault();
         }
 
-        Width = 520;
-        HorizontalAlignment = HorizontalAlignment.Center;
+        // In the middle of a wide window; a narrow one keeps the edge of its pages at both sides.
+        MaxWidth = 520;
         VerticalAlignment = VerticalAlignment.Top;
-        Margin = new Thickness(0, 52, 0, 12);
+        Margin = new Thickness(OfficeParts.Gutter, 52, OfficeParts.Gutter, 12);
         // The focus of an icon or a colour reaches past it, and the scroll cuts what leaves its content:
         // that much of the room of the panel is inside the scroll.
         var reach = Tokens.Get<double>("FocusRing");
-        Padding = new Thickness(20 - reach, 18 - reach, 20 - reach, 16 - reach);
+        Padding = new Thickness(20 - reach, 20 - reach, 20 - reach, 20 - reach);
 
         Field(_name);
         _name.Padding = new Thickness(10, 6, 10, 6);
@@ -376,11 +376,11 @@ sealed class OfficeNewDeckPanel : FloatingPanel
     private void DrawColors()
     {
         _colors.Children.Clear();
-        foreach (var color in OfficeDecks.Colors)
+        foreach (var color in OfficeDecks.ChoiceColors)
         {
             var face = new Grid { Width = 18, Height = 18 };
             face.Children.Add(new Border { Background = OfficeLook.DeckBrush(color) });
-            if (color == _color)
+            if (color == OfficeDecks.SeenColor(_color))
             {
                 // The chosen colour carries the sign of a yes: a line around it is the focus of the keyboard.
                 face.Children.Add(SignMark.On(StateSign.Done, "Background"));

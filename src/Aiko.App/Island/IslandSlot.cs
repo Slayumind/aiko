@@ -1,12 +1,11 @@
 using System.Windows;
-using System.Windows.Controls;
 using System.Windows.Media;
 using Aiko.Core;
 
 namespace Aiko.App;
 
-/// The slot on the edge where the island in hand will land (D-161): an open contour of Ink, the
-/// corners of a large [ ], on Scrim. The side at the screen edge is open, as the island has no line
+/// The slot on the edge where the island in hand will land (D-161): an open contour of Ink
+/// on Scrim, with the cut corners of the island. The side at the screen edge is open, as the island has no line
 /// there. It is only drawn: Aiko takes no picture of the screen.
 ///
 /// The slot exists only while the island is in hand and never takes the focus or a click.
@@ -65,29 +64,12 @@ sealed class IslandSlot : Window
         }
     }
 
-    /// A free side stands whole, and from it a corner runs along each free side next to it.
-    internal static FrameworkElement Contour(ScreenEdge edge)
+    /// The shape of the landed island, with its line only at the free sides and along their cuts.
+    internal static FrameworkElement Contour(ScreenEdge edge) => new IslandShape
     {
-        var free = IslandPanel.FreeSides(edge);
-        var contour = new Grid { Background = Tokens.Brush("Scrim") };
-        if (free.Left > 0)
-        {
-            contour.Children.Add(Bracket(new Thickness(free.Left, free.Top, 0, free.Bottom), HorizontalAlignment.Left));
-        }
-
-        if (free.Right > 0)
-        {
-            contour.Children.Add(Bracket(new Thickness(0, free.Top, free.Right, free.Bottom), HorizontalAlignment.Right));
-        }
-
-        return contour;
-    }
-
-    private static PixelBorder Bracket(Thickness sides, HorizontalAlignment side) => new()
-    {
-        Width = Tokens.Get<double>("SlotCorner"),
-        HorizontalAlignment = side,
+        Open = true,
+        Background = Tokens.Brush("Scrim"),
         BorderBrush = Tokens.Brush("Ink"),
-        BorderThickness = sides,
+        BorderThickness = IslandPanel.FreeSides(edge),
     };
 }

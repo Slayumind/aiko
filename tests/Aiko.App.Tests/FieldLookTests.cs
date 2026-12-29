@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Documents;
 using System.Windows.Media;
 using Aiko.Checks;
@@ -37,6 +38,27 @@ public sealed class FieldLookTests
         Window.Laid(field);
 
         Assert.Equal(12, high - field.ActualHeight, 1);
+    });
+
+    /// WPF gives a field the blue of the system, as a veil over the letters.
+    [Fact]
+    public void Selected_text_of_every_field_stands_on_the_ground_of_the_terminal() => Window.Run(() =>
+    {
+        // The false of this switch draws the selection under the letters.
+        Assert.True(AppContext.TryGetSwitch("Switch.System.Windows.Controls.Text.UseAdornerForTextboxSelectionRendering", out var over) && !over);
+
+        var framed = new TextBox();
+        Widgets.Field(framed);
+        var bare = new TextBox();
+        var named = new TextBox { Style = (Style)OfficeParts.Controls["NameBox"] };
+        var code = new TextBox { Style = (Style)OfficeParts.Controls["CodeBlock"] };
+        var secret = new PasswordBox { Style = (Style)OfficeParts.Controls["SecretBox"] };
+        foreach (var field in new Control[] { framed, bare, named, code, secret })
+        {
+            Assert.Equal(Tokens.Colour("BarTrackColor"), ((SolidColorBrush)field.GetValue(TextBoxBase.SelectionBrushProperty)).Color);
+            Assert.Equal(Tokens.Colour("InkColor"), ((SolidColorBrush)field.GetValue(TextBoxBase.SelectionTextBrushProperty)).Color);
+            Assert.Equal(1.0, field.GetValue(TextBoxBase.SelectionOpacityProperty));
+        }
     });
 
     private static Color Line(TextBox field) =>

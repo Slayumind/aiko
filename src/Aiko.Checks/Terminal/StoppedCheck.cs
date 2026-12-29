@@ -10,7 +10,8 @@ namespace Aiko.Checks;
 /// it can come back to. The twin of StoppedCheck.swift for the part that decides: the real window
 /// builds the command line of a started session in a fresh account folder, first with nothing saved,
 /// then with the file of the conversation. Nothing starts, nothing goes to the model; the folder is
-/// removed at the end. Without Claude Code on this computer the check says SKIP.
+/// removed at the end. Without Claude Code on this computer the check says SKIP. Before that, a session
+/// whose folder is gone: the very first drawing says so in the strip and in the list.
 [System.Runtime.Versioning.SupportedOSPlatform("windows10.0.17763")]
 static class StoppedCheck
 {
@@ -24,12 +25,6 @@ static class StoppedCheck
             report.Add($"{(ok ? "PASS" : "FAIL")} {what}{(detail.Length > 0 ? $" ({detail})" : "")}");
         }
 
-        if (ClaudeLauncher.FindClaude() is null)
-        {
-            File.WriteAllLines(reportPath, ["SKIP Claude Code is not installed"]);
-            return 0;
-        }
-
         var work = CheckFolder.Fresh("stopped-check");
         var account = Path.Combine(work, ".claude");
         Directory.CreateDirectory(account);
@@ -37,10 +32,11 @@ static class StoppedCheck
         const string environment = "Check";
         var id = Guid.NewGuid().ToString();
         var settings = new EnvironmentSettings([new AikoEnvironment(environment, [account])]);
-        var sessions = TerminalSessions.Empty
-            .Add(id, environment, work, "agent", DateTimeOffset.UtcNow.ToUnixTimeSeconds(), SessionKind.Agent)
-            .MarkStarted(id)
-            .Opened(id);
+        TerminalSessions Started(TerminalSessions before, string session, string folder) => before
+            .Add(session, environment, folder, "agent", DateTimeOffset.UtcNow.ToUnixTimeSeconds(), SessionKind.Agent)
+            .MarkStarted(session)
+            .Opened(session);
+        var sessions = Started(TerminalSessions.Empty, id, work);
 
         var application = AppLook.Install(new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown });
         application.Startup += (_, _) =>
@@ -48,6 +44,18 @@ static class StoppedCheck
             try
             {
                 var host = new TerminalHost(settings, sessions, _ => null, () => (null, null), keepsNothing: true);
+
+                var gone = Guid.NewGuid().ToString();
+                var lost = new TerminalHost(settings, Started(TerminalSessions.Empty, gone, Path.Combine(work, "gone")), _ => null, () => (null, null), keepsNothing: true).ViewForCheck();
+                var row = lost.Groups.SelectMany(group => group.Rows).Single(row => row.Id == gone);
+                Check("a folder that is gone: the first drawing says why", lost is { Problem: StartProblem.FolderGone, Terminal: null, Stopped: false });
+                Check("a folder that is gone: the row is a problem, not a sleep", row.State == RowState.Stopped && SessionRows.Says(row) == Strings.TerminalRowNotStarted, $"{row.State}, {SessionRows.Says(row)}");
+
+                if (ClaudeLauncher.FindClaude() is null)
+                {
+                    report.Add("SKIP Claude Code is not installed");
+                    return;
+                }
 
                 // Claude Code ended before the first message: nothing is saved, so Continue starts a
                 // new conversation with the same id. --resume would end at once with "No conversation found".

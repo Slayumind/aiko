@@ -1,5 +1,5 @@
 {
-  "comment": "The hook of the terminal (D-352, D-360). hooks: what one hook call becomes, at the time now (milliseconds); event null means the call changes nothing; the end of a tool is one of those, since async hooks overtake each other. The detail is one line of at most 40 characters, the last one an ellipsis when cut: the name of a file without its folder, the first line of a command, the host of a page, the tool part of a server tool. A permission notification is skipped: PermissionRequest tells it six seconds earlier, with the detail. files: the file of a session; an id that is not letters, digits and dashes, or longer than 64, has none. pulse: what a running session of Claude Code does, from its title (null, idle or working), its last event, and when the person last looked at it and typed into it. replaces: whether an event goes into the file over the one there. Async hooks run side by side, so a tool event after the end of a turn is a late one and is dropped; a message, a question or another end goes in. typed: whether input that went to the program was typed by the person; control sequences of the terminal itself (focus, cursor answers, arrows) are not, Enter, a digit and Esc are.",
+  "comment": "The hook of the terminal (D-352, D-360). hooks: what one hook call becomes, at the time now (milliseconds); event null means the call changes nothing; the end of a tool is one of those, since async hooks overtake each other. The detail is one line of at most 40 characters, the last one an ellipsis when cut: the name of a file without its folder, the first line of a command, the host of a page, the tool part of a server tool. A permission notification is skipped: PermissionRequest tells it six seconds earlier, with the detail. files: the file of a session; an id that is not letters, digits and dashes, or longer than 64, has none. pulse: what a running session of Claude Code does, from its title (null, idle or working), its last event, and when the person last looked at it and typed into it. replaces: whether an event goes into the file over the one there. Async hooks run side by side, so a tool event after the end of a turn is a late one and is dropped; a message, a question or another end goes in. typed: whether input that went to the program was typed by the person; control sequences of the terminal itself (focus, cursor answers, arrows) are not, Enter, a digit and Esc are. A key may also come as a sequence: Windows sends ESC [ key ; scan ; sign ; down ; ... _ and the kitty protocol ESC [ sign ; modifiers : event u. A key with a sign that went down is typed; a key let go, an arrow or Shift alone is not.",
   "now": 1761650000000,
   "hooks": [
     {
@@ -692,6 +692,81 @@
       "input": "",
       "typed": false,
       "name": "nothing"
+    },
+    {
+      "input": "\u001b[13;28;13;1;0;1_",
+      "typed": true,
+      "name": "Enter as Windows sends it"
+    },
+    {
+      "input": "\u001b[89;21;121;1;0;1_",
+      "typed": true,
+      "name": "a letter as Windows sends it"
+    },
+    {
+      "input": "\u001b[27;1;27;1;0;1_",
+      "typed": true,
+      "name": "Esc as Windows sends it"
+    },
+    {
+      "input": "\u001b[13;28;13;0;0;1_",
+      "typed": false,
+      "name": "Enter let go, as Windows sends it"
+    },
+    {
+      "input": "\u001b[38;72;0;1;0;1_",
+      "typed": false,
+      "name": "an arrow as Windows sends it"
+    },
+    {
+      "input": "\u001b[16;42;0;1;16;1_",
+      "typed": false,
+      "name": "Shift alone, as Windows sends it"
+    },
+    {
+      "input": "\u001b[38;72;0;0;0;1_\u001b[13;28;13;1;0;1_",
+      "typed": true,
+      "name": "an arrow let go, then Enter, as Windows sends them"
+    },
+    {
+      "input": "\u001b[13u",
+      "typed": true,
+      "name": "Enter in the kitty protocol"
+    },
+    {
+      "input": "\u001b[27;1:1u",
+      "typed": true,
+      "name": "Esc in the kitty protocol, with the kind of the event"
+    },
+    {
+      "input": "\u001b[49:33;2u",
+      "typed": true,
+      "name": "a digit in the kitty protocol, with its other sign"
+    },
+    {
+      "input": "\u001b[57414u",
+      "typed": true,
+      "name": "Enter of the number pad in the kitty protocol"
+    },
+    {
+      "input": "\u001b[13;1:3u",
+      "typed": false,
+      "name": "Enter let go in the kitty protocol"
+    },
+    {
+      "input": "\u001b[57419;1u",
+      "typed": false,
+      "name": "an arrow of the number pad in the kitty protocol"
+    },
+    {
+      "input": "\u001b[57441;2u",
+      "typed": false,
+      "name": "Shift alone in the kitty protocol"
+    },
+    {
+      "input": "\u001b[?7u",
+      "typed": false,
+      "name": "the answer about the kitty protocol"
     }
   ]
 }

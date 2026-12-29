@@ -57,8 +57,8 @@ public partial class IslandPanel : UserControl
         _ => new Thickness(1, 1, 0, 1),
     };
 
-    /// Docked means pressed against the edge. In hand the island is a whole thing of its own: a
-    /// hairline all round, with its rings already laid out for the edge below.
+    /// Docked means pressed against the edge. In hand the island is a whole thing of its own: every
+    /// corner cut and a hairline all round, with its rings already laid out for the edge below.
     public void Show(IReadOnlyList<CardState> cards, ScreenEdge edge, bool docked = true)
     {
         // The island is one row at every edge, the same as along the top.
@@ -69,7 +69,7 @@ public partial class IslandPanel : UserControl
         // The missing line goes into the padding, so the rings do not move by a pixel on landing.
         var line = Body.BorderThickness;
         var depth = IslandPlacement.IsHorizontal(edge) ? TopPadding : SidePadding;
-        Body.Padding = new Thickness(11 - line.Left, depth - line.Top, 11 - line.Right, depth - line.Bottom);
+        Body.Padding = new Thickness(12 - line.Left, depth - line.Top, 12 - line.Right, depth - line.Bottom);
 
         // Around the face the room is the same on every side: the island closes in on the side where
         // its padding is wider, and the face overlaps that padding.
@@ -201,7 +201,7 @@ public partial class IslandPanel : UserControl
     /// Room above and below the rings. Along a side both lines of the island show, and it looks
     /// lower than along the top at the same height, so it is a little taller there.
     private const double TopPadding = 8;
-    private const double SidePadding = 9;
+    private const double SidePadding = 10;
 
     /// The signs of the list of sessions, alone, each with its number (D-571, D-584), the
     /// most important first: «/» stopped, «?» the agent asks you, «~» free, then «*» works; each in a field of 12 with its number 4

@@ -163,15 +163,6 @@ public class EnvironmentEditsTests
         Assert.Same(settings, EnvironmentEdits.SetDefault(settings, "Gone"));
     }
 
-    [Fact]
-    public void A_new_folder_goes_to_the_environment_that_is_not_the_default()
-    {
-        var settings = TwoEnvironments();
-
-        Assert.Equal("Aiko", EnvironmentEdits.ForNewBinding(settings, Home)!.Name);
-        Assert.Equal("Work", EnvironmentEdits.ForNewBinding(settings with { DefaultEnvironment = null }, Home)!.Name);
-    }
-
     // ---- direct mode and removing ----
 
     [Fact]

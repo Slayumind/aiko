@@ -92,6 +92,9 @@ extension TerminalHost {
         if exitedAt[id] != nil {
             return LiveTerminal(activity: .exited, line: "")
         }
+        if problems[id] != nil {
+            return .notStarted
+        }
         guard terminals[id] != nil else { return nil }
 
         // A question of the guard holds the session until it is answered or expires: typing into
@@ -183,6 +186,8 @@ extension TerminalHost {
 
     /// A click on the mark of "waits" on the island: the window comes forward on its session.
     func openSession(_ id: String) {
+        closeSettings()
+        closeOffice()
         show()
         guard let session = sessions.find(id) else { return }
         model = model.toEnvironment(session.environment, sessions).toSession(id, sessions)

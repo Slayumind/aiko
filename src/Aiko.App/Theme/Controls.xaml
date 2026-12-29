@@ -27,7 +27,7 @@
   <!-- The caption over a block of a settings page, with the room that parts two blocks. -->
   <Style x:Key="BlockLabel" TargetType="TextBlock" BasedOn="{StaticResource SectionLabel}">
     <Setter Property="FontSize" Value="{StaticResource TextSmall}" />
-    <Setter Property="Margin" Value="0,28,0,8" />
+    <Setter Property="Margin" Value="0,24,0,8" />
   </Style>
 
   <Style x:Key="PageTitle" TargetType="TextBlock">
@@ -71,12 +71,6 @@
   <!-- A line that explains, quieter than what it explains. -->
   <Style x:Key="QuietHint" TargetType="TextBlock" BasedOn="{StaticResource RowHint}">
     <Setter Property="Foreground" Value="{StaticResource QuietText}" />
-  </Style>
-
-  <!-- Rows of settings in one frame, with a hairline between them: "Where Aiko is on", the notices. -->
-  <Style x:Key="Rows" TargetType="Border">
-    <Setter Property="BorderBrush" Value="{StaticResource Hairline}" />
-    <Setter Property="BorderThickness" Value="1" />
   </Style>
 
   <!-- The box around a warning. -->
@@ -166,7 +160,7 @@
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderBrush" Value="{StaticResource Hairline}" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="Padding" Value="8,5" />
+    <Setter Property="Padding" Value="8,6" />
     <Setter Property="local:Hover.Template" Value="True" />
     <Setter Property="Template" Value="{StaticResource FieldTemplate}" />
   </Style>
@@ -177,10 +171,13 @@
     <Setter Property="FontSize" Value="{StaticResource TextSmall}" />
     <Setter Property="Foreground" Value="{StaticResource Ink}" />
     <Setter Property="CaretBrush" Value="{StaticResource Ink}" />
+    <Setter Property="SelectionBrush" Value="{StaticResource BarTrack}" />
+    <Setter Property="SelectionOpacity" Value="1" />
+    <Setter Property="SelectionTextBrush" Value="{StaticResource Ink}" />
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderBrush" Value="{StaticResource Hairline}" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="Padding" Value="8,5" />
+    <Setter Property="Padding" Value="8,6" />
     <Setter Property="local:Hover.Template" Value="True" />
     <Setter Property="Template" Value="{StaticResource FieldTemplate}" />
   </Style>
@@ -352,7 +349,7 @@
   </Style>
 
   <!--
-    A right-click menu looks like the list of a drop-down (DropDown): the dark ground, one line,
+    A right-click menu looks like every floating list (FloatingList): the dark ground, one line,
     padding 4 and the shadow of a card, rows of 30. The margin keeps room for the
     shadow inside the popup. Both styles have no key, so they reach every menu of a window that
     merges this file, the menu of a text field too.
@@ -445,7 +442,7 @@
             <ScrollContentPresenter CanContentScroll="{TemplateBinding CanContentScroll}"
                                     Margin="{TemplateBinding Padding}" />
             <ScrollBar x:Name="PART_VerticalScrollBar" Grid.Column="1" Style="{StaticResource ThinScrollBar}"
-                       Margin="3,0,0,0"
+                       Margin="4,0,0,0"
                        Value="{TemplateBinding VerticalOffset}" Maximum="{TemplateBinding ScrollableHeight}"
                        ViewportSize="{TemplateBinding ViewportHeight}"
                        Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}" />
@@ -501,12 +498,12 @@
             <ScrollContentPresenter CanContentScroll="{TemplateBinding CanContentScroll}"
                                     Margin="{TemplateBinding Padding}" />
             <ScrollBar x:Name="PART_HorizontalScrollBar" Grid.Row="1" Grid.ColumnSpan="2" Style="{StaticResource ThinSidewaysBar}"
-                       Margin="0,3,6,0"
+                       Margin="0,4,6,0"
                        Value="{TemplateBinding HorizontalOffset}" Maximum="{TemplateBinding ScrollableWidth}"
                        ViewportSize="{TemplateBinding ViewportWidth}"
                        Visibility="{TemplateBinding ComputedHorizontalScrollBarVisibility}" />
             <ScrollBar x:Name="PART_VerticalScrollBar" Grid.Column="1" Grid.RowSpan="2" Style="{StaticResource ThinScrollBar}"
-                       Margin="3,0,0,0"
+                       Margin="4,0,0,0"
                        Value="{TemplateBinding VerticalOffset}" Maximum="{TemplateBinding ScrollableHeight}"
                        ViewportSize="{TemplateBinding ViewportHeight}"
                        Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}" />
@@ -529,7 +526,7 @@
             <ScrollContentPresenter CanContentScroll="{TemplateBinding CanContentScroll}"
                                     Margin="{TemplateBinding Padding}" />
             <ScrollBar x:Name="PART_VerticalScrollBar" HorizontalAlignment="Right" Style="{StaticResource ThinScrollBar}"
-                       Margin="3,0,0,0"
+                       Margin="4,0,0,0"
                        Value="{TemplateBinding VerticalOffset}" Maximum="{TemplateBinding ScrollableHeight}"
                        ViewportSize="{TemplateBinding ViewportHeight}"
                        Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}" />

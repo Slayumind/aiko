@@ -175,6 +175,17 @@ struct TerminalRulesTests {
         }
     }
 
+    @Test
+    func thePrivacyPageSaysWhatGoesWithTheTwoSwitchesAsTheyAre() {
+        let rows = SpecCases.json("count-query")["sentNow"]?.arrayValue ?? []
+        #expect(rows.count == 4)
+        for row in rows {
+            let line = CountQuery.sentNow(
+                updates: row["updates"]?.boolValue ?? false, stats: row["stats"]?.boolValue ?? false)
+            #expect(line == row["line"]?.stringValue.map { Strings.get($0) })
+        }
+    }
+
     // ---- terminal-keys ----
 
     @Test
@@ -191,7 +202,8 @@ struct TerminalRulesTests {
                     claudeSession: flag("claudeSession"),
                     inTerminal: flag("inTerminal"),
                     hasSelection: flag("hasSelection"),
-                    inOffice: flag("inOffice")))
+                    inOffice: flag("inOffice"),
+                    fullScreen: flag("fullScreen")))
             let expected = row["action"]?.stringValue ?? ""
             #expect(action.rawValue == expected.prefix(1).lowercased() + expected.dropFirst(), "\(row["key"]?.stringValue ?? "")")
         }
@@ -210,7 +222,8 @@ struct TerminalRulesTests {
                     claudeSession: flag("claudeSession"),
                     inTerminal: flag("inTerminal"),
                     hasSelection: flag("hasSelection"),
-                    agentsKey: flag("agentsKey")))
+                    agentsKey: flag("agentsKey"),
+                    fullScreen: flag("fullScreen")))
             let expected = row["action"]?.stringValue ?? ""
             #expect(action.rawValue == expected.prefix(1).lowercased() + expected.dropFirst(), "\(row["key"]?.stringValue ?? "")")
         }

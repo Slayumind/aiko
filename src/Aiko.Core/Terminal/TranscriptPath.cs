@@ -32,9 +32,6 @@ public static class TranscriptPath
 
     public static string FileName(string sessionId) => sessionId + ".jsonl";
 
-    public static string ProjectsFolder(PlatformConventions platform, string configDirectory) =>
-        platform.Join(configDirectory, ProjectsFolderName);
-
     /// The file of a conversation, when the name of its folder was not cut.
     public static string For(PlatformConventions platform, string configDirectory, string workingDirectory, string sessionId) =>
         platform.Join(configDirectory, ProjectsFolderName, FolderName(workingDirectory), FileName(sessionId));

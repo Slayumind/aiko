@@ -19,7 +19,6 @@ sealed class SearchLook(PlanLook plan)
     /// The columns of a row, as on the mockup of Cyberlution: 4ch of signs, the title, the deck at most
     /// 132 wide with its name cut and its icon kept, and when: at least 7ch, wider for «на неделе».
     private const double SignColumn = 30;
-    private const double WhereColumn = 132;
     private const double DateColumn = 50;
     private const double Gap = 10;
 
@@ -59,15 +58,20 @@ sealed class SearchLook(PlanLook plan)
         return line;
     }
 
-    /// One filter of the filter row: «[все] 4» when chosen, «релизы 1» when not. A click chooses it.
-    public FrameworkElement Filter(string label, int count, bool chosen, Action click)
+    /// One filter of the filter row: «[все]» when chosen, «релизы 1» when not. The line of the query says
+    /// how many there are in all. A click chooses it.
+    public FrameworkElement Filter(string label, int? count, bool chosen, Action click)
     {
         var row = new StackPanel { Orientation = Orientation.Horizontal, Background = Brushes.Transparent, Cursor = Cursors.Hand };
         var name = PlanLook.Lined(BracketChoice.Option(label, chosen));
         row.Children.Add(name);
-        var number = PlanLook.Small(count.ToString(CultureInfo.CurrentCulture), "Muted");
-        number.Margin = new Thickness(6, 0, 0, 0);
-        row.Children.Add(number);
+        if (count is { } shown)
+        {
+            var number = PlanLook.Small(shown.ToString(CultureInfo.CurrentCulture), "Muted");
+            number.Margin = new Thickness(6, 0, 0, 0);
+            row.Children.Add(number);
+        }
+
         if (!chosen)
         {
             Widgets.FadeOnHover(row, name, "QuietText", "Ink");
@@ -77,14 +81,11 @@ sealed class SearchLook(PlanLook plan)
         return row;
     }
 
-    /// «Разговоры 1» over the rows of a group.
+    /// «Разговоры» over the rows of a group: its filter has the count.
     public FrameworkElement GroupHead(SearchFoundGroup group, bool first)
     {
         var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, first ? 8 : 14, 0, 4) };
         row.Children.Add(PlanLook.Small(GroupName(group.Group), "Muted"));
-        var count = PlanLook.Small(group.Total.ToString(CultureInfo.CurrentCulture), "QuietText");
-        count.Margin = new Thickness(8, 0, 0, 0);
-        row.Children.Add(count);
         return row;
     }
 
@@ -92,7 +93,7 @@ sealed class SearchLook(PlanLook plan)
     public FrameworkElement More(int more)
     {
         var text = PlanLook.Small(string.Format(CultureInfo.CurrentCulture, Strings.SearchMore, more), "QuietText");
-        text.Margin = new Thickness(SignColumn + Gap, 3, 0, 3);
+        text.Margin = new Thickness(SignColumn + Gap, 2, 0, 2);
         return text;
     }
 
@@ -103,37 +104,33 @@ sealed class SearchLook(PlanLook plan)
     /// brighter. The selected title is ink.
     public Grid Row(SearchItem item, string where, string when, bool lit, bool selected)
     {
-        var grid = new Grid { Background = Brushes.Transparent, Cursor = Cursors.Hand, Margin = new Thickness(0, 3, 0, 3) };
+        var grid = new Grid { Background = Brushes.Transparent, Cursor = Cursors.Hand, Margin = new Thickness(0, 2, 0, 2) };
         foreach (var width in new[] { SignColumn, Gap })
         {
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(width) });
         }
 
-        // The title and the deck share the room two to one, and the deck stops at 132: in a wide row the
-        // title takes all the rest, in a narrow one the deck gives way before the title does.
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(2, GridUnitType.Star) });
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(Gap) });
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star), MaxWidth = WhereColumn });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(Gap) });
 
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto, MinWidth = DateColumn });
+        // As wide in every row as the longest word of when, so the decks stand in one line.
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto, MinWidth = DateColumn, SharedSizeGroup = "When" });
 
         Put(grid, 0, Sign(item));
         var tone = selected ? "Ink" : "Muted";
         var title = Title(item.Title, tone);
         title.TextTrimming = TextTrimming.None;
         title.TextWrapping = TextWrapping.Wrap;
-        Put(grid, 2, WithCount(title, item.Count));
+        Put(grid, 2, new TitleAndPlace(WithCount(title, item.Count), Where(item, where), Gap, hasIcon: item.Group != SearchGroup.Conversations));
         if (!selected)
         {
             Widgets.FadeOnHover(grid, title, tone, "Ink");
         }
 
-        Put(grid, 4, Where(item, where));
         var date = PlanLook.Small(when, "QuietText");
         date.HorizontalAlignment = HorizontalAlignment.Right;
         date.VerticalAlignment = VerticalAlignment.Top;
-        Put(grid, 6, date);
+        Put(grid, 4, date);
         if (!lit)
         {
             Spotlight.Shade(grid);
@@ -181,16 +178,8 @@ sealed class SearchLook(PlanLook plan)
 
     /// «4 дек», "Dec 4" at the right of a row: three letters of the month in both languages, where
     /// Russian would write «нояб.».
-    public static string Date(DateTimeOffset? when)
-    {
-        if (when is not { } at)
-        {
-            return "";
-        }
-
-        var local = at.ToLocalTime();
-        return string.Format(CultureInfo.CurrentCulture, Strings.SearchRowDate, local.Day, DateWords.ShortMonth(local.Month));
-    }
+    public static string Date(DateTimeOffset? when) =>
+        when is { } at ? DateWords.ShortDay(DateOnly.FromDateTime(at.LocalDateTime)) : "";
 
     /// «25 ноября», "November 25" in the panel.
     public static string Day(DateTimeOffset when) => DateWords.DayMonth(when.LocalDateTime);

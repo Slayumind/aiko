@@ -73,6 +73,9 @@ final class TerminalState: ObservableObject {
     /// line (D-497), with the icon of its deck.
     @Published var officeLine: (line: SessionLine, deck: OfficeDeck?)?
 
+    /// Why the program of the chosen session did not start (D-421, D-665).
+    @Published var problemStrip: StartWords?
+
     /// The question of the guard the chosen session waits on (D-594).
     @Published var guardStrip: GuardStrip?
 
@@ -81,6 +84,9 @@ final class TerminalState: ObservableObject {
 
     /// The agents of the environment for the plus of a folder: its own first (D-648).
     @Published var agentChoices: [AgentDescription] = [AgentCatalog.claude]
+
+    /// For a picture: the plus of every folder stands open, as under the mouse.
+    var plusOpenForCheck = false
 
     /// The program of the chosen session in a sentence: «Claude Code», «Codex».
     @Published var program = AgentCatalog.claude.program

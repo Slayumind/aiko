@@ -126,16 +126,18 @@ struct MemoryLongCaseTests {
             MemoryFact("F1", .work, "a", longTerm: true),
             MemoryFact("F2", .work, "b", inferred: true, usefulDays: [Self.start, DateOnly(2026, 11, 2)]),
             MemoryFact("F3", .you, "c"),
+            MemoryFact("F4", .you, "d", pinned: true, longTerm: true),
         ], [])
 
         let page = MemoryPage.from(memory)
 
         #expect(page.shelves.map(\.longTerm) == [true, false])
-        #expect(page.longTerm.count == 1 && page.longTerm.capacity == 67)
+        #expect(page.longTerm.count == 2 && page.longTerm.capacity == 67)
         #expect(page.recent.count == 2 && page.recent.capacity == 42)
         let marks = Strings.memoryInferred + " · " + Strings.format(Strings.memoryUseful, 2, 3)
         #expect(page.recent.sections[1].facts[0].marks == marks)
         #expect(page.longTerm.sections[1].facts[0].marks.isEmpty)
+        #expect(page.longTerm.sections[0].facts[0].marks == Strings.memoryPinned)
     }
 
     private static func filled(_ row: JsonNode) -> MemoryFile {

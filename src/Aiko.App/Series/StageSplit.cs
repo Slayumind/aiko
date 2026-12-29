@@ -154,6 +154,14 @@ sealed class StageSplit : Grid
     /// The screen clears what the panel showed.
     public event Action? Dismissed;
 
+    /// As wide as its place, whatever stands in it: a panel alone on the stage would else hold the split at its
+    /// old width when the window gets narrower, and its right side would be cut.
+    protected override Size MeasureOverride(Size available)
+    {
+        var size = base.MeasureOverride(available);
+        return new Size(Math.Min(size.Width, available.Width), size.Height);
+    }
+
     private double Shown => PaneWidths.Shown(_pane, _memory.Saved(_pane), ActualWidth);
 
     /// The panel at its width, or folded; its content keeps the whole width while it slides.

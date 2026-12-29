@@ -133,7 +133,9 @@ struct StageSplit<Stage: View, Panel: View>: View {
                 if only {
                     ScrollView { panel().frame(width: box.size.width, alignment: .topLeading) }.id(panelId)
                 } else {
-                    stage().frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                    // A picture that needs more room than is left is cut at the line: it never pushes the
+                    // panel out of the window.
+                    stage().frame(minWidth: 0, maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading).clipped()
                     if shown {
                         side(window: box.size.width)
                             .transition(.move(edge: .trailing))

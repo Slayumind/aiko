@@ -11,8 +11,8 @@ using Windows.Win32.UI.WindowsAndMessaging;
 namespace Aiko.App;
 
 /// The button of the terminal window on the taskbar (D-409, D-418, D-632). It repeats the tray
-/// icon on the plate of the app icon (D-617): the ring of the environment chosen in the tray menu, the dot of the other one, and the face
-/// of Aiko in their place at the same moments, with the same short transition. Pinned, Windows draws
+/// icon on a dark square (D-617, D-669): the ring of the environment chosen in the tray menu, the dot
+/// of the other one, and the face of Aiko in their place at the same moments, with the same short transition. Pinned, Windows draws
 /// the pin, and PinPainter puts the same picture into it; on a pin Aiko may not change, the face takes
 /// the corner for its two seconds. The corner, an overlay, shows the sign of the sessions.
 ///

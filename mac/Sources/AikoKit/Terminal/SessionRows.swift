@@ -47,7 +47,7 @@ public enum TerminalActivity: String, Sendable, Equatable {
 }
 
 /// A terminal that runs for a session, or ran and ended. Line is the last thing it did, in the
-/// words of the tip of the row; empty when nothing is known.
+/// words of the second line of the row; empty when nothing is known.
 public struct LiveTerminal: Sendable, Equatable {
     public let activity: TerminalActivity
     public let line: String
@@ -59,6 +59,9 @@ public struct LiveTerminal: Sendable, Equatable {
         self.activity = activity
         self.line = line
     }
+
+    /// The program of the session could not start (StartProblem): a problem of the row, not a sleep.
+    public static var notStarted: LiveTerminal { LiveTerminal(activity: .exited, line: Strings.terminalRowNotStarted) }
 }
 
 public struct SessionRow: Sendable, Equatable {
@@ -69,8 +72,8 @@ public struct SessionRow: Sendable, Equatable {
     public let lastUsed: Int64
     public var kind: SessionKind = .agent
 
-    /// The name of the agent when it is not the one of the environment, empty otherwise: a quiet word
-    /// at the right of the row (D-648).
+    /// The id of the agent, whose sign stands under the sign of the state (D-661). Empty for a
+    /// command line.
     public var agent = ""
 
     /// Since when the row is in its state, in seconds since 1970: for a sleeping session when it
@@ -165,6 +168,22 @@ public enum SessionRows {
         }
     }
 
+    /// The second line of a row (D-661): what the session did last, or its state in a word. A
+    /// command line says what it is: its sign and its name say the rest.
+    /// Rows: spec/cases/terminal-window, "says".
+    public static func says(_ row: SessionRow) -> String {
+        if !row.line.isEmpty { return row.line }
+        if row.kind == .shell { return Strings.terminalRowShell }
+        return switch row.state {
+        case .working: Strings.terminalEventThinking
+        case .waiting: Strings.terminalEventAsksQuestion
+        case .done: Strings.terminalRowAnswered
+        case .asleep: Strings.terminalRowAsleep
+        case .stopped: Strings.terminalStopped
+        case .read: Strings.terminalRowReady
+        }
+    }
+
     /// The question in a row that is asked to close (D-557): a working session is stopped by the
     /// close, and the question says so. A session that waits or sleeps loses nothing.
     public static func closeQuestion(_ state: RowState) -> String {
@@ -173,23 +192,14 @@ public enum SessionRows {
 
     /// live gives the terminal of a session, or nil when none was started. pinned is the Office
     /// folder of the environment: its group comes first, also with no rows (D-496). bound are the
-    /// project folders of the environment: they stay in the list with no rows too (D-557). usual is
-    /// the agent of the environment.
+    /// project folders of the environment: they stay in the list with no rows too (D-557).
     public static func of(
         _ sessions: TerminalSessions, _ environment: String, live: (String) -> LiveTerminal?, pinned: String? = nil,
-        bound: [String] = [], usual: String = AgentCatalog.claudeId
+        bound: [String] = []
     ) -> [RowGroup] {
         sessions.groups(environment, pinned: pinned, bound: bound).map { group in
-            RowGroup(folder: group.folder, name: group.name, rows: group.sessions.map { session in
-                var shown = row(session, live(session.id))
-                shown.agent = agentOf(session, usual)
-                return shown
-            })
+            RowGroup(folder: group.folder, name: group.name, rows: group.sessions.map { row($0, live($0.id)) })
         }
-    }
-
-    private static func agentOf(_ session: TerminalSession, _ usual: String) -> String {
-        session.kind == .shell || session.agent == usual ? "" : AgentCatalog.find(session.agent)?.name ?? ""
     }
 
     /// How many sessions of the environment wait for the person: the number on its tab.
@@ -240,6 +250,7 @@ public enum SessionRows {
             id: session.id, name: session.name, state: state,
             line: state == .asleep ? "" : terminal?.line ?? "", lastUsed: session.lastUsed)
         row.kind = session.kind
+        row.agent = session.kind == .shell ? "" : session.agent
         row.since = state == .asleep ? session.lastUsed : terminal?.since ?? 0
         return row
     }

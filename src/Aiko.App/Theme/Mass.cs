@@ -6,30 +6,28 @@ using System.Windows.Media.Imaging;
 namespace Aiko.App;
 
 /// A mass (Keyline .kx-mass): a flat field of Pulse with a grain of square points and one corner
-/// cut at 45 degrees, for an empty screen or a front page. The cut is Cut on every mass, whatever
-/// its size; the lower right corner is cut, as is-shard-a. Words on a mass stand in a Hole.
+/// cut at 45 degrees. Aiko has one, on the last page of the first run (D-665): it is a feast, never a
+/// message, and a problem is a strip of its state. The cut is Cut on every mass, whatever its size;
+/// the lower right corner is cut, as is-shard-a. Words on a mass stand in a Hole.
 ///
 /// The grain is built in pixels of the screen, so its squares stay sharp at 125 % and 150 % too.
 internal sealed class Mass : Decorator
 {
-    /// The height of a mass with a head on it, on an empty screen and on the last page of the first run.
-    public const double FullHeight = 200;
-
     private BitmapSource? _tile;
     private double _tileScale;
 
-    /// A mass that says one thing: its head in a hole at the lower left.
-    public static Mass With(Head head)
+    /// A mass that says one word: low, with the same room around the letters and around their hole. A
+    /// letter brings some room of its own at its sides, so the sides of the hole have HoleInset.
+    public static Mass With(string word)
     {
-        var inset = Tokens.Get<double>("HoleInset");
+        var (room, side) = (Tokens.Get<double>("Space10"), Tokens.Get<double>("HoleInset"));
         return new Mass
         {
-            Height = FullHeight,
             Child = new Hole
             {
-                Child = head,
-                Margin = new Thickness(Tokens.Get<double>("Space16")),
-                Padding = new Thickness(inset, Tokens.Get<double>("Space10"), inset, Tokens.Get<double>("HoleInsetShort")),
+                Child = new Head { Text = word, Trimmed = true },
+                Margin = new Thickness(room),
+                Padding = new Thickness(side, room, side, room),
             },
         };
     }

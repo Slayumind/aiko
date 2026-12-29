@@ -367,8 +367,7 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
         if state.dragging == nil {
             state.groups = SessionRows.of(
                 sessions, model.environment, live: { [weak self] id in self?.live(id) }, pinned: officeFolder,
-                bound: shownEnvironment?.projectFolders ?? [],
-                usual: shownEnvironment?.defaultAgent ?? AgentCatalog.claudeId)
+                bound: shownEnvironment?.projectFolders ?? [])
         }
         stageCover?.isHidden = state.stage == .none
         for view in terminals.values where view !== shown {
@@ -378,6 +377,7 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
         if let closing = state.closing, closing != model.sessionId || state.stage != .none {
             dropQuestion()
         }
+        showProblem(for: model.session(sessions))
         showHooks(for: shown == nil ? nil : model.session(sessions))
         showGuard(for: shown == nil ? nil : model.session(sessions))
         showEditor(for: model.session(sessions), terminal: shown)
@@ -432,18 +432,27 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
     }
 
     /// What stands in place of the terminal: the question before stopping first, then the empty
-    /// environment, then why the chosen session has no terminal (D-421).
+    /// environment.
     func stageMessage() -> StageMessage {
         if let stopping {
             return .ask(StopQuestion.of(stopping.reason))
         }
-        guard model.view(sessions) == .terminal, let session = model.session(sessions) else {
-            return .noSessions(environment: model.environment)
+        return model.view(sessions) == .terminal ? .none : .noSessions(environment: model.environment)
+    }
+
+    /// Why the chosen session has no terminal (D-421); nil when it runs or something stands in its place.
+    var problem: StartProblem? {
+        guard state.stage == .none else { return nil }
+        return model.session(sessions).flatMap { problems[$0.id] }
+    }
+
+    private func showProblem(for session: TerminalSession?) {
+        let words = session.flatMap { session in
+            problem.map { StartWords.of($0, shell: session.kind == .shell, folder: session.folder, program: Self.agentOf(session).program) }
         }
-        if let problem = problems[session.id] {
-            return .problem(problem, shell: session.kind == .shell, folder: session.folder, program: Self.agentOf(session).program)
+        if words != state.problemStrip {
+            state.problemStrip = words
         }
-        return .none
     }
 
     /// The tabs: each environment with the limit closer to its end (D-355) and the sessions that want
@@ -494,6 +503,7 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
         if let running = terminals[session.id] {
             return running
         }
+        guard problems[session.id] == nil else { return nil }
 
         guard FileManager.default.fileExists(atPath: session.folder) else {
             problems[session.id] = .folderGone
@@ -540,12 +550,13 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
                 conversationId: conversation, picturesFolder: Store.folders.picturesFolder(session.id),
                 firstPrompt: firstPrompts.removeValue(forKey: session.id) ?? "",
                 planning: planning.remove(session.id) != nil,
-                bridgePath: BridgePath.current() ?? "", account: config, office: environment.officeFolder != nil)
+                bridgePath: BridgePath.current() ?? "", account: config, office: environment.officeFolder != nil,
+                persona: environment.persona)
             plan = .forRequest(.macOS, agent, request, inheritedVariables: ProcessEnvironment.inheritedNames)
             arguments = plan.arguments
             review = HooksAbout(
                 agent: agent, account: home, folder: session.folder,
-                arguments: AgentLaunchPlan.hooksArguments(agent, request))
+                arguments: AgentLaunchPlan.hooksArguments(.macOS, agent, request))
         }
 
         let view = AikoTerminalView(frame: stage.bounds)
@@ -684,7 +695,7 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
     func closedForCheck(_ id: String) -> Bool { sessions.find(id)?.closed == true }
 
     /// Whether the loader stands over the terminal now.
-    var loaderShownForCheck: Bool { loader.map { !$0.isHidden && $0.superview != nil } ?? false }
+    var loaderShownForCheck: Bool { loader?.superview != nil }
 
     /// Puts the window where a saved place says and tells where it stands, from the top left.
     func placeForCheck(_ saved: WindowPlace?) -> Box? {

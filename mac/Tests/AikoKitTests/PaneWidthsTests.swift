@@ -48,23 +48,17 @@ struct PaneWidthsTests {
     }
 
     @Test
-    func cmdBStandsWhereTheCasesSay() {
+    func cmdBSaysWhatItDoesToTheColumnAndBelongsToTheWindow() {
         for row in Self.cases["toggle"]?.arrayValue ?? [] {
             let parts = row.arrayValue ?? []
-            let keys = (parts[0].arrayValue ?? []).map { KeyPair($0.stringValue ?? "", "") }
-            let line = PaneWidths.withToggle(keys, folded: parts[1].boolValue == true)
-            let expected = parts[2].arrayValue ?? []
-            #expect(line.count == expected.count, "\(row.toJsonString(escaping: .relaxed))")
-            for (pair, want) in zip(line, expected) {
-                let wanted = want.arrayValue ?? []
-                if let verb = wanted[1].stringValue {
-                    #expect(pair.key == "Cmd+B")
-                    #expect(pair.verb == (verb == "Fold" ? Strings.keysFold : Strings.keysUnfold))
-                } else {
-                    #expect(pair.key.replacingOccurrences(of: "Cmd+", with: "Ctrl+") == wanted[0].stringValue)
-                }
-            }
+            let pair = PaneWidths.toggle(folded: parts[0].boolValue == true)
+            #expect(pair.key == "Cmd+B")
+            #expect(pair.verb == (parts[1].stringValue == "Fold" ? Strings.keysFold : Strings.keysUnfold))
+            #expect(KeyPairs.ofWindow(pair))
         }
+
+        #expect(KeyPairs.ofWindow(KeyPairs.search))
+        #expect(!KeyPairs.ofWindow(KeyPairs.cancel))
     }
 
     @Test

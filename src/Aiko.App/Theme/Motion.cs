@@ -29,10 +29,6 @@ static class Motion
 
     // Waits and rhythms, not motions.
 
-    /// A card that opens when the mouse rests on something waits as long as a tip, so it does not
-    /// jump out while the mouse only passes by (D-541).
-    public static readonly TimeSpan TipDelay = TimeSpan.FromMilliseconds(800);
-
     /// The beat of the dots while a terminal starts, and the delay from one dot to the next.
     public static readonly Duration LoaderBeat = new(TimeSpan.FromMilliseconds(1200));
     public static readonly TimeSpan LoaderDot = TimeSpan.FromMilliseconds(200);

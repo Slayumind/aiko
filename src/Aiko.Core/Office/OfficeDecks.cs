@@ -80,12 +80,18 @@ public static partial class OfficeDecks
         "trash", "trophy", "ufo", "users",
     ];
 
-    /// The 13 deck colours (D-476, D-619). Green is the green of the statuses; the orange and the red
-    /// of the statuses are not among them on purpose.
+    /// The 13 deck colours (D-476, D-619). The green, the orange and the red of
+    /// the statuses are not among them on purpose: green is an older name that looks as the lime.
     public static readonly IReadOnlyList<string> Colors =
     [
         "coral", "olive", "lime", "green", "teal", "cyan", "sky", "indigo", "violet", "orchid", "rose", "muted", "foreground",
     ];
+
+    /// The colour the eye sees: green looks as the lime, for the green of the statuses says «done».
+    public static string SeenColor(string color) => color == "green" ? "lime" : color;
+
+    /// The colours to choose from: every look once.
+    public static readonly IReadOnlyList<string> ChoiceColors = [.. Colors.Where(color => SeenColor(color) == color)];
 
     /// The colour of a deck as a file has it: two colours left the set (D-619), and a deck that
     /// still has one of them takes its nearest neighbour.

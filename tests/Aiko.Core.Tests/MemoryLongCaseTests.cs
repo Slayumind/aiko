@@ -142,15 +142,17 @@ public class MemoryLongCaseTests
             new("F1", MemoryCategory.Work, "a") { LongTerm = true },
             new("F2", MemoryCategory.Work, "b") { Inferred = true, UsefulDays = [Start, Start.AddDays(1)] },
             new("F3", MemoryCategory.You, "c"),
+            new("F4", MemoryCategory.You, "d") { LongTerm = true, Pinned = true },
         ], []);
 
         var page = MemoryPage.From(memory);
 
         Assert.Equal([true, false], page.Shelves.Select(shelf => shelf.LongTerm));
-        Assert.Equal((1, 67, 2, 42), (page.LongTerm.Count, page.LongTerm.Capacity, page.Recent.Count, page.Recent.Capacity));
+        Assert.Equal((2, 67, 2, 42), (page.LongTerm.Count, page.LongTerm.Capacity, page.Recent.Count, page.Recent.Capacity));
         var marked = page.Recent.Sections.Single(section => section.Category == MemoryCategory.Work).Facts.Single();
         Assert.Equal($"{Strings.MemoryInferred} · {string.Format(System.Globalization.CultureInfo.CurrentCulture, Strings.MemoryUseful, 2, 3)}", marked.Marks);
         Assert.Equal("", page.LongTerm.Sections.Single(section => section.Category == MemoryCategory.Work).Facts.Single().Marks);
+        Assert.Equal(Strings.MemoryPinned, page.LongTerm.Sections.Single(section => section.Category == MemoryCategory.You).Facts.Single().Marks);
     }
 
     private static MemoryFile Filled(JsonElement row)

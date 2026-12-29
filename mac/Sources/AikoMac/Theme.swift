@@ -11,19 +11,19 @@ enum Theme {
     /// AppKit gets plain sRGB numbers, never a colour turned over from SwiftUI.
     private enum Swatch {
         // BEGIN tools/tokens.py: do not edit by hand (colours)
-        /// The greys have a plum tint, so a page reads as one dark mass. Every colour of words has a contrast of 4.5 or more on both grounds, Background and Raised.
-        static let background = Rgba(0x0C, 0x08, 0x10)
-        static let raised = Rgba(0x26, 0x20, 0x2B)
-        static let muted = Rgba(0xB3, 0xAC, 0xBB)
-        static let ink = Rgba(0xFA, 0xF7, 0xF8)
+        /// The ground is black and the greys have no tint, so the only colours on a page are the ones that mean something. Every colour of words has a contrast of 4.5 or more on both grounds, Background and Raised.
+        static let background = Rgba(0x00, 0x00, 0x00)
+        static let raised = Rgba(0x1D, 0x1D, 0x1D)
+        static let muted = Rgba(0xAA, 0xAA, 0xAA)
+        static let ink = Rgba(0xF1, 0xF1, 0xF1)
         /// Mint: works, done, performed. The only green of the system.
         static let positive = Rgba(0x4F, 0xF4, 0xAC)
         static let caution = Rgba(0xFE, 0x9A, 0x00)
         static let destructive = Rgba(0xFF, 0x64, 0x67)
-        static let quietText = Rgba(0x95, 0x8D, 0x9F)
-        static let barTrack = Rgba(0x4B, 0x44, 0x4F)
+        static let quietText = Rgba(0x8C, 0x8C, 0x8C)
+        static let barTrack = Rgba(0x43, 0x43, 0x43)
         /// The faint line between the rows of a table, such as the register of decks, and between the columns of an Office screen.
-        static let rowLine = Rgba(0xFF, 0xFF, 0xFF, alpha: 0x12 / 255.0)
+        static let rowLine = Rgba(0xFF, 0xFF, 0xFF, alpha: 0x15 / 255.0)
         /// Delete and close of the series: the red pair under the mouse, the row that asks "close?", and the fill that grows from the left while Space is held. The ship of a release is held too, in green: a decision, not a danger.
         static let destructiveLight = Rgba(0xFF, 0x8A, 0x8C)
         static let dangerAsk = Rgba(0xFF, 0x64, 0x67, alpha: 0x1F / 255.0)
@@ -35,21 +35,16 @@ enum Theme {
         static let cautionZone = Rgba(0xFE, 0x9A, 0x00, alpha: 0x0D / 255.0)
         static let cautionZoneLine = Rgba(0xFE, 0x9A, 0x00, alpha: 0x38 / 255.0)
         /// What lies under a panel that floats over the window: still there, only quieter.
-        static let scrim = Rgba(0x0C, 0x08, 0x10, alpha: 0x99 / 255.0)
+        static let scrim = Rgba(0x00, 0x00, 0x00, alpha: 0x99 / 255.0)
         /// Hairlines are white at low opacity, not a grey of their own: they have to sit on both the card and the raised surface without becoming a line of their own colour.
-        static let hairline = Rgba(0xFF, 0xFF, 0xFF, alpha: 0x38 / 255.0)
-        /// A place a little lighter than the page: a pinned folder, the spot where a dragged card goes. Never under the mouse: the hover only brightens words and icons.
-        static let softFill = Rgba(0xFF, 0xFF, 0xFF, alpha: 0x12 / 255.0)
-        /// A block that stands a little apart from the page.
-        static let blockFill = Rgba(0xFF, 0xFF, 0xFF, alpha: 0x08 / 255.0)
+        static let hairline = Rgba(0xFF, 0xFF, 0xFF, alpha: 0x3C / 255.0)
         /// The crimson of the system itself. It is a mass and nothing else: never a mark beside a head, never a colour of words and never a state. It is always a filled block; danger is a line, a frame and a word. Words on it stand in a hole of OnPulse.
         static let pulse = Rgba(0xFD, 0x2A, 0x62)
-        static let onPulse = Rgba(0x0C, 0x08, 0x10)
+        static let onPulse = Rgba(0x00, 0x00, 0x00)
         /// Data colours: decks, bars of a unit, marks of a chart. One family with the crimson and the mint: each hue stands at the lightness where it is most vivid. They name a group, never a state.
         static let dataCoral = Rgba(0xFD, 0x6A, 0x25)
         static let dataAcid = Rgba(0xD1, 0xE2, 0x24)
         static let dataLime = Rgba(0x8E, 0xE7, 0x44)
-        static let dataMint = Rgba(0x4F, 0xF4, 0xAC)
         static let dataTeal = Rgba(0x18, 0xF0, 0xDE)
         static let dataCyan = Rgba(0x16, 0xDF, 0xFD)
         static let dataSky = Rgba(0x11, 0xB2, 0xFD)
@@ -113,14 +108,6 @@ enum Theme {
     /// card and the raised surface without becoming a line of their own colour.
     static let hairline = colour(Swatch.hairline)
 
-    /// A place a little lighter than the page: a pinned folder, a chip, the column a dragged card
-    /// goes to. Never under the mouse: the hover only brightens words and icons (D-540).
-    static let softFill = colour(Swatch.softFill)
-
-
-    /// A block that stands a little apart from the page.
-    static let blockFill = colour(Swatch.blockFill)
-
     /// The voice of the personality: its sample in the settings and its lines in the terminal.
     static let voiceInk = colour(Swatch.voiceInk)
 
@@ -128,11 +115,10 @@ enum Theme {
     static let rowLine = colour(Swatch.rowLine)
 
     /// The data colours of Keyline: decks, bars of a unit and marks of a chart (D-476, D-619). Decks
-    /// keep their stored names; olive takes acid and green takes mint. The terminal takes them too.
+    /// keep their stored names; olive takes acid and green takes lime. The terminal takes them too.
     static let dataCoral = colour(Swatch.dataCoral)
     static let dataAcid = colour(Swatch.dataAcid)
     static let dataLime = colour(Swatch.dataLime)
-    static let dataMint = colour(Swatch.dataMint)
     static let dataTeal = colour(Swatch.dataTeal)
     static let dataCyan = colour(Swatch.dataCyan)
     static let dataSky = colour(Swatch.dataSky)
@@ -266,8 +252,9 @@ enum Theme {
     static let headNarrow: CGFloat = 28
     static let headSmall: CGFloat = 28
     static let headShare: Double = 1.1
-    /// The cut corner of a mass, at 45 degrees: one size on every mass, whatever its width and height.
+    /// The cut corner of a mass, at 45 degrees: one size on every mass, whatever its width and height. CutSmall: the free corners of a small plate at the edge of the screen.
     static let cut: CGFloat = 24
+    static let cutSmall: CGFloat = 8
     /// The grain of a mass: the period of its square points, and how much of Background they add.
     static let grain: CGFloat = 4
     static let grainShare: Double = 0.16
@@ -288,8 +275,6 @@ enum Theme {
     static let stepQuarter: Double = 0.47
     static let stepHalf: Double = 0.65
     static let stepMost: Double = 0.82
-    /// The gap between two groups of one bar, such as two decks.
-    static let groupGap: CGFloat = 6
     /// What stays visible of the things that are not chosen while something else is.
     static let shadeShare: Double = 0.2
     /// Three times and no other, in milliseconds: a press, a change of the screen, a hover.
@@ -314,6 +299,20 @@ enum Theme {
         }
 
         return .monospacedSystemFont(ofSize: size, weight: weight)
+    }
+
+    /// The words of Aiko. Geist Mono has no italics, and the system then shows upright letters, so the
+    /// letters are leaned here by one in four, as a browser does; Windows leans them by itself.
+    static func leaned(_ font: NSFont) -> NSFont {
+        var lean = CGAffineTransform(a: 1, b: 0, c: 0.25, d: 1, tx: 0, ty: 0)
+        return CTFontCreateCopyWithAttributes(font, 0, &lean, nil) as NSFont
+    }
+
+    /// The face of a head: Oswald, carried in Resources/Fonts. Without it the system font, narrow and
+    /// in the same weight.
+    static func headFont(_ size: CGFloat) -> NSFont {
+        NSFont(name: "Oswald-SemiBold", size: size)
+            ?? .systemFont(ofSize: size, weight: headWeight > 600 ? .bold : .semibold, width: .condensed)
     }
 
     /// Written once at startup and read by the views afterwards, all on the main thread.

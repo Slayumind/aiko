@@ -318,17 +318,23 @@ public static class TerminalPulse
         return last is { IsEnd: true } && last.At > seenAt ? TerminalActivity.Done : TerminalActivity.Idle;
     }
 
-    /// What the row says the session does; null when the sign alone says it. A session that waits with
-    /// no event of its own asks a question: only its title told so.
-    public static TerminalEvent? Says(TerminalActivity activity, TerminalEvent? last) =>
-        activity == TerminalActivity.Waiting && last is not { IsWaiting: true } ? new TerminalEvent(TerminalEventKind.AsksQuestion, "", last?.At ?? 0)
-        : last is { Kind: TerminalEventKind.Finished } ? null
-        : last;
+    /// What the second line of the row says the session does (D-661); null when it does nothing of
+    /// its own now. The line is always in sight, so it says only what is true at this moment:
+    /// - a session that waits with no event of its own asks a question, only its title told so;
+    /// - a session that works again after an answer or a new message thinks, whatever came before;
+    /// - at rest only a turn that broke has something to say.
+    public static TerminalEvent? Says(TerminalActivity activity, TerminalEvent? last) => activity switch
+    {
+        TerminalActivity.Waiting => last is { IsWaiting: true } ? last : new TerminalEvent(TerminalEventKind.AsksQuestion, "", last?.At ?? 0),
+        TerminalActivity.Working => last is { IsWaiting: false, IsEnd: false } ? last : new TerminalEvent(TerminalEventKind.Thinking, "", last?.At ?? 0),
+        _ => last is { Kind: TerminalEventKind.Failed or TerminalEventKind.OutOfLimit } ? last : null,
+    };
 
     /// Whether input that went to the program was typed by the person. The terminal also sends
     /// sequences of its own: focus in and out, answers about the cursor. Those are control
     /// sequences (ESC [ ... final) and say nothing. Arrows are such sequences too, but a prompt is
-    /// answered with Enter, a digit or Esc, and those count.
+    /// answered with Enter, a digit or Esc, and those count, also when the key itself comes as a
+    /// sequence (IsKeyWithSign).
     public static bool IsTyped(string input)
     {
         for (var at = 0; at < input.Length; at++)
@@ -361,9 +367,39 @@ public static class TerminalPulse
                 return true;
             }
 
+            if (IsKeyWithSign(input[(at + 2)..end], input[end]))
+            {
+                return true;
+            }
+
             at = end;
         }
 
         return false;
     }
+
+    /// Whether a sequence is a key with a sign that went down. The pseudo console of Windows asks the
+    /// terminal for every key as ESC [ key ; scan ; sign ; down ; state ; count _, and a program may
+    /// ask for the kitty protocol: ESC [ sign:other ; modifiers:event u, where event 3 is a key let
+    /// go. An arrow, F2 or Shift alone has no sign.
+    private static bool IsKeyWithSign(string parameters, char final)
+    {
+        var parts = parameters.Split(';');
+        return final switch
+        {
+            '_' => NumberAt(parts, 3) == 1 && NumberAt(parts, 2) > 0,
+            'u' => IsKittySign(NumberAt(parts, 0)) && (parts.Length < 2 || NumberAt(parts[1].Split(':'), 1) != KittyLetGo),
+            _ => false,
+        };
+    }
+
+    private const int KittyLetGo = 3;
+
+    /// The kitty protocol gives keys with no sign the numbers of a private range of Unicode; the
+    /// digits, the signs and Enter of the number pad stand there too.
+    private static bool IsKittySign(int key) => key is (> 0 and < 0xE000) or (>= 57399 and <= 57416) or > 0xF8FF;
+
+    /// The number at this place, up to the first colon; 0 when there is none.
+    private static int NumberAt(string[] parts, int at) =>
+        at < parts.Length && int.TryParse(parts[at].Split(':')[0], System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var number) ? number : 0;
 }

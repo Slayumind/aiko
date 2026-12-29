@@ -16,10 +16,6 @@ struct ChecklistPageView: View {
     /// One item at a time, as the first run in the window shows it (D-391).
     var steps = false
 
-    /// The height the window has for the page.
-    @Environment(\.pageRoom) private var room
-    @State private var underMass: CGFloat = 0
-
     @FocusState private var namingNew: Bool
 
     var body: some View {
@@ -28,10 +24,14 @@ struct ChecklistPageView: View {
         }
         .onAppear {
             if let opened = model.opened { model.open(opened) }
+            model.lookAtAgents()
             showOpened()
         }
         .onChange(of: model.opened) { showOpened() }
-        .onDisappear { if !steps { model.close() } }
+        .onDisappear {
+            if !steps { model.stopWaiting() }
+            model.stopLookingAtAgents()
+        }
     }
 
     /// In the settings the items stand under each other: the open one comes into sight, as it may be
@@ -46,35 +46,26 @@ struct ChecklistPageView: View {
     @ViewBuilder
     private var firstRun: some View {
         if let opened = model.opened {
-            HStack(spacing: 12) {
+            Flow(gap: 12) {
                 QuietHint(Strings.checklistWindowLanguage).fixedSize()
                 BracketChoice(words: [Strings.languageRussian, Strings.languageEnglish], chosen: ChecklistModel.languageNow) { at in
                     if let at { model.pickLanguage(ChecklistModel.languages[at]) }
                 }
             }
-            .padding(.bottom, 18)
+            .padding(.bottom, 20)
 
             // What Aiko is and what an environment is stands over the steps that start with nothing.
             if opened == .install || opened == .firstAccount { welcome }
 
             StepHead(model: model, title: ChecklistLayout.title(opened))
-            QuietHint(ChecklistKeys.stepNote(opened)).padding(.top, 4)
+            QuietHint(model.note(of: opened)).padding(.top, 4)
             panel(for: opened).padding(.top, 10)
         } else {
-            LastPageMass(model: model, height: massHeight)
-            VStack(alignment: .leading, spacing: 0) {
-                StartAction(pair: ChecklistKeys.start(office: model.officeWanted == true)) { model.finish() }
-                    .padding(.vertical, 20)
-                done
-            }
-            .onGeometryChange(for: CGFloat.self, of: \.size.height) { underMass = $0 }
+            LastPageMass(model: model)
+            StartAction(pair: ChecklistKeys.start(office: model.officeWanted == true)) { model.finish() }
+                .padding(.vertical, 20)
+            done
         }
-    }
-
-    /// The mass has its full height when the whole last page fits with it. In a lower window it is only as
-    /// high as its words, and the one action of the page stays in sight.
-    private var massHeight: CGFloat? {
-        underMass + Mass.fullHeight <= room ? Mass.fullHeight : nil
     }
 
     // ---- the page of the settings ----
@@ -111,10 +102,11 @@ struct ChecklistPageView: View {
     }
 
     /// One line on what Aiko is and what an environment is, before the first word about either (D-421).
+    /// On the page of the settings it leaves the corner to the "Saved" mark.
     private var welcome: some View {
         Control.rowName(Strings.wizardWelcome)
             .fixedSize(horizontal: false, vertical: true)
-            .padding(.trailing, 96)
+            .padding(.trailing, steps ? 0 : 96)
             .padding(.bottom, 14)
     }
 
@@ -204,23 +196,32 @@ struct ChecklistPageView: View {
 
     // ---- environment 1 ----
 
+    /// The accounts (AIKO-721): Claude Code, which Aiko needs, and once it is signed in, the agents beside
+    /// it, which can wait, and the name of the environment. On the first run the pairs stand in the keys
+    /// line.
     private var firstAccount: some View {
         VStack(alignment: .leading, spacing: 0) {
             Control.rowHint(Strings.env1Lead)
 
-            if model.firstSignedIn {
-                Control.rowName(Strings.env1Found).padding(.top, 10)
-                Control.rowNote(model.firstAccountLine).padding(.top, 4)
-                Control.sectionLabel(Strings.nameInAiko).padding(.top, 10).padding(.bottom, 4)
-                NameField(text: $model.firstName, onCommit: model.fillCommandFields)
-            } else {
-                lead(model.answers(of: .firstAccount)) { Control.rowName(Strings.env1Empty) }.padding(.top, 10)
-                if let problem = model.firstProblem {
-                    Control.rowHint(problem).padding(.top, 10)
-                } else if model.firstWaiting {
-                    Control.rowHint(Strings.loginHow).padding(.top, 10)
+            AccountFrame(
+                agent: AgentCatalog.claude, rows: model.claudeRows, said: model.claudeSaid,
+                tone: model.claudeOpened == nil ? Theme.quietText : model.claudeOpened == true ? Theme.muted : Theme.caution,
+                offers: !steps && !model.firstSignedIn
+            ) {
+                if !steps {
+                    ForEach(Array(model.answers(of: .firstAccount).enumerated()), id: \.offset) { _, answer in
+                        PagePair(answer.pair, answer.run)
+                    }
                 }
-                note(Strings.loginNever).padding(.top, 8)
+            }
+            .padding(.top, Theme.space20)
+
+            if model.firstSignedIn {
+                ForEach(model.agents, id: \.agent.id) { account in
+                    AgentAccountBlock(account: account, folder: account.folder, keys: steps ? nil : state.keys)
+                }
+                Control.sectionLabel(Strings.nameInAiko).padding(.top, 14).padding(.bottom, 4)
+                NameField(text: $model.firstName, onCommit: model.fillCommandFields)
             }
         }
     }
@@ -416,7 +417,7 @@ struct ChecklistPageView: View {
     /// speaks is a choice once the second environment is signed in.
     private var meetAiko: some View {
         HStack(alignment: .top, spacing: 12) {
-            ChibiFace(size: 44, face: model.face)
+            ChibiFace(mood: model.mood)
                 .task(id: model.turn) { model.greet() }
             VStack(alignment: .leading, spacing: 8) {
                 lead(.meetAiko, Strings.meetAikoLead)
@@ -474,7 +475,11 @@ struct ChecklistPageView: View {
 }
 
 /// The name of the open step as the head of the page. It is set letter by letter when another step opens.
-private struct StepHead: View {
+struct StepHead: View {
+    /// What the head on the page says at this moment, for the check: the reader of the screen gets the
+    /// whole title whatever is drawn.
+    static var shownForCheck = ""
+
     @ObservedObject var model: ChecklistModel
     let title: String
 
@@ -482,7 +487,9 @@ private struct StepHead: View {
     @State private var tween = Tween()
 
     var body: some View {
-        Head(text: SpiceFrames.typed(title, model.startsArrival ? 0 : share), small: true)
+        let shown = SpiceFrames.typed(title, model.startsArrival ? 0 : share)
+        let _ = Self.shownForCheck = shown
+        Head(text: shown, small: true)
             .accessibilityLabel(title)
             .task(id: model.turn) {
                 if model.takeArrival() { tween.run(Motion.screen, nil) { share = $0 } }
@@ -494,17 +501,18 @@ private struct StepHead: View {
 /// the person comes to the page.
 private struct LastPageMass: View {
     @ObservedObject var model: ChecklistModel
-    let height: CGFloat?
 
+    @Environment(\.settingsWidth) private var width
     @State private var open = 1.0
     @State private var tween = Tween()
 
     var body: some View {
-        Mass(head: Head(text: Strings.checklistAllSet, small: true), height: height, open: model.startsArrival ? 0 : open)
+        Mass(word: Strings.checklistAllSet, windowWidth: width, open: model.startsArrival ? 0 : open)
             .task(id: model.turn) {
                 guard model.takeArrival() else { return }
+                let frames = Int(Theme.cutFrames)
                 tween.run(Motion.screen, nil) { share in
-                    open = SpiceFrames.frame(share, of: SpiceFrames.cut.count).map { SpiceFrames.cut[$0] } ?? 1
+                    open = SpiceFrames.frame(share, of: frames).map { SpiceFrames.cut[min($0, SpiceFrames.cut.count - 1)] } ?? 1
                 }
             }
     }
@@ -534,18 +542,6 @@ struct ItemSign: View {
     }
 }
 
-private struct PageRoomKey: EnvironmentKey {
-    static let defaultValue = CGFloat.infinity
-}
-
-extension EnvironmentValues {
-    /// The height the settings window has for a page without scrolling.
-    var pageRoom: CGFloat {
-        get { self[PageRoomKey.self] }
-        set { self[PageRoomKey.self] = newValue }
-    }
-}
-
 /// The last page of the first run: the one thing left to do, in a frame of Ink in the middle of the page
 /// and not only in the line at the bottom (D-616).
 private struct StartAction: View {
@@ -556,11 +552,11 @@ private struct StartAction: View {
 
     var body: some View {
         HStack(spacing: Theme.keysKeyGap * 2) {
-            Text(pair.key).foregroundStyle(Theme.muted)
+            Text(pair.key).foregroundStyle(Lit(Theme.muted))
             Text(pair.verb).foregroundStyle(Theme.ink)
         }
         .font(Theme.mono(Theme.textTitle, weight: .medium))
-        .fixedSize()
+        .fixedSize(horizontal: false, vertical: true)
         .padding(.horizontal, 20)
         .padding(.vertical, 12)
         .lit(hovering)
@@ -586,19 +582,20 @@ private struct ChoiceLine: View {
         VStack(alignment: .leading, spacing: 2) {
             Text(BracketChoice.bracketed(name, chosen))
                 .font(Theme.mono(Theme.textSmall))
-                .foregroundStyle(chosen || hovering ? Theme.ink : Theme.muted)
+                .foregroundStyle(Lit(chosen ? Theme.ink : Theme.muted))
             if let facts {
                 Text(facts)
                     .font(Theme.mono(Theme.textTiny))
-                    .foregroundStyle(Theme.quietText)
+                    .foregroundStyle(Lit(Theme.quietText))
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.leading, chosen ? 8 : 0)
             }
         }
         .padding(.vertical, 4)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .lit(hovering && !chosen)
         .contentShape(Rectangle())
-        .onHoverFading { hovering = $0 && !chosen }
+        .onHoverFading { hovering = $0 }
         .onTapGesture { if !chosen { pick() } }
     }
 }

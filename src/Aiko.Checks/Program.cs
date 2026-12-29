@@ -3,6 +3,7 @@ using System.Runtime.Versioning;
 using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Media;
+using System.Windows.Threading;
 using Aiko.App;
 using Aiko.Core;
 using Aiko.Core.Terminal;
@@ -33,14 +34,21 @@ static class Program
 
         // The states a snapshot of the settings asks for (SettingsScene): AIKO_TRY_UPDATE=UpToDate,
         // Available, Downloading, Ready, CheckFailed, DownloadFailed or CannotInstall;
-        // AIKO_TRY_MEMORY_FILE=<path> draws the memory from that file; AIKO_TRY_MEMORY=open, edit, add
-        // or erase.
+        // AIKO_TRY_MEMORY_FILE=<path> draws the memory from that file; AIKO_TRY_MEMORY=open, edit, add,
+        // remove or erase.
         SettingsScene.Update = Enum.TryParse<UpdateStage>(Environment.GetEnvironmentVariable("AIKO_TRY_UPDATE"), out var stage) ? stage : null;
         SettingsScene.MemoryFile = Environment.GetEnvironmentVariable("AIKO_TRY_MEMORY_FILE");
         SettingsScene.MemoryState = Environment.GetEnvironmentVariable("AIKO_TRY_MEMORY");
 
         // AIKO_TRY_AGENT=Waiting or another AccountStage draws the account of Codex at that stage.
         SettingsScene.AgentStage = Enum.TryParse<AccountStage>(Environment.GetEnvironmentVariable("AIKO_TRY_AGENT"), out var account) ? account : null;
+
+        // AIKO_TRY_HOME=<folder> puts a made-up home in the place of the real one, with its accounts and the
+        // files of Aiko: a picture of the settings then shows nothing of the person at this computer.
+        if (Environment.GetEnvironmentVariable("AIKO_TRY_HOME") is { Length: > 0 } home)
+        {
+            ThisComputer.MoveTo(System.IO.Path.GetFullPath(home));
+        }
 
         // AIKO_TRY_ENVIRONMENTS=<environments.json> draws the environments and their Office folders
         // from that file; the real list is not read, and nothing is saved.
@@ -51,6 +59,16 @@ static class Program
         if (args is [var first, ..] && first.StartsWith("--snapshot", StringComparison.Ordinal))
         {
             Motion.TurnOff();
+
+            // The heads follow the width of the window, and a picture has none.
+            if (double.TryParse(Environment.GetEnvironmentVariable("AIKO_TRY_WIDTH"), System.Globalization.CultureInfo.InvariantCulture, out var shown))
+            {
+                Head.WidthForSnapshot = shown;
+            }
+
+            // No application runs here, so an answer that a page waits for would come back on another
+            // thread, and WPF would stop the program.
+            SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext());
         }
 
         // The icon sheets draw the rings in the colours of the tokens, which WPF reads from the resources
@@ -265,13 +283,6 @@ static class Program
             return;
         }
 
-        // Opens a drop-down in a small window and clicks it with the real mouse.
-        if (args is ["--try-dropdown", ..])
-        {
-            Environment.Exit(DropDownCheck.Run());
-            return;
-        }
-
         // Starts the real shell without writing anything and walks it through the icon, the card,
         // a face, the island and the settings window.
         if (args is ["--try-shell", ..])
@@ -340,13 +351,6 @@ static class Program
         if (args is ["--try-office-store", var storeReport, ..])
         {
             Environment.Exit(OfficeStoreCheck.Run(storeReport));
-            return;
-        }
-
-        // Picks a language on the General page with the real mouse, then puts the settings back.
-        if (args is ["--try-language", ..])
-        {
-            Environment.Exit(LanguageCheck.Run());
             return;
         }
 
@@ -423,6 +427,13 @@ static class Program
             return;
         }
 
+        // Without motion a screen stands as it ends, at once: --try-calm <report> <office folder>
+        if (args is ["--try-calm", var calmReport, var calmOffice, ..])
+        {
+            Environment.Exit(CalmCheck.Run(calmReport, calmOffice));
+            return;
+        }
+
         // The left column of the window from two branches: --try-column <report>
         if (args is ["--try-column", var titleTabsReport, ..])
         {
@@ -462,6 +473,13 @@ static class Program
         if (args is ["--try-tab", var tabReport, ..])
         {
             Environment.Exit(TerminalTabCheck.Run(tabReport));
+            return;
+        }
+
+        // Whether vim and less get every key and a click in a command line: --try-full-screen <report>
+        if (args is ["--try-full-screen", var fullScreenReport, ..])
+        {
+            Environment.Exit(FullScreenCheck.Run(fullScreenReport));
             return;
         }
 
@@ -547,7 +565,7 @@ static class Program
         // The terminal window at rest draws nothing: --try-idle report.txt [part of --snapshot-terminal]
         if (args is ["--try-idle", var idleReport, ..])
         {
-            Environment.Exit(IdleCheck.Run(idleReport, args.Length > 2 ? args[2] : null));
+            Environment.Exit(IdleCheck.Run(idleReport, args.Length > 2 ? args[2] : null, args[Math.Min(3, args.Length)..]));
             return;
         }
 
@@ -687,7 +705,7 @@ static class Program
             // --snapshot-wizard out.png Commands | Done | Start [width] [height]
             var name = args.Length > 2 ? args[2] : "";
             ChecklistAnswers? answers = name is "Done" or "Start"
-                ? new ChecklistAnswers { Access = true, Commands = false, FoldersVisited = true, Persona = true, Office = name == "Done", Stats = false, PlaceSeen = true, SecondSkipped = true, Place = 1 }
+                ? new ChecklistAnswers { Access = true, Commands = false, FoldersVisited = true, Persona = true, Office = name == "Done", Stats = false, AccountsSeen = true, PlaceSeen = true, SecondSkipped = true, Place = 1 }
                 : null;
             var checklist = new SettingsPanel(SettingsPanel.ChecklistPageKey, firstRun: true, answers);
             if (answers is null && Enum.TryParse<ChecklistItem>(name, true, out var open))
@@ -748,6 +766,11 @@ static class Program
                 UnfoldAll(panel, tick: unfold != "plain");
             }
 
+            if (Environment.GetEnvironmentVariable("AIKO_TRY_PICK") is { Length: > 0 } picked)
+            {
+                PickRow(panel, picked);
+            }
+
             if (Environment.GetEnvironmentVariable("AIKO_TRY_ASK") is { Length: > 0 } ask)
             {
                 AskOnPage(panel, ask);
@@ -775,6 +798,17 @@ static class Program
         {
             questions[at].Ask();
         }
+    }
+
+    /// AIKO_TRY_PICK=<words> with --snapshot-settings: the row of a list with these words is chosen, as
+    /// a click does: a bound folder, a copy of the Office.
+    private static void PickRow(FrameworkElement page, string words)
+    {
+        page.Measure(new Size(page.Width, double.IsNaN(page.Height) ? double.PositiveInfinity : page.Height));
+        page.Arrange(new Rect(page.DesiredSize));
+        page.UpdateLayout();
+        Tree.Walk(page).OfType<EdgeRow>().FirstOrDefault(row => row.Focusable && row.Words.StartsWith(words, StringComparison.Ordinal))
+            ?.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
     }
 
     /// AIKO_TRY_UNFOLD=1 with --snapshot-settings: every folded part of the page opens, such as the

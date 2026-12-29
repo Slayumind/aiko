@@ -50,19 +50,22 @@ public enum TerminalActivity
 }
 
 /// A terminal that runs for a session, or ran and ended. Line is the last thing it did, in the
-/// words of the tip of the row; empty when nothing is known.
+/// words of the second line of the row; empty when nothing is known.
 public sealed record LiveTerminal(TerminalActivity Activity, string Line)
 {
     /// When the terminal came to its activity, in seconds since 1970; zero when nothing is known.
     public long Since { get; init; }
+
+    /// The program of the session could not start (StartProblem): a problem of the row, not a sleep.
+    public static LiveTerminal NotStarted => new(TerminalActivity.Exited, Strings.TerminalRowNotStarted);
 }
 
 public sealed record SessionRow(string Id, string Name, RowState State, string Line, long LastUsed)
 {
     public SessionKind Kind { get; init; } = SessionKind.Agent;
 
-    /// The name of the agent when it is not the one of the environment, empty otherwise: a quiet word
-    /// at the right of the row (D-648).
+    /// The id of the agent, whose sign stands under the sign of the state (D-661). Empty for a
+    /// command line.
     public string Agent { get; init; } = "";
 
     /// Since when the row is in its state, in seconds since 1970: for a sleeping session when it
@@ -128,6 +131,22 @@ public static class SessionRows
         _ => string.Format(System.Globalization.CultureInfo.InvariantCulture, Strings.SpanDays, time.Count),
     };
 
+    /// The second line of a row (D-661): what the session did last, or its state in a word. A
+    /// command line says what it is: its sign and its name say the rest.
+    /// Rows: spec/cases/terminal-window, "says".
+    public static string Says(SessionRow row) =>
+        row.Line.Length > 0 ? row.Line
+        : row.Kind == SessionKind.Shell ? Strings.TerminalRowShell
+        : row.State switch
+        {
+            RowState.Working => Strings.TerminalEventThinking,
+            RowState.Waiting => Strings.TerminalEventAsksQuestion,
+            RowState.Done => Strings.TerminalRowAnswered,
+            RowState.Asleep => Strings.TerminalRowAsleep,
+            RowState.Stopped => Strings.TerminalStopped,
+            _ => Strings.TerminalRowReady,
+        };
+
     /// The question in a row that is asked to close (D-557): a working session is stopped by the
     /// close, and the question says so. A session that waits or sleeps loses nothing.
     public static string CloseQuestion(RowState state) =>
@@ -136,14 +155,11 @@ public static class SessionRows
     /// live gives the terminal of a session, or null when none was started. pinned is the Office
     /// folder of the environment: its group comes first, also with no rows (D-496). bound are the
     /// project folders of the environment: they stay in the list with no rows too (D-557).
-    public static IReadOnlyList<RowGroup> For(TerminalSessions sessions, string environment, Func<string, LiveTerminal?> live, string? pinned = null, IReadOnlyList<string>? bound = null, string usual = AgentCatalog.ClaudeId) =>
+    public static IReadOnlyList<RowGroup> For(TerminalSessions sessions, string environment, Func<string, LiveTerminal?> live, string? pinned = null, IReadOnlyList<string>? bound = null) =>
         [.. sessions.Groups(environment, pinned, bound).Select(group => new RowGroup(
             group.Folder,
             group.Name,
-            [.. group.Sessions.Select(session => Row(session, live(session.Id)) with { Agent = AgentOf(session, usual) })]))];
-
-    private static string AgentOf(TerminalSession session, string usual) =>
-        session.Kind == SessionKind.Shell || session.Agent == usual ? "" : AgentCatalog.Find(session.Agent)?.Name ?? "";
+            [.. group.Sessions.Select(session => Row(session, live(session.Id)))]))];
 
     /// How many sessions of the environment wait for the person.
     public static int Waiting(TerminalSessions sessions, string environment, Func<string, LiveTerminal?> live) =>
@@ -187,6 +203,7 @@ public static class SessionRows
         return new SessionRow(session.Id, session.Name, state, asleep ? "" : terminal?.Line ?? "", session.LastUsed)
         {
             Kind = session.Kind,
+            Agent = session.Kind == SessionKind.Shell ? "" : session.Agent,
             Since = asleep ? session.LastUsed : terminal?.Since ?? 0,
         };
     }

@@ -60,6 +60,9 @@ final class ReleasePage: DocumentPage {
         return store.environment + " · " + kind
     }
 
+    /// A new release has no row to move along yet.
+    override var work: OfficeWork? { number.map { OfficeWork(store: store, kind: .release, number: $0) } }
+
     override func shows(_ store: OfficeStore, _ number: Int?) -> Bool { store === self.store && number == self.number }
 
     override func refresh() {
@@ -356,7 +359,7 @@ struct ReleasePageView: View {
                     count(ProgressWords.of(release.criteria, \.done), Strings.officeShipCriteria)
                 }
                 if summary.cards > 0 {
-                    TickBar(ticks: Array(repeating: true, count: summary.cards), deck: page.deck, lit: page.cardsLit).padding(.top, 18)
+                    TickBar(ticks: Array(repeating: true, count: summary.cards), deck: page.deck, lit: page.cardsLit).padding(.top, 20)
                 }
                 if !page.area { Quote(words: Strings.officeShipCheer).padding(.top, 12) }
             }
@@ -413,7 +416,7 @@ struct ReleasePageView: View {
             .padding(.top, 16)
             TickBar(ticks: ticks, deck: page.deck).padding(.vertical, 8)
         }
-        VStack(alignment: .leading, spacing: 3) {
+        VStack(alignment: .leading, spacing: 4) {
             if let release {
                 ForEach(release.criteria, id: \.id) { criterion in
                     TickedLine(
@@ -444,7 +447,7 @@ struct ReleasePageView: View {
     @ViewBuilder private func cards(_ release: OfficeRelease) -> some View {
         let cards = page.store.office.cards.filter { $0.release == release.number && !(release.shipped && $0.done) }.inRow()
         if !cards.isEmpty {
-            HStack(alignment: .firstTextBaseline, spacing: 16) {
+            Flow(gap: 16) {
                 SectionHead(name: Strings.officePropCards, count: ProgressWords.of(cards, \.done))
                 if !release.shipped { WordLink(Strings.officeAllToday, Theme.quietText, click: page.allToday) }
             }
@@ -474,7 +477,7 @@ struct ReleasePageView: View {
     }
 
     private func list(_ cards: [OfficeCard]) -> some View {
-        VStack(alignment: .leading, spacing: 3) {
+        VStack(alignment: .leading, spacing: 4) {
             ForEach(cards, id: \.number) { card in
                 TickedLine(done: card.done, text: card.title, click: { page.host?.openCard(page.store, card.number) })
             }
@@ -496,6 +499,8 @@ final class ReleaseScreen: OfficeScreen {
         super.init(scene: scene)
         whole?.onClose = { [weak scene] in DispatchQueue.main.async { scene?.goBack() } }
         whole?.onKeys = { [weak scene] in scene?.showKeys() }
+        whole?.onMove = { [weak self] in self?.move($0, self?.whole?.work) }
+        whole?.whole = true
     }
 
     /// The legend keeps the weights of the Plan, the lens a release is opened through.
@@ -510,7 +515,7 @@ final class ReleaseScreen: OfficeScreen {
 
     override func clearSelection() { scene?.goBack() }
 
-    override var keyActions: [KeyAction] { scene?.withColumn(whole?.keyActions ?? []) ?? [] }
+    override var keyActions: [KeyAction] { whole.flatMap { scene?.keysOf($0) } ?? [] }
 
     /// The page hears its keys; Esc closes its question first, then goes back.
     override func key(_ event: NSEvent) -> Bool {

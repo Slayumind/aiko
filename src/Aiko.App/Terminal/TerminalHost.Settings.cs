@@ -142,6 +142,13 @@ sealed partial class TerminalHost
 
     internal bool SessionHasKeysForCheck => _panel.Editor.IsKeyboardFocusWithin || OpenTerminal()?.IsKeyboardFocusWithin == true;
 
+    /// The terminal of the open session, and the editor under it: which of the two has the keyboard.
+    internal TerminalSurface? TerminalForCheck => OpenTerminal();
+
+    internal TerminalEditor EditorForCheck => _panel.Editor;
+
+    internal bool KeysLineSaysForCheck(string verb) => _panel.KeysLineSaysForCheck(verb);
+
     internal void RenameForCheck(string id, string name)
     {
         _sessions = _sessions.Rename(id, name);
@@ -151,6 +158,9 @@ sealed partial class TerminalHost
     internal string? SettingsPageForCheck => _settingsPanel?.CurrentPage;
 
     internal TerminalSessions SessionsForCheck => _sessions;
+
+    /// What the window would draw now, with the open session started as for a drawing.
+    internal TerminalView ViewForCheck() => View();
 
     /// The command line a session would start with now, without starting it: --try-stopped.
     internal string? LaunchLineForCheck(string id) => _sessions.Find(id) is { } session ? Launch(session)?.CommandLine : null;

@@ -27,7 +27,8 @@ public class CodexSessionTests
             BridgePath: Word("bridge"),
             Account: Word("account"),
             Office: row.GetProperty("office").GetBoolean(),
-            Sandbox: row.GetProperty("sandbox").GetBoolean());
+            Sandbox: row.GetProperty("sandbox").GetBoolean(),
+            Persona: row.TryGetProperty("persona", out var persona) && persona.GetBoolean());
     }
 
     [Fact]
@@ -225,13 +226,11 @@ public class CodexSessionTests
     }
 
     [Fact]
-    public void A_row_names_the_agent_only_when_it_is_not_the_one_of_the_environment()
+    public void Every_row_of_an_agent_names_it_and_a_command_line_names_none()
     {
         var sessions = TerminalSessions.Empty.Add("a", "Work", "/w", "", 1).Add("b", "Work", "/w", "", 1, agent: "codex").Add("c", "Work", "/w", "", 1, SessionKind.Shell);
-        string[] Agents(string usual) => [.. SessionRows.For(sessions, "Work", _ => null, usual: usual)[0].Rows.Select(row => row.Agent)];
 
-        Assert.Equal(["", "Codex", ""], Agents("claude"));
-        Assert.Equal(["Claude", "", ""], Agents("codex"));
+        Assert.Equal(["claude", "codex", ""], SessionRows.For(sessions, "Work", _ => null)[0].Rows.Select(row => row.Agent));
     }
 
     [Fact]

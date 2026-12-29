@@ -1,5 +1,5 @@
 {
-  "comment": "The account of Codex in an environment. programs: where the program is found, PATH first, then its usual places in order; versions lists the folders under a place that ends in *, the newest first. folders: the folder of an environment that keeps the sign-in. Beside .claude-work it is .codex-work; the first environment gets one by its name and never .codex, which belongs to the app of Codex; kept is a folder the environment has already. lines: what the settings say at each stage, as the names of the strings would give it in English, the key and what the pair does.",
+  "comment": "The account of Codex in an environment. programs: where the program is found, PATH first, then its usual places in order; versions lists the folders under a place that ends in *, the newest first. folders: the folder of an environment that keeps the sign-in. Beside .claude-work it is .codex-work; the first environment gets one by its name and never .codex, which belongs to the app of Codex; kept is a folder the environment has already. lines: what the settings say at each stage, as the names of the strings would give it in English, the key and what the pair does. named: the verb of the pair in the keys line of the first run, where no frame around it says whose account it is.",
   "programs": [
     { "name": "on PATH", "platform": "windows", "path": "C:\\tools;C:\\codex", "versions": [], "files": ["C:\\codex\\codex.exe", "C:\\Users\\me\\AppData\\Local\\Programs\\OpenAI\\Codex\\bin\\codex.exe"], "found": "C:\\codex\\codex.exe" },
     { "name": "installed by itself, PATH not caught up", "platform": "windows", "path": "C:\\tools", "versions": ["C:\\Users\\me\\AppData\\Local\\OpenAI\\Codex\\bin\\aa"], "files": ["C:\\Users\\me\\AppData\\Local\\Programs\\OpenAI\\Codex\\bin\\codex.exe", "C:\\Users\\me\\AppData\\Local\\OpenAI\\Codex\\bin\\aa\\codex.exe"], "found": "C:\\Users\\me\\AppData\\Local\\Programs\\OpenAI\\Codex\\bin\\codex.exe" },
@@ -14,12 +14,12 @@
     { "name": "the folder it has stays after a rename", "environments": [{ "name": "New name", "folder": ".claude", "kept": ".codex-home" }], "of": "New name", "gets": ".codex-home" }
   ],
   "lines": [
-    { "stage": "notInstalled", "state": "not found on this computer", "hint": "Install Codex and the sign-in appears here. Claude works as before.", "action": "install", "key": "O" },
-    { "stage": "notConnected", "state": "account not connected", "hint": "", "action": "signIn", "key": "C" },
-    { "stage": "checking", "state": "checking", "hint": "", "action": "none", "key": null },
-    { "stage": "waiting", "state": "waiting for the sign-in", "hint": "The sign-in page of OpenAI is open in the browser. Sign in there, and Aiko will show it here.", "action": "cancel", "key": "Esc" },
-    { "stage": "notFinished", "state": "the sign-in is not finished", "hint": "", "action": "signIn", "key": "C" },
-    { "stage": "signedOut", "state": "sign in needed", "hint": "", "action": "signIn", "key": "C" },
-    { "stage": "connected", "state": "connected", "hint": "", "action": "none", "key": null }
+    { "stage": "notInstalled", "state": "not found on this computer", "hint": "Install Codex and the sign-in appears here. Claude works as before.", "action": "install", "key": "O", "named": "how to install Codex" },
+    { "stage": "notConnected", "state": "account not connected", "hint": "", "action": "signIn", "key": "C", "named": "connect Codex" },
+    { "stage": "checking", "state": "checking", "hint": "", "action": "none", "key": null, "named": null },
+    { "stage": "waiting", "state": "waiting for the sign-in", "hint": "The sign-in page of OpenAI is open in the browser. Sign in there, and Aiko will show it here.", "action": "cancel", "key": "Esc", "named": "cancel" },
+    { "stage": "notFinished", "state": "the sign-in is not finished", "hint": "", "action": "signIn", "key": "C", "named": "sign in to Codex again" },
+    { "stage": "signedOut", "state": "sign in needed", "hint": "", "action": "signIn", "key": "C", "named": "sign in to Codex" },
+    { "stage": "connected", "state": "connected", "hint": "", "action": "none", "key": null, "named": null }
   ]
 }

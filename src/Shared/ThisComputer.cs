@@ -21,11 +21,13 @@ static class ThisComputer
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData));
 
     /// Puts every place of the person under one folder, for the tests and the checks of the window:
-    /// from here on Aiko reads and writes there, and the real files stay as they are. Nothing in the
-    /// product calls it.
+    /// from here on Aiko reads and writes there, and the real files stay as they are. The programs
+    /// started from here get the same home: Claude Code asked for its plain .claude folder looks it up
+    /// there, and would find the real one. Nothing in the product calls it.
     internal static void MoveTo(string root)
     {
         Home = root;
+        Environment.SetEnvironmentVariable("USERPROFILE", root);
         Roaming = Path.Combine(root, "AppData", "Roaming");
         MoveFolders(root);
     }

@@ -83,7 +83,7 @@ static class SettingsCheck
 
         var moved = Core.EnvironmentEdits.Bindings(SettingsStore.LoadEnvironments())
             .Any(b => Core.RealClaude.SameFolder(b.Folder, first.Folder) && b.Environment == other);
-        var saidSo = target.BoundList.Children.OfType<Border>().Any(row => row.Child is StackPanel { Children.Count: 2 });
+        var saidSo = target.BoundList.Children.OfType<EdgeRow>().Any(row => row.Under is not null);
         moved &= saidSo;
 
         // ---- environment 2 is renamed with Enter, and its command stays ----

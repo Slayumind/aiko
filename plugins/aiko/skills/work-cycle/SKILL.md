@@ -6,8 +6,8 @@ description: How a piece of work moves from goal to release - the eight stages o
 # Work cycle
 
 The plan of work lives in the Office (`office`): decks, cards with checklists, releases with a
-goal and criteria. The project's `CLAUDE.md` names its gate, rollout and documents. Name the current
-stage in every report.
+goal and criteria. The project's `CLAUDE.md` or `AGENTS.md` names its gate, rollout and documents. Name
+the current stage in every report.
 
 ## Stages of a release or a big feature
 
@@ -26,7 +26,8 @@ stage in every report.
 "yes" accepts your recommended answer. Ask as many as the plan needs. Write the answers to DECISIONS.
 A risky assumption gets a short spike: throw the spike code away, write the facts to RESEARCH.
 
-**Stage 3.** Mockups and their variants live in the project's main artifact, not in new ones. Write
+**Stage 3.** Mockups and their variants live in the project's main artifact, not in new ones. No tool
+for artifacts (usual in Codex): edit the source of the page and give the user its path. Write
 no product code until the look is approved. Change an approved mockup only when the user asks.
 
 **Stages 4–6.** Put the cards of the release into Today; they are the steps.
@@ -157,7 +158,7 @@ A release with all criteria ticked ships right away, without waiting for the wee
   keep what you saw apart from what you guess.
 - **First a command that turns red on the bug**: a failing test or a one-line repro. Write it before
   any fix. The fix is done when the same command turns green.
-- Check known traps first: RESEARCH, `CLAUDE.md`.
+- Check known traps first: RESEARCH, the project's rules.
 - **Write 3–5 hypotheses.** Rule them out one by one, the cheapest check first. Note what each check
   showed.
 - **Tag temporary debug logs** with one tag, for example `[dbg-<topic>]`. Before the commit, search

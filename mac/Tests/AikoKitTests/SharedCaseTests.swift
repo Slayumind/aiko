@@ -155,7 +155,8 @@ struct SharedCaseTests {
                     invokedAs: row["invokedAs"]?.stringValue ?? "",
                     workingDirectory: row["workingDirectory"]?.stringValue ?? "",
                     settings: settings,
-                    userProfile: userProfile)
+                    userProfile: userProfile,
+                    configured: row["configured"]?.stringValue)
 
                 let where_ = "\(group["name"]?.stringValue ?? ""): \(row["invokedAs"]?.stringValue ?? "")"
                 #expect(plan.environment?.name == row["environment"]?.stringValue, "\(where_)")
@@ -1104,6 +1105,15 @@ struct SharedCaseTests {
             #expect(SessionRows.sign(rowOf(parts))?.rawValue == parts[1].stringValue, "\(row.toJsonString(escaping: .relaxed))")
         }
 
+        for row in cases["says"]?.arrayValue ?? [] {
+            let parts = row.arrayValue ?? []
+            let old = rowOf(parts)
+            var said = SessionRow(id: old.id, name: old.name, state: old.state, line: parts[2].stringValue ?? "", lastUsed: 0)
+            said.kind = parts[1].stringValue == "shell" ? .shell : .agent
+            let word = parts[3].stringValue ?? ""
+            #expect(SessionRows.says(said) == (Strings.table[word] == nil ? word : Strings.get(word)), "\(row.toJsonString(escaping: .relaxed))")
+        }
+
         for row in cases["times"]?.arrayValue ?? [] {
             let parts = row.arrayValue ?? []
             let time = SessionRows.time(rowOf(parts, since: parts[1].int64Value ?? 0), now: parts[2].int64Value ?? 0)
@@ -1133,6 +1143,17 @@ struct SharedCaseTests {
                 input: row["input"]?.stringValue.map { $0 == "shell" ? SessionKind.shell : .agent },
                 agentsRename: row["agentsRename"]?.boolValue ?? false)
             #expect(pairs(keys) == row["pairs"], "\(row.toJsonString(escaping: .relaxed))")
+        }
+    }
+
+    @Test
+    func everyInputNamesTheKeysTheSessionTakes() {
+        func kind(_ value: JsonNode?) -> SessionKind? { value?.stringValue.map { $0 == "shell" ? .shell : .agent } }
+
+        for row in SpecCases.json("terminal-window")["inputs"]?.arrayValue ?? [] {
+            let input = SessionKeys.inputOf(
+                kind(row["kind"]), runs: row["runs"]?.boolValue ?? false, fullScreen: row["fullScreen"]?.boolValue ?? false)
+            #expect(input == kind(row["input"]), "\(row.toJsonString(escaping: .relaxed))")
         }
     }
 

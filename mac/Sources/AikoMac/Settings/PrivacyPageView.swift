@@ -29,42 +29,41 @@ struct PrivacyPageView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Control.pageTitle(Strings.navPrivacy)
+            PageHead(title: Strings.navPrivacy)
 
-            Control.sectionLabel(Strings.sectionConnection).padding(.top, 18).padding(.bottom, 8)
-
-            SwitchRow(title: Strings.checkUpdatesToggle, isOn: state.app.checkUpdates, under: Strings.checkUpdatesWhat) { on in
+            Control.blockLabel(Strings.sectionConnection)
+            SwitchRow(title: Strings.checkUpdatesToggle, isOn: state.app.checkUpdates, under: Strings.checkUpdatesWhat, size: Theme.textBody) { on in
                 state.change { $0.checkUpdates = on }
             }
+            .padding(.vertical, Theme.space4)
+            SwitchRow(title: Strings.sendStatsToggle, isOn: state.app.sendStats, under: Strings.sendStatsWhat, size: Theme.textBody, set: onStats)
+                .padding(.vertical, Theme.space4)
 
-            SwitchRow(title: Strings.sendStatsToggle, isOn: state.app.sendStats, under: Strings.sendStatsWhat, set: onStats)
-                .padding(.top, 14)
-
-            Control.sectionLabel(Strings.sectionWhatIsSent).padding(.top, 22).padding(.bottom, 8)
+            Control.blockLabel(Strings.sectionWhatIsSent)
             PrivacyLedger(muted: !state.app.sendStats)
-
-            if !state.app.sendStats {
-                Control.rowHint(Strings.nothingSentYet).padding(.top, 8)
+            if let now = CountQuery.sentNow(updates: state.app.checkUpdates, stats: state.app.sendStats) {
+                Control.rowHint(now).padding(.top, Theme.space4)
             }
 
-            Control.sectionLabel(Strings.sectionNeverSent).padding(.top, 22).padding(.bottom, 8)
-            Control.rowHint(Strings.neverSentWhat).padding(.trailing, 56)
-            Control.rowHint(Strings.statsKeptFor).padding(.top, 8)
+            Control.blockLabel(Strings.sectionNeverSent)
+            QuietHint(Strings.neverSentWhat)
+            QuietHint(Strings.statsKeptFor).padding(.top, Theme.space4)
 
+            // The words give their place to what came of the reset.
             PageLine {
-                Control.rowHint(Strings.resetInstallIdWhat)
+                QuietHint(idWasReset ? Strings.resetInstallIdDone : Strings.resetInstallIdWhat, tone: idWasReset ? Theme.positive : Theme.quietText)
             } pairs: {
                 PagePair(SettingsKeys.resetId(sending: state.app.sendStats)) {
                     InstallId.forget()
-                    withAnimation(Motion.curve(Motion.standard, Motion.screen)) { idWasReset = true }
+                    idWasReset = true
                 }
+            }
+            .padding(.top, 24)
+
+            PagePairs {
                 PagePair(SettingsKeys.openPrivacy) { open(Self.privacyDoc) }
             }
-            .padding(.top, 22)
-
-            if idWasReset {
-                Control.rowHint(Strings.resetInstallIdDone).padding(.top, 8).transition(.opacity)
-            }
+            .padding(.top, Theme.space14)
         }
     }
 
@@ -88,33 +87,37 @@ struct PrivacyPageView: View {
 /// before they decide, and a list that only appears after the answer is a list nobody read.
 struct PrivacyLedger: View {
     let muted: Bool
+    /// In the checklist the list is smaller and stands in a frame.
     var small = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        if small {
+            fields(gap: 6, column: 42, size: Theme.textTiny, key: Theme.ink)
+                .padding(12)
+                .background(Theme.background)
+                .hairlineFrame()
+                .opacity(muted ? Theme.offOpacity : 1)
+        } else {
+            fields(gap: Theme.space4, column: 34, size: Theme.textSmall, key: Theme.muted)
+                .opacity(muted ? Theme.offOpacity : 1)
+        }
+    }
+
+    private func fields(gap: CGFloat, column: CGFloat, size: CGFloat, key: Color) -> some View {
+        VStack(alignment: .leading, spacing: gap) {
             ForEach(PrivacyPageView.ledger, id: \.key) { field in
                 HStack(alignment: .top, spacing: 0) {
                     Text(field.key)
-                        .font(Theme.mono(Theme.textTiny))
-                        .foregroundStyle(Theme.ink)
-                        .frame(width: 42, alignment: .leading)
-
-                    if small {
-                        Control.rowNote(field.what)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                    } else {
-                        Control.rowHint(field.what)
-                    }
+                        .foregroundStyle(key)
+                        .frame(width: column, alignment: .leading)
+                    Text(field.what)
+                        .foregroundStyle(Theme.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
+                .font(Theme.mono(size))
             }
         }
-        .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.background)
-        .overlay(
-            Rectangle()
-                .strokeBorder(Theme.hairline, lineWidth: Theme.iconLine))
-        .opacity(muted ? Theme.offOpacity : 1)
     }
 }

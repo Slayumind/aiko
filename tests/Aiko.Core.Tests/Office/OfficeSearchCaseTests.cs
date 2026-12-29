@@ -69,6 +69,17 @@ public class OfficeSearchCaseTests
         }
     }
 
+    /// A filter that keeps every row found has no count: the line of the query has said that number.
+    [Fact]
+    public void A_filter_says_its_count_only_when_it_is_not_the_whole()
+    {
+        foreach (var row in Cases.GetProperty("filterCounts").EnumerateArray())
+        {
+            int? want = row[2].ValueKind == JsonValueKind.Null ? null : row[2].GetInt32();
+            Assert.Equal(want, SearchMoves.FilterCount(Find(row[0].GetString()!), Group(row[1])!.Value));
+        }
+    }
+
     [Fact]
     public void The_arrows_walk_the_rows_and_wrap_at_the_ends()
     {
@@ -96,8 +107,8 @@ public class OfficeSearchCaseTests
         foreach (var row in Cases.GetProperty("keys").EnumerateArray())
         {
             var pick = Group(row[0]) is { } group ? new SearchKey(group, "Work", "1") : null;
-            var keys = SearchMoves.Keys(pick, row[1].GetBoolean()).Select(pair => pair.Key.Split(' ')[0]);
-            Assert.Equal(row[2].EnumerateArray().Select(k => k.GetString()!), keys);
+            var keys = SearchMoves.Keys(pick, found: row[1].GetBoolean(), asking: row[2].GetBoolean()).Select(pair => pair.Key.Split(' ')[0]);
+            Assert.Equal(row[3].EnumerateArray().Select(k => k.GetString()!), keys);
         }
     }
 

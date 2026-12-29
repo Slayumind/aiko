@@ -75,6 +75,77 @@ public sealed class DeckHeadTests : IDisposable
     });
 
     [Fact]
+    public void A_chosen_release_by_months_stands_on_the_plate_and_its_words_keep_their_place() => Window.Run(() =>
+    {
+        var month = OfficeStore.Today.ToString("yyyy-MM", System.Globalization.CultureInfo.InvariantCulture);
+        var releases = $$"""[{ "number": 1, "deck": "GAME", "name": "First", "month": "{{month}}", "order": 0, "criteria": [{ "id": 1, "text": "Works" }] }]""";
+        var free = Name(Deck(DeckScale.Month, 1000, releases), out _);
+
+        OfficeDeckView.TryPick = "release:1";
+        try
+        {
+            var chosen = Name(Deck(DeckScale.Month, 1000, releases), out var row);
+            Assert.Equal(free, chosen);
+            Assert.Equal(((System.Windows.Media.SolidColorBrush)Tokens.Brush("Raised")).Color, ((System.Windows.Media.SolidColorBrush)row.Background).Color);
+        }
+        finally
+        {
+            OfficeDeckView.TryPick = null;
+        }
+
+        // The row of the release: a grid with the name and, under it, the bar.
+        static Point Name(OfficeScene scene, out System.Windows.Controls.Grid row)
+        {
+            row = Assert.Single(Window.All<System.Windows.Controls.Grid>(scene), grid => grid.ToolTip as string == "First" && Window.All<FlatBar>(grid).Any());
+            var name = Assert.Single(Window.All<System.Windows.Controls.TextBlock>(row), text => text.Text == "First");
+            var at = name.TranslatePoint(new Point(0, 0), scene);
+            return new Point(Math.Round(at.X, 1), Math.Round(at.Y, 1));
+        }
+    });
+
+    [Fact]
+    public void A_release_by_months_has_no_empty_column_of_signs() => Window.Run(() =>
+    {
+        var today = OfficeStore.Today;
+        var month = today.ToString("yyyy-MM", System.Globalization.CultureInfo.InvariantCulture);
+        var scene = Deck(DeckScale.Month, 1000, $$"""[{ "number": 1, "deck": "GAME", "name": "First", "month": "{{month}}", "order": 0 }]""");
+
+        double Left(string words) => Window.All<System.Windows.Controls.TextBlock>(scene).First(text => text.Text == words).TranslatePoint(default, scene).X;
+        var head = Window.All<Head>(scene).First(h => h.Text == Strings.PlanHeadThisMonth).TranslatePoint(default, scene).X;
+        Assert.Equal(head, Left("First"), 1.0);
+    });
+
+    [Fact]
+    public void The_words_of_an_empty_month_stand_on_the_line_of_the_releases() => Window.Run(() =>
+    {
+        var month = OfficeStore.Today.ToString("yyyy-MM", System.Globalization.CultureInfo.InvariantCulture);
+        var scene = Deck(DeckScale.Month, 1000, $$"""[{ "number": 1, "deck": "GAME", "name": "First", "month": "{{month}}", "order": 0 }]""");
+
+        double Top(string words) => Window.All<System.Windows.Controls.TextBlock>(scene).First(text => text.Text == words).TranslatePoint(default, scene).Y;
+        Assert.Equal(Top("First"), Top(Strings.DeckMonthEmpty), 0.1);
+    });
+
+    [Fact]
+    public void The_words_of_an_empty_day_stand_on_the_line_of_the_groups() => Window.Run(() =>
+    {
+        var scene = Deck(DeckScale.Day, 1400, cards: """[{ "number": 1, "deck": "GAME", "title": "Plant", "when": "Today", "created": "2026-12-01T09:00:00+01:00" }]""");
+
+        double Top(string words) => Window.All<System.Windows.Controls.TextBlock>(scene).First(text => text.Text == words).TranslatePoint(default, scene).Y;
+        var group = Top(Strings.OfficeNoRelease);
+        Assert.All(
+            new[] { Strings.OfficeEmptyTomorrow, Strings.DeckEmptyWeek, Aiko.Core.Series.InputMap.Fill(Strings.DeckEmptyLater), Strings.DeckEmptyDone },
+            words => Assert.Equal(group, Top(words), 0.1));
+    });
+
+    [Fact]
+    public void An_empty_Shipped_asks_for_nothing_because_nothing_can_be_dragged_there() => Window.Run(() =>
+    {
+        var scene = Deck(DeckScale.Month, width: 1000, "[]");
+
+        Assert.Equal(3, Window.All<System.Windows.Controls.TextBlock>(scene).Count(text => text.Text == Strings.DeckMonthEmpty));
+    });
+
+    [Fact]
     public void The_release_of_the_month_stands_in_the_top_line_with_no_dot_before_it() => Window.Run(() =>
     {
         var month = OfficeStore.Today.ToString("yyyy-MM", System.Globalization.CultureInfo.InvariantCulture);
@@ -215,7 +286,7 @@ public sealed class DeckHeadTests : IDisposable
     private static string Words(System.Windows.Controls.TextBlock text) =>
         text.Inlines.Count == 0 ? text.Text : string.Concat(text.Inlines.OfType<System.Windows.Documents.Run>().Select(run => run.Text));
 
-    private OfficeScene Deck(DeckScale scale, double width, string releases = "[]", string name = "Game")
+    private OfficeScene Deck(DeckScale scale, double width, string releases = "[]", string name = "Game", string cards = "[]")
     {
         Motion.TurnOff();
         var folder = Path.Combine(_home.Root, "office");
@@ -223,7 +294,7 @@ public sealed class DeckHeadTests : IDisposable
         File.WriteAllText(Path.Combine(folder, "office.json"), $$"""
             {
               "decks": [{ "code": "GAME", "name": "{{name}}" }],
-              "cards": [],
+              "cards": {{cards}},
               "releases": {{releases}}
             }
             """);

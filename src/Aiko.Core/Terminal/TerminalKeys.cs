@@ -38,8 +38,10 @@ public enum TerminalKeyAction
 
 /// What the window knows when a key comes.
 /// InOffice: a screen of the Office is open, which hears Ctrl+Enter itself. AgentsKey: the agent of the
-/// chosen session needs the key itself (AgentDescription.OwnKeys).
-public readonly record struct TerminalKeyState(bool SettingsOpen, bool ClaudeSession, bool InTerminal, bool HasSelection, bool InOffice = false, bool AgentsKey = false);
+/// chosen session needs the key itself (AgentDescription.OwnKeys). FullScreen: a program of the command
+/// line has the whole screen, such as vim or less, and there is no field to type or dictate into.
+public readonly record struct TerminalKeyState(
+    bool SettingsOpen, bool ClaudeSession, bool InTerminal, bool HasSelection, bool InOffice = false, bool AgentsKey = false, bool FullScreen = false);
 
 /// What the keys of the terminal window do. The keys come from the input map (D-576): this table
 /// only says when an action of the window works. Keys are named without the platform: a letter, a
@@ -99,10 +101,10 @@ public static class TerminalKeys
             InputAction.Search => TerminalKeyAction.Palette,
 
             // The search in the output of a command line (D-358); Claude Code keeps its own keys.
-            InputAction.FindInOutput => TerminalKeyAction.Find,
+            InputAction.FindInOutput when !state.FullScreen => TerminalKeyAction.Find,
             InputAction.NextSession => TerminalKeyAction.NextSession,
             InputAction.PreviousSession => TerminalKeyAction.PreviousSession,
-            InputAction.Dictate => TerminalKeyAction.Voice,
+            InputAction.Dictate when !state.FullScreen => TerminalKeyAction.Voice,
 
             // The keys of the session list, named in the keys line at the bottom (D-557, D-558).
             InputAction.TogglePanel => TerminalKeyAction.ToggleList,
@@ -112,10 +114,10 @@ public static class TerminalKeys
     }
 
     /// A key without Ctrl that the window takes before the program: only the key of a new name of
-    /// the chosen session (D-557), and not from an agent that needs it. Everything else goes to the
-    /// terminal. Rows: spec/cases/terminal-keys, "plain".
+    /// the chosen session (D-557), and not from an agent that needs it or a program that has the whole
+    /// screen. Everything else goes to the terminal. Rows: spec/cases/terminal-keys, "plain".
     public static TerminalKeyAction Plain(string key, TerminalKeyState state) =>
-        key == InputMap.Key(InputAction.Rename) && !state.SettingsOpen && !(state.AgentsKey && state.InTerminal) ? TerminalKeyAction.Rename : TerminalKeyAction.None;
+        key == InputMap.Key(InputAction.Rename) && !state.SettingsOpen && !((state.AgentsKey || state.FullScreen) && state.InTerminal) ? TerminalKeyAction.Rename : TerminalKeyAction.None;
 
     /// The name of a key in the input map: Comma, Plus and Minus are written as the signs.
     private static string Bare(string key) => key switch

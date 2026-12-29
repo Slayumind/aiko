@@ -242,29 +242,27 @@ sealed class OfficePlanView : OfficeView
     /// the scale at the right.
     private FrameworkElement Head(PlanBoard board)
     {
-        var line = new DockPanel { Margin = OfficeParts.Head };
         var scale = new BracketChoice([Strings.PlanScaleDay, Strings.PlanScaleMonth], (int)_scale);
         scale.Picked += index => Rescale((PlanScale)index);
-        // The quiet words are cut with an ellipsis where the choice of the scale begins, Space14 before it.
-        scale.Margin = new Thickness(Tokens.Get<double>("Space14"), 0, 0, 0);
-        DockPanel.SetDock(scale, Dock.Right);
-        line.Children.Add(scale);
 
         var count = board.Rows.Count;
-        var (title, words) = _scale == PlanScale.Day
-            ? (Strings.PlanTakenForWeek, OfficeLook.Cards(count) + (Scene.Stores.Count > 1 ? " · " + Strings.PlanBothEnvironments : ""))
-            : (Strings.PlanReleasesAndGoals, count.ToString(CultureInfo.CurrentCulture) + " · " + string.Format(CultureInfo.CurrentCulture, Strings.PlanMonthAndOn, MonthName(0)));
-        var text = new DockPanel { LastChildFill = true };
+        var (title, taken, more) = _scale == PlanScale.Day
+            ? (Strings.PlanTakenForWeek, OfficeLook.Cards(count), Scene.Stores.Count > 1 ? " · " + Strings.PlanBothEnvironments : "")
+            : (Strings.PlanReleasesAndGoals, count.ToString(CultureInfo.CurrentCulture), " · " + string.Format(CultureInfo.CurrentCulture, Strings.PlanMonthAndOn, MonthName(0)));
         var named = Widgets.Text(title, "TextBody", "Ink", FontWeights.Medium);
-        DockPanel.SetDock(named, Dock.Left);
-        text.Children.Add(named);
-        var quiet = PlanLook.Body(words, "QuietText");
-        quiet.Margin = new Thickness(Tokens.Get<double>("Space14"), 0, 0, 0);
-        quiet.TextTrimming = TextTrimming.CharacterEllipsis;
-        quiet.TextWrapping = TextWrapping.NoWrap;
-        text.Children.Add(quiet);
-        line.Children.Add(text);
-        return line;
+        named.TextTrimming = TextTrimming.CharacterEllipsis;
+
+        // The words after the count leave first, then the count, and the name is cut last.
+        var words = PlanLook.Body(taken + more, "QuietText");
+        var fewer = more.Length > 0 ? PlanLook.Body(taken, "QuietText") : null;
+        var top = new StageTop { Cut = named, Grow = words, Fewer = fewer, Margin = OfficeParts.Head, Children = { named, words } };
+        if (fewer is not null)
+        {
+            top.Children.Add(fewer);
+        }
+
+        top.Children.Add(scale);
+        return top;
     }
 
     /// The heads of the columns in their own row: the name and the count, the bar under them, and a
@@ -307,7 +305,7 @@ sealed class OfficePlanView : OfficeView
         Hover.On(top);
 
         var bar = new FlatBar { Height = FlatBar.Thick, Margin = new Thickness(0, 0, 0, 20), Background = Tokens.Brush("Background") };
-        bar.Show(FlatBar.From(column.Bar, deck => Brush(deck), block => PlanSelection.Lit(_pick, column, block, board.Scale)));
+        bar.Show(FlatBar.From(column.Bar, _look.BarBrush, block => PlanSelection.Lit(_pick, column, block, board.Scale)));
         _bars.Add(bar);
         if (_lit is not null)
         {
@@ -360,9 +358,7 @@ sealed class OfficePlanView : OfficeView
         var panel = new StackPanel { Background = Brushes.Transparent };
         if (column.Count == 0)
         {
-            var empty = PlanLook.Small(PlanLook.EmptyWords(_scale, column.Index, Carried, Scene.NoDecks, Scene.NoCards), "QuietText");
-            empty.TextWrapping = TextWrapping.Wrap;
-            panel.Children.Add(empty);
+            panel.Children.Add(PlanLook.EmptyColumn(PlanLook.EmptyWords(_scale, column.Index, Carried, Scene.NoDecks, Scene.NoCards), PlanLook.HeadStep));
         }
 
         foreach (var group in column.Groups)
@@ -474,9 +470,6 @@ sealed class OfficePlanView : OfficeView
     /// «декабрь», "December".
     private static string MonthName(int ahead) => DateWords.Month(OfficeStore.Today.AddMonths(ahead).Month);
 
-    /// The colour of a deck; the cards without a deck are Muted.
-    private Brush Brush(string deck) => OfficeLook.DeckBrush(_look.Deck(deck)?.Color);
-
     private void Select(PlanPick? pick)
     {
         _split.FadeNext();
@@ -510,7 +503,7 @@ sealed class OfficePlanView : OfficeView
         _pick = BoardStep.Plan(Board, _pick, step, column => !OfficePlan.Hides(Board.Scale, column, OfficeStore.Today));
         _selectedRow = null;
         Draw();
-        IntoSight(_selectedRow);
+        IntoSight(_selectedRow, _scroll);
     }
 
     private void Rescale(PlanScale scale)

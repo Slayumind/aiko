@@ -38,6 +38,10 @@ static class InputKeys
     /// The key pressed: with Alt held Windows reports Key.System and the key itself in SystemKey.
     public static Key Pressed(KeyEventArgs e) => e.Key == Key.System ? e.SystemKey : e.Key;
 
+    /// A key that only changes another one, such as Ctrl or Shift.
+    public static bool IsModifier(Key key) =>
+        key is Key.LeftCtrl or Key.RightCtrl or Key.LeftShift or Key.RightShift or Key.LeftAlt or Key.RightAlt or Key.LWin or Key.RWin;
+
     /// Backspace in a line typed without a field, such as the query of the search: it takes a
     /// letter away, and with Ctrl a word. Typing, not an action of the map.
     public static bool IsErase(Key key) => key == Key.Back;

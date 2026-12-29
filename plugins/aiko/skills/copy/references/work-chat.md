@@ -4,6 +4,9 @@ A message in Slack or a group chat, written for the user and sent in their name.
 colleague in the middle of a discussion, often busy, sometimes annoyed. They judge the message by
 one thing: did it answer what they asked. Style comes second.
 
+A message Aiko sends as herself follows the same rules, with her signature and voice on top:
+`aiko:envoy`, sections 3 and 4.
+
 It is fine that an agent helped to write the message, and the user may say so openly. Do not hide
 it and do not suggest hiding it. A reader is put off by a text nobody read with human eyes, not by
 the tool.

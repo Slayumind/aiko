@@ -71,7 +71,7 @@ static class SiteSnapshot
         return
         [
             .. scene.Groups.Select(group => new RowGroup(@"C:\projects\" + group.Folder, group.Folder,
-                [.. group.Rows.Select(row => new SessionRow(row.Id, row.Name, row.State, "", now - (row.Minutes * 60)) { Since = now - (row.Minutes * 60) })])),
+                [.. group.Rows.Select(row => new SessionRow(row.Id, row.Name, row.State, "", now - (row.Minutes * 60)) { Since = now - (row.Minutes * 60), Agent = "claude" })])),
         ];
     }
 

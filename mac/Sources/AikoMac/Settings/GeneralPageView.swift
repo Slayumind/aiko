@@ -81,11 +81,12 @@ struct GeneralPageView: View {
             }
 
             Control.blockLabel(Strings.sectionLanguage)
-            DropDown(
-                items: [Strings.languageSystem, Strings.languageRussian, Strings.languageEnglish],
-                index: Self.languages.firstIndex(of: state.app.language) ?? 0,
-                pick: pickLanguage)
-                .frame(width: 220)
+            BracketChoice(
+                words: [Strings.languageSystem, Strings.languageRussian, Strings.languageEnglish],
+                chosen: Self.languages.firstIndex(of: state.app.language)
+            ) { at in
+                if let at { pickLanguage(at) }
+            }
 
             Control.blockLabel(Strings.sectionAccess)
             PageLine {
@@ -102,12 +103,14 @@ struct GeneralPageView: View {
             }
 
             // What cannot be undone stands last, red, and asks under its own line (D-558).
-            end.padding(.top, 28)
+            end.padding(.top, 24)
         }
         .onAppear {
             showAccess()
             if UpdateInstall.readyVersion != nil {
                 stage = .ready
+            } else if knownNewer() {
+                stage = .available
             }
             tryUpdateStage()
             if state.askForUpdate {
@@ -248,6 +251,16 @@ struct GeneralPageView: View {
         case .openDownloadPage: open(downloadUrl)
         case .none: break
         }
+    }
+
+    /// A newer version the daily check found in this run: the page says so at once (D-397). Only
+    /// with update checks on, as the switch promises that Aiko does not go looking otherwise.
+    private func knownNewer() -> Bool {
+        guard state.app.checkUpdates, let info = UpdateRun.lastInfo,
+              info.compareWith(AppVersion.current()) == .available else { return false }
+        newerVersion = info.latest
+        downloadUrl = info.downloadUrl ?? UpdateRun.releasesPage
+        return true
     }
 
     private func check() {
@@ -468,7 +481,7 @@ struct GeneralPageView: View {
             Group {
                 if memoryToKeep {
                     Tick(isOn: keepMemory, title: Strings.deleteKeepMemory, under: keepMemory
-                        ? Strings.format(Strings.deleteMemoryStays, PageText.pathInText(MemoryStore.path))
+                        ? Strings.format(Strings.deleteMemoryStays, MemoryStore.path)
                         : Strings.deleteMemoryGoes) { keepMemory.toggle() }
                 }
                 if !offices.isEmpty {

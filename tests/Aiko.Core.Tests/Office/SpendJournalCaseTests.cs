@@ -181,13 +181,25 @@ public class SpendJournalCaseTests
     }
 
     [Fact]
+    public void A_name_under_a_narrow_column_leaves_room_for_the_next_one()
+    {
+        foreach (var row in Cases.GetProperty("named").EnumerateArray())
+        {
+            DateOnly Day(string name) => DateOnly.Parse(row.GetProperty(name).GetString()!, CultureInfo.InvariantCulture);
+
+            Assert.True(row.GetProperty("named").GetBoolean() == SpendBoard.Named(Day("day"), Day("today"), row.GetProperty("days").GetInt32()), row.GetRawText());
+        }
+    }
+
+    [Fact]
     public void A_weight_reads_in_millions_or_as_a_share()
     {
         foreach (var language in new[] { StringLanguage.Russian, StringLanguage.English })
         {
             using var speaking = TestLanguage.Speak(language);
             var culture = CultureInfo.CurrentCulture;
-            CultureInfo.CurrentCulture = new CultureInfo(language == StringLanguage.Russian ? "ru-RU" : "en-US");
+            // Windows speaks the other language: the number goes with the words.
+            CultureInfo.CurrentCulture = new CultureInfo(language == StringLanguage.Russian ? "en-US" : "ru-RU");
             try
             {
                 foreach (var row in Cases.GetProperty("words").EnumerateArray())

@@ -54,6 +54,16 @@ public class DocumentKeysTests
     }
 
     [Fact]
+    public void A_release_whole_has_no_list_to_step_through_and_Esc_goes_back()
+    {
+        var panel = DocumentKeys.Release(new ReleaseWindowState(Criteria: 1, Open: 0, Shipped: false, Goal: false, InSession: false, Deleting: false));
+        var whole = DocumentKeys.Whole(panel);
+
+        Assert.Equal(panel.Select(key => key.Action).Where(action => action != DocumentAction.Neighbor), whole.Select(key => key.Action));
+        Assert.Equal(new KeyPair("Esc", Strings.SearchKeyBack), whole[^1].Pair);
+    }
+
+    [Fact]
     public void A_key_does_what_its_open_pair_does()
     {
         foreach (var row in Cases.GetProperty("press").EnumerateArray())

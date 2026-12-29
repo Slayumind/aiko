@@ -32,7 +32,7 @@ struct GuardStripView: View {
                 .font(Theme.mono(Theme.textSmall))
                 .foregroundStyle(Theme.quietText)
         } content: {
-            Grid(alignment: .topLeading, horizontalSpacing: 20, verticalSpacing: 3) {
+            Grid(alignment: .topLeading, horizontalSpacing: 20, verticalSpacing: Theme.space2) {
                 row(Strings.guardCommand, strip.ask.command, Theme.ink)
                 row(Strings.guardWhere, strip.place, Theme.muted)
                 row(Strings.guardLoses, GuardWords.loses(strip.ask.kind), Theme.muted)

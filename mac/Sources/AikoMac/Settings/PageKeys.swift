@@ -24,6 +24,9 @@ final class PageKeys: ObservableObject {
     /// checklist.
     let toShow = PassthroughSubject<AnyHashable, Never>()
 
+    /// The person pressed a key other than Del: they went on to something else.
+    let wentOn = PassthroughSubject<Void, Never>()
+
     /// The pairs on the page now, in the order they came.
     private var bound: [PageKeyBinding] = []
 
@@ -71,6 +74,7 @@ final class PageKeys: ObservableObject {
     /// field somebody types in; the pairs of a form answer there too.
     func keyDown(_ event: NSEvent, typing: Bool) -> Bool {
         let name = KeyNames.of(event)
+        if !event.isARepeat, name != InputMap.key(.delete) { wentOn.send() }
         if let asking {
             if name == InputMap.key(.hold) {
                 if !event.isARepeat { asking.hold.press() }
@@ -149,6 +153,9 @@ final class SettingsQuestion: ObservableObject, Identifiable {
 
     @Published private(set) var isOpen = false
 
+    /// The question waits for its answer; a strip that stays after it waits no more.
+    @Published private(set) var waits = false
+
     /// The step itself; the strip on the page says it.
     var confirmed: () -> Void = {}
 
@@ -163,15 +170,18 @@ final class SettingsQuestion: ObservableObject, Identifiable {
     func open(answered: @escaping () -> Void) {
         self.answered = answered
         isOpen = true
+        waits = true
     }
 
     func close() {
         hold.release()
         isOpen = false
+        waits = false
     }
 
     private func onConfirmed() {
         answered()
+        waits = false
         if !staysAfter { isOpen = false }
         confirmed()
     }
@@ -189,7 +199,7 @@ struct QuestionStrip<Extra: View>: View {
     var body: some View {
         let _ = question.confirmed = confirmed
         if question.isOpen {
-            HoldStrip(hold: question.hold, words: words, names: names, caption: SettingsKeys.caption(question.verb), extra: extra)
+            HoldStrip(hold: question.hold, words: words, names: names, caption: SettingsKeys.caption(question.verb), asks: question.waits, extra: extra)
                 .padding(.top, 10)
                 .padding(.bottom, 6)
                 .id(question.id)
@@ -235,26 +245,27 @@ private struct PairLine: Layout {
         subviews[0].place(at: bounds.origin, proposal: ProposedViewSize(width: place.room, height: nil))
         subviews[1].place(
             at: place.under ? CGPoint(x: bounds.minX, y: bounds.minY + place.words.height) : CGPoint(x: bounds.maxX - place.pairs.width, y: bounds.minY),
-            proposal: .unspecified)
+            proposal: ProposedViewSize(width: place.pairs.width, height: nil))
     }
 
     private func place(_ subviews: Subviews, _ width: CGFloat) -> (words: CGSize, pairs: CGSize, taken: CGFloat, room: CGFloat, under: Bool) {
         guard subviews.count == 2 else { return (.zero, .zero, 0, width, false) }
-        let pairs = subviews[1].sizeThatFits(.unspecified)
-        let taken = pairs.width > 0 ? pairs.width + Theme.pageGutter : 0
+        let oneLine = subviews[1].sizeThatFits(.unspecified)
+        let taken = oneLine.width > 0 ? oneLine.width + Theme.pageGutter : 0
         let needed = min(Self.wordsWidth, subviews[0].sizeThatFits(.unspecified).width)
         let under = taken > 0 && width - taken < needed
         let room = max(0, under ? width : width - taken)
+        let pairs = under ? subviews[1].sizeThatFits(ProposedViewSize(width: width, height: nil)) : oneLine
         return (subviews[0].sizeThatFits(ProposedViewSize(width: room, height: nil)), pairs, taken, room, under)
     }
 }
 
-/// Pairs side by side, 20 apart.
+/// Pairs side by side, 20 apart. A pair with no room on the line goes under it.
 struct PagePairs<Pairs: View>: View {
     @ViewBuilder let pairs: () -> Pairs
 
     var body: some View {
-        HStack(spacing: 20) { pairs() }.fixedSize()
+        Flow(gap: 20, lineGap: 0) { pairs() }
     }
 }
 

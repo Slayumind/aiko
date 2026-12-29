@@ -27,6 +27,17 @@ public sealed class PlanHeadTests : IDisposable
     });
 
     [Fact]
+    public void The_words_of_an_empty_column_stand_on_the_line_of_the_decks() => Window.Run(() =>
+    {
+        var scene = Plan(today: 1, norm: 2, width: 1400);
+
+        // «Game» of the stage: the column of decks at its left is no part of the scene.
+        double Top(string words) => Window.All<TextBlock>(scene).First(text => text.Text == words).TranslatePoint(default, scene).Y;
+        Assert.Equal(Top("Game"), Top(Strings.OfficeEmptyTomorrow), 0.1);
+        Assert.Equal(Top("Game"), Top(PlanLook.EmptyWords(PlanScale.Day, 2, 0)), 0.1);
+    });
+
+    [Fact]
     public void An_over_full_day_names_its_norm_over_the_count() => Window.Run(() =>
     {
         var scene = Plan(today: 3, norm: 2, width: 1200);
@@ -132,7 +143,7 @@ public sealed class PlanHeadTests : IDisposable
     });
 
     [Fact]
-    public void A_narrow_top_line_cuts_its_words_before_the_choice_of_the_scale() => Window.Run(() =>
+    public void The_words_of_a_narrow_top_line_end_before_the_choice_of_the_scale() => Window.Run(() =>
     {
         var scene = Plan(today: 3, norm: 5, width: 420);
         var words = Assert.Single(Window.All<TextBlock>(scene), text => text.Text.StartsWith(OfficeLook.Cards(3), StringComparison.Ordinal));
@@ -141,7 +152,7 @@ public sealed class PlanHeadTests : IDisposable
         var wordsRight = words.TranslatePoint(new Point(words.ActualWidth, 0), scene).X;
         var choiceLeft = choice.TranslatePoint(new Point(0, 0), scene).X;
         Assert.True(wordsRight <= choiceLeft - Tokens.Get<double>("Space14") + 0.5, $"words end at {wordsRight}, the choice starts at {choiceLeft}");
-        Assert.Equal(TextTrimming.CharacterEllipsis, words.TextTrimming);
+        Assert.Equal(TextTrimming.None, words.TextTrimming);
     });
 
     /// The Plan of one environment with this many cards for today and this daily norm.

@@ -338,6 +338,16 @@ final class AikoShell {
             return
         }
 
+        if what == "calm" {
+            CalmCheck.run(terminal)
+            return
+        }
+
+        if what == "idle" {
+            IdleCheck.run(terminal)
+            return
+        }
+
         if what == "site" {
             SiteCheck.run(terminal, value ?? "plan")
             return
@@ -497,7 +507,7 @@ final class AikoShell {
         // icon has a dark square under it.
         let size = dock.isShown ? Double(DockIcon.size)
             : island.isShown ? Self.islandFaceSize : Double(MenuBarIcon.size)
-        faces.show(FaceArt.draw(face, .dark, size <= FaceArt.smallUpTo))
+        faces.show(FaceArt.draw(face, .dark, points: size))
     }
 
     /// One step of the way to a face and back. Only the picture changes, nothing is read again.

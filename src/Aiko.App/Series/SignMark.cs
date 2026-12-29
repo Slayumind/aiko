@@ -129,7 +129,7 @@ static class SignMark
                 new TextBlock
                 {
                     Text = word,
-                    Margin = new Thickness(5, 0, 0, 0),
+                    Margin = new Thickness(6, 0, 0, 0),
                     FontFamily = Tokens.Mono,
                     FontSize = Tokens.Get<double>("TextSmall"),
                     Foreground = Tokens.Brush(tone),

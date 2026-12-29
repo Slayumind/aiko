@@ -152,13 +152,14 @@ public partial class SettingsPanel : UserControl
     /// The width of the blocks of a page: a wider column makes lines too long to read (D-391).
     private const double PageWidth = 668;
 
-    /// The menu, and the same in a window too narrow for it: the page keeps a width that reads.
-    private const double NavWidth = 250;
+    /// The menu stands on the line of the list of sessions, so the line does not move when the settings open.
+    /// In a window too narrow for it the page keeps a width that reads.
+    private static double NavWidth => Aiko.Core.Series.PaneWidths.Default(Aiko.Core.Series.Pane.Sessions);
     private const double NarrowNavWidth = 200;
     private const double NarrowWindow = 820;
 
     /// The first run keeps the margins its steps were measured with.
-    private static readonly Thickness FirstRunMargin = new(24, 18, 24, 24);
+    private static readonly Thickness FirstRunMargin = new(24, 20, 24, 24);
 
     /// The first run in the terminal window (D-394): the checklist alone, one step at a time in a
     /// column in the middle, with no menu. Finish hands the window over to the terminal.
@@ -177,13 +178,14 @@ public partial class SettingsPanel : UserControl
     /// readable column on the left; the first run has one column in the middle and no menu.
     private void FitInWindow()
     {
+        NavColumn.Width = new GridLength(NavWidth);
+
         // The first run has the steps of the checklist in the place of the menu (AIKO-664).
         if (_firstRun)
         {
             VersionLine.Visibility = Visibility.Collapsed;
             IconsCredit.Visibility = Visibility.Collapsed;
             PageHost.Margin = FirstRunMargin;
-            PageScroll.SizeChanged += (_, _) => GiveRoom(_checklist);
         }
         else
         {
@@ -403,7 +405,8 @@ public partial class SettingsPanel : UserControl
         content.Children.Add(new TextBlock { Text = title, TextTrimming = TextTrimming.CharacterEllipsis });
         if (sub is not null)
         {
-            // The second line says quietly what is inside (D-558).
+            // The second line says quietly what is inside (D-558). It wraps: its last word is the state,
+            // and in the narrow menu «voice off» lost it.
             content.Children.Add(new TextBlock
             {
                 Text = sub,
@@ -411,6 +414,8 @@ public partial class SettingsPanel : UserControl
                 FontSize = Tokens.Get<double>("TextSmall"),
                 Foreground = Tokens.Brush("QuietText"),
                 Margin = new Thickness(0, 1, 0, 0),
+                TextWrapping = TextWrapping.Wrap,
+                TextTrimming = TextTrimming.None,
             });
         }
 
@@ -560,7 +565,6 @@ public partial class SettingsPanel : UserControl
                 PageScroll.ScrollToTop();
             };
             checklist.LanguagePicked += answers => LanguagePicked?.Invoke(answers);
-            GiveRoom(checklist);
         }
 
         checklist.AnswerSaved += _editor.Reload;
@@ -578,15 +582,6 @@ public partial class SettingsPanel : UserControl
             ShowNoteOnFirstEnvironment(note);
         };
         return checklist;
-    }
-
-    /// The height the first run has for a page without scrolling.
-    private void GiveRoom(ChecklistPage? checklist)
-    {
-        if (checklist is not null)
-        {
-            checklist.Room = PageScroll.ActualHeight - PageHost.Margin.Top - PageHost.Margin.Bottom;
-        }
     }
 
     /// Everything Aiko set up goes, and the checklist opens from the start, here in the same window.

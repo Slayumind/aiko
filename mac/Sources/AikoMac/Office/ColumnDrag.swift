@@ -423,8 +423,14 @@ struct BoardStage<Head: View, Rows: View, Face: View>: View {
     }
 }
 
-/// The head of a column: its name, quiet and cut short when the column is narrow, and its count at
-/// the right.
+extension View {
+    /// The name BoardStage brings a row into sight by. It takes the gutters of the page with it: by the row
+    /// alone, a stage narrower than a column stopped with its words at the very edge.
+    func followed(_ key: String) -> some View {
+        background { Color.clear.id(key).padding(.horizontal, -Theme.pageGutter) }
+    }
+}
+
 /// The head of a column of the Plan (Keyline .kx-headline), the twin of OfficeParts.Headline: the
 /// name of the horizon as a head of the set, small while the column is narrower than 300, its count
 /// at the right in the title size, and over the count a quiet reason such as the norm of an

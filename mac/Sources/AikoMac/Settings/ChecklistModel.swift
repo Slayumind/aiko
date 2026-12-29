@@ -1,5 +1,6 @@
 import AikoKit
 import AppKit
+import Combine
 
 /// The environment checklist (D-165), a page of the settings window (D-177).
 ///
@@ -30,11 +31,19 @@ final class ChecklistModel: ObservableObject {
 
     @Published private(set) var claudeInstalled = false
     @Published private(set) var firstSignedIn = false
+    @Published private(set) var claudeEmail = ""
+
+    /// The accounts of the agents beside Claude Code in environment 1 (AIKO-721).
+    private(set) var agents: [AgentConnection] = []
+    private var agentChanges: Set<AnyCancellable> = []
     @Published private(set) var secondFolder: String?
     @Published private(set) var secondSignedIn = false
     @Published private(set) var candidates: [ClaudeFolder] = []
 
     // ---- answers ----
+
+    /// The folders of the agents connected on this page, by agent, until the environments are written.
+    private var agentFolders: [String: String] = [:]
 
     @Published var secondSkipped = false
     @Published var accessGranted: Bool?
@@ -54,6 +63,9 @@ final class ChecklistModel: ObservableObject {
 
     /// Where Aiko lives was shown, here or in an earlier run of the checklist (D-421).
     @Published var placeSeen = false
+
+    /// The step of the accounts was shown, here or in an earlier run of the checklist (AIKO-721).
+    private var accountsSeen = false
 
     @Published var firstName = ""
     @Published var secondName = ""
@@ -75,18 +87,18 @@ final class ChecklistModel: ObservableObject {
     /// Grows each time another item opens. The page that comes plays its move once: takeArrival says
     /// whether it is still to be played, so a page made anew, as in another language, stands at once.
     @Published private(set) var turn = 0
-    private var arriving = false
+    @Published private var arriving = false
     private var greeting = false
 
     /// The face of Aiko on «Meet Aiko»: it answers the person and is still otherwise (D-656).
-    @Published private(set) var face = AikoFace.fresh
+    @Published private(set) var mood = AikoMood.neutral
     @Published var creating = false
     /// Grows each time the field of the new name is to take the keyboard.
     @Published var newNameAsked = 0
-    @Published var firstWaiting = false
+    /// Claude Code was opened for the sign-in, or did not open. Nil before that.
+    @Published private(set) var claudeOpened: Bool?
     @Published var secondWaiting = false
-    /// What went wrong under a sign-in button: Claude Code did not open, or the folder was not made.
-    @Published var firstProblem: String?
+    /// What went wrong under the sign-in button: Claude Code did not open, or the folder was not made.
     @Published var secondProblem: String?
     /// The word of the copy pair: what the last copy came to, until another step opens.
     @Published var copyWord = Strings.installCopy
@@ -111,6 +123,7 @@ final class ChecklistModel: ObservableObject {
     init(openFirst: ChecklistItem?) {
         gatherFacts()
         fillFromExisting()
+        makeAgents()
         open(openFirst ?? WizardChecklist.nextToOpen(facts))
     }
 
@@ -119,6 +132,7 @@ final class ChecklistModel: ObservableObject {
     func gatherFacts() {
         claudeInstalled = ClaudeLauncher.findClaude() != nil
         firstSignedIn = signedIn(Self.firstFolder)
+        claudeEmail = Store.account(in: Self.firstFolder).email ?? ""
         if let secondFolder {
             secondSignedIn = signedIn(secondFolder)
         }
@@ -132,6 +146,7 @@ final class ChecklistModel: ObservableObject {
         var facts = WizardFacts()
         facts.claudeInstalled = claudeInstalled
         facts.firstSignedIn = firstSignedIn
+        facts.offersAgent = !accountsSeen && agents.contains { !$0.isConnected }
         facts.secondSignedIn = secondFolder != nil && secondSignedIn
         facts.secondSkipped = secondSkipped
         facts.accessGranted = accessGranted
@@ -148,6 +163,7 @@ final class ChecklistModel: ObservableObject {
     var words: ChecklistWords {
         var words = ChecklistWords()
         words.secondName = secondNameText
+        words.connected = agents.filter { $0.isConnected }.map { $0.agent }
         words.commands = commandsInUse
         words.boundFolders = projectFolders.count
         words.island = island
@@ -184,7 +200,9 @@ final class ChecklistModel: ObservableObject {
 
         // What is already in place counts as answered, so adding a second environment asks only
         // about the second environment.
+        // Somebody who finished it before connects an agent on the page of the environment.
         placeSeen = existing.hasEnvironments
+        accountsSeen = existing.hasEnvironments
         if existing.hasEnvironments {
             accessGranted = existing.environments.flatMap(\.configDirectories)
                 .allSatisfy(ClaudeSettingsFile.hasOurLine) ? true : nil
@@ -227,9 +245,10 @@ final class ChecklistModel: ObservableObject {
     /// One item open at a time, so the window stays the size of what is being done.
     func open(_ item: ChecklistItem?) {
         // A wait belongs to the item it was started on: another item stops it.
-        if item != opened {
-            close()
-            firstWaiting = false
+        let another = item != opened
+        if another {
+            stopWaiting()
+            stopLookingAtAgents()
             secondWaiting = false
             copyWord = Strings.installCopy
             arriving = true
@@ -241,6 +260,11 @@ final class ChecklistModel: ObservableObject {
 
         if item == .place {
             placeSeen = true
+        }
+
+        if another && item == .firstAccount {
+            accountsSeen = true
+            lookAtAccounts()
         }
 
         if item == .install && !claudeInstalled {
@@ -258,12 +282,16 @@ final class ChecklistModel: ObservableObject {
     /// An answer in the settings is written at once: Finish stands at the foot of the page, out of
     /// sight. A second environment still waiting for its account is not written before Finish.
     private func answered() {
+        saveAnswers()
+        moveOn()
+    }
+
+    private func saveAnswers() {
         if keepsAnswers && (secondFolder == nil || secondSignedIn) {
             _ = save()
             existing = Store.environments()
             onAnswerSaved()
         }
-        moveOn()
     }
 
     func toggle(_ item: ChecklistItem) {
@@ -292,7 +320,7 @@ final class ChecklistModel: ObservableObject {
     }
 
     private func changeFace() {
-        face = FaceShuffle.next(face, roll: .random(in: 0..<1))
+        mood = FaceShuffle.next(mood, roll: .random(in: 0..<1))
     }
 
     /// Where Aiko speaks, picked by the person.
@@ -310,9 +338,15 @@ final class ChecklistModel: ObservableObject {
         open(WizardChecklist.nextToOpen(facts))
     }
 
-    /// Stops waiting for Claude Code or a sign-in. The page lives on while the person looks at
-    /// other pages, so this is called when the window closes, not when the page hides.
+    /// Stops waiting for Claude Code or a sign-in, and a sign-in of an agent that runs. The page lives on
+    /// while the person looks at other pages, so this is called when the window closes, not when the
+    /// page hides.
     func close() {
+        stopWaiting()
+        agents.forEach { $0.leave() }
+    }
+
+    func stopWaiting() {
         waiter?.stop()
         waiter = nil
     }
@@ -322,29 +356,82 @@ final class ChecklistModel: ObservableObject {
         waiter = next
     }
 
-    // ---- environment 1 ----
+    // ---- the accounts of environment 1 (AIKO-721) ----
 
-    func signInFirst() {
-        // A Claude Code that did not open is said under the button, never left in silence.
-        guard ClaudeLauncher.open(configFolder: Self.firstFolder, workingDirectory: Store.home) else {
-            firstProblem = Strings.claudeDidNotOpen
-            return
+    private func makeAgents() {
+        agents = AgentCatalog.all.filter { $0.account != nil }.map { agent in
+            AgentConnection(
+                agent,
+                settings: { [weak self] in self?.buildSettings() ?? EnvironmentSettings([]) },
+                environment: { [weak self] in self?.buildSettings().environments.first },
+                connected: { [weak self] _, folder in self?.keepAccount(agent.id, folder) })
         }
 
-        firstProblem = nil
-        firstWaiting = true
-        wait(Waiter.forSignIn(Self.firstFolder) { [weak self] in
-            self?.firstWaiting = false
-            self?.moveOn()
-        })
+        // The keys line, the note and the list of steps follow the stage of every agent.
+        for account in agents {
+            account.objectWillChange.sink { [weak self] in self?.objectWillChange.send() }.store(in: &agentChanges)
+        }
     }
 
-    var firstAccountLine: String {
-        let account = Store.account(in: Self.firstFolder)
-        return [account.email, account.planLabel]
-            .compactMap { $0 }
-            .filter { !$0.isEmpty }
-            .joined(separator: " · ")
+    /// The step came to the page: the accounts are looked at again, as the person may have signed in
+    /// meanwhile.
+    private func lookAtAccounts() {
+        claudeOpened = nil
+        gatherFacts()
+        lookAtAgents()
+    }
+
+    func lookAtAgents() {
+        if opened == .firstAccount && firstSignedIn { agents.forEach { $0.look() } }
+    }
+
+    func stopLookingAtAgents() { agents.forEach { $0.stopLooking() } }
+
+    func signInFirst() {
+        // A Claude Code that did not open is said in the frame, never left in silence.
+        claudeOpened = ClaudeLauncher.open(configFolder: Self.firstFolder, workingDirectory: Store.home)
+        guard claudeOpened == true else { return }
+
+        // The step stays: the name and the other agents have just come to it, and Enter leads on.
+        wait(Waiter.forSignIn(Self.firstFolder) { [weak self] in self?.lookAtAccounts() })
+    }
+
+    /// The person signed in to an agent beside Claude Code. The first run keeps the folder among the
+    /// answers until its last page; somebody who is set up has it written at once.
+    private func keepAccount(_ agent: String, _ folder: String) {
+        agentFolders[agent] = folder
+        saveAnswers()
+    }
+
+    /// The rows of the account of Claude Code: its state, and the email once it is signed in.
+    var claudeRows: [AccountRow] {
+        let state = AccountRow(
+            name: Strings.accountStateLabel, value: firstSignedIn ? Strings.stateConnected : Strings.stateSignInNeeded,
+            signedIn: firstSignedIn)
+        return firstSignedIn && !claudeEmail.isEmpty ? [state, AccountRow(name: Strings.emailLabel, value: claudeEmail)] : [state]
+    }
+
+    /// The quiet words of that account: what Aiko never sees, then how the sign-in went.
+    var claudeSaid: String {
+        if firstSignedIn { return "" }
+        guard let claudeOpened else { return Strings.loginNever }
+        return claudeOpened ? Strings.loginHow : Strings.claudeDidNotOpen
+    }
+
+    /// The quiet words under the name of a step.
+    func note(of item: ChecklistItem) -> String {
+        item == .firstAccount
+            ? ChecklistKeys.accountsNote(claudeSignedIn: firstSignedIn, later: agents.filter { !$0.isConnected }.map { $0.agent })
+            : ChecklistKeys.stepNote(item)
+    }
+
+    /// The pairs of the step. In the settings the pair of an agent stands in its own frame.
+    private var accountAnswers: [KeyAction] {
+        guard firstSignedIn else {
+            return [KeyAction(ChecklistKeys.answer(Strings.signIn)) { [weak self] in self?.signInFirst() }]
+        }
+
+        return steps ? agents.compactMap { account in account.line.named.map { KeyAction($0) { account.act() } } } : []
     }
 
     // ---- environment 2 ----
@@ -510,8 +597,8 @@ final class ChecklistModel: ObservableObject {
                 KeyAction(KeyPair(ChecklistKeys.copyCommand.key, ChecklistKeys.verb(copyWord))) { [weak self] in self?.copyInstall() },
                 KeyAction(ChecklistKeys.installPage) { [weak self] in self?.openInstallPage() },
             ]
-        case .firstAccount where !firstSignedIn:
-            return [KeyAction(ChecklistKeys.answer(Strings.signIn)) { [weak self] in self?.signInFirst() }]
+        case .firstAccount:
+            return accountAnswers
         case .secondEnvironment where !(secondFolder != nil && secondSignedIn):
             let main = creating
                 ? KeyAction(ChecklistKeys.answer(Strings.createSignIn)) { [weak self] in self?.createSecond() }
@@ -688,7 +775,8 @@ final class ChecklistModel: ObservableObject {
             EnvironmentEdits.fromSetup(
                 existing.environments.first { $0.holds(folder) }, name: name, folder: folder,
                 command: customCommand[index], projects: projects,
-                meetsAiko: index == (personaSecond ? 1 : 0) && personaWanted == true)
+                meetsAiko: index == (personaSecond ? 1 : 0) && personaWanted == true,
+                connected: index == 0 ? agentFolders : [:])
         }
 
         // The checklist only edits the folders of environment 2. Those of environment 1 stay as
@@ -741,6 +829,7 @@ final class ChecklistModel: ObservableObject {
     func showDoneForCheck() {
         (accessGranted, commandsWanted, personaWanted, officeWanted, statsWanted) = (true, false, true, true, false)
         (claudeInstalled, firstSignedIn, foldersVisited, placeSeen) = (true, true, true, true)
+        accountsSeen = true
         open(nil)
     }
 

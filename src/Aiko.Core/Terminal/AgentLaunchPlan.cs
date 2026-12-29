@@ -16,6 +16,7 @@ public sealed record VariableChange(string Name, string? Value);
 /// BridgePath is the program the hooks run; empty when it was not found. Account is the folder of
 /// Claude Code of the environment, by which the bridge knows the environment for every agent. Office:
 /// the environment has its Office. Sandbox: the trial of the description ended well (SandboxTry).
+/// Persona: the environment has Aiko on, and with her the memory.
 public sealed record LaunchRequest(
     string ConfigDirectory,
     string UserProfile,
@@ -31,7 +32,8 @@ public sealed record LaunchRequest(
     string BridgePath = "",
     string Account = "",
     bool Office = false,
-    bool Sandbox = false);
+    bool Sandbox = false,
+    bool Persona = false);
 
 /// How the terminal starts a program in a real terminal (D-349, D-360): the arguments of an agent
 /// and what changes in the environment of the process. The agent chooses its own mode and model, so
@@ -74,6 +76,7 @@ public sealed record AgentLaunchPlan(IReadOnlyList<string> Arguments, IReadOnlyL
             ArgumentMoment.Sandbox => request.Sandbox,
             ArgumentMoment.Aiko => request.BridgePath.Length > 0,
             ArgumentMoment.Office => request.BridgePath.Length > 0 && request.Office,
+            ArgumentMoment.Memory => request.BridgePath.Length > 0 && request.Persona,
 
             // The hook of the terminal tells the row what the session does, in every environment,
             // with the personality or without it.
@@ -90,9 +93,9 @@ public sealed record AgentLaunchPlan(IReadOnlyList<string> Arguments, IReadOnlyL
             _ => false,
         };
 
-        // A path inside the text of a setting; in the text of a command a space needs quotes.
+        // A path inside the text of a setting; in the text of a command it may need quotes.
         string Told(string argument) => argument
-            .Replace("{bridge}", Quoted(request.BridgePath), StringComparison.Ordinal)
+            .Replace("{bridge}", Program(request.BridgePath), StringComparison.Ordinal)
             .Replace("{account}", Quoted(request.Account), StringComparison.Ordinal)
             .Replace("{bridgePath}", request.BridgePath, StringComparison.Ordinal)
             .Replace("{accountPath}", request.Account, StringComparison.Ordinal);
@@ -108,10 +111,19 @@ public sealed record AgentLaunchPlan(IReadOnlyList<string> Arguments, IReadOnlyL
         };
 
         return [.. agent.Arguments.Where(part => Holds(part.When)).SelectMany(part =>
-            part.Add.Select(word => part.When is ArgumentMoment.Aiko or ArgumentMoment.Office ? Told(word) : Filled(word)))];
+            part.Add.Select(word => part.When is ArgumentMoment.Aiko or ArgumentMoment.Office or ArgumentMoment.Memory ? Told(word) : Filled(word)))];
     }
 
-    private static string Quoted(string path) => path.Contains(' ') ? $"\"{path}\"" : path;
+    /// A program in the text of a command. Codex runs it in PowerShell, where a path in quotes is only
+    /// a text until & calls it: without & no hook ran, the guard too, when a folder had a space.
+    private static string Program(string path) => Quoted(path) is var word && word == path ? path : "& " + word;
+
+    /// A path in the text of a command for PowerShell. A plain path keeps its text: another text asks
+    /// the person to review the hooks again.
+    private static string Quoted(string path) =>
+        path.All(c => char.IsLetterOrDigit(c) || @"\/:._-~".Contains(c))
+            ? path
+            : $"\"{path.Replace("`", "``", StringComparison.Ordinal).Replace("$", "`$", StringComparison.Ordinal)}\"";
 
     /// What the person reviews when the agent asks about the hooks of Aiko: the same text is the same
     /// review. Empty for an agent that asks nothing, and without the bridge.

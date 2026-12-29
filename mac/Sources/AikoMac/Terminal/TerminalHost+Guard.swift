@@ -34,7 +34,7 @@ extension TerminalHost {
     }
 
     func placeGuard() {
-        let shown = (state.guardStrip != nil || state.hooksStrip != nil) && state.stage == .none
+        let shown = (state.problemStrip != nil || state.guardStrip != nil || state.hooksStrip != nil) && state.stage == .none
         guardView?.isHidden = !shown
         guardTop?.constant = shown ? Self.guardGap * zoom : 0
         guardRoom?.constant = shown ? (guardHeight * zoom).rounded(.up) : 0

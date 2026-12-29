@@ -35,19 +35,31 @@ public enum AccountAction
     Cancel,
 }
 
-/// The line of one account in the settings: its state in words, a quiet line under it and its pair.
-public sealed record AccountLine(string State, string Hint, AccountAction Action, KeyPair? Pair)
+/// The line of one account: its state in words, a quiet line under it and its pair. Pair stands in the
+/// frame of the account in the settings; Named stands in the keys line of the first run, where no frame
+/// around it says whose account it is.
+public sealed record AccountLine(string State, string Hint, AccountAction Action, KeyPair? Pair, KeyPair? Named)
 {
-    public static AccountLine Of(AccountStage stage, AgentDescription agent) => stage switch
+    public static AccountLine Of(AccountStage stage, AgentDescription agent)
     {
-        AccountStage.NotInstalled => new(Strings.AccountNotInstalled, Format(Strings.AccountNotInstalledHint, agent.Name), AccountAction.Install, SettingsKeys.HowToInstall),
-        AccountStage.NotConnected => new(Strings.AccountNotConnected, "", AccountAction.SignIn, SettingsKeys.AgentAccount(Strings.SettingsKeyConnect)),
-        AccountStage.Checking => new(Strings.AccountChecking, "", AccountAction.None, null),
-        AccountStage.Waiting => new(Strings.AccountWaiting, Format(Strings.AccountWaitingHint, agent.Account?.Company ?? agent.Name), AccountAction.Cancel, KeyPairs.Cancel),
-        AccountStage.NotFinished => new(Strings.AccountNotFinished, "", AccountAction.SignIn, SettingsKeys.AgentAccount(Strings.SettingsKeySignInAgain)),
-        AccountStage.SignedOut => new(Strings.StateSignInNeeded, "", AccountAction.SignIn, SettingsKeys.AgentAccount(Strings.SettingsKeySignIn)),
-        _ => new(Strings.StateConnected, "", AccountAction.None, null),
-    };
+        return stage switch
+        {
+            AccountStage.NotInstalled => With(Strings.AccountNotInstalled, AccountAction.Install, SettingsKeys.HowToInstall, Strings.ChecklistInstallAgent) with
+            {
+                Hint = Format(Strings.AccountNotInstalledHint, agent.Name),
+            },
+            AccountStage.NotConnected => With(Strings.AccountNotConnected, AccountAction.SignIn, SettingsKeys.AgentAccount(Strings.SettingsKeyConnect), Strings.ChecklistConnectAgent),
+            AccountStage.Checking => new(Strings.AccountChecking, "", AccountAction.None, null, null),
+            AccountStage.Waiting => new(
+                Strings.AccountWaiting, Format(Strings.AccountWaitingHint, agent.Account?.Company ?? agent.Name), AccountAction.Cancel, KeyPairs.Cancel, KeyPairs.Cancel),
+            AccountStage.NotFinished => With(Strings.AccountNotFinished, AccountAction.SignIn, SettingsKeys.AgentAccount(Strings.SettingsKeySignInAgain), Strings.ChecklistSignInAgentAgain),
+            AccountStage.SignedOut => With(Strings.StateSignInNeeded, AccountAction.SignIn, SettingsKeys.AgentAccount(Strings.SettingsKeySignIn), Strings.ChecklistSignInAgent),
+            _ => new(Strings.StateConnected, "", AccountAction.None, null, null),
+        };
+
+        AccountLine With(string state, AccountAction action, KeyPair pair, string named) =>
+            new(state, "", action, pair, pair with { Verb = Format(named, agent.Name) });
+    }
 
     private static string Format(string text, string name) => string.Format(System.Globalization.CultureInfo.InvariantCulture, text, name);
 }

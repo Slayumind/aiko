@@ -33,6 +33,19 @@ public class WizardChecklistTests
         Assert.Equal(ItemState.Locked, WizardChecklist.StateOf(ChecklistItem.SecondEnvironment, facts));
     }
 
+    /// Somebody who was signed in to Claude Code before Aiko came is still shown the step once, while
+    /// another agent waits for its account (AIKO-721).
+    [Fact]
+    public void The_accounts_open_once_while_another_agent_can_be_connected()
+    {
+        var signedIn = FreshMachine with { ClaudeInstalled = true, FirstSignedIn = true };
+
+        Assert.Equal(ChecklistItem.FirstAccount, WizardChecklist.NextToOpen(signedIn with { OffersAgent = true }));
+        Assert.Equal(ItemState.Done, WizardChecklist.StateOf(ChecklistItem.FirstAccount, signedIn with { OffersAgent = true }));
+        Assert.Equal(ChecklistItem.SecondEnvironment, WizardChecklist.NextToOpen(signedIn));
+        Assert.Equal(ChecklistItem.Install, WizardChecklist.NextToOpen(FreshMachine with { OffersAgent = true }));
+    }
+
     [Fact]
     public void With_two_accounts_already_there_the_wizard_goes_straight_to_access()
     {

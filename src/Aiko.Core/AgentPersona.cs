@@ -19,7 +19,7 @@ public static class AgentPersona
     }
 
     /// The text the start hook gives the model: the working agreement, and the persona when the
-    /// session gets her. The memory of Aiko is not in it.
+    /// session gets her. The memory of Aiko comes by hooks of its own (MemoryBridge.IsForAgent).
     public static string HookText(bool persona, Temperament temperament) =>
         persona ? WorkingAgreement.Text + "\n\n" + PersonaPrompt.Compose(temperament) : WorkingAgreement.Text;
 

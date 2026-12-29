@@ -144,12 +144,10 @@ public enum PluginPlan {
         var steps: [PluginStep] = []
 
         if !desired.isEmpty {
-            if state.marketplaceFolder == nil {
-                steps.append(PluginStep(.addMarketplace, marketplaceFolder))
-            } else if !sameFolder(state.marketplaceFolder!, marketplaceFolder) {
-                // A marketplace of the same name from another place, for example a build run from
-                // the source folder. Claude Code keeps one place per name.
-                steps.append(PluginStep(.removeMarketplace, AikoMarketplace.name))
+            // Claude Code keeps one place per name, and adding the name again moves it: the plugins
+            // stay installed (checked 2026-12-24 on 2.1.358). Never removed first: that takes out
+            // every plugin of the marketplace, and the steps below count on the ones there now.
+            if state.marketplaceFolder.map({ !sameFolder($0, marketplaceFolder) }) ?? true {
                 steps.append(PluginStep(.addMarketplace, marketplaceFolder))
             }
         }

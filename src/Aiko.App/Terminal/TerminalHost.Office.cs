@@ -14,8 +14,6 @@ sealed partial class TerminalHost
     /// The window has been shown once: the Plan opens only the first time (D-549, D-607).
     private bool _shownOnce;
 
-    public bool OfficeOpen => _officeScene is not null;
-
     /// Where the Office was left: the branch opens there again while the window lives.
     private OfficePlace? _officeLeft;
 

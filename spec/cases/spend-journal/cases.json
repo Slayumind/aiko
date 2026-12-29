@@ -1,5 +1,5 @@
 {
-  "comment": "The spend journal (D-556). read: lines of a log of Claude Code read from a place; office gives the folders of the decks and the links of sessions; counts are the counters it gives (day, deck, release, skill, agent, model, input, cacheWrite, cacheRead, output). One answer written as several lines counts once; an answer before the start of the journal (2026-12-01) is left out. weight: tokens weighted by price. view: counters and the window they give. words: a weight in the words of the dashboard. codex: lines of a file of a session of Codex in the same order of counters; its input holds the cache, so the cache is taken out of it; next is the place kept for the next reading, with what the head of the file said. The conversation c-rel is the session s-rel of Aiko. providers: the tokens of every agent in the window add up to one sum, and each has its own number.",
+  "comment": "The spend journal (D-556). read: lines of a log of Claude Code read from a place; office gives the folders of the decks and the links of sessions; counts are the counters it gives (day, deck, release, skill, agent, model, input, cacheWrite, cacheRead, output). One answer written as several lines counts once; an answer before the start of the journal (2026-12-01) is left out. weight: tokens weighted by price. view: counters and the window they give. words: a weight in the words of the dashboard. named: whether a day has its name under its column, with today a Tuesday, a Wednesday and a Thursday; in 30 days the columns are narrower than a name, so a Monday right before today has none. codex: lines of a file of a session of Codex in the same order of counters; its input holds the cache, so the cache is taken out of it; next is the place kept for the next reading, with what the head of the file said. The conversation c-rel is the session s-rel of Aiko. providers: the tokens of every agent in the window add up to one sum, and each has its own number.",
   "office": {
     "decks": [
       [
@@ -262,6 +262,17 @@
         "total": 4000000
       }
     }
+  ],
+  "named": [
+    { "today": "2026-12-29", "days": 30, "day": "2026-12-29", "named": true },
+    { "today": "2026-12-29", "days": 30, "day": "2026-12-28", "named": false },
+    { "today": "2026-12-29", "days": 30, "day": "2026-12-21", "named": true },
+    { "today": "2026-12-29", "days": 30, "day": "2026-12-23", "named": false },
+    { "today": "2026-12-30", "days": 30, "day": "2026-12-28", "named": false },
+    { "today": "2026-12-31", "days": 30, "day": "2026-12-28", "named": true },
+    { "today": "2026-12-28", "days": 30, "day": "2026-12-28", "named": true },
+    { "today": "2026-12-29", "days": 7, "day": "2026-12-28", "named": true },
+    { "today": "2026-12-29", "days": 7, "day": "2026-12-24", "named": true }
   ],
   "words": [
     {

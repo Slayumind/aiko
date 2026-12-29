@@ -1,7 +1,7 @@
 import AikoKit
 import AppKit
 
-/// Turns the shapes of FaceArt into AppKit drawing (D-211, D-213). Vector all the way, so one face
+/// Turns the shapes of FaceArt into AppKit drawing (D-211, D-669). Vector all the way, so one face
 /// serves an 18 point island, a menu bar icon and, later, a picture in a window.
 ///
 /// The twin of Faces/FaceDrawing.cs on Windows. WPF reads the path data itself; here the core reads
@@ -9,34 +9,17 @@ import AppKit
 enum FacePaint {
     /// The face fitted into a box, in a context whose y grows downwards, as the art itself does.
     static func draw(_ picture: FacePicture, in box: NSRect, alpha: CGFloat = 1) {
-        guard picture.viewSize > 0 else { return }
-
         NSGraphicsContext.saveGraphicsState()
         defer { NSGraphicsContext.restoreGraphicsState() }
 
         let fit = NSAffineTransform()
         fit.translateX(by: box.minX, yBy: box.minY)
-        fit.scaleX(by: box.width / picture.viewSize, yBy: box.height / picture.viewSize)
-        fit.translateX(by: -picture.viewLeft, yBy: -picture.viewTop)
+        fit.scaleX(by: box.width / picture.frame.size, yBy: box.height / picture.frame.size)
+        fit.translateX(by: -picture.frame.left, yBy: -picture.frame.top)
         fit.concat()
 
-        for group in picture.groups {
-            NSGraphicsContext.saveGraphicsState()
-
-            if group.scale != 1 || group.offsetX != 0 || group.offsetY != 0 {
-                let move = NSAffineTransform()
-                move.translateX(by: group.offsetX, yBy: group.offsetY)
-                move.translateX(by: group.centerX, yBy: group.centerY)
-                move.scaleX(by: group.scale, yBy: group.scale)
-                move.translateX(by: -group.centerX, yBy: -group.centerY)
-                move.concat()
-            }
-
-            for shape in group.shapes {
-                paint(shape, alpha)
-            }
-
-            NSGraphicsContext.restoreGraphicsState()
+        for shape in picture.shapes {
+            paint(shape, alpha)
         }
     }
 
@@ -54,25 +37,16 @@ enum FacePaint {
 
     private static func paint(_ shape: FaceShape, _ alpha: CGFloat) {
         let path = NSBezierPath()
+        path.windingRule = .nonZero
         add(SvgPath.steps(shape.data), to: path)
 
-        if let holes = shape.holes, !holes.isEmpty {
-            for hole in holes {
-                add(SvgPath.steps(hole), to: path)
-            }
-            // The holes are cut out of the fill, so a highlight stays clear on any background.
-            path.windingRule = .evenOdd
-        } else {
-            path.windingRule = .nonZero
-        }
-
-        if let fill = shape.fill, let colour = colour(fill, shape.opacity * Double(alpha)) {
+        if let fill = shape.fill, let colour = colour(fill, alpha) {
             colour.setFill()
             path.fill()
         }
 
-        if let stroke = shape.stroke, let colour = colour(stroke, shape.opacity * Double(alpha)) {
-            path.lineWidth = shape.strokeWidth
+        if let stroke = shape.stroke, let colour = colour(stroke, alpha) {
+            path.lineWidth = shape.width
             path.lineCapStyle = .round
             path.lineJoinStyle = .round
             colour.setStroke()
@@ -108,8 +82,8 @@ enum FacePaint {
         }
     }
 
-    /// The colours of the faces are written as #RRGGBB, the way the mockup wrote them.
-    private static func colour(_ hex: String, _ opacity: Double) -> NSColor? {
+    /// The colours of the faces are written as #rrggbb, the way the design system wrote them.
+    private static func colour(_ hex: String, _ alpha: CGFloat) -> NSColor? {
         var text = hex
         if text.hasPrefix("#") {
             text.removeFirst()
@@ -123,6 +97,6 @@ enum FacePaint {
             srgbRed: CGFloat((value >> 16) & 0xFF) / 255,
             green: CGFloat((value >> 8) & 0xFF) / 255,
             blue: CGFloat(value & 0xFF) / 255,
-            alpha: CGFloat(min(max(opacity, 0), 1)))
+            alpha: min(max(alpha, 0), 1))
     }
 }

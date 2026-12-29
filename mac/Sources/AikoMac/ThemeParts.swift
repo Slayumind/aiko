@@ -35,7 +35,6 @@ struct PathMark: View {
     }
 
     static let chevron = "M0,0 L4,4 L8,0"
-    static let saved = "M0,4 L3,7 L9,1"
 }
 
 /// A thin line that divides two parts of a screen: across by default, down when asked.
@@ -57,6 +56,13 @@ extension View {
     func floatingPanel() -> some View {
         background(Theme.background)
             .hairlineFrame()
+            .liftShadow()
+    }
+
+    /// The one shadow of Aiko, under the whole view. SwiftUI would cast one from every part, and each
+    /// part would lie in the shadow of the next.
+    func liftShadow() -> some View {
+        compositingGroup()
             .shadow(color: .black.opacity(Theme.shadowOpacity), radius: Theme.shadowBlur / 2, y: Theme.shadowOffset)
     }
 }
@@ -89,10 +95,14 @@ struct TitledFrame<Title: View, Aside: View, Content: View>: View {
                 }
             }
             .overlay(alignment: .topLeading) {
-                title()
-                    .fixedSize()
-                    .onGeometryChange(for: CGSize.self, of: \.size) { titleSize = $0 }
-                    .offset(x: Self.titleLeft)
+                // A title wider than the frame is cut before its corner.
+                ViewThatFits(in: .horizontal) {
+                    title().fixedSize()
+                    title().lineLimit(1).truncationMode(.tail).fixedSize(horizontal: false, vertical: true)
+                }
+                .onGeometryChange(for: CGSize.self, of: \.size) { titleSize = $0 }
+                .padding(.trailing, Self.titleLeft * 2)
+                .offset(x: Self.titleLeft)
             }
             .overlay(alignment: .topTrailing) {
                 // An empty label is measured as 10 by 10 and would cut the line.

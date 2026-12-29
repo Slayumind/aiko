@@ -15,10 +15,11 @@ public struct MemoryPageFact: Sendable, Equatable {
 
     public var tooLong: Bool { !MemoryRules.fits(length) }
 
-    /// The quiet words beside the keys (D-634), only what stands out: a conclusion of Aiko, and the
-    /// useful days a recent fact has. Empty for the rest.
+    /// The quiet words under a fact (D-634), only what stands out: a pinned one, a conclusion of Aiko,
+    /// and the useful days a recent fact has. Empty for the rest.
     public var marks: String {
         [
+            fact.pinned ? Strings.memoryPinned : nil,
             fact.inferred ? Strings.memoryInferred : nil,
             fact.usefulDays.isEmpty
                 ? nil : Strings.format(Strings.memoryUseful, fact.usefulDays.count, MemoryRules.usefulDaysToKeep),

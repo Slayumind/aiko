@@ -35,6 +35,11 @@ public sealed record WizardFacts
 {
     public bool ClaudeInstalled { get; init; }
     public bool FirstSignedIn { get; init; }
+
+    /// An agent beside Claude Code has no account here yet, and the step that offers one was not shown
+    /// (AIKO-721).
+    public bool OffersAgent { get; init; }
+
     public bool SecondSignedIn { get; init; }
     public bool SecondSkipped { get; init; }
     public bool? AccessGranted { get; init; }
@@ -109,9 +114,12 @@ public static class WizardChecklist
         _ => ItemState.Locked,
     };
 
-    /// The first item that can be done now. Null when nothing is left to do.
+    /// The first item that can be done now. Null when nothing is left to do. The accounts open once
+    /// even with Claude Code signed in, while another agent can be connected there: passed in silence,
+    /// the step would tell nobody of it.
     public static ChecklistItem? NextToOpen(WizardFacts facts) =>
-        Order.Where(item => StateOf(item, facts) == ItemState.Open).Cast<ChecklistItem?>().FirstOrDefault();
+        Order.Where(item => StateOf(item, facts) == ItemState.Open || (item == ChecklistItem.FirstAccount && facts.ClaudeInstalled && facts.OffersAgent))
+            .Cast<ChecklistItem?>().FirstOrDefault();
 
     /// "3 of 7 done". A skipped item counts as done: it has an answer.
     public static (int Done, int Total) Progress(WizardFacts facts) =>

@@ -11,10 +11,11 @@ public static class MainKeys
     /// The program of the session ended: Enter starts it again where it was.
     public static KeyPair Resume => new(InputMap.Key(InputAction.Open), Strings.TerminalResume, KeyTone.Ready);
 
-    /// The session has no terminal: what can be done about it.
+    /// The session has no terminal: what can be done about it. Nothing brings a folder back, so there the
+    /// line has only its own keys: the session closes with the key of every session.
     public static IReadOnlyList<KeyPair> NotStarted(StartProblem? problem) => problem switch
     {
-        StartProblem.FolderGone => [new(InputMap.Key(InputAction.Delete), Strings.TerminalRemoveFromList)],
+        StartProblem.FolderGone => [],
         StartProblem.Failed => [Again, new(InputMap.Key(InputAction.OpenFile), Strings.TerminalOpenLog)],
         _ => [Again, new(InputMap.Key(InputAction.OpenFile), Strings.TerminalHowToInstall)],
     };

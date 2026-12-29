@@ -28,10 +28,12 @@ kept is listed in **Where Aiko keeps things**.
   in at OpenAI in your browser. Aiko never opens the files Codex keeps and never sees its token.
 - **What a Codex session gets from Aiko.** When you start one in Aiko's terminal, Aiko gives it the
   working agreement, the skills, the guard, and the Office where you turned it on, for that run only.
-  What the model reads there goes to OpenAI, as the rest of the session does. The personality and the
-  memory are not given to Codex. Aiko asks Codex itself whether you allowed its hooks, and looks for a
-  saved conversation by the name of its file, without opening it. On Windows Aiko also runs one empty
-  command in Codex's sandbox, to see whether that sandbox works on your computer.
+  It also gives the personality and the memory, where the personality is on in the environment, and
+  tells Codex to read the `CLAUDE.md` of the folder when there is no `AGENTS.md`. What the model reads
+  there, the memory too, goes to OpenAI, as the rest of the session does. Aiko asks Codex itself
+  whether you allowed its hooks, and looks for a saved conversation by the name of its file, without
+  opening it. On Windows Aiko also runs one empty command in Codex's sandbox, to see whether that
+  sandbox works on your computer.
 - **What your Codex limits are, and what Codex spent.** Codex keeps a file of every session in the folder
   of the environment. Aiko reads the end of the newest ones for the percentages, their reset times and
   the end of a limit, and keeps them in memory. For the Spend view it reads the token counts of each
@@ -107,8 +109,8 @@ Nothing, unless you turn on or start one of these.
   and when you press the button. When a newer one is out, it asks `api.github.com` for the notes of
   that release, which carries nothing about you. See **Updates**.
 - **Counting** (off by default, its own switch): the same request also says that one copy ran today.
-  With counting off, the values below are not in the address and the site writes nothing. With
-  update checks off and counting on, Aiko still makes the request and ignores the version in the
+  With counting off, the address holds only `v`, the version of Aiko, and the site writes nothing.
+  With update checks off and counting on, Aiko still makes the request and ignores the version in the
   answer.
 - **Voice input** (off by default): on this computer no sound leaves it; with your own OpenAI key
   each recording goes to OpenAI. See **Voice input**.

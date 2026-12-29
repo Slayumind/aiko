@@ -14,10 +14,12 @@ struct FlatDivision {
     var tip: String?
     var tag: BarBlock?
     var group: String?
+    /// A place of the norm that nobody took: a thin line of barTrack across the middle.
+    var isFree = false
 
     /// A free place of the norm that nobody took.
     static func free(_ width: Double = 1) -> FlatDivision {
-        FlatDivision(colour: Theme.raised, level: -1, width: width)
+        FlatDivision(colour: Theme.barTrack, level: StepBars.levels - 1, width: width, isFree: true)
     }
 
     /// The divisions of a column laid out by the core: colourOf gives the colour of a group, lit
@@ -32,10 +34,11 @@ struct FlatDivision {
     }
 }
 
-/// A flat bar (D-550, D-551): divisions as plain fills with 2 between them, no frame, no glow, no
-/// corners. A division is never filled in part: its brightness steps 30, 47, 65, 82 and 100 % of its
-/// colour over the ground. A free place of the norm is Raised, and an empty bar is a line of one
-/// point in BarTrack. The twin of FlatBar.cs.
+/// A flat bar (D-550, D-551, Keyline): divisions as plain fills with one gap, barGap, between every two
+/// of them. No frame, no glow, no corners. A division is never filled in part: it shows its colour at the
+/// opacity of its step, stepOpen, stepQuarter, stepHalf, stepMost or whole. A free place of the norm is a
+/// thin line of barTrack across the middle, and an empty bar is a line of barTrack at its foot. The twin
+/// of FlatBar.cs.
 struct FlatBar: View {
     let divisions: [FlatDivision]
     var thickness = Theme.barThick
@@ -45,9 +48,14 @@ struct FlatBar: View {
     var spot: String?
     var clicked: ((FlatDivision) -> Void)?
 
+    @Environment(\.displayScale) private var scale
+
+    /// The line of a free place.
+    private static let freeLine: CGFloat = 2
+
     var body: some View {
         GeometryReader { box in
-            let boxes = Self.boxes(divisions, in: box.size, down: down)
+            let boxes = Self.boxes(divisions, in: box.size, down: down, scale: scale)
             ZStack(alignment: .topLeading) {
                 if divisions.isEmpty {
                     Rectangle().fill(Theme.barTrack)
@@ -56,7 +64,10 @@ struct FlatBar: View {
                 }
                 ForEach(Array(divisions.enumerated()), id: \.offset) { at, division in
                     Rectangle()
-                        .fill(Self.stepped(division.colour, division.level))
+                        .fill(division.colour.opacity(Self.stepShare[min(max(division.level, 0), Self.stepShare.count - 1)]))
+                        .frame(
+                            maxWidth: division.isFree && down ? Self.freeLine : .infinity,
+                            maxHeight: division.isFree && !down ? Self.freeLine : .infinity)
                         .overlay(Theme.background.opacity(division.dim ? 1 - Theme.shadeShare : 0))
                         .veiled(spot != nil && division.group != spot)
                         .frame(width: boxes[at].width, height: boxes[at].height)
@@ -71,43 +82,35 @@ struct FlatBar: View {
         .frame(height: down ? nil : thickness)
     }
 
-    /// Where each division stands, both edges on whole points so the gaps stay even.
-    static func boxes(_ divisions: [FlatDivision], in size: CGSize, down: Bool) -> [CGRect] {
+    /// Where each division stands, both edges on whole pixels of the screen. The gap is counted from the
+    /// pixel where the last division ended, so rounding changes a width and never a gap.
+    static func boxes(_ divisions: [FlatDivision], in size: CGSize, down: Bool, scale: CGFloat) -> [CGRect] {
         let length = down ? size.height : size.width
         let units = divisions.map(\.width).reduce(0, +)
-        let room = max(0, length - Theme.barGap * CGFloat(max(0, divisions.count - 1)))
-        var from: CGFloat = 0
-        return divisions.map { division in
-            let part = units > 0 ? room * division.width / units : 0
-            let start = from.rounded()
-            let end = (from + part).rounded()
-            from += part + Theme.barGap
+        let gap = gap(length * scale, divisions.count, scale)
+        let room = max(0, length - gap * CGFloat(max(0, divisions.count - 1)))
+        func snap(_ at: CGFloat) -> CGFloat { (at * scale).rounded() / scale }
+        var ideal: CGFloat = 0
+        var start: CGFloat = 0
+        return divisions.enumerated().map { at, division in
+            ideal += (at == 0 ? 0 : gap) + (units > 0 ? room * division.width / units : 0)
+            let end = max(start, snap(ideal))
+            defer { start = end + gap }
             return down
-                ? CGRect(x: 0, y: start, width: size.width, height: max(0, end - start))
-                : CGRect(x: start, y: 0, width: max(0, end - start), height: size.height)
+                ? CGRect(x: 0, y: start, width: size.width, height: end - start)
+                : CGRect(x: start, y: 0, width: end - start, height: size.height)
         }
     }
 
+    /// The one gap of the bar, a whole number of pixels. A division keeps at least one pixel, so in a full
+    /// bar the gap gives way first: to one pixel, then to none (Keyline).
+    private static func gap(_ pixels: CGFloat, _ count: Int, _ scale: CGFloat) -> CGFloat {
+        [DashHeights.gap(Theme.barGap, scale), 1 / scale]
+            .first { pixels - CGFloat(count - 1) * $0 * scale >= CGFloat(count) } ?? 0
+    }
+
     /// How much of its colour a division shows at each step; the rest is the ground.
-    private static let stepShare = [0.30, 0.47, 0.65, 0.82, 1.0]
-
-    private static var mixed: [Step: Color] = [:]
-
-    private struct Step: Hashable {
-        let colour: Color
-        let level: Int
-    }
-
-    /// The colour of a division at its step, mixed over the ground in OKLab as the mockups mix it.
-    /// A free place (level -1) keeps its own.
-    static func stepped(_ colour: Color, _ level: Int) -> Color {
-        if level < 0 { return colour }
-        let step = Step(colour: colour, level: min(level, stepShare.count - 1))
-        if let known = mixed[step] { return known }
-        let made = Oklab.mix(Theme.background, colour, stepShare[step.level])
-        mixed[step] = made
-        return made
-    }
+    private static let stepShare = [Theme.stepOpen, Theme.stepQuarter, Theme.stepHalf, Theme.stepMost, 1]
 }
 
 extension View {

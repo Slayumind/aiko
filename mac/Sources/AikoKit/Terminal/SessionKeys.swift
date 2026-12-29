@@ -48,6 +48,8 @@ public enum ListMode: String, Sendable, Equatable, CaseIterable {
     case guarding = "Guarding"
     /// The open session asks to review the hooks of Aiko in its agent.
     case hooks = "Hooks"
+    /// The open session has no program: MainKeys.notStarted stands first, then the keys left here.
+    case notStarted = "NotStarted"
 }
 
 /// One pair of the keys line and what it does.
@@ -65,6 +67,12 @@ public struct SessionKey: Sendable, Equatable {
 /// list, then the keys of the input of the chosen session. The twin of SessionKeys.cs: the keys are
 /// named with Cmd, where Windows names Ctrl. Rows: spec/cases/terminal-window, "keys".
 public enum SessionKeys {
+    /// Whose keys stand at the end of the line: the input of the chosen session while its program runs.
+    /// A program of a command line that has the whole screen, such as vim or less, reads every key
+    /// itself. Rows: spec/cases/terminal-window, "inputs".
+    public static func inputOf(_ kind: SessionKind?, runs: Bool, fullScreen: Bool) -> SessionKind? {
+        runs && !fullScreen ? kind : nil
+    }
 
     /// The keys line at the bottom of the window. hasSession: the environment has a chosen
     /// session; without one only a new session and the search are left. folded: the list is
@@ -98,15 +106,16 @@ public enum SessionKeys {
                 SessionKey(.save, KeyPair(InputMap.key(.open), Strings.keysSave)),
                 SessionKey(.cancel, KeyPairs.cancel),
             ]
+        case .notStarted:
+            return [closePair, findPair, toggle(folded)]
         case .browse where !hasSession:
-            return [toggle(folded), newPair, findPair]
+            return [newPair, findPair, toggle(folded)]
         case .browse:
             return [
-                toggle(folded),
                 newPair,
-                SessionKey(.close, KeyPair(InputMap.key(.closeSession), Strings.keysClose, tone: .danger)),
+                closePair,
             ] + (agentsRename ? [] : [SessionKey(.rename, KeyPair(InputMap.key(.rename), Strings.keysRename))])
-                + [findPair] + (input.map(Self.input) ?? [])
+                + (input.map(Self.input) ?? []) + [findPair, toggle(folded)]
         }
     }
 
@@ -124,13 +133,15 @@ public enum SessionKeys {
             ]
     }
 
-    /// The left column of the window folds and comes back, first on every screen (D-595).
+    /// The left column of the window folds and comes back: with the search a pair of the window, last on every screen (D-595).
     private static func toggle(_ folded: Bool) -> SessionKey {
-        SessionKey(.toggleList, PaneWidths.withToggle([], folded: folded)[0])
+        SessionKey(.toggleList, PaneWidths.toggle(folded: folded))
     }
 
     /// A new agent: the key of «to session» on every screen (D-565, D-589, D-595).
     private static var newPair: SessionKey { SessionKey(.new, KeyPair(InputMap.key(.toSession), Strings.keysNewAgent)) }
+
+    private static var closePair: SessionKey { SessionKey(.close, KeyPair(InputMap.key(.closeSession), Strings.keysClose, tone: .danger)) }
 
     private static var findPair: SessionKey { SessionKey(.find, KeyPairs.search) }
 }

@@ -141,7 +141,8 @@ public class SharedCaseTests
                     row.GetProperty("invokedAs").GetString()!,
                     row.GetProperty("workingDirectory").GetString()!,
                     settings,
-                    userProfile);
+                    userProfile,
+                    row.TryGetProperty("configured", out var configured) ? configured.GetString() : null);
 
                 var where = $"{group.GetProperty("name").GetString()}: {row.GetProperty("invokedAs").GetString()}";
                 Assert.Equal(row.GetProperty("environment").GetString(), plan.Environment?.Name);
@@ -1112,6 +1113,13 @@ public class SharedCaseTests
             Assert.True(SessionRows.Sign(RowOf(row))?.ToString() == row[1].GetString(), row.GetRawText());
         }
 
+        foreach (var row in cases.GetProperty("says").EnumerateArray())
+        {
+            var says = SessionRows.Says(RowOf(row) with { Kind = Enum.Parse<SessionKind>(row[1].GetString()!, ignoreCase: true), Line = row[2].GetString()! });
+            var word = row[3].GetString()!;
+            Assert.True(says == (Aiko.Core.Strings.Table.ContainsKey(word) ? Aiko.Core.Strings.Get(word) : word), $"{row.GetRawText()} gave {says}");
+        }
+
         foreach (var row in cases.GetProperty("times").EnumerateArray())
         {
             var time = SessionRows.Time(RowOf(row, row[1].GetInt64()), row[2].GetInt64());
@@ -1139,6 +1147,19 @@ public class SharedCaseTests
                 row.TryGetProperty("input", out var input) ? Enum.Parse<SessionKind>(input.GetString()!, ignoreCase: true) : null,
                 row.TryGetProperty("agentsRename", out var agents) && agents.GetBoolean());
             Assert.True(JsonNode.DeepEquals(JsonNode.Parse(row.GetProperty("pairs").GetRawText()), Pairs(keys)), $"{row.GetRawText()} gave {Pairs(keys).ToJsonString()}");
+        }
+    }
+
+    [Fact]
+    public void Every_input_names_the_keys_the_session_takes()
+    {
+        static SessionKind? Kind(JsonElement kind) =>
+            kind.GetString() is { } name ? Enum.Parse<SessionKind>(name, ignoreCase: true) : null;
+
+        foreach (var row in SpecCases.Json("terminal-window").GetProperty("inputs").EnumerateArray())
+        {
+            var input = SessionKeys.InputOf(Kind(row.GetProperty("kind")), row.GetProperty("runs").GetBoolean(), row.GetProperty("fullScreen").GetBoolean());
+            Assert.True(input == Kind(row.GetProperty("input")), $"{row.GetRawText()} gave {input}");
         }
     }
 

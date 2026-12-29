@@ -23,7 +23,8 @@ struct CodexSessionTests {
             sessionId: "s-1", started: started ?? (row["started"]?.boolValue ?? false),
             conversationId: word("conversation"), firstPrompt: word("prompt"),
             bridgePath: bridge ?? word("bridge"), account: word("account"),
-            office: office ?? (row["office"]?.boolValue ?? false), sandbox: row["sandbox"]?.boolValue ?? false)
+            office: office ?? (row["office"]?.boolValue ?? false), sandbox: row["sandbox"]?.boolValue ?? false,
+            persona: row["persona"]?.boolValue ?? false)
     }
 
     @Test
@@ -176,12 +177,12 @@ struct CodexSessionTests {
     func onlyAnAgentThatReviewsHooksHasSomethingToAsk() throws {
         let codex = try Self.codex()
         let row = try #require(Self.rows("starts").first)
-        let text = AgentLaunchPlan.hooksText(codex, Self.request(row))
+        let text = AgentLaunchPlan.hooksText(.windows, codex, Self.request(row))
 
         #expect(!text.isEmpty)
-        #expect(AgentLaunchPlan.hooksText(codex, Self.request(row, office: false, started: true)) == text)
-        #expect(AgentLaunchPlan.hooksText(codex, Self.request(row, bridge: "")).isEmpty)
-        #expect(AgentLaunchPlan.hooksText(AgentCatalog.claude, Self.request(row)).isEmpty)
+        #expect(AgentLaunchPlan.hooksText(.windows, codex, Self.request(row, office: false, started: true)) == text)
+        #expect(AgentLaunchPlan.hooksText(.windows, codex, Self.request(row, bridge: "")).isEmpty)
+        #expect(AgentLaunchPlan.hooksText(.windows, AgentCatalog.claude, Self.request(row)).isEmpty)
     }
 
     /// The skills come and go with the same switches as for Claude Code, and nothing runs twice.
@@ -205,17 +206,13 @@ struct CodexSessionTests {
     }
 
     @Test
-    func aRowNamesTheAgentOnlyWhenItIsNotTheOneOfTheEnvironment() {
+    func everyRowOfAnAgentNamesItAndACommandLineNamesNone() {
         let sessions = TerminalSessions.empty
             .add(id: "a", environment: "Work", folder: "/w", name: "", now: 1)
             .add(id: "b", environment: "Work", folder: "/w", name: "", now: 1, agent: "codex")
             .add(id: "c", environment: "Work", folder: "/w", name: "", now: 1, kind: .shell)
-        func agents(_ usual: String) -> [String] {
-            SessionRows.of(sessions, "Work", live: { _ in nil }, usual: usual).first?.rows.map(\.agent) ?? []
-        }
 
-        #expect(agents("claude") == ["", "Codex", ""])
-        #expect(agents("codex") == ["Claude", "", ""])
+        #expect(SessionRows.of(sessions, "Work", live: { _ in nil }).first?.rows.map(\.agent) == ["claude", "codex", ""])
     }
 
     @Test

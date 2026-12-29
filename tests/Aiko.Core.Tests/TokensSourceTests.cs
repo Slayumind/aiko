@@ -31,14 +31,25 @@ public class TokensSourceTests
         return null;
     }
 
-    /// The list is made elsewhere, so an edit by hand here would be lost with the next export.
+    /// A colour that left the design system leaves the names of the Mac too. Windows says so when it
+    /// builds; the Mac is built elsewhere and later.
     [Fact]
-    public void The_list_is_as_the_design_system_wrote_it()
+    public void Every_swatch_the_mac_names_is_a_token()
     {
-        var text = File.ReadAllText(Path.Combine(Root, "tools", "tokens.json")).ReplaceLineEndings("\n");
-        const string begin = "\"tokens\": [\n";
+        var made = Regex.Matches(Swift, @"static let (\w+) = Rgba").Select(match => match.Groups[1].Value).ToHashSet();
+        var named = Regex.Matches(Swift, @"Swatch\.(\w+)").Select(match => match.Groups[1].Value).Distinct();
+        Assert.DoesNotContain(named, name => !made.Contains(name));
+    }
+
+    /// The lists are made elsewhere, so an edit by hand here would be lost with the next export.
+    [Theory]
+    [InlineData("tokens.json", "\"tokens\": [\n", "\n  ]")]
+    [InlineData("faces.json", "\"faces\": {\n", "\n  }")]
+    public void The_list_is_as_the_design_system_wrote_it(string name, string begin, string end)
+    {
+        var text = File.ReadAllText(Path.Combine(Root, "tools", name)).ReplaceLineEndings("\n");
         var start = text.IndexOf(begin, StringComparison.Ordinal) + begin.Length;
-        var rows = text[start..text.LastIndexOf("\n  ]", StringComparison.Ordinal)];
+        var rows = text[start..text.LastIndexOf(end, StringComparison.Ordinal)];
         var hash = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(rows)))[..16];
         Assert.Equal(JsonDocument.Parse(text).RootElement.GetProperty("hash").GetString(), hash);
     }
@@ -52,9 +63,8 @@ public class TokensSourceTests
             t => string.Join(", ", t.GetProperty("curve").EnumerateArray().Select(v => v.GetDouble().ToString(CultureInfo.InvariantCulture))));
         var core = File.ReadAllText(Path.Combine(Root, "src", "Aiko.Core", "CubicBezier.cs"));
         var motion = File.ReadAllText(Path.Combine(Root, "src", "Aiko.App", "Theme", "Motion.cs"));
-        Assert.Equal(["CurveExit", "CurveSpring", "CurveStandard"], curves.Keys.Order());
+        Assert.Equal(["CurveExit", "CurveStandard"], curves.Keys.Order());
         Assert.Contains($"Standard = new({curves["CurveStandard"]});", core);
-        Assert.Contains($"Spring = new({curves["CurveSpring"]});", core);
         Assert.Contains($"Exit {{ get; }} = Freeze(new BezierEase(new CubicBezier({curves["CurveExit"]})));", motion);
     }
 
@@ -111,6 +121,35 @@ public class TokensSourceTests
         var swift = Outside(Outside(Swift, "// BEGIN tools/tokens.py: do not edit by hand (colours)", "// END tools/tokens.py (colours)"),
             "// BEGIN tools/tokens.py: do not edit by hand (sizes)", "// END tools/tokens.py (sizes)");
         Assert.DoesNotMatch(@"static let \w+ = Rgba\(", swift);
+    }
+
+    /// The core of the Mac keeps the colours of the ring as numbers, where the generator does not
+    /// write. A new ground or a new grey must not leave the old one there, so a whole colour in a
+    /// Swift file is held to its token here, and one with no token fails.
+    [Fact]
+    public void The_colours_of_the_ring_on_the_Mac_are_the_colours_of_the_list()
+    {
+        var names = new Dictionary<string, string>
+        {
+            ["plate"] = "Background",
+            ["noData"] = "BarTrack",
+            ["normal"] = "Positive",
+            ["caution"] = "Caution",
+            ["critical"] = "Destructive",
+            ["muted"] = "Muted",
+            ["ink"] = "Ink",
+            ["limitNear"] = "LimitNear",
+        };
+        var colours = Tokens().Where(t => t.TryGetProperty("color", out _))
+            .ToDictionary(t => t.GetProperty("name").GetString()!, t => t.GetProperty("color").GetString()!);
+        var found = Directory.EnumerateFiles(Path.Combine(Root, "mac", "Sources"), "*.swift", SearchOption.AllDirectories)
+            .Where(file => Path.GetFileName(file) != "Theme.swift")
+            .SelectMany(file => Regex.Matches(File.ReadAllText(file), @"(?:let (\w+) = )?Rgba\(0x(\w\w), 0x(\w\w), 0x(\w\w)\)"))
+            .Select(match => (Name: match.Groups[1].Value, Colour: $"#FF{match.Groups[2].Value}{match.Groups[3].Value}{match.Groups[4].Value}"))
+            .ToList();
+        var stray = found.Where(value => !names.TryGetValue(value.Name, out var token) || colours[token] != value.Colour).ToList();
+        Assert.True(stray.Count == 0, string.Join(", ", stray));
+        Assert.Equal(names.Keys.Order(), found.Select(value => value.Name).Order());
     }
 
     private static string Outside(string text, string begin, string end)

@@ -3,79 +3,63 @@ import Testing
 
 @testable import AikoKit
 
+/// The faces are made by the design system and come as tools/faces.json (D-669). tools/faces.py writes
+/// them into both cores, and these tests find a core that is behind the list. The twin of
+/// FaceArtTests.cs.
 struct FaceArtTests {
-    static func everyFace() -> [(AikoFace, FaceGround, Bool)] {
-        var data: [(AikoFace, FaceGround, Bool)] = []
+    private static let list: JsonObject = {
+        let path = SpecCases.repository().appendingPathComponent("tools").appendingPathComponent("faces.json").path
+        let text = (try? String(contentsOfFile: path, encoding: .utf8)) ?? ""
+        return JsonNode.parse(text)?["faces"]?.objectValue ?? JsonObject()
+    }()
+
+    static let looks: [(FaceGround, Double)] = FaceGround.allCases.flatMap { ground in [16, 32, 33].map { (ground, $0) } }
+
+    @Test(arguments: FaceArtTests.looks)
+    func everyMoodIsDrawnAsTheDesignSystemDrewIt(look: (FaceGround, Double)) throws {
+        let (ground, points) = look
+        let moods = try #require(Self.list["moods"]?.objectValue)
+        #expect(moods.keys.sorted() == AikoMood.allCases.map { "\($0)" }.sorted())
+        for mood in AikoMood.allCases {
+            let picture = FaceArt.draw(mood, ground, points: points)
+            #expect(picture.shapes == Self.shapes("\(mood)", nil, ground, points), "\(mood)")
+            #expect(picture.frame == Self.frame(points))
+        }
+    }
+
+    @Test(arguments: FaceArtTests.looks)
+    func everyStateWearsItsMoodAndItsSign(look: (FaceGround, Double)) throws {
+        let (ground, points) = look
+        let states = try #require(Self.list["states"]?.objectValue)
+        #expect(states.keys.map { $0.lowercased() }.sorted() == AikoFace.allCases.map { "\($0)" }.sorted())
         for face in AikoFace.allCases {
-            for ground in FaceGround.allCases {
-                data.append((face, ground, false))
-                data.append((face, ground, true))
-            }
-        }
-        return data
-    }
-
-    static let palette: Set<String> = [
-        FaceArt.ink, FaceArt.paper, FaceArt.muted, FaceArt.caution, FaceArt.pink, FaceArt.drop,
-    ]
-
-    // Only the commands the mockup used, with plain numbers: a comma for a decimal point from a
-    // Russian system would break every face.
-    static let pathData = try! NSRegularExpression(pattern: "^[MLHVCQTAZ0-9 .\\-]+$")
-
-    private func matchesPathData(_ text: String) -> Bool {
-        Self.pathData.firstMatch(in: text, range: NSRange(location: 0, length: (text as NSString).length)) != nil
-    }
-
-    @Test(arguments: FaceArtTests.everyFace())
-    func everyFaceIsDrawnInThePaletteWithReadablePathData(each: (AikoFace, FaceGround, Bool)) {
-        let (face, ground, small) = each
-        let picture = FaceArt.draw(face, ground, small)
-        let shapes = picture.groups.flatMap(\.shapes)
-
-        #expect(!shapes.isEmpty)
-        for shape in shapes {
-            #expect(matchesPathData(shape.data), "path data: \(shape.data)")
-            for hole in shape.holes ?? [] {
-                #expect(matchesPathData(hole), "hole: \(hole)")
-            }
-            #expect(shape.fill != nil || shape.stroke != nil)
-            #expect(shape.fill == nil || Self.palette.contains(shape.fill!), "\(shape.fill ?? "")")
-            #expect(shape.stroke == nil || Self.palette.contains(shape.stroke!), "\(shape.stroke ?? "")")
-            #expect(shape.opacity >= 0.1 && shape.opacity <= 1)
+            let state = try #require(states["\(face)".capitalized])
+            let mood = try #require(state["mood"]?.stringValue)
+            let wanted = Self.shapes(mood, state["sign"]?.stringValue, ground, points)
+            #expect(FaceArt.draw(face, ground, points: points).shapes == wanted, "\(face)")
         }
     }
 
-    @Test
-    func theChibiHeadHasAnOutlineOnlyOnALightBackground() {
-        let dark = FaceArt.draw(.fresh, .dark, true).groups[0].shapes[0]
-        let light = FaceArt.draw(.fresh, .light, true).groups[0].shapes[0]
-
-        #expect(dark.stroke == nil)
-        #expect(light.stroke == FaceArt.ink)
-        #expect(light.strokeWidth == 3.26)
+    private static func size(_ points: Double) -> String {
+        points <= (list["smallUpTo"]?.doubleValue ?? 0) ? "small" : "large"
     }
 
-    @Test
-    func aSmallChibiUsesThickerLinesAndATighterView() {
-        let big = FaceArt.draw(.done, .dark, false)
-        let small = FaceArt.draw(.done, .dark, true)
-
-        #expect(big.viewLeft == 0 && big.viewTop == 0 && big.viewSize == 64)
-        #expect(small.viewLeft == 3 && small.viewTop == 1 && small.viewSize == 59)
-        #expect(small.groups[1].shapes[0].strokeWidth > big.groups[1].shapes[0].strokeWidth)
+    private static func frame(_ points: Double) -> FaceFrame? {
+        let view = list["view"]?[size(points)]?.arrayValue?.compactMap(\.doubleValue) ?? []
+        return view.count == 3 ? FaceFrame(left: view[0], top: view[1], size: view[2]) : nil
     }
 
-    @Test(arguments: [
-        (AikoFace.tired, FaceArt.drop),
-        (AikoFace.error, FaceArt.drop),
-        (AikoFace.waiting, FaceArt.caution),
-    ])
-    func signsSitOutsideTheFaceGroup(face: AikoFace, color: String) {
-        let picture = FaceArt.draw(face, .dark, true)
-
-        #expect(picture.groups[picture.groups.count - 1].shapes.contains { $0.fill == color })
-        #expect(!picture.groups[1].shapes.contains { $0.fill == color })
+    /// The head, the features of the mood, and the sign over them.
+    private static func shapes(_ mood: String, _ sign: String?, _ ground: FaceGround, _ points: Double) -> [FaceShape] {
+        var rows = [list["head"]?[size(points)]?["\(ground)"]].compactMap { $0 }
+        rows += list["moods"]?[mood]?[size(points)]?.arrayValue ?? []
+        if let sign {
+            rows += list["signs"]?[sign]?["\(ground)"]?.arrayValue ?? []
+        }
+        return rows.map {
+            FaceShape(
+                $0["path"]?.stringValue ?? "", fill: $0["fill"]?.stringValue, stroke: $0["line"]?.stringValue,
+                width: $0["wide"]?.doubleValue ?? 0)
+        }
     }
-
 }

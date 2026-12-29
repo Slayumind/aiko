@@ -1,8 +1,8 @@
 import AikoKit
 import AppKit
 
-/// The picture of Aiko in the Dock while her window is open: the rings of the menu bar icon on the
-/// plate of the app icon (D-617), and the face in their place at the same moments. With the window
+/// The picture of Aiko in the Dock while her window is open: the rings of the menu bar icon on a
+/// dark plate as large as the app icon (D-617), and the face in their place at the same moments. With the window
 /// closed the Dock has the icon file again. The number of waiting sessions is a flat square in the
 /// corner, in the colour of the most important state: the badge of macOS is always red, and red means
 /// danger here.

@@ -151,7 +151,7 @@ public struct TerminalSessions: Sendable, Equatable {
                 SessionGroup(
                     folder: folder,
                     name: SessionName.folderName(folder),
-                    sessions: inList.filter { groupOf($0.folder) == folder })
+                    sessions: Self.byAgent(inList.filter { groupOf($0.folder) == folder }))
             }
 
         // A project folder with no session of its own leaves the list while a folder inside it has one.
@@ -162,10 +162,29 @@ public struct TerminalSessions: Sendable, Equatable {
         }
     }
 
-    /// The session the window opens on in an environment: the one open there last, or its first.
+    /// Where the sessions of an agent stand in a group: in the order of the catalog, and the command
+    /// lines last (D-661).
+    private static func place(_ session: TerminalSession) -> Int {
+        if session.kind == .shell { return .max }
+        return AgentCatalog.all.firstIndex { $0.id == session.agent } ?? AgentCatalog.all.count
+    }
+
+    /// The sort of Swift does not promise to be stable, so the place in the list decides between equals.
+    private static func byAgent(_ sessions: [TerminalSession]) -> [TerminalSession] {
+        sessions.enumerated()
+            .sorted { (place($0.element), $0.offset) < (place($1.element), $1.offset) }
+            .map(\.element)
+    }
+
+    /// The sessions of an environment as the person sees them, from the top row down.
+    private func listed(_ environment: String) -> [TerminalSession] {
+        groups(environment).flatMap(\.sessions)
+    }
+
+    /// The session the window opens on in an environment: the one open there last, or the top row.
     public func toOpen(_ environment: String) -> TerminalSession? {
-        let inList = open(environment)
-        return inList.first { $0.id == lastIn[environment] } ?? inList.first
+        let listed = self.listed(environment)
+        return listed.first { $0.id == lastIn[environment] } ?? listed.first
     }
 
     // MARK: - Changing the list
@@ -338,7 +357,7 @@ public struct TerminalSessions: Sendable, Equatable {
             return self
         }
 
-        let around = open(closing.environment)
+        let around = listed(closing.environment)
         let at = around.firstIndex { $0.id == id } ?? 0
         let neighbour = at + 1 < around.count ? around[at + 1] : at > 0 ? around[at - 1] : nil
 
@@ -424,6 +443,7 @@ public struct TerminalSessions: Sendable, Equatable {
 
         func together(_ session: TerminalSession) -> Bool {
             session.environment == moving.environment && session.folder == moving.folder
+                && Self.place(session) == Self.place(moving)
         }
         if let before {
             guard let anchor = find(before), together(anchor) else {

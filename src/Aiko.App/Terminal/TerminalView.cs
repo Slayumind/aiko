@@ -53,11 +53,15 @@ sealed record TerminalView(
     /// The chosen session is a command line, not Claude Code.
     public bool Shell { get; init; }
 
+    /// A program of the command line has the whole screen, such as vim or less: it reads the keys itself.
+    public bool FullScreen { get; init; }
+
     /// The program of the chosen session in a sentence: «Claude Code», «Codex».
     public string Program { get; init; } = AgentCatalog.Claude.Program;
 
-    /// The agent of the chosen session takes the key of a new name itself (AgentDescription.OwnKeys).
-    public bool AgentRenames { get; init; }
+    /// The program of the chosen session takes the key of a new name itself: an agent that needs it
+    /// (AgentDescription.OwnKeys) or a program with the whole screen.
+    public bool ProgramRenames { get; init; }
 
     /// The agents of the environment for the plus of a folder: its own first (D-648).
     public IReadOnlyList<AgentDescription> Agents { get; init; } = [AgentCatalog.Claude];

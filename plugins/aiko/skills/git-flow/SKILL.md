@@ -5,8 +5,9 @@ description: How to commit, branch, merge, version and tag - plain commits with 
 
 # git flow
 
-The rules hold in every repository. The project's `CLAUDE.md` names its production branch, its
-version file, its message format and the moment of the bump. Where it says more, follow it.
+The rules hold in every repository. The project's `CLAUDE.md` or `AGENTS.md` names its production
+branch, its version file, its message format and the moment of the bump. Where it says more, follow
+it.
 
 Push, tag, merge into a shared branch and deploy are outside actions: each needs its own yes from
 the user.
@@ -28,8 +29,8 @@ the user.
 feature/* -> in-progress -> production branch
 ```
 
-- The production branch is `main` for apps and games, `production` for sites, unless `CLAUDE.md`
-  says otherwise. Commit to it only through a merge.
+- The production branch is `main` for apps and games, `production` for sites, unless the
+  project's rules say otherwise. Commit to it only through a merge.
 - Branch from `in-progress`. Merge into `in-progress` and into the production branch with `--no-ff`.
 - A worktree lives as long as its branch. When the branch is merged (or its pull request is), run
   `git worktree remove <path>` and `git branch -d <branch>` in the same session. Before you leave a
@@ -43,7 +44,7 @@ feature/* -> in-progress -> production branch
 
 SemVer and Keep a Changelog, the same in every project.
 
-- The version has one home: the file that `CLAUDE.md` names. Keep no copies of the number in code.
+- The version has one home: the file that the project's rules name. Keep no copies of the number in code.
 - Leave the version alone during work. A merge of `feature/*` into `in-progress` adds lines to
   `## [Unreleased]` in the CHANGELOG under Added, Changed, Fixed or Removed. Short, for the reader.
 - At release, propose the type in the GO / NO-GO report, and the user confirms it:

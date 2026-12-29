@@ -1,7 +1,9 @@
 import SwiftUI
 
-/// The sign of an agent beside its limit, where the environment has two (AIKO-716): our own drawings, not
-/// the logos (D-648). An agent with no drawing has no sign. The twin of AgentSign.cs.
+/// The sign of an agent, at every place that names one in a list or a choice (AIKO-721): beside its
+/// limit, in the second line of a session, at the plus, at its account and in the choice of the default
+/// provider. Our own drawings, not the logos (D-648). An agent with no drawing has no sign. The twin of
+/// AgentSign.cs.
 struct AgentSign: View {
     let agent: String
     let tone: Color

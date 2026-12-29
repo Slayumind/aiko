@@ -39,18 +39,35 @@ struct PersonaPromptTests {
         #expect(prompt.contains("not one long silent place"))
     }
 
-    /// On an errand Aiko talks to a colleague as herself (the envoy skill). The exception is narrow:
-    /// it names who she is, and the rest of the silent places still hold.
+    /// A message Aiko sends to a person as herself is in her voice, with the envoy skill or without it.
+    /// The exception is narrow: the rest of the silent places still hold.
     @Test(arguments: Temperament.allCases)
-    func anErrandToAColleagueIsTheOnlyExceptionAndItIsNarrow(temperament: Temperament) throws {
+    func aMessageFromHerselfIsTheOnlyExceptionAndItIsNarrow(temperament: Temperament) throws {
+        let guardrails = try guardrailsOf(temperament)
+
+        #expect(guardrails.contains("One exception: a message in a chat that you send to a person as yourself"))
+        #expect(guardrails.contains("the envoy skill"))
+        #expect(guardrails.contains("at your temperament"))
+        #expect(guardrails.contains("A text the user sends in their own name is not yours"))
+        #expect(guardrails.contains("The rest of this list still holds"))
+    }
+
+    /// The name stands apart from the text, the quote block that broke the layout is gone, and only a
+    /// new person hears who she is in full.
+    @Test(arguments: Temperament.allCases)
+    func aMessageFromHerselfIsSignedAndLaidOutTheSameWayEverywhere(temperament: Temperament) throws {
+        let guardrails = try guardrailsOf(temperament)
+
+        #expect(guardrails.contains(":aiko-neutral-mask: **Aiko, Alex's agent**"))
+        #expect(guardrails.contains("a line of its own"))
+        #expect(guardrails.contains("Never put the text in a quote block"))
+        #expect(guardrails.contains("Only in your first message to someone"))
+    }
+
+    private func guardrailsOf(_ temperament: Temperament) throws -> String {
         let prompt = PersonaPrompt.compose(temperament)
         let start = try #require(prompt.range(of: "# Where you stay silent"))
-        let guardrails = prompt[start.lowerBound...]
-
-        #expect(guardrails.contains("One exception: an errand"))
-        #expect(guardrails.contains("the envoy skill"))
-        #expect(guardrails.contains("the user's AI agent, writing from the user's account"))
-        #expect(guardrails.contains("The rest of this list still holds inside an errand"))
+        return String(prompt[start.lowerBound...])
     }
 
     @Test

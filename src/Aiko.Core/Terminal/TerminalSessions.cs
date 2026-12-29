@@ -107,6 +107,8 @@ public sealed record TerminalSessions(IReadOnlyList<TerminalSession> Sessions, s
     /// inside it leaves the list: that group is the place, and the empty name said nothing.
     /// A session started in the pinned or a bound folder under
     /// another spelling of the path (case, a slash at the end) is in that group.
+    /// In a group the sessions of an agent stand together, in the order of the catalog, and the
+    /// command lines come last (D-661).
     public IReadOnlyList<SessionGroup> Groups(string environment, string? pinned = null, IReadOnlyList<string>? bound = null)
     {
         var kept = new List<string>();
@@ -141,16 +143,32 @@ public sealed record TerminalSessions(IReadOnlyList<TerminalSession> Sessions, s
             .Select(folder => new SessionGroup(
                 folder,
                 SessionName.FolderName(folder),
-                [.. open.Where(session => GroupOf(session.Folder) == folder)]))
+                [.. open.Where(session => GroupOf(session.Folder) == folder).OrderBy(PlaceOf)]))
             .ToList();
         return [.. groups.Where(group => group.Sessions.Count > 0
             || group.Folder == pinned
             || kept.Contains(group.Folder) && !groups.Any(inner => inner.Sessions.Count > 0 && FolderPaths.Below(group.Folder, inner.Folder)))];
     }
 
-    /// The session the window opens on in an environment: the one open there last, or its first.
+    /// Where the sessions of an agent stand in a group: a stable sort keeps their own order.
+    private static int PlaceOf(TerminalSession session)
+    {
+        if (session.Kind == SessionKind.Shell)
+        {
+            return int.MaxValue;
+        }
+
+        var at = AgentCatalog.All.ToList().FindIndex(agent => agent.Id == session.Agent);
+        return at < 0 ? AgentCatalog.All.Count : at;
+    }
+
+    /// The sessions of an environment as the person sees them, from the top row down.
+    private List<TerminalSession> Listed(string environment) =>
+        [.. Groups(environment).SelectMany(group => group.Sessions)];
+
+    /// The session the window opens on in an environment: the one open there last, or the top row.
     public TerminalSession? ToOpen(string environment) =>
-        Open(environment).FirstOrDefault(session => session.Id == LastIn.GetValueOrDefault(environment)) ?? Open(environment).FirstOrDefault();
+        Listed(environment) is var listed && listed.Find(session => session.Id == LastIn.GetValueOrDefault(environment)) is { } last ? last : listed.FirstOrDefault();
 
     // ---- changing the list ----
 
@@ -281,7 +299,7 @@ public sealed record TerminalSessions(IReadOnlyList<TerminalSession> Sessions, s
             : this;
 
     /// Takes the session out of the list. If it was the one the window was on, the window goes to
-    /// its neighbour in the same environment: the next one, or the one before.
+    /// its neighbour in the same environment: the row under it, or the one above.
     public TerminalSessions Close(string id)
     {
         if (Find(id) is not { Closed: false } closing)
@@ -289,8 +307,8 @@ public sealed record TerminalSessions(IReadOnlyList<TerminalSession> Sessions, s
             return this;
         }
 
-        var around = Open(closing.Environment);
-        var at = around.ToList().FindIndex(session => session.Id == id);
+        var around = Listed(closing.Environment);
+        var at = around.FindIndex(session => session.Id == id);
         var neighbour = at + 1 < around.Count ? around[at + 1] : at > 0 ? around[at - 1] : null;
 
         var next = With(id, session => session with { Closed = true });
@@ -329,9 +347,10 @@ public sealed record TerminalSessions(IReadOnlyList<TerminalSession> Sessions, s
     }
 
     /// The person dragged a session to another place in its folder: it now stands just before the
-    /// session "before", or last in the folder when "before" is null (D-400). Only the sessions of
-    /// that folder trade places, in the places they had in the list, so the order of the folders
-    /// and of everything else stays. A session of another folder or environment changes nothing.
+    /// session "before", or last when "before" is null (D-400). It moves among the sessions of its
+    /// own agent, or among the command lines (D-661). Only they trade places, in the places they had
+    /// in the list, so the order of the folders and of everything else stays. A session of another
+    /// folder, environment or agent changes nothing.
     public TerminalSessions Moved(string id, string? before)
     {
         if (Find(id) is not { } moving || before == id)
@@ -339,7 +358,7 @@ public sealed record TerminalSessions(IReadOnlyList<TerminalSession> Sessions, s
             return this;
         }
 
-        bool Together(TerminalSession session) => session.Environment == moving.Environment && session.Folder == moving.Folder;
+        bool Together(TerminalSession session) => session.Environment == moving.Environment && session.Folder == moving.Folder && PlaceOf(session) == PlaceOf(moving);
         if (before is not null && (Find(before) is not { } anchor || !Together(anchor)))
         {
             return this;

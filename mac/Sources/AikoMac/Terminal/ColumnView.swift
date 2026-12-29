@@ -121,7 +121,7 @@ private struct ChipView: View {
             content(tone, percent: false, mark: false)
             content(tone, percent: false, mark: false, cut: true)
         }
-        .padding(.horizontal, 5)
+        .padding(.horizontal, 6)
         .frame(maxWidth: .infinity)
         .frame(height: 28)
         .overlay(Rectangle().strokeBorder(Lit(look.chosen ? Theme.ink : Theme.hairline), lineWidth: Theme.iconLine))
@@ -191,7 +191,8 @@ private struct ChipShares: Layout {
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
         guard !subviews.isEmpty else { return }
         let room = bounds.width - gap * CGFloat(subviews.count - 1)
-        let needs = subviews.map { Double($0.sizeThatFits(.unspecified).width) }
+        // In whole points, as the edges below: half a point less would cut the word of the chosen chip.
+        let needs = subviews.map { Double($0.sizeThatFits(.unspecified).width.rounded(.up)) }
         let shares = BranchChips.shares(Double(room), needs, chosen: chosen)
         let all = max(shares.reduce(0, +), .ulpOfOne)
         var left: CGFloat = 0

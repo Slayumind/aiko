@@ -19,9 +19,10 @@
     <!-- The terminal window is the main window: the tray and the island are how Aiko waits while it is
          closed (D-372, D-394). Each answer is a small picture of a screen, so it is seen and not read. -->
     <TextBlock Text="{x:Static core:Strings.SectionWhenClosed}" Style="{StaticResource BlockLabel}" />
-    <WrapPanel>
+    <!-- 10 between the two where they stand one under the other, and nothing under the row itself. -->
+    <WrapPanel Margin="0,0,0,-10">
       <RadioButton x:Name="PlaceTray" Style="{StaticResource PlaceCard}" Tag="{x:Static core:Strings.PlaceTray}"
-                   GroupName="Place" Margin="0,0,20,0" Checked="OnPlaceChanged">
+                   GroupName="Place" Margin="0,0,20,10" Checked="OnPlaceChanged">
         <Grid VerticalAlignment="Bottom">
           <Border Height="9" Background="{StaticResource BarTrack}" />
           <Rectangle Width="5" Height="5" Fill="{StaticResource Positive}"
@@ -30,7 +31,7 @@
       </RadioButton>
 
       <RadioButton x:Name="PlaceIsland" Style="{StaticResource PlaceCard}" Tag="{x:Static core:Strings.PlaceIsland}"
-                   GroupName="Place" Checked="OnPlaceChanged">
+                   GroupName="Place" Margin="0,0,0,10" Checked="OnPlaceChanged">
         <Border Width="40" Height="9" Background="{StaticResource BarTrack}"
                 HorizontalAlignment="Center" VerticalAlignment="Top" />
       </RadioButton>
@@ -68,7 +69,7 @@
     <StackPanel x:Name="NewsList" Visibility="Collapsed" />
 
     <TextBlock Text="{x:Static core:Strings.SectionLanguage}" Style="{StaticResource BlockLabel}" />
-    <local:DropDown x:Name="LanguageChoiceDrop" Width="220" HorizontalAlignment="Left" />
+    <ContentControl x:Name="LanguageHost" Focusable="False" HorizontalAlignment="Left" />
 
     <TextBlock Text="{x:Static core:Strings.SectionAccess}" Style="{StaticResource BlockLabel}" />
     <local:PairLine>
@@ -83,6 +84,6 @@
     </local:PairLine>
 
     <!-- What cannot be undone stands last, red, and asks under its own line (D-558). -->
-    <StackPanel x:Name="EndBlock" Margin="0,28,0,0" />
+    <StackPanel x:Name="EndBlock" Margin="0,24,0,0" />
   </StackPanel>
 </UserControl>

@@ -13,19 +13,23 @@ struct Head: View {
     var small = false
     /// A name typed by a person, such as the title of a card, keeps its own case.
     var plain = false
-    /// Breaks at every space, as width: min-content does: the head of an empty screen stands in a
-    /// narrow block. Words joined by a no-break space in the text stay on one line.
-    var narrowest = false
+    /// As high as its capitals and as wide as its letters, as text-box: trim-both cap alphabetic does:
+    /// the room around the head is then the room the eye sees.
+    var trimmed = false
     var color: Color = Theme.ink
     /// The width of the window: a head is headNarrow at 320 px, headSize from 1000 px.
     var windowWidth: CGFloat = 1000
 
     var body: some View {
         let size = Head.size(forWindow: windowWidth, small: small)
-        HeadLines(lineHeight: size * CGFloat(Theme.headShare), space: Head.spaceWidth(size), narrowest: narrowest) {
+        HeadLines(
+            lineHeight: size * CGFloat(Theme.headShare), space: Head.spaceWidth(size),
+            over: trimmed ? Head.overCapitals(size) : 0, under: trimmed ? Head.belowBaseline(size) : 0,
+            tail: trimmed ? size * CGFloat(Theme.headTracking) : 0
+        ) {
             ForEach(Array(words.enumerated()), id: \.offset) { _, word in
                 Text(word)
-                    .font(Head.font(size))
+                    .font(Font(Theme.headFont(size) as CTFont))
                     .tracking(size * CGFloat(Theme.headTracking))
                     .foregroundStyle(color)
                     .fixedSize()
@@ -41,7 +45,7 @@ struct Head: View {
     }
 
     /// The size of the letters for a window of this width.
-    static func size(forWindow width: CGFloat, small: Bool) -> CGFloat {
+    nonisolated static func size(forWindow width: CGFloat, small: Bool) -> CGFloat {
         if small {
             return Theme.headSmall
         }
@@ -50,29 +54,25 @@ struct Head: View {
         return (Theme.headNarrow + (Theme.headSize - Theme.headNarrow) * share).rounded()
     }
 
-    private static let faceName = "Oswald-SemiBold"
-
-    /// Oswald, carried in Resources/Fonts and registered at startup (Theme.registerFonts). Without
-    /// it the head is the system font, narrow and in the same weight.
-    static func font(_ size: CGFloat) -> Font {
-        NSFont(name: faceName, size: size) != nil
-            ? .custom(faceName, size: size)
-            : .system(size: size, weight: .semibold).width(.condensed)
-    }
-
     /// From the baseline of the last line down to the bottom of the head, the twin of
     /// Head.BelowBaseline on Windows: a word beside the head stands on its baseline when lifted by
     /// this much less its own room under the baseline.
-    static func belowBaseline(_ size: CGFloat) -> CGFloat {
-        let face = NSFont(name: faceName, size: size) ?? .systemFont(ofSize: size, weight: .semibold)
+    nonisolated static func belowBaseline(_ size: CGFloat) -> CGFloat {
+        let face = Theme.headFont(size)
         let line = size * CGFloat(Theme.headShare)
         let height = face.ascender - face.descender
         return line - ((line - height) / 2 + face.ascender)
     }
 
+    /// From the top of the head down to its capitals.
+    nonisolated static func overCapitals(_ size: CGFloat) -> CGFloat {
+        let face = Theme.headFont(size)
+        return size * CGFloat(Theme.headShare) - belowBaseline(size) - face.capHeight
+    }
+
     /// The room of one space between two words of the head.
-    static func spaceWidth(_ size: CGFloat) -> CGFloat {
-        let face = NSFont(name: faceName, size: size) ?? .systemFont(ofSize: size, weight: .semibold)
+    nonisolated static func spaceWidth(_ size: CGFloat) -> CGFloat {
+        let face = Theme.headFont(size)
         return (" " as NSString).size(withAttributes: [.font: face]).width + size * CGFloat(Theme.headTracking)
     }
 }
@@ -82,11 +82,16 @@ struct Head: View {
 private struct HeadLines: Layout {
     let lineHeight: CGFloat
     let space: CGFloat
-    let narrowest: Bool
+    /// What a trimmed head leaves out: over the capitals of the first line, under the baseline of the
+    /// last one, and the tracking after the last letter.
+    let over: CGFloat
+    let under: CGFloat
+    let tail: CGFloat
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let lines = arrange(widths(subviews), limit: proposal.width ?? .infinity)
-        return CGSize(width: lines.map(\.width).max() ?? 0, height: CGFloat(lines.count) * lineHeight)
+        guard let width = lines.map(\.width).max() else { return .zero }
+        return CGSize(width: width - tail, height: CGFloat(lines.count) * lineHeight - over - under)
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
@@ -96,7 +101,7 @@ private struct HeadLines: Layout {
             var x = bounds.minX
             for index in line.items {
                 let size = sizes[index]
-                let y = bounds.minY + CGFloat(row) * lineHeight + (lineHeight - size.height) / 2
+                let y = bounds.minY - over + CGFloat(row) * lineHeight + (lineHeight - size.height) / 2
                 subviews[index].place(at: CGPoint(x: x, y: y), proposal: .unspecified)
                 x += size.width + space
             }
@@ -113,10 +118,6 @@ private struct HeadLines: Layout {
     }
 
     private func arrange(_ widths: [CGFloat], limit: CGFloat) -> [Line] {
-        if narrowest {
-            return widths.indices.map { Line(items: [$0], width: widths[$0]) }
-        }
-
         let lines = wrap(widths, limit)
         guard lines.count > 1, let widest = lines.map(\.width).max() else {
             return lines

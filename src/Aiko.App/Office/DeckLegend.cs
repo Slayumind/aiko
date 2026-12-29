@@ -10,7 +10,7 @@ namespace Aiko.App;
 
 /// The column of decks in the Office (D-595): the decks of both environments in the order of their
 /// Offices, under the name of the environment and its limit from 50 % (D-608). The column is the legend of
-/// the screen: on the right of a deck its weight there, «·» for none. The pointer on a deck lights
+/// the screen: on the right of a deck its weight there, nothing for none. The pointer on a deck lights
 /// its rows on the screen; a click opens the deck. The «+» of an environment makes a new deck.
 sealed class DeckLegend
 {
@@ -68,7 +68,7 @@ sealed class DeckLegend
             foreach (var deck in store.Office.Decks)
             {
                 var id = new DeckId(name, deck.Code);
-                _rows.Children.Add(Row(deck, id, weights is null ? null : DeckWeights.Of(weights, id), id == open));
+                _rows.Children.Add(Row(deck, id, weights?.GetValueOrDefault(id), id == open));
             }
         }
     }

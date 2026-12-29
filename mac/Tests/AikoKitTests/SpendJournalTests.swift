@@ -179,6 +179,15 @@ struct SpendJournalTests {
         }
     }
 
+    @Test
+    func aNameUnderANarrowColumnLeavesRoomForTheNextOne() throws {
+        for row in Self.cases["named"]?.arrayValue ?? [] {
+            let day = try #require(MemoryFile.day(row["day"]?.stringValue ?? ""))
+            let today = try #require(MemoryFile.day(row["today"]?.stringValue ?? ""))
+            #expect(SpendBoard.named(day, today, days: Int(row["days"]?.int64Value ?? 0)) == row["named"]?.boolValue)
+        }
+    }
+
     @Test(arguments: [(StringLanguage.english, "en", "1,234 M"), (StringLanguage.russian, "ru", "1\u{A0}234 млн")])
     func aWeightReadsInMillionsOrAsAShare(_ language: StringLanguage, _ column: String, _ thousands: String) {
         Strings.$spoken.withValue(language) {

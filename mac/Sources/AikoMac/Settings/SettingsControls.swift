@@ -22,7 +22,7 @@ enum Control {
         Text(text)
             .font(Theme.mono(Theme.textSmall))
             .foregroundStyle(Lit(Theme.quietText))
-            .padding(.top, 28)
+            .padding(.top, 24)
             .padding(.bottom, Theme.space8)
     }
 
@@ -66,6 +66,7 @@ extension View {
         onHover { inside in
             withAnimation(Motion.curve(Motion.standard, Motion.hover)) { set(inside) }
         }
+        .onAppear { if LookCheck.everythingHovered { set(true) } }
     }
 
     /// A hairline frame on the edge of the view, square as every frame of the new look.
@@ -74,7 +75,7 @@ extension View {
     }
 }
 
-/// A plan name or a count: mono on a faint plate.
+/// A short word on a faint plate.
 struct Chip: View {
     let text: String
 
@@ -124,8 +125,8 @@ struct Tick: View {
     let title: String
     var under: String?
     var size: CGFloat = Theme.textSmall
-    /// A short word beside the name, such as the plan of an environment.
-    var chip = ""
+    /// A quiet word after the name, such as the plan of an environment.
+    var aside = ""
     let press: () -> Void
 
     @State private var hovering = false
@@ -142,12 +143,9 @@ struct Tick: View {
                 .font(Theme.mono(size))
                 .frame(width: Self.indent, alignment: .leading)
             VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 8) {
-                    Text(title)
-                        .font(Theme.mono(size))
-                        .foregroundStyle(hovering ? Theme.ink : Theme.muted)
-                    if !chip.isEmpty { Chip(text: chip) }
-                }
+                (Text(title).foregroundColor(hovering ? Theme.ink : Theme.muted)
+                    + Text(aside.isEmpty ? "" : " · " + aside).foregroundColor(Theme.quietText))
+                    .font(Theme.mono(size))
                 if let under {
                     Text(under)
                         .font(Theme.mono(Theme.textSmall))
@@ -168,9 +166,9 @@ struct Tick: View {
             return .handled
         }
         .focusRing(focused)
-        // VoiceOver hears one tick: its name with the chip, on or off, and what it does.
+        // VoiceOver hears one tick: its name with the quiet word, on or off, and what it does.
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(chip.isEmpty ? title : title + ", " + chip)
+        .accessibilityLabel(aside.isEmpty ? title : title + ", " + aside)
         .accessibilityValue(isOn ? "1" : "0")
         .accessibilityHint(under ?? "")
         .accessibilityAddTraits(.isToggle)
@@ -183,7 +181,7 @@ extension View {
     /// that fills the gap. The twin of Widgets.FocusRing.
     func focusRing(_ focused: Bool) -> some View {
         overlay {
-            if focused {
+            if focused || LookCheck.everythingFocused {
                 ZStack {
                     Rectangle().strokeBorder(Theme.background, lineWidth: Theme.focusGap).padding(Theme.ruleLine - Theme.focusRing)
                     Rectangle().strokeBorder(Theme.ink, lineWidth: Theme.ruleLine).padding(-Theme.focusRing)
@@ -231,6 +229,8 @@ struct NameField: View {
     @Binding var text: String
     var size: CGFloat = Theme.textSmall
     var placeholder = ""
+    /// Somebody types in it now, for a page that fills the field again when the value changes.
+    var onFocus: (Bool) -> Void = { _ in }
     var onCommit: () -> Void = {}
 
     @FocusState private var focused: Bool
@@ -239,7 +239,10 @@ struct NameField: View {
         TextField(placeholder, text: $text)
             .focused($focused)
             .onSubmit(onCommit)
-            .onChange(of: focused) { _, now in if !now { onCommit() } }
+            .onChange(of: focused) { _, now in
+                onFocus(now)
+                if !now { onCommit() }
+            }
             .fieldFace(size, focused: focused)
     }
 }
@@ -271,7 +274,7 @@ private struct FieldFace: ViewModifier {
             .font(Theme.mono(size))
             .foregroundStyle(Theme.ink)
             .padding(.horizontal, 8)
-            .padding(.vertical, 5)
+            .padding(.vertical, 6)
             .hairlineFrame(focused ? Theme.ink : hovering ? Theme.muted : Theme.hairline)
             .onHoverFading { hovering = $0 }
     }
@@ -298,46 +301,6 @@ struct CodeBlock: View {
             .padding(.vertical, 8)
             .background(Theme.background)
             .hairlineFrame()
-    }
-}
-
-/// One choice out of a list, as a menu. The twin of Theme/DropDown.cs.
-struct DropDown: View {
-    let items: [String]
-    let index: Int
-
-    /// Group titles, each above the item with its index. A title cannot be picked.
-    var headers: [Int: String] = [:]
-    let pick: (Int) -> Void
-
-    var body: some View {
-        Menu {
-            ForEach(Array(items.enumerated()), id: \.offset) { at, item in
-                if let header = headers[at] {
-                    if at > 0 { Divider() }
-                    Text(header)
-                }
-                Button(item) { pick(at) }
-            }
-        } label: {
-            HStack(spacing: 6) {
-                Text(items.indices.contains(index) ? items[index] : "—")
-                    .font(Theme.mono(Theme.textSmall))
-                    .foregroundStyle(Theme.ink)
-                    .lineLimit(1)
-                Spacer(minLength: 4)
-                PathMark(data: PathMark.chevron, box: CGSize(width: 8, height: 5))
-            }
-            .padding(.horizontal, 10)
-            .frame(height: 30)
-            .hairlineFrame()
-        }
-        // A borderless menu draws an arrow of its own before the label and drops the plate the
-        // label asked for, so the button style is the plain one and the whole face is ours.
-        .menuStyle(.button)
-        .buttonStyle(.plain)
-        .menuIndicator(.hidden)
-        .fixedSize(horizontal: false, vertical: true)
     }
 }
 
@@ -391,18 +354,34 @@ struct SlotFrame: Shape {
     }
 }
 
-/// The head of a page of the settings. It is set letter by letter when the page opens.
+/// The head of a page of the settings. It is set letter by letter when another page opens; the head
+/// of the first page stands at once.
 struct PageHead: View {
     let title: String
 
     @Environment(\.settingsWidth) private var width
+    @Environment(\.settingsPageTurned) private var turned
     @State private var share = 1.0
     @State private var tween = Tween()
 
     var body: some View {
         Head(text: SpiceFrames.typed(title, share), windowWidth: width)
             .accessibilityLabel(title)
-            .onAppear { tween.run(Motion.screen, nil) { share = $0 } }
+            .onAppear {
+                if turned { tween.run(Motion.screen, nil) { share = $0 } }
+            }
+    }
+}
+
+private struct SettingsPageTurnedKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
+extension EnvironmentValues {
+    /// Whether another page was opened since the panel was built.
+    var settingsPageTurned: Bool {
+        get { self[SettingsPageTurnedKey.self] }
+        set { self[SettingsPageTurnedKey.self] = newValue }
     }
 }
 
@@ -415,6 +394,19 @@ extension EnvironmentValues {
     var settingsWidth: CGFloat {
         get { self[SettingsWidthKey.self] }
         set { self[SettingsWidthKey.self] = newValue }
+    }
+}
+
+private struct SettingsPageWidthKey: EnvironmentKey {
+    static let defaultValue: CGFloat = 708
+}
+
+extension EnvironmentValues {
+    /// The width of the place of the page, from the menu to the edge of the window: the ground of a
+    /// row reaches both.
+    var settingsPageWidth: CGFloat {
+        get { self[SettingsPageWidthKey.self] }
+        set { self[SettingsPageWidthKey.self] = newValue }
     }
 }
 
@@ -431,17 +423,6 @@ struct Reveal<Content: View>: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .animation(Motion.curve(Motion.standard, Motion.screen), value: isOpen)
-    }
-}
-
-/// Rows of settings in one hairline frame, split by hairlines.
-struct RowsBox<Content: View>: View {
-    @ViewBuilder let content: () -> Content
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) { content() }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .hairlineFrame()
     }
 }
 

@@ -114,7 +114,8 @@ extension TerminalHost {
         if let session {
             editor.show(EditorSession(
                 id: session.id, kind: session.kind, folder: session.folder,
-                picturesFolder: Store.folders.picturesFolder(session.id), program: Self.agentOf(session).program))
+                picturesFolder: Store.folders.picturesFolder(session.id), program: Self.agentOf(session).program,
+                fullScreen: programHasScreen))
         }
         editorRoom = terminal != nil && session.map { exitedAt[$0.id] == nil } == true
         // A program that ended takes no text: the bar to continue it stands in place of the editor.
@@ -146,13 +147,14 @@ extension TerminalHost {
     }
 
     /// The editor takes the keys again after a palette, a dialog or a click in the terminal: the
-    /// keyboard is always there (D-354, D-369).
+    /// keyboard is always there (D-354, D-369). Without an editor, in a talk with an agent or under
+    /// vim, they are the program's.
     func focusOpenTerminal() {
         guard settings == nil, office == nil else { return }
-        if stopped {
-            // Enter is the key of the pair: the terminal of a program that ended takes none.
+        if !editorRoom {
+            // No program takes the keys, it ended or did not start: the window reads them.
             window?.makeFirstResponder(nil)
-        } else if editorRoom && editor.wanted {
+        } else if editor.wanted {
             editor.focusText()
         } else if let terminal = openTerminal() {
             window?.makeFirstResponder(terminal)

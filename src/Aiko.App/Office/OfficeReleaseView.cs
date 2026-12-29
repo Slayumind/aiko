@@ -26,16 +26,19 @@ sealed class OfficeReleaseView : OfficeView
         _store = store;
         _number = number;
         _split = new StageSplit(Pane.Plan, scene.Panes);
-        _page = new OfficeReleasePage(scene, store, number, null, () => _root.Dispatcher.BeginInvoke(scene.Back));
-        _page.KeysChanged += DrawKeys;
+        _page = (OfficeReleasePage)Wired(new OfficeReleasePage(scene, store, number, null, () => _root.Dispatcher.BeginInvoke(scene.Back)) { Whole = true });
+        var edge = new Border { MaxWidth = Widest, HorizontalAlignment = HorizontalAlignment.Left, Child = _page };
         var holder = new ScrollViewer
         {
             Focusable = false,
             Style = OfficeParts.StyleOf("OverlayScroll"),
             VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
             HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
-            Content = new Border { MaxWidth = Widest, HorizontalAlignment = HorizontalAlignment.Left, Padding = new Thickness(OfficeParts.Gutter), Child = _page },
+            Content = edge,
         };
+
+        // A stage no wider than a panel has the page as in the panel: the page has an edge of its own.
+        holder.SizeChanged += (_, _) => edge.Padding = new Thickness(holder.ActualWidth < PaneWidths.Default(Pane.Plan) + (2 * OfficeParts.Gutter) ? 0 : OfficeParts.Gutter);
         _split.Stage = holder;
         _root.Children.Add(_split);
         _root.Loaded += (_, _) => Scene.PreviewKeyDown += OnKey;
@@ -60,7 +63,7 @@ sealed class OfficeReleaseView : OfficeView
         DrawKeys();
     }
 
-    protected override void DrawKeys() => Keys.Show(Scene.WithColumn(_page.KeyActions));
+    protected override void DrawKeys() => Keys.Show(Scene.KeysOf(_page));
 
     protected override void ClearSelection() => Scene.Back();
 

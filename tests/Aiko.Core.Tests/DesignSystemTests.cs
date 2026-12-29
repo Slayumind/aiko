@@ -6,6 +6,65 @@ namespace Aiko.Core.Tests;
 /// shared styles, so a change of the look is made in one place and nothing old stays behind.
 public class DesignSystemTests
 {
+    /// Insets and gaps come from the scale of Keyline: even numbers up to 16, then 20 and 24. One pixel is
+    /// a line. A larger number puts a thing in its place, as the room for a mark in a corner, and is no gap.
+    [Fact]
+    public void Every_inset_and_gap_comes_from_the_scale()
+    {
+        // The dot of an update sits on the corner of the gear.
+        string[] placed = [Path.Combine("Terminal", "TerminalPanel.cs")];
+        var found =
+            from path in Sources("*.cs", "*.xaml")
+            where !placed.Contains(Name(path))
+            from Match place in Regex.Matches(WithoutComments(File.ReadAllText(path)), @"Thickness(?: \w+ (?:=>?) new)?\(([^;]*?)\)|(?:Margin|Padding)""?(?: Value)?=""([\d.,\s-]+)""")
+            from Match number in Regex.Matches(place.Groups[1].Value + place.Groups[2].Value, @"(?<![\w.]|[<>] )\d+(?![\w.])")
+            let size = int.Parse(number.Value)
+            where size == 28 || (size is > 1 and < 24 && (size % 2 == 1 || size is 18 or 22))
+            select $"{Name(path)}: {place.Value}";
+        Assert.Empty(found);
+    }
+
+    /// A label, a caption and the name of a property start with a small letter (Keyline, RULES); a head,
+    /// a sentence and a name start with a capital. The settings had small labels and the Office capital ones.
+    [Fact]
+    public void Every_label_starts_with_a_small_letter()
+    {
+        string[] places =
+        [
+            @"(?:PlanLook\.Label|DocumentParts\.Head|\bSection|\bPair|\.Row|\.StateRow|SectionLabel)\((?:string\.Format\([^,]*,\s*)?Strings\.(\w+)",
+            @"(?:SearchGroup\.\w+|_) => Strings\.(Search\w+)",
+            @"Strings\.(OfficeProp\w+)",
+            @"\(Strings\.(Guard\w+),", @"\(Strings\.(SpendHead\w+),",
+            @"Strings\.(\w+)\}""[^>]*(?:SectionLabel|BlockLabel)",
+        ];
+        var names = Sources("*.cs", "*.xaml")
+            .SelectMany(path => places.SelectMany(place => Regex.Matches(WithoutComments(File.ReadAllText(path)), place)))
+            .Select(match => match.Groups[1].Value)
+            .ToHashSet();
+        Assert.True(names.Count > 40, $"{names.Count} labels");
+
+        // Both languages are read from the table itself: the language of the process belongs to other tests.
+        var table = Regex.Matches(File.ReadAllText(Path.Combine(SpecCases.Repository(), "src", "Aiko.Core", "Strings.cs")), @"\[""(\w+)""\] = \(""([^""]*)"", ""([^""]*)""")
+            .ToDictionary(row => row.Groups[1].Value, row => new[] { row.Groups[2].Value, row.Groups[3].Value });
+        var capital = names
+            .Where(name => table[name].Any(words => char.IsUpper(words[0]) && !StartsWithName(words)))
+            .Select(name => $"{name} «{table[name][1]}»")
+            .ToList();
+        Assert.True(capital.Count == 0, string.Join(", ", capital));
+    }
+
+    /// An agent is never only a word in a list or a choice: the file that writes its name draws its sign
+    /// too (AIKO-721). A new place that names one takes AgentSign.
+    [Fact]
+    public void Every_place_that_names_an_agent_draws_its_sign()
+    {
+        var naming = Sources("*.cs").Where(path => Regex.IsMatch(WithoutComments(File.ReadAllText(path)), @"\b(?:agent|Claude|Codex)\??\.Name\b|SectionAccountOf")).ToList();
+        Assert.NotEmpty(naming);
+        Assert.Empty(naming.Where(path => !File.ReadAllText(path).Contains("AgentSign.", StringComparison.Ordinal)).Select(Name));
+    }
+
+    private static bool StartsWithName(string words) => new[] { "Aiko", "Claude", "OpenAI", "Codex" }.Any(words.StartsWith);
+
     private static readonly string App = Path.Combine(SpecCases.Repository(), "src", "Aiko.App");
 
     private static IEnumerable<string> Sources(params string[] patterns) =>
@@ -66,6 +125,27 @@ public class DesignSystemTests
     [Fact]
     public void A_folder_is_shown_short() =>
         NoneMatch(@"\bText\s*=\s*(folder|path|_folder)\b\s*[,;]", Sources("*.cs"));
+    /// No value is an empty place (DESIGN): a dash or a word for nothing stood at an account and a session.
+    [Fact]
+    public void No_value_is_a_dash() =>
+        NoneMatch(@"""—""", Sources("*.cs", "*.xaml"));
+
+    /// A door for the checks (ForCheck, ForSnapshot, Try…) reads the private state of its class, so it
+    /// lives in it; one that no check and no test opens is dead code.
+    [Fact]
+    public void Every_door_for_the_checks_is_opened()
+    {
+        var doors = SourceGuard.Files(SourceGuard.Folder("src", "Aiko.App"))
+            .SelectMany(path => System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(path), @"^    (?:public|internal) .*?\b(\w+For(?:Check|Snapshot)|Try[A-Z]\w+(?= \{ get))\b", System.Text.RegularExpressions.RegexOptions.Multiline))
+            .Select(match => match.Groups[1].Value).Distinct().ToList();
+        var users = string.Join('\n', new[] { SourceGuard.Folder("src", "Aiko.Checks"), SourceGuard.Folder("tests", "Aiko.App.Tests"), SourceGuard.Folder("src", "Aiko.App") }
+            .SelectMany(folder => SourceGuard.Files(folder)).Select(File.ReadAllText));
+        Assert.NotEmpty(doors);
+        // In Aiko.App itself a door may pass on to a deeper one: its own line is the first use, that one the second.
+        var closed = doors.Where(door => System.Text.RegularExpressions.Regex.Count(users, $@"\b{door}\b") < 2).ToList();
+        Assert.True(closed.Count == 0, string.Join(", ", closed));
+    }
+
     /// The thickness of a bar and the height of a line are tokens (BarThick, BarThin, LineShare):
     /// bars had 8, 6, 5, 4 and 2, and the line of the mockups was typed in four files.
     [Fact]
@@ -79,7 +159,7 @@ public class DesignSystemTests
     [Fact]
     public void Floating_lists_share_one_row()
     {
-        var lists = Sources("ChoicePopup.cs", "DropDown.cs", "OfficeParts.cs", "PaletteView.cs", "Controls.xaml");
+        var lists = Sources("ChoicePopup.cs", "OfficeParts.cs", "PaletteView.cs", "Controls.xaml");
         NoneMatch(@"_listFrame\.Padding|FloatingPanel[^>;]*Padding|Height=""(28|30)""|(?<!_button\.)Height\s*=\s*(28|30)\b", lists);
     }
     /// An action of the settings is a pair «key action» and a choice is words in brackets (D-558,
@@ -519,6 +599,12 @@ public class DesignSystemTests
                     select $"{name} on {ground}: {ratio:F2}").ToList();
         Assert.True(weak.Count == 0, string.Join(", ", weak));
     }
+
+    /// The window is 480 at its narrowest, and its stage is less. The panel of a new deck and the question
+    /// before quitting had a width of their own and went past the edge: a wide thing takes a maximum.
+    [Fact]
+    public void Nothing_wide_has_a_fixed_width() =>
+        NoneMatch(@"\bWidth = [3-9]\d\d\b|\bWidth=""[3-9]\d\d""", Sources("*.cs", "*.xaml"));
 
     private static double Contrast(string a, string b)
     {

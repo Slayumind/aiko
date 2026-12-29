@@ -172,17 +172,12 @@ public partial class TerminalPage : UserControl, IKeyedPage, IHeadedPage
         ShowModel();
     }
 
-    /// Stops a download or starts one; a model that is here goes only after its question.
+    /// Stops a download or starts one. A model that is here goes only through its question.
     private void ModelAction()
     {
         if (ModelDownload.Running)
         {
             ModelDownload.Stop();
-        }
-        else if (ModelDownload.ModelBytes == VoiceModel.Bytes)
-        {
-            _removeModel.Ask();
-            return;
         }
         else
         {
@@ -222,7 +217,7 @@ public partial class TerminalPage : UserControl, IKeyedPage, IHeadedPage
             : model.Done > 0 ? string.Format(Strings.VoiceModelStopped, done, TotalMegabytes)
             : string.Format(Strings.VoiceModelWillDownload, TotalMegabytes);
         ModelLine.Foreground = Tokens.Brush(failed ? "Caution" : "Muted");
-        ModelPair.Content = Keys.Pair(SettingsKeys.Model(model.Running, model.Ready), ModelAction);
+        ModelPair.Content = Keys.Pair(SettingsKeys.Model(model.Running, model.Ready), model is { Ready: true, Running: false } ? _removeModel.Ask : ModelAction);
     }
 
     // ---- the key ----

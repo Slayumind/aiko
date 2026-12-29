@@ -61,14 +61,8 @@ sealed partial class TerminalHost
             terminal.FindClosed += () => _panel.Editor.FocusText();
         }
 
-        terminal.FullScreenChanged += on =>
-        {
-            // vim and less read the keys themselves; back in the blocks, the editor has them again.
-            if (!on && _model.Session(_sessions)?.Id == session.Id)
-            {
-                _panel.Editor.FocusText();
-            }
-        };
+        // vim and less read the keys themselves: the editor goes and comes back with the keys (EditorSession.FullScreen).
+        terminal.FullScreenChanged += _ => Draw();
         terminal.DrawnFirst += () =>
         {
             // The loader gives way to the terminal; the keys stay with the editor.
@@ -205,7 +199,8 @@ sealed partial class TerminalHost
             BridgePath.Current() ?? "",
             account,
             environment.OfficeFolder is not null,
-            AgentSandbox.Works(agent, config));
+            AgentSandbox.Works(agent, config),
+            environment.Persona);
         var hooks = AgentLaunchPlan.HooksArguments(agent, request);
         AskHooks(session.Id, config, AgentLaunchPlan.HooksText(agent, request), () => AgentHooks.Trusted(agent, config, folder, hooks));
         var agentPlan = AgentLaunchPlan.For(agent, request, inherited);

@@ -40,8 +40,8 @@ final class NewDeckModel: ObservableObject {
         store = stores[0]
 
         // A new deck takes the first colour no deck has yet, so decks stay apart from the start.
-        let used = Set(stores.flatMap(\.office.decks).map(\.color))
-        color = OfficeDecks.colors.first { !used.contains($0) } ?? OfficeDecks.colors[0]
+        let used = Set(stores.flatMap(\.office.decks).map { OfficeDecks.seenColor($0.color) })
+        color = OfficeDecks.choiceColors.first { !used.contains($0) } ?? OfficeDecks.choiceColors[0]
         if let editing {
             name = editing.name
             kind = editing.kind
@@ -134,7 +134,7 @@ final class NewDeckModel: ObservableObject {
     }
 }
 
-/// The panel over the screen: 520 wide, in the look of every panel that floats over the window.
+/// The panel over the screen: at most 520 wide, in the look of every panel that floats over the window.
 struct NewDeckPanel: View {
     /// The cells of the type the path has beside its pairs.
     private static let pathCells = 38
@@ -148,7 +148,7 @@ struct NewDeckPanel: View {
             content
             ScrollView { content }
         }
-        .frame(width: 520)
+        .frame(maxWidth: 520)
         .floatingPanel()
     }
 
@@ -181,7 +181,7 @@ struct NewDeckPanel: View {
             label(Strings.officeNewDeckColour)
             colours
         }
-        .padding(EdgeInsets(top: 18, leading: 20, bottom: 16, trailing: 20))
+        .padding(EdgeInsets(top: 20, leading: 20, bottom: 20, trailing: 20))
         .fixedSize(horizontal: false, vertical: true)
     }
 
@@ -239,9 +239,9 @@ struct NewDeckPanel: View {
             .fixedSize(horizontal: false, vertical: true)
     }
 
-    /// The icons in rows of 14 cells, 32 by 28, as the wrap panel of Windows lays them in 480.
+    /// The icons in cells of 32 by 28, as many in a row as fit: 14 in the 480 of a whole panel.
     private var icons: some View {
-        LazyVGrid(columns: Array(repeating: GridItem(.fixed(32), spacing: 2), count: 14), alignment: .leading, spacing: 2) {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 32, maximum: 32), spacing: 2)], alignment: .leading, spacing: 2) {
             ForEach(OfficeDecks.icons, id: \.self) { key in
                 IconChoice(key: key, chosen: key == model.icon) { model.icon = key }
             }
@@ -251,13 +251,13 @@ struct NewDeckPanel: View {
 
     private var colours: some View {
         HStack(spacing: 4) {
-            ForEach(OfficeDecks.colors, id: \.self) { name in
+            ForEach(OfficeDecks.choiceColors, id: \.self) { name in
                 Rectangle()
                     .fill(OfficeLook.deckColour(name))
                     .frame(width: 18, height: 18)
                     // The chosen colour carries the sign of a yes: a line around it is the focus of the keyboard.
                     .overlay {
-                        if name == model.color {
+                        if name == OfficeDecks.seenColor(model.color) {
                             SignOn(sign: .done, tone: Theme.background)
                         }
                     }
@@ -302,8 +302,7 @@ extension View {
                         .contentShape(Rectangle())
                         .onTapGesture(perform: close)
                     NewDeckPanel(model: panel)
-                        .padding(.top, 52)
-                        .padding(.bottom, 12)
+                        .padding(EdgeInsets(top: 52, leading: Theme.pageGutter, bottom: 12, trailing: Theme.pageGutter))
                 }
                 .transition(.opacity)
             }

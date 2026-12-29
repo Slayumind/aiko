@@ -83,11 +83,11 @@ struct SectionHead: View {
     let count: String
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
-            SmallText(name, Theme.quietText)
+        // The count goes under a name that leaves it no room; a longer name is cut.
+        Flow(gap: 8) {
+            SmallText(name, Theme.quietText, cut: true)
             SmallText(count, Theme.quietText)
         }
-        .fixedSize()
     }
 }
 
@@ -159,7 +159,7 @@ struct NewLineField: View {
                 .onExitCommand { if text.isEmpty { focused = false } else { text = "" } }
                 .onChange(of: text) { _, now in typed(now) }
         }
-        .padding(.top, 3)
+        .padding(.top, 4)
     }
 }
 

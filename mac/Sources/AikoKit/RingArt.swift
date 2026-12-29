@@ -43,8 +43,8 @@ public enum RingArt {
     public static let ringThickness = 2.2
     public static let dotRadius = 1.6
 
-    /// The ring on the plate of the app icon (D-617), larger than in the menu bar: the plate gives it
-    /// a ground of its own. The same numbers as RingIcon.DrawRings and tools/app-icon.ps1.
+    /// The ring on the plate of the Dock icon (D-617), larger than in the menu bar: the plate gives it
+    /// a ground of its own. The same numbers as RingIcon.DrawRings.
     public static let plateRingRadius = 5.5
     public static let plateRingThickness = 2.4
     public static let plateDotRadius = 1.7
@@ -53,13 +53,14 @@ public enum RingArt {
     /// icon the whole square, so a plate without the empty edge would stand out as the largest one.
     public static let plateShare = 824.0 / 1024.0
 
-    /// The corner of the plate as a share of its side, as the icons beside it have.
+    /// The corner of the plate as a share of its side, as the icons beside it have. The app icon has the
+    /// same plate in crimson.
     public static let plateCorner = 185.4 / 824.0
 
     /// The room between the edge of the plate and a face on it, as a share of the plate.
     public static let plateFaceInset = 0.04
 
-    public static let plate = Rgba(0x0C, 0x08, 0x10)
+    public static let plate = Rgba(0x00, 0x00, 0x00)
 
     /// A see through grey settles a step away from the ground behind it: the menu bar, the plate of
     /// the icon or the island.
@@ -67,15 +68,15 @@ public enum RingArt {
 
     /// No numbers yet: a thin ring at half the pen of the arc (Keyline draws no dashes). It reads as
     /// an empty place, not as a track with nothing on it.
-    public static let noData = Rgba(0x4B, 0x44, 0x4F)
+    public static let noData = Rgba(0x43, 0x43, 0x43)
     public static let noDataPenShare = 0.5
 
     public static let normal = Rgba(0x4F, 0xF4, 0xAC)
     public static let caution = Rgba(0xFE, 0x9A, 0x00)
     public static let critical = Rgba(0xFF, 0x64, 0x67)
-    public static let muted = Rgba(0xB3, 0xAC, 0xBB)
+    public static let muted = Rgba(0xAA, 0xAA, 0xAA)
 
-    public static let ink = Rgba(0xFA, 0xF7, 0xF8)
+    public static let ink = Rgba(0xF1, 0xF1, 0xF1)
     public static let limitNear = Rgba(0xF2, 0xCA, 0x1B)
 
     /// The colour of a limit is the colour of its step, as on the chip of the environment (D-613):
