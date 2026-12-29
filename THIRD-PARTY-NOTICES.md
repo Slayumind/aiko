@@ -68,13 +68,29 @@ when voice input is turned on.
 - The full licence texts of both ship in the `whisper` folder of the app:
   `src/Aiko.App/Assets/Licenses/`
 
+## tinyasr
+
+Turns speech into text for voice input, on the computer, as another choice beside whisper.cpp. Windows
+only. Aiko ships a small library around it (`aiko_tinyasr.dll`), built from its sources at commit
+`c2e03f26442ab2e4b9e14c3919a85eede2f86d84` by `tools/build-tinyasr.ps1`; the code of Aiko's part is in
+`native/tinyasr`. The sources of tinyasr are not changed. The speech model for English, Russian and
+Ukrainian (`tinyasr-en-ru-uk.tzf`) is not shipped: it is downloaded when the person chooses it. It is
+the file of the same commit, unpacked.
+
+- Licence: Apache License 2.0
+- Source: https://github.com/dkaraush/tinyasr
+- The speech model was trained mostly on YODAS v3 (ESPnet), https://huggingface.co/datasets/espnet/yodas3,
+  licence CC BY 3.0
+- The full licence text ships as `tinyasr/tinyasr-LICENSE.txt`
+
 ## Silero VAD
 
-Tells speech from silence before whisper.cpp reads the sound. Aiko ships the model in the ggml
-format (`ggml-silero-v5.1.2.bin`).
+Tells speech from silence before whisper.cpp or tinyasr reads the sound. Aiko ships the model in two
+formats: ggml for whisper.cpp (`ggml-silero-v5.1.2.bin`) and ONNX for tinyasr (`silero_vad.onnx`, from
+the sources of tinyasr).
 
 - Licence: MIT, Copyright (c) 2020-present Silero Team
-- Source: https://github.com/snakers4/silero-vad, converted by https://huggingface.co/ggml-org/whisper-vad
+- Source: https://github.com/snakers4/silero-vad, converted to ggml by https://huggingface.co/ggml-org/whisper-vad
 
 ## frontend-design and unslop (in the interface skill)
 
