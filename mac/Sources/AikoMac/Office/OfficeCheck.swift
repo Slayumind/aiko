@@ -162,10 +162,19 @@ enum OfficeCheck {
         office.go(OfficePlace(.deck, deck: OfficeCheckData.deck, environment: home.environment))
         guard let deck = deckScreen(office) else { return check("a deck opens", false) }
         check("a deck has five columns and no lens is lit", deck.board?.columns.count == 5 && host.state.lens == nil)
+        // In the narrowest window Later stands past the edge.
+        let wide = host.window?.contentView?.bounds.size ?? .zero
+        host.window?.setContentSize(NSSize(width: 480, height: wide.height))
+        host.followWidth()
+        await beat()
         press("N", host)
         await beat()
         await beat()
-        check("N opens the field of a new card, and it has the keys", deck.adding && host.window?.firstResponder is NSText)
+        let field = host.window?.firstResponder as? NSText
+        check("N opens the field of a new card, and it has the keys", deck.adding && field != nil)
+        check("the field is in sight in a narrow window", field.map { $0.visibleRect.width > 0 && $0.visibleRect.width >= $0.bounds.width - 1 } ?? false)
+        host.window?.setContentSize(wide)
+        host.followWidth()
         deck.add("A card of the check")
         await beat()
         check("the card is made in Later", home.office.cards.last.map { $0.title == "A card of the check" && $0.when == .later } ?? false)

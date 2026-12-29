@@ -98,6 +98,8 @@ final class DeckScreen: OfficeScreen {
         guard board != nil else { return }
         rescale(.day)
         adding = true
+        // The field stands in Later, which a narrow window has past its edge.
+        follow = Self.newCard
     }
 
     /// Enter makes the card at the end of the backlog, and the field stays for the next one.
@@ -107,9 +109,14 @@ final class DeckScreen: OfficeScreen {
         scene?.change(store) { OfficeCards.add($0, deck, title, OfficeStore.now, .owner) }
     }
 
-    func stopAdding() { adding = false }
+    func stopAdding() {
+        adding = false
+        if follow == Self.newCard { follow = nil }
+    }
 
     // ---- the drag ----
+
+    static let newCard = "new"
 
     static func key(_ pick: DeckPick) -> String { (pick.kind == .card ? "card:" : "release:") + "\(pick.number)" }
 
@@ -257,7 +264,7 @@ struct DeckScreenView: View {
 
     @ViewBuilder private func rows(_ board: DeckBoard, _ column: DeckColumn, _ at: Int) -> some View {
         let adding = column.when == .later && screen.adding
-        if adding { NewCardField(screen: screen) }
+        if adding { NewCardField(screen: screen).followed(DeckScreen.newCard) }
         if column.count == 0 && column.shipped.isEmpty && !adding {
             EmptyWords(InputMap.fill(Self.empty(board, column.when)), step: PlanLook.headStep)
         }
