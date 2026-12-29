@@ -221,7 +221,7 @@ private struct FloatRow: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            Text(choice.chosen ? "[x] " : "[ ] ").foregroundStyle(choice.chosen ? Theme.positive : Theme.quietText)
+            Text(choice.chosen ? "[x] " : "[ ] ").foregroundStyle(Lit(choice.chosen ? Theme.positive : Theme.quietText))
             Text(choice.text).foregroundStyle(Lit(choice.chosen ? Theme.ink : Theme.muted)).lineLimit(1).truncationMode(.tail)
         }
         .font(Theme.mono(Theme.textBody))

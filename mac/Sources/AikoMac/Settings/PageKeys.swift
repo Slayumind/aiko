@@ -245,26 +245,27 @@ private struct PairLine: Layout {
         subviews[0].place(at: bounds.origin, proposal: ProposedViewSize(width: place.room, height: nil))
         subviews[1].place(
             at: place.under ? CGPoint(x: bounds.minX, y: bounds.minY + place.words.height) : CGPoint(x: bounds.maxX - place.pairs.width, y: bounds.minY),
-            proposal: .unspecified)
+            proposal: ProposedViewSize(width: place.pairs.width, height: nil))
     }
 
     private func place(_ subviews: Subviews, _ width: CGFloat) -> (words: CGSize, pairs: CGSize, taken: CGFloat, room: CGFloat, under: Bool) {
         guard subviews.count == 2 else { return (.zero, .zero, 0, width, false) }
-        let pairs = subviews[1].sizeThatFits(.unspecified)
-        let taken = pairs.width > 0 ? pairs.width + Theme.pageGutter : 0
+        let oneLine = subviews[1].sizeThatFits(.unspecified)
+        let taken = oneLine.width > 0 ? oneLine.width + Theme.pageGutter : 0
         let needed = min(Self.wordsWidth, subviews[0].sizeThatFits(.unspecified).width)
         let under = taken > 0 && width - taken < needed
         let room = max(0, under ? width : width - taken)
+        let pairs = under ? subviews[1].sizeThatFits(ProposedViewSize(width: width, height: nil)) : oneLine
         return (subviews[0].sizeThatFits(ProposedViewSize(width: room, height: nil)), pairs, taken, room, under)
     }
 }
 
-/// Pairs side by side, 20 apart.
+/// Pairs side by side, 20 apart. A pair with no room on the line goes under it.
 struct PagePairs<Pairs: View>: View {
     @ViewBuilder let pairs: () -> Pairs
 
     var body: some View {
-        HStack(spacing: 20) { pairs() }.fixedSize()
+        Flow(gap: 20, lineGap: 0) { pairs() }
     }
 }
 
