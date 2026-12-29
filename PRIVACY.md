@@ -1,7 +1,7 @@
 # Privacy
 
-Aiko shows how much of your Claude Code limits is left. This page lists what it reads, what it
-sends and where it keeps things.
+Aiko shows how much of your Claude Code and Codex limits is left. This page lists what it reads, what
+it sends and where it keeps things.
 
 Aiko has no analytics service and no crash reporting service. It counts how many copies run each
 day, and only if you allow it: see **Counting** below. That count has its own switch, separate from
@@ -41,10 +41,10 @@ kept is listed in **Where Aiko keeps things**.
   same file are not kept.
 - **The access token, in direct mode only.** See **The token**.
 - **Session events, where the personality is on.** A hook reads the kind of event (working, waiting
-  for you, finished, failed, ended) and the session ID, and keeps the state and the time in a small
-  file per session, named by a hash of the ID. The prompt, tool input, paths and answers are not
-  read. The file goes away when the session ends; files older than a day are removed when Aiko
-  starts.
+  for you, finished, failed, ended), the session ID and whether the session runs outside Aiko's
+  terminal. It keeps the state, the time and that mark in a small file per session, named by a hash of
+  the ID. The prompt, tool input, paths and answers are not read. The file goes away when the session
+  ends; files older than a day are removed when Aiko starts.
 - **Which session heard about its limit, where the personality is on.** So that Aiko warns about a
   limit once per session, she keeps the session ID, the step of the limit and the time in
   `limit-voice` for 8 days. No text of the session is kept.
@@ -55,13 +55,13 @@ kept is listed in **Where Aiko keeps things**.
   kept, and the file goes away when you close the session. The session's name is the title the
   program sets for its terminal.
 - **Commands before they run, in every environment.** Before Claude Code, or Codex in Aiko's
-  terminal, runs a Bash or PowerShell command, Aiko's guard checks the command and its folder for things that can't be undone:
-  `git push`, `git reset --hard`, `git clean -f`, deleting a whole folder or anything outside the
-  project folder. Other commands run as before and nothing of them is kept. When a session in Aiko's
-  terminal runs one of these, Aiko keeps the command, its folder and the time in `permissions` until
-  you answer, 30 minutes at most. A kind of command you allow for the session (Ctrl+Y) is kept until
-  you close the session or Aiko starts again. Outside Aiko's terminal Aiko keeps nothing, and Claude
-  Code asks you itself.
+  terminal, runs a Bash or PowerShell command, Aiko's guard checks the command and its folder for
+  things that can't be undone: `git push`, `git reset --hard`, `git clean -f`, deleting a whole
+  folder or anything outside the project folder. Other commands run as before and nothing of them is
+  kept. When a session in Aiko's terminal runs one of these, Aiko keeps the command, its folder and
+  the time in `permissions` until you answer, 30 minutes at most. A kind of command you allow for
+  the session (Ctrl+Y) is kept until you close the session or Aiko starts again. Outside Aiko's
+  terminal Aiko keeps nothing, and Claude Code asks you itself.
 - **The working agreement.** At the start of a session in every environment Aiko gives the model a
   fixed text about how you work with agents. This hook reads nothing.
 - **The Office, where you turned it on.** The plan is `office.json` and `archive.json`, copied once a
@@ -194,7 +194,7 @@ sound.
 
 **The key** is kept in Windows Credential Manager, or the Keychain on macOS, as "Aiko: OpenAI key for
 voice input", encrypted for your account on this computer. Aiko never writes it to a file, the log
-or the settings, and shows only its last four characters. **Remove key** deletes it, and so does
+or the settings, and shows only its last four characters. **remove key** deletes it, and so does
 removing Aiko.
 
 The microphone is open only while you record: from the first press to the second. On macOS the
@@ -238,8 +238,8 @@ Without direct mode, Aiko never touches the token.
   `.codex` folder alone.
 - The Office folder of each environment where the Office is on, `~\Aiko\office-<name>` unless you
   chose another: `office.json`, `archive.json`, `backups`, `spend-*.json` and `spend-read.json`.
-- The taskbar shortcut, if you pinned Aiko: while the window is open, its icon shows her face and
-  your limits. The usual icon comes back when you close the window or remove Aiko; an icon you chose
+- The taskbar shortcut, if you pinned Aiko: while the window is open, its icon shows her face.
+  The usual icon comes back when you close the window or remove Aiko; an icon you chose
   yourself stays.
 - Your user `PATH`: Aiko's command folder at the start, if you agreed in the setup checklist.
 - Your PowerShell profile: the account-switching functions you ticked are turned off, with a copy of
@@ -250,8 +250,8 @@ Without direct mode, Aiko never touches the token.
 Removing Aiko puts all of this back: the status line, the plugins and permission rules, `PATH`, the
 profile functions and the start value. It deletes the OpenAI key and both of Aiko's folders.
 
-Three things may stay. **The Codex folders** stay with their sign-ins, as your Claude Code folders do. **The memory**: when you press **Remove Aiko** in settings and the memory holds
-something, Aiko asks whether to keep it, and the answer is "keep" unless you untick it. Then
+Three things may stay. **The Codex folders** stay with their sign-ins, as your Claude Code folders do.
+**The memory**: when you press **remove Aiko** in settings and the memory holds something, Aiko asks whether to keep it, and the answer is "keep" unless you untick it. Then
 `memory.json` stays alone in the settings folder, and Aiko finds it if you install it again.
 Everything else there goes, the lock file and a `memory.json.bad` copy too. When you uninstall from
 **Installed apps** on Windows nobody can ask you, so the memory is kept. An empty memory is not
