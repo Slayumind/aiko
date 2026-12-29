@@ -75,8 +75,8 @@ static class FullScreenCheck
             string Now() => $"{(host.TerminalForCheck?.FullScreen == true ? "whole screen" : "blocks")}, editor {(host.EditorForCheck.IsVisible ? "shown" : "hidden")}, keys with the {(host.EditorForCheck.IsKeyboardFocusWithin ? "editor" : Program() ? "program" : "window")}";
             Check("the editor of the command line has the keyboard", await Until(Typing, 5000), Now());
             var terminal = host.TerminalForCheck!;
-            // Bash drops what is typed before its first prompt.
-            await Task.Delay(1000);
+            // Bash drops what is typed before its first prompt, and under load that takes seconds.
+            Check("bash shows its first prompt", await Until(() => terminal.PromptedForCheck, 15000));
 
             terminal.Type("less note.txt\r");
             Check("less has the whole screen and the keyboard", await Until(Program, 8000), Now());
