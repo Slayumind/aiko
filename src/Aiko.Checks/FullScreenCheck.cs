@@ -72,7 +72,7 @@ static class FullScreenCheck
             IntPtr Screen() => host.TerminalForCheck is { } shown
                 ? Tree.Walk(shown).OfType<HwndHost>().Select(part => part.Handle).FirstOrDefault(handle => handle != IntPtr.Zero) : IntPtr.Zero;
             bool Program() => host.TerminalForCheck is { FullScreen: true } && Screen() is var screen && screen != IntPtr.Zero && GetFocus() == screen;
-            string Now() => $"{(host.TerminalForCheck?.FullScreen == true ? "whole screen" : "blocks")}, editor {(host.EditorForCheck.IsVisible ? "shown" : "hidden")}, keys with the {(host.EditorForCheck.IsKeyboardFocusWithin ? "editor" : Program() ? "program" : "window")}";
+            string Now() => $"{(host.TerminalForCheck?.FullScreen == true ? "whole screen" : "blocks")}, editor {(host.EditorForCheck.IsVisible ? "shown" : "hidden")}, keys with the {(host.EditorForCheck.IsKeyboardFocusWithin ? "editor" : Program() ? "program" : "window")}{(GetActiveWindow() == IntPtr.Zero ? ", another program is in front" : "")}, the screen says: {host.TerminalForCheck?.ScreenForCheck}";
             Check("the editor of the command line has the keyboard", await Until(Typing, 5000), Now());
             var terminal = host.TerminalForCheck!;
             // Bash drops what is typed before its first prompt, and under load that takes seconds.
@@ -158,6 +158,10 @@ static class FullScreenCheck
 
     [DllImport("user32.dll")]
     private static extern IntPtr GetFocus();
+
+    /// None while the person works in another program: GetFocus still names a window of ours then.
+    [DllImport("user32.dll")]
+    private static extern IntPtr GetActiveWindow();
 
     [DllImport("user32.dll")]
     private static extern uint MapVirtualKey(uint code, uint kind);
