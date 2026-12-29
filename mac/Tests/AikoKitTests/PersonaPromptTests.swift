@@ -58,7 +58,7 @@ struct PersonaPromptTests {
     func aMessageFromHerselfIsSignedAndLaidOutTheSameWayEverywhere(temperament: Temperament) throws {
         let guardrails = try guardrailsOf(temperament)
 
-        #expect(guardrails.contains(":aiko-chibi: **Aiko, Alex's agent**"))
+        #expect(guardrails.contains(":aiko-neutral-mask: **Aiko, Alex's agent**"))
         #expect(guardrails.contains("a line of its own"))
         #expect(guardrails.contains("Never put the text in a quote block"))
         #expect(guardrails.contains("Only in your first message to someone"))
