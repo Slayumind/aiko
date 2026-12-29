@@ -19,7 +19,6 @@ sealed class SearchLook(PlanLook plan)
     /// The columns of a row, as on the mockup of Cyberlution: 4ch of signs, the title, the deck at most
     /// 132 wide with its name cut and its icon kept, and when: at least 7ch, wider for «на неделе».
     private const double SignColumn = 30;
-    private const double WhereColumn = 132;
     private const double DateColumn = 50;
     private const double Gap = 10;
 
@@ -111,31 +110,27 @@ sealed class SearchLook(PlanLook plan)
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(width) });
         }
 
-        // The title and the deck share the room two to one, and the deck stops at 132: in a wide row the
-        // title takes all the rest, in a narrow one the deck gives way before the title does.
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(2, GridUnitType.Star) });
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(Gap) });
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star), MaxWidth = WhereColumn });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(Gap) });
 
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto, MinWidth = DateColumn });
+        // As wide in every row as the longest word of when, so the decks stand in one line.
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto, MinWidth = DateColumn, SharedSizeGroup = "When" });
 
         Put(grid, 0, Sign(item));
         var tone = selected ? "Ink" : "Muted";
         var title = Title(item.Title, tone);
         title.TextTrimming = TextTrimming.None;
         title.TextWrapping = TextWrapping.Wrap;
-        Put(grid, 2, WithCount(title, item.Count));
+        Put(grid, 2, new TitleAndPlace(WithCount(title, item.Count), Where(item, where), Gap, hasIcon: item.Group != SearchGroup.Conversations));
         if (!selected)
         {
             Widgets.FadeOnHover(grid, title, tone, "Ink");
         }
 
-        Put(grid, 4, Where(item, where));
         var date = PlanLook.Small(when, "QuietText");
         date.HorizontalAlignment = HorizontalAlignment.Right;
         date.VerticalAlignment = VerticalAlignment.Top;
-        Put(grid, 6, date);
+        Put(grid, 4, date);
         if (!lit)
         {
             Spotlight.Shade(grid);

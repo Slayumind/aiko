@@ -235,7 +235,7 @@ public sealed class ScreenKeysTests : IDisposable
         var widths = new TheoryData<string, double>();
         foreach (var state in States.Keys)
         {
-            foreach (var width in new[] { 468.0, 640, 1108 })
+            foreach (var width in new[] { 228.0, 468, 640, 1108 })
             {
                 widths.Add(state, width);
             }
@@ -244,7 +244,8 @@ public sealed class ScreenKeysTests : IDisposable
         return widths;
     }
 
-    /// Words that do not fit end with an ellipsis. 468 is the stage of a window of 720 beside its column.
+    /// Words that do not fit end with an ellipsis. 468 is the stage of a window of 720 beside its column, 228
+    /// that of the narrowest one.
     [Theory]
     [MemberData(nameof(Widths))]
     public void No_word_is_broken_at_the_edge_of_its_place(string state, double width) => Window.Run(() => Window.Behind(() =>
@@ -253,6 +254,28 @@ public sealed class ScreenKeysTests : IDisposable
         States[state](stage);
 
         Assert.Empty(stage.Wide(width).Broken);
+    }));
+
+    /// The board of the narrowest window beside its panel is a column and a half wide: a step to another
+    /// column scrolls it sideways, and the words of the row keep the gutters of the page.
+    [Theory]
+    [InlineData("deck")]
+    [InlineData("plan")]
+    public void A_row_brought_into_sight_keeps_the_gutters(string screen) => Window.Run(() => Window.Behind(() =>
+    {
+        using var stage = new Stage(Path.Combine(_home.Root, "office"));
+        (screen == "plan" ? stage.At(OfficePage.Plan, "card:Main:1") : stage.At(OfficePage.Deck, "card:1")).Wide(480);
+
+        // This week is the last column of the Plan: the board ends there, closer to the thin scroll bar.
+        var least = screen == "plan" ? OfficeParts.Gutter - OfficeParts.BarRoom : stage.RoomOfColumn("Name the towns").Right;
+
+        foreach (var (turn, title) in new[] { (1, "Name the towns"), (1, "Start the game"), (1, "Name the game"), (1, "Light the map"), (-1, "Name the game") })
+        {
+            stage.Press(InputAction.Pick, turn);
+            var (left, right) = stage.RoomOfColumn(title);
+            Assert.True(left >= OfficeParts.Gutter - 0.5, $"{title}: {left:0} at the left");
+            Assert.True(right >= least - 0.5, $"{title}: {right:0} at the right, not {least:0}");
+        }
     }));
 
     private static IEnumerable<(string Screen, string Action)> Rows()
@@ -455,9 +478,31 @@ public sealed class ScreenKeysTests : IDisposable
         private IEnumerable<T> Seen<T>()
             where T : UIElement => Window.All<T>(_window!).Where(part => part.IsVisible);
 
+        /// The room left and right of the column of a row in its board, the board scrolled as it is.
+        public (double Left, double Right) RoomOfColumn(string title)
+        {
+            var board = Window.All<StageSplit>(_scene).Single().Stage!;
+            var row = Window.All<TextBlock>(board).Single(text => Window.Words(text) == title);
+            DependencyObject part = row;
+            while (part is not ScrollContentPresenter)
+            {
+                part = System.Windows.Media.VisualTreeHelper.GetParent(part);
+                if (part is StackPanel { Parent: Grid } column)
+                {
+                    row.Tag = column;
+                }
+            }
+
+            var (sight, place) = ((FrameworkElement)part, (FrameworkElement)row.Tag);
+            var left = place.TranslatePoint(default, sight).X;
+            return (left, sight.ActualWidth - left - place.ActualWidth);
+        }
+
+        /// The stage as wide as this. The keys line goes under the column of the decks too, so it is never
+        /// narrower than the window can be.
         public Stage Wide(double width)
         {
-            _window!.Width = width;
+            (_window!.Width, _scene.Width) = (Math.Max(width, Aiko.Core.Terminal.WindowPlace.MinWidth), width);
             return Settled();
         }
 

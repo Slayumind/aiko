@@ -600,6 +600,12 @@ public class DesignSystemTests
         Assert.True(weak.Count == 0, string.Join(", ", weak));
     }
 
+    /// The window is 480 at its narrowest, and its stage is less. The panel of a new deck and the question
+    /// before quitting had a width of their own and went past the edge: a wide thing takes a maximum.
+    [Fact]
+    public void Nothing_wide_has_a_fixed_width() =>
+        NoneMatch(@"\bWidth = [3-9]\d\d\b|\bWidth=""[3-9]\d\d""", Sources("*.cs", "*.xaml"));
+
     private static double Contrast(string a, string b)
     {
         double Light(string hex)

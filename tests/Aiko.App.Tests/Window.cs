@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Documents;
+using System.Windows.Media;
 using Aiko.Checks;
 
 namespace Aiko.App.Tests;
@@ -65,15 +66,67 @@ static class Window
 
     public static IEnumerable<T> All<T>(DependencyObject root) => Tree.Walk(root).OfType<T>();
 
+    /// Whether nothing around the part hides it. IsVisible says no for every part that stands in no window.
+    public static bool Shown(UIElement part)
+    {
+        for (DependencyObject? at = part; at is not null; at = VisualTreeHelper.GetParent(at))
+        {
+            if (at is UIElement { Visibility: not Visibility.Visible })
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     /// The words of a text, whether it was given whole or in runs.
     public static string Words(TextBlock text) => text.Inlines.Count == 0 ? text.Text : string.Concat(text.Inlines.OfType<Run>().Select(run => run.Text));
 
-    /// The texts in sight cut by their place with no ellipsis: a word broken in the middle of a letter
-    /// reads as another word. Quiet words that left their line have no place at all (StageTop).
+    /// The texts in sight cut with no ellipsis, by their own place or by a part around them: a word broken in
+    /// the middle of a letter reads as another word, and words past the edge are lost. Words that left their
+    /// line on purpose have no place at all (StageTop) or stand whole past the end of it (WholeRow), and
+    /// words past the edge of a zone that scrolls sideways can be reached.
     public static IReadOnlyList<string> Broken(DependencyObject root) =>
-    [
-        .. All<TextBlock>(root)
-            .Where(text => text.IsVisible && text.TextTrimming == TextTrimming.None && LayoutInformation.GetLayoutClip(text)?.Bounds.Width is > 0 and var shown && shown < text.ActualWidth - 0.5)
-            .Select(text => $"{Words(text)}: {text.ActualWidth:0}"),
-    ];
+        [.. All<TextBlock>(root).Where(Shown).Select(text => (text, by: CutBy(text))).Where(cut => cut.by is not null).Select(cut => $"{Words(cut.text)}: {cut.text.ActualWidth:0} in {cut.by!.GetType().Name}")];
+
+    private static FrameworkElement? CutBy(TextBlock text)
+    {
+        for (DependencyObject? at = text; at is not null; at = VisualTreeHelper.GetParent(at))
+        {
+            if (at is ScrollContentPresenter { CanHorizontallyScroll: true })
+            {
+                return null;
+            }
+
+            if (at is not FrameworkElement part || (at == text && text.TextTrimming != TextTrimming.None))
+            {
+                continue;
+            }
+
+            var room = LayoutInformation.GetLayoutClip(part)?.Bounds ?? (part.ClipToBounds ? new Rect(part.RenderSize) : Rect.Empty);
+            if (room.IsEmpty)
+            {
+                continue;
+            }
+
+            if (room.Width == 0)
+            {
+                return null;
+            }
+
+            var words = text.TransformToAncestor(part).TransformBounds(new Rect(text.RenderSize));
+            if (part is WholeRow && words.Left >= room.Right)
+            {
+                return null;
+            }
+
+            if (words.Right > room.Right + 0.5)
+            {
+                return part;
+            }
+        }
+
+        return null;
+    }
 }

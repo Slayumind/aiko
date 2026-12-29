@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using Aiko.Core;
 using Aiko.Core.Office;
 
@@ -46,6 +47,24 @@ public sealed class SearchRowTests
         var title = Window.All<TextBlock>(row).First(text => string.Concat(text.Inlines.OfType<System.Windows.Documents.Run>().Select(r => r.Text)).StartsWith("Better", StringComparison.Ordinal));
         var deck = Window.All<TextBlock>(row).First(text => text.Text.StartsWith("Paper", StringComparison.Ordinal));
         Assert.True(((FrameworkElement)title.Parent).ActualWidth >= 2 * ((FrameworkElement)deck.Parent).ActualWidth - 1, "the column of the title keeps twice the room of the deck");
+    });
+
+    /// Under 160 for the title and the place the words of the title would break in the middle: the deck
+    /// keeps its icon, and a conversation, which has none, gives its place to the title.
+    [Theory]
+    [InlineData(SearchGroup.Cards, 14)]
+    [InlineData(SearchGroup.Conversations, 0)]
+    public void In_the_narrowest_row_only_the_icon_of_the_deck_is_left(SearchGroup group, double left) => Window.Run(() =>
+    {
+        var look = new SearchLook(new PlanLook([]));
+        var item = new SearchItem(new SearchKey(group, "Aiko", "12"), [new Aiko.Core.Terminal.TextPart("Better maps", false)], null, null, "AIKO", null, null, null, null);
+        var row = Window.Laid(look.Row(item, "Paper Boat Racing", "позже", lit: true, selected: false), 200);
+
+        var part = Window.All<TitleAndPlace>(row).Single();
+        var place = LayoutInformation.GetLayoutSlot((FrameworkElement)part.Children[1]);
+        Assert.Equal(left, place.Width);
+        Assert.Equal(part.ActualWidth - (left > 0 ? left + 10 : 0), LayoutInformation.GetLayoutSlot((FrameworkElement)part.Children[0]).Width, 1);
+        Assert.Empty(Window.Broken(row));
     });
 
     [Fact]

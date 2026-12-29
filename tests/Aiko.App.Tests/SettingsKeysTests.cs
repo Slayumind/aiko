@@ -125,7 +125,9 @@ public sealed class SettingsKeysTests : IDisposable
         {
             before();
             var panel = new SettingsPanel(page ?? new SettingsPanel().EnvironmentPage(1)!);
-            using var source = new HwndSource(new HwndSourceParameters("settings") { Width = 1000, Height = 1200, WindowStyle = 0 })
+
+            // In pixels, so the page of 1000 has its room on a screen of 200 % too.
+            using var source = new HwndSource(new HwndSourceParameters("settings") { Width = 2000, Height = 2400, WindowStyle = 0 })
             {
                 RootVisual = new AdornerDecorator { Child = panel },
             };

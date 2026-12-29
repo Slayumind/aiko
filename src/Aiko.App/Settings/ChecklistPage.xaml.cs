@@ -303,7 +303,9 @@ public partial class ChecklistPage : UserControl, IKeyedPage
             child.Visibility = child is ChecklistRow row && row.Item == _opened ? Visibility.Visible : Visibility.Collapsed;
         }
 
-        // What Aiko is and what an environment is stands over the steps that start with nothing.
+        // What Aiko is and what an environment is stands over the steps that start with nothing. No "Saved"
+        // mark stands beside it here, so it has the whole line.
+        Welcome.Margin = Welcome.Margin with { Right = 0 };
         Heading.Visibility = Visibility.Collapsed;
         Welcome.Visibility = _opened is ChecklistItem.Install or ChecklistItem.FirstAccount ? Visibility.Visible : Visibility.Collapsed;
         LanguageHost.Visibility = _opened is null ? Visibility.Collapsed : Visibility.Visible;

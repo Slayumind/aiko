@@ -207,9 +207,8 @@ sealed partial class TerminalPanel
 
         var column = new StackPanel
         {
-            Width = 420,
+            MaxWidth = 420,
             VerticalAlignment = VerticalAlignment.Top,
-            HorizontalAlignment = HorizontalAlignment.Center,
             Margin = new Thickness(20, 24, 20, 0),
         };
         column.Children.Add(strip);

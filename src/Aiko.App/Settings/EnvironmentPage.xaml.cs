@@ -226,7 +226,7 @@ public partial class EnvironmentPage : UserControl, IKeyedPage, IHeadedPage
     }
 
     /// «A add» and, with a folder to unbind, the red «Del unbind» under the list.
-    private StackPanel FolderKeys(AikoEnvironment environment)
+    private WrapPanel FolderKeys(AikoEnvironment environment)
     {
         var add = Keys.Pair(SettingsKeys.AddFolder, PickFolder);
         if (!Unbinding(environment))

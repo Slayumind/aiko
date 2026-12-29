@@ -171,6 +171,9 @@
     <Setter Property="FontSize" Value="{StaticResource TextSmall}" />
     <Setter Property="Foreground" Value="{StaticResource Ink}" />
     <Setter Property="CaretBrush" Value="{StaticResource Ink}" />
+    <Setter Property="SelectionBrush" Value="{StaticResource BarTrack}" />
+    <Setter Property="SelectionOpacity" Value="1" />
+    <Setter Property="SelectionTextBrush" Value="{StaticResource Ink}" />
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderBrush" Value="{StaticResource Hairline}" />
     <Setter Property="BorderThickness" Value="1" />

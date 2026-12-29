@@ -190,12 +190,17 @@ sealed class OfficeSearchView : OfficeView
     /// «[все] 4  разговоры 1  релизы 1 …» with a hairline from edge to edge under it.
     private FrameworkElement FilterRow()
     {
-        var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(Edge, 0, Edge, 16) };
-        row.Children.Add(_look.Filter(Strings.SearchFilterAll, null, _only is null, () => Narrow(null)));
+        // The filters that have no room on the line go on under it.
+        var row = new WrapPanel { Margin = new Thickness(Edge, 0, Edge, 16) };
+        Add(_look.Filter(Strings.SearchFilterAll, null, _only is null, () => Narrow(null)));
         foreach (var group in SearchMoves.Groups(_found))
         {
-            var filter = _look.Filter(SearchLook.GroupName(group).ToLower(OfficeLook.Culture), SearchMoves.FilterCount(_found, group), _only == group, () => Narrow(group));
-            filter.Margin = new Thickness(20, 0, 0, 0);
+            Add(_look.Filter(SearchLook.GroupName(group).ToLower(OfficeLook.Culture), SearchMoves.FilterCount(_found, group), _only == group, () => Narrow(group)));
+        }
+
+        void Add(FrameworkElement filter)
+        {
+            filter.Margin = new Thickness(0, 0, 20, 0);
             row.Children.Add(filter);
         }
 
@@ -211,6 +216,7 @@ sealed class OfficeSearchView : OfficeView
     private StackPanel Rows()
     {
         var panel = new StackPanel { Background = Brushes.Transparent, Margin = new Thickness(Edge, 10, Edge - 6, 16) };
+        Grid.SetIsSharedSizeScope(panel, true);
         if (_found.Groups.Count == 0)
         {
             var none = PlanLook.Small(Nothing(), "QuietText");

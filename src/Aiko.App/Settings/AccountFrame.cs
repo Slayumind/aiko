@@ -13,8 +13,13 @@ sealed class AccountFrame : ContentControl
     /// The column of the names.
     private const double NameWidth = 84;
 
+    /// A frame narrower than this has the value under its name: beside it a word would break in the middle.
+    private const double Beside = 300;
+
     private readonly TitledFrame _frame = new();
     private readonly Grid _rows = new();
+    private readonly List<(TextBlock Name, FrameworkElement Value)> _facts = [];
+    private bool _under;
     private readonly TextBlock _said = new() { Style = SettingsStyles.Of("QuietHint") };
     private readonly ContentControl _pair = new() { Focusable = false, VerticalAlignment = VerticalAlignment.Top };
     private readonly ContentControl _sign = new() { Focusable = false, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 0, Tokens.Get<double>("Space6"), 0) };
@@ -30,6 +35,14 @@ sealed class AccountFrame : ContentControl
         _foot = new PairLine { Margin = new Thickness(0, Tokens.Get<double>("Space10"), 0, 0), Children = { _said, _pair } };
         _frame.Content = new StackPanel { Children = { _rows, _foot } };
         Content = _frame;
+        SizeChanged += (_, e) =>
+        {
+            if (e.NewSize.Width < Beside != _under)
+            {
+                _under = !_under;
+                _facts.ForEach(Place);
+            }
+        };
         ShowFoot();
     }
 
@@ -78,10 +91,8 @@ sealed class AccountFrame : ContentControl
     public void Fill(TextBlock value, string words)
     {
         value.Text = words;
-        foreach (var part in _rows.Children.Cast<UIElement>().Where(part => Grid.GetRow(part) == Grid.GetRow(value)))
-        {
-            part.Visibility = words.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
-        }
+        value.Visibility = words.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+        _facts.Find(fact => fact.Value == value).Name.Visibility = value.Visibility;
     }
 
     /// The row of the sign-in: its state is a sign, as in every row (D-552), then the words.
@@ -112,16 +123,26 @@ sealed class AccountFrame : ContentControl
     private void ShowFoot() =>
         _foot.Visibility = _said.Text.Length > 0 || Offer is not null ? Visibility.Visible : Visibility.Collapsed;
 
-    private void Put(string name, UIElement value)
+    /// A fact has two rows of the grid: its name with the value beside it, and the value under it.
+    private void Put(string name, FrameworkElement value)
     {
-        var row = _rows.RowDefinitions.Count;
         _rows.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        var words = new TextBlock { Text = name, Style = SettingsStyles.Of("RowHint") };
-        Grid.SetRow(words, row);
-        Grid.SetRow(value, row);
-        Grid.SetColumn(value, 1);
-        _rows.Children.Add(words);
+        _rows.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        var fact = (Name: new TextBlock { Text = name, Style = SettingsStyles.Of("RowHint") }, Value: value);
+        _facts.Add(fact);
+        _rows.Children.Add(fact.Name);
         _rows.Children.Add(value);
+        Place(fact);
+    }
+
+    private void Place((TextBlock Name, FrameworkElement Value) fact)
+    {
+        var row = 2 * _facts.IndexOf(fact);
+        Grid.SetRow(fact.Name, row);
+        Grid.SetColumnSpan(fact.Name, _under ? 2 : 1);
+        Grid.SetRow(fact.Value, _under ? row + 1 : row);
+        Grid.SetColumn(fact.Value, _under ? 0 : 1);
+        Grid.SetColumnSpan(fact.Value, _under ? 2 : 1);
     }
 
     private static TextBlock Value() => new() { Style = SettingsStyles.Of("RowHint"), Foreground = Tokens.Brush("Ink") };

@@ -51,7 +51,7 @@ public partial class ChecklistPage
         choice.Picked += index => PickLanguage(Offered[index]);
         var name = Widgets.Text(Strings.ChecklistWindowLanguage, "TextSmall", "QuietText", FontWeights.Normal);
         name.Margin = new Thickness(0, 0, 12, 0);
-        LanguageHost.Content = new StackPanel { Orientation = Orientation.Horizontal, Children = { name, choice } };
+        LanguageHost.Content = new WrapPanel { Children = { name, choice } };
     }
 
     private void SwitchLanguage() => PickLanguage(Offered[1 - LanguageNow]);

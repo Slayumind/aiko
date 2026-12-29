@@ -58,10 +58,10 @@ sealed class OfficeNewDeckPanel : FloatingPanel
             _folder = editing.Folders.FirstOrDefault();
         }
 
-        Width = 520;
-        HorizontalAlignment = HorizontalAlignment.Center;
+        // In the middle of a wide window; a narrow one keeps the edge of its pages at both sides.
+        MaxWidth = 520;
         VerticalAlignment = VerticalAlignment.Top;
-        Margin = new Thickness(0, 52, 0, 12);
+        Margin = new Thickness(OfficeParts.Gutter, 52, OfficeParts.Gutter, 12);
         // The focus of an icon or a colour reaches past it, and the scroll cuts what leaves its content:
         // that much of the room of the panel is inside the scroll.
         var reach = Tokens.Get<double>("FocusRing");

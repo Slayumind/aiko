@@ -270,14 +270,14 @@ static class PageLines
         return new PairLine { Margin = new Thickness(0, 4, 0, 4), Children = { left, Pairs(pairs) } };
     }
 
-    /// Pairs side by side, 20 apart.
-    public static StackPanel Pairs(params FrameworkElement[] pairs)
+    /// Pairs side by side, 20 apart. A pair with no room on the line goes under it.
+    public static WrapPanel Pairs(params FrameworkElement[] pairs)
     {
-        var row = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Top };
+        var row = new WrapPanel { VerticalAlignment = VerticalAlignment.Top };
         foreach (var pair in pairs)
         {
             pair.VerticalAlignment = VerticalAlignment.Top;
-            pair.Margin = new Thickness(row.Children.Count > 0 ? PairGap : 0, 0, 0, 0);
+            pair.Margin = new Thickness(0, 0, pair == pairs[^1] ? 0 : PairGap, 0);
             row.Children.Add(pair);
         }
 
