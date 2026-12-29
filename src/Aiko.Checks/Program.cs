@@ -552,7 +552,7 @@ static class Program
         }
 
         // The window for the page of Aiko, on made-up projects: --snapshot-site out.png
-        // <plan | agents | guard | spend> <folder of the scene>
+        // <plan | agents> <folder of the scene>
         if (args is ["--snapshot-site", var sitePath, var siteView, var siteFolder])
         {
             SiteSnapshot.Write(sitePath, siteView, siteFolder);

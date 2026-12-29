@@ -100,11 +100,6 @@ enum GuardCheck {
         return done()
     }
 
-    /// Asks about a command and leaves the question on the screen, for --try-site.
-    static func ask(_ id: String, _ command: String, _ folder: String) {
-        _ = Hook(id, command, folder)
-    }
-
     /// The bridge of the bundle, run as Claude Code runs the hook before a command.
     @MainActor
     private final class Hook {

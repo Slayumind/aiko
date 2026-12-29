@@ -1,7 +1,7 @@
 import AikoKit
 import AppKit
 
-/// --try-site <plan | agents | guard | spend>: the window held on screen for the pictures of the page
+/// --try-site <plan | agents>: the window held on screen for the pictures of the page
 /// of Aiko, the twin of --snapshot-site on Windows. It runs in a home folder of its own
 /// (CFFIXED_USER_HOME) with made-up environments, Offices and sessions; AIKO_TRY_SCENE names the folder
 /// with scene.json. The program in the terminal is a stand-in that prints a conversation. The frame of
@@ -13,7 +13,7 @@ enum SiteCheck {
         let scene = variables["AIKO_TRY_SCENE"] ?? ""
         host.changingNothing = true
         host.officeFoldersForCheck = ["office-personal", "office-work"].map { (scene as NSString).appendingPathComponent($0) }
-        host.liveForCheck = states((scene as NSString).appendingPathComponent("scene.json"), guarded: view == "guard")
+        host.liveForCheck = states((scene as NSString).appendingPathComponent("scene.json"))
         host.zoomForCheck = 1
         host.show()
         host.applyZoom()
@@ -26,17 +26,7 @@ enum SiteCheck {
         CGWarpMouseCursorPosition(CGPoint(x: 0, y: 4000))
 
         Task { @MainActor in
-            switch view {
-            case "plan": host.openOffice(at: OfficePlace(.plan))
-            case "spend":
-                host.openOffice(at: OfficePlace(.dashboard))
-                (host.office?.screen as? DashScreen)?.turn(true)
-            default:
-                host.closeOffice()
-                if view == "guard", let id = host.model.sessionId, let folder = host.sessions.find(id)?.folder {
-                    GuardCheck.ask(id, "git push origin main", folder)
-                }
-            }
+            if view == "plan" { host.openOffice(at: OfficePlace(.plan)) } else { host.closeOffice() }
 
             try? await Task.sleep(for: .seconds(1.5))
             if let window = host.window, let screen = window.screen {
@@ -52,14 +42,12 @@ enum SiteCheck {
     }
 
     /// What each made-up session does, by its id.
-    private static func states(_ file: String, guarded: Bool) -> [String: LiveTerminal] {
+    private static func states(_ file: String) -> [String: LiveTerminal] {
         let root = JsonNode.parse((try? String(contentsOfFile: file, encoding: .utf8)) ?? "")?.objectValue
         let rows = (root?["groups"]?.arrayValue ?? []).flatMap { $0["rows"]?.arrayValue ?? [] }
         var states: [String: LiveTerminal] = [:]
-        for (at, row) in rows.enumerated() {
+        for row in rows {
             guard let id = row["id"]?.stringValue else { continue }
-            // The question of the guard makes the first session wait by itself.
-            if guarded, at == 0 { continue }
             let activity: TerminalActivity? = switch row["state"]?.stringValue {
             case "Working": .working
             case "Waiting": .waiting
