@@ -105,6 +105,11 @@ public static class SpendBoard
         return view.Environment is null ? words.Split(' ')[0] : words;
     }
 
+    /// Whether a day has its name under its column: every day of a week, and in 30 days Mondays and
+    /// today. A column of 30 days is narrower than a name, so a Monday right before today has none.
+    public static bool Named(DateOnly day, DateOnly today, int days) =>
+        days == 7 || day == today || (day.DayOfWeek == DayOfWeek.Monday && today.DayNumber - day.DayNumber > 2);
+
     /// The weight of each deck of each environment in the window, for the column of decks.
     public static IReadOnlyDictionary<DeckId, double> ByDeck(IReadOnlyList<SpendCount> counts, DateOnly today, int days)
     {

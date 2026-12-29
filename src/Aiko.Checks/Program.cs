@@ -414,6 +414,13 @@ static class Program
             return;
         }
 
+        // Without motion a screen stands as it ends, at once: --try-calm <report> <office folder>
+        if (args is ["--try-calm", var calmReport, var calmOffice, ..])
+        {
+            Environment.Exit(CalmCheck.Run(calmReport, calmOffice));
+            return;
+        }
+
         // The left column of the window from two branches: --try-column <report>
         if (args is ["--try-column", var titleTabsReport, ..])
         {

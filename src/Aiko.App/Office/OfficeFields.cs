@@ -33,7 +33,8 @@ static class OfficeFields
         Margin = new Thickness(-2, 0, -2, 0),
     };
 
-    /// A field with quiet words in it while it is empty.
+    /// A field with quiet words in it while it is empty. The words keep to one line and end with an
+    /// ellipsis: the page under the field stays where it is when the first letter takes their place.
     public static FrameworkElement Placeholder(TextBox field, string words)
     {
         var hint = new TextBlock
@@ -43,6 +44,7 @@ static class OfficeFields
             FontSize = field.FontSize,
             Foreground = Tokens.Brush("QuietText"),
             IsHitTestVisible = false,
+            TextTrimming = TextTrimming.CharacterEllipsis,
             Margin = new Thickness(field.Margin.Left + 2, 0, 0, 0),
         };
         void Show() => hint.Visibility = field.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;

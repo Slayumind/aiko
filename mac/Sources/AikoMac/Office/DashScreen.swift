@@ -377,23 +377,25 @@ struct DashScreenView: View {
         return plot(count: view.days.count, gap: week ? columnGap : Theme.space4, least: week ? DashHeights.leastColumn : 0) { zone in
             ForEach(Array(view.days.enumerated()), id: \.offset) { at, day in
                 let last = at == view.days.count - 1
-                let named = week || last || day.day.isoWeekday == 1
+                let named = SpendBoard.named(day.day, view.days[view.days.count - 1].day, days: screen.days)
+                // Nothing is drawn right of the last column, so its words overhang it to the left.
+                let side: Alignment = last && !week ? .trailing : .leading
                 let heights = day.parts.map { DashHeights.part(zone, share: $0.weight / most, screen: displayScale) }
-                VStack(alignment: .leading, spacing: 0) {
-                    overhang(day.total > 0 && (week || last) ? SpendBoard.short(day.total, view) : " ", Theme.muted).padding(.bottom, Theme.space4)
+                VStack(alignment: side.horizontal, spacing: 0) {
+                    overhang(day.total > 0 && (week || last) ? SpendBoard.short(day.total, view) : " ", Theme.muted, side).padding(.bottom, Theme.space4)
                     // A division is as wide as its height, so the bar lays every part on its own whole pixels.
                     FlatBar(divisions: zip(day.parts, heights).reversed().map { division($0.0, $0.1, view) }, down: true, spot: scene.lit?.code)
                         .frame(height: day.total <= 0 ? Theme.ruleLine : heights.reduce(0, +) + Theme.barGap * CGFloat(max(0, heights.count - 1)))
-                    overhang(named ? (week ? OfficeLook.weekdayDay(day.day) : "\(day.day.day)") : " ", last ? Theme.muted : Theme.quietText)
+                    overhang(named ? (week ? OfficeLook.weekdayDay(day.day) : "\(day.day.day)") : " ", last ? Theme.muted : Theme.quietText, side)
                         .padding(.top, Theme.space6)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .frame(maxWidth: .infinity, alignment: side)
             }
         }
     }
 
-    private func overhang(_ words: String, _ tone: Color) -> some View {
-        SmallText(words, tone, cut: true).fixedSize().frame(width: 0, alignment: .leading)
+    private func overhang(_ words: String, _ tone: Color, _ side: Alignment) -> some View {
+        SmallText(words, tone, cut: true).fixedSize().frame(width: 0, alignment: side)
     }
 
     private func division(_ part: SpendPart, _ height: Double, _ view: SpendView) -> FlatDivision {

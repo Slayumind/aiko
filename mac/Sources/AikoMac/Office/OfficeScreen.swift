@@ -132,6 +132,9 @@ class OfficeScreen: ObservableObject {
         if page.deleting { return page.keyActions }
         var actions = page.keyActions
         if page is ReleasePage, selected?.kind == .release {
+            // In place of the Enter of the page itself: «to the deck» of a shipped release or a reached
+            // goal is on the whole page.
+            actions.removeAll { $0.pair.key == InputMap.key(.open) }
             actions.insert(KeyAction(InputMap.pair(.open, Strings.keysWhole)) { [weak self] in self?.openWhole() }, at: min(1, actions.count))
         }
         return scene.withColumn(actions)
@@ -140,7 +143,7 @@ class OfficeScreen: ObservableObject {
     /// One step along its row: of the selected from the screen, of its own card or release from the page
     /// (D-588). The change refuses at an end of the row and for a done card; the selection stays on
     /// what moved.
-    private func move(_ direction: Int, _ moved: OfficeWork? = nil) {
+    func move(_ direction: Int, _ moved: OfficeWork? = nil) {
         guard let work = moved ?? selected else { return }
         scene?.change(work.store) { office in
             work.kind == .card

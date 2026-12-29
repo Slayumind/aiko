@@ -338,6 +338,11 @@ final class AikoShell {
             return
         }
 
+        if what == "calm" {
+            CalmCheck.run(terminal)
+            return
+        }
+
         if what == "site" {
             SiteCheck.run(terminal, value ?? "plan")
             return

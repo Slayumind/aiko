@@ -72,6 +72,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   it opened under them. Now they close.
 - **Space answers the question before Aiko quits.** With agents still at work, holding Space did nothing on
   Windows. Now it stops them and closes Aiko.
+- **`Shift+←→` moves a release you opened whole.** The keys line named the key, but nothing happened. The line
+  there no longer offers `↑↓`, and `Esc` says that it goes back.
+- **The days of the spend stand apart.** In the 30 days the names of two days next to each other could run
+  together, as `2829`, and the number of today was cut at the edge.
+- **The search offers only the keys that work.** With nothing found or no row selected it still named
+  `Enter`, and `Enter` did nothing.
 
 ## [0.8.1] - 2026-12-15
 

@@ -96,6 +96,9 @@ sealed class OfficeReleasePage : OfficeDocumentPage
 
     private bool New => _number is null;
 
+    /// A new release has no row to move along yet.
+    public override OfficeWork? Work => _number is { } number ? new(Store, WorkKind.Release, number) : null;
+
     private bool Area => Store.Office.FindDeck(_release?.Deck ?? _deck ?? "")?.Kind == DeckKind.Area;
 
     /// A new release shows null until it is made, then its number.
@@ -300,7 +303,9 @@ sealed class OfficeReleasePage : OfficeDocumentPage
         {
             var block = new StackPanel { Margin = new Thickness(0, 0, 20, 6) };
             block.Children.Add(Text(number, "TextBody", "Ink", FontWeights.Medium));
-            block.Children.Add(Text(words, "TextSmall", "QuietText", FontWeights.Normal));
+            var under = Text(words, "TextSmall", "QuietText", FontWeights.Normal);
+            under.TextWrapping = TextWrapping.Wrap;
+            block.Children.Add(under);
             return block;
         }
     }

@@ -163,6 +163,12 @@ public enum DocumentKeys {
         }
     }
 
+    /// The pairs of a release whole in the main zone (D-595): no list stands beside it, so there is no
+    /// neighbour to step to, and Esc goes back.
+    public static func whole(_ keys: [DocumentKey]) -> [DocumentKey] {
+        followed(keys).filter { $0.action != .neighbor }
+    }
+
     /// The words of the red strip before a card goes: {0} stays for the name, drawn in ink.
     public static var cardDeleteWords: String { Strings.officeCardDeleteStrip }
 

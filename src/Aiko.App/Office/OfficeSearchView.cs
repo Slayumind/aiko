@@ -181,7 +181,7 @@ sealed class OfficeSearchView : OfficeView
     protected override void DrawKeys()
     {
         KeyAction Act(KeyPair pair) => new(pair, KeyRun(pair), pair.Holds ? () => _strip?.Release() : null);
-        var pairs = SearchMoves.Keys(_pick, Asking, SessionRuns);
+        var pairs = SearchMoves.Keys(_pick, found: _found.Groups.Count > 0, Asking, SessionRuns);
         Keys.Show(Asking ? [.. pairs.Select(Act)] : Scene.Keys(pairs, Act));
     }
 

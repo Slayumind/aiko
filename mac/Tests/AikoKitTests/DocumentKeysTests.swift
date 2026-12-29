@@ -39,6 +39,14 @@ struct DocumentKeysTests {
     }
 
     @Test
+    func aReleaseWholeHasNoListToStepThroughAndEscGoesBack() {
+        let panel = DocumentKeys.release(ReleaseWindowState(criteria: 1, open: 0, shipped: false, goal: false, inSession: false, deleting: false))
+        let whole = DocumentKeys.whole(panel)
+        #expect(whole.map(\.action) == panel.map(\.action).filter { $0 != .neighbor })
+        #expect(whole.last?.pair == KeyPair("Esc", Strings.searchKeyBack))
+    }
+
+    @Test
     func aKeyDoesWhatItsOpenPairDoes() {
         for row in Self.cases["press"]?.arrayValue ?? [] {
             let keys = DocumentKeys.card(Self.card(row["card"]))

@@ -253,9 +253,19 @@ abstract class OfficeView
     {
         null => null,
         { Deleting: true } => page.KeyActions,
-        OfficeReleasePage when Selected is { Kind: WorkKind.Release } => Scene.WithColumn([.. page.KeyActions.Take(1), new KeyAction(new Aiko.Core.Series.KeyPair(Aiko.Core.Series.InputMap.Key(Aiko.Core.Series.InputAction.Open), Aiko.Core.Strings.KeysWhole), OpenWhole), .. page.KeyActions.Skip(1)]),
+        OfficeReleasePage when Selected is { Kind: WorkKind.Release } => Scene.WithColumn(WithWhole(page.KeyActions)),
         _ => Scene.KeysOf(page),
     };
+
+    /// Enter in the panel opens the release whole (PageKey), so it stands in place of the Enter of the
+    /// page itself: «to the deck» of a shipped release or a reached goal is on the whole page.
+    private List<KeyAction> WithWhole(IReadOnlyList<KeyAction> actions)
+    {
+        var whole = new KeyAction(Aiko.Core.Series.InputMap.Pair(Aiko.Core.Series.InputAction.Open, Aiko.Core.Strings.KeysWhole), OpenWhole);
+        var keys = actions.Where(action => action.Pair.Key != whole.Pair.Key).ToList();
+        keys.Insert(1, whole);
+        return keys;
+    }
 
     /// Enter on a selected release: it opens whole in the main zone (D-595).
     protected void OpenWhole()
@@ -301,7 +311,8 @@ abstract class OfficeView
         Refresh();
     }
 
-    private OfficeDocumentPage Wired(OfficeDocumentPage page)
+    /// The page tells the screen of its keys and its steps.
+    protected OfficeDocumentPage Wired(OfficeDocumentPage page)
     {
         page.KeysChanged += DrawKeys;
         page.Stepped += Step;

@@ -256,6 +256,7 @@ sealed class OfficePlanView : OfficeView
             : (Strings.PlanReleasesAndGoals, count.ToString(CultureInfo.CurrentCulture) + " · " + string.Format(CultureInfo.CurrentCulture, Strings.PlanMonthAndOn, MonthName(0)));
         var text = new DockPanel { LastChildFill = true };
         var named = Widgets.Text(title, "TextBody", "Ink", FontWeights.Medium);
+        named.TextTrimming = TextTrimming.CharacterEllipsis;
         DockPanel.SetDock(named, Dock.Left);
         text.Children.Add(named);
         var quiet = PlanLook.Body(words, "QuietText");

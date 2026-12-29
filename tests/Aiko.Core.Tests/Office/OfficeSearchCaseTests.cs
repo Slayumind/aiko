@@ -107,8 +107,8 @@ public class OfficeSearchCaseTests
         foreach (var row in Cases.GetProperty("keys").EnumerateArray())
         {
             var pick = Group(row[0]) is { } group ? new SearchKey(group, "Work", "1") : null;
-            var keys = SearchMoves.Keys(pick, row[1].GetBoolean()).Select(pair => pair.Key.Split(' ')[0]);
-            Assert.Equal(row[2].EnumerateArray().Select(k => k.GetString()!), keys);
+            var keys = SearchMoves.Keys(pick, found: row[1].GetBoolean(), asking: row[2].GetBoolean()).Select(pair => pair.Key.Split(' ')[0]);
+            Assert.Equal(row[3].EnumerateArray().Select(k => k.GetString()!), keys);
         }
     }
 

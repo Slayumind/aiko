@@ -26,8 +26,7 @@ sealed class OfficeReleaseView : OfficeView
         _store = store;
         _number = number;
         _split = new StageSplit(Pane.Plan, scene.Panes);
-        _page = new OfficeReleasePage(scene, store, number, null, () => _root.Dispatcher.BeginInvoke(scene.Back));
-        _page.KeysChanged += DrawKeys;
+        _page = (OfficeReleasePage)Wired(new OfficeReleasePage(scene, store, number, null, () => _root.Dispatcher.BeginInvoke(scene.Back)) { Whole = true });
         var holder = new ScrollViewer
         {
             Focusable = false,
