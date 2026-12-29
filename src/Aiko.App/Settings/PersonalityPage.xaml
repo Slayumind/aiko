@@ -19,10 +19,11 @@
 
   <!-- A story in four parts (D-558): where she is on, her character, what she remembers, what she can do. -->
   <StackPanel>
-    <DockPanel>
+    <!-- Where the head has no room beside the face, it stands under it. -->
+    <WrapPanel>
       <ContentControl x:Name="FaceHost" Margin="0,0,14,0" VerticalAlignment="Center" Focusable="False" />
       <local:Head x:Name="Heading" x:FieldModifier="private" Text="{x:Static core:Strings.NavPersonality}" />
-    </DockPanel>
+    </WrapPanel>
 
     <TextBlock Text="{x:Static core:Strings.SectionWhereAikoIsOn}" Style="{StaticResource BlockLabel}" />
     <StackPanel x:Name="EnvironmentRows" />

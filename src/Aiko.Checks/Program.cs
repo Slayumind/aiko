@@ -43,6 +43,13 @@ static class Program
         // AIKO_TRY_AGENT=Waiting or another AccountStage draws the account of Codex at that stage.
         SettingsScene.AgentStage = Enum.TryParse<AccountStage>(Environment.GetEnvironmentVariable("AIKO_TRY_AGENT"), out var account) ? account : null;
 
+        // AIKO_TRY_HOME=<folder> puts a made-up home in the place of the real one, with its accounts and the
+        // files of Aiko: a picture of the settings then shows nothing of the person at this computer.
+        if (Environment.GetEnvironmentVariable("AIKO_TRY_HOME") is { Length: > 0 } home)
+        {
+            ThisComputer.MoveTo(System.IO.Path.GetFullPath(home));
+        }
+
         // AIKO_TRY_ENVIRONMENTS=<environments.json> draws the environments and their Office folders
         // from that file; the real list is not read, and nothing is saved.
         SettingsScene.EnvironmentsFile = Environment.GetEnvironmentVariable("AIKO_TRY_ENVIRONMENTS") is { Length: > 0 } madeUp ? madeUp : null;
@@ -52,6 +59,12 @@ static class Program
         if (args is [var first, ..] && first.StartsWith("--snapshot", StringComparison.Ordinal))
         {
             Motion.TurnOff();
+
+            // The heads follow the width of the window, and a picture has none.
+            if (double.TryParse(Environment.GetEnvironmentVariable("AIKO_TRY_WIDTH"), System.Globalization.CultureInfo.InvariantCulture, out var shown))
+            {
+                Head.WidthForSnapshot = shown;
+            }
 
             // No application runs here, so an answer that a page waits for would come back on another
             // thread, and WPF would stop the program.
@@ -414,6 +427,13 @@ static class Program
             return;
         }
 
+        // Without motion a screen stands as it ends, at once: --try-calm <report> <office folder>
+        if (args is ["--try-calm", var calmReport, var calmOffice, ..])
+        {
+            Environment.Exit(CalmCheck.Run(calmReport, calmOffice));
+            return;
+        }
+
         // The left column of the window from two branches: --try-column <report>
         if (args is ["--try-column", var titleTabsReport, ..])
         {
@@ -545,7 +565,7 @@ static class Program
         // The terminal window at rest draws nothing: --try-idle report.txt [part of --snapshot-terminal]
         if (args is ["--try-idle", var idleReport, ..])
         {
-            Environment.Exit(IdleCheck.Run(idleReport, args.Length > 2 ? args[2] : null));
+            Environment.Exit(IdleCheck.Run(idleReport, args.Length > 2 ? args[2] : null, args[Math.Min(3, args.Length)..]));
             return;
         }
 

@@ -152,8 +152,9 @@ public partial class SettingsPanel : UserControl
     /// The width of the blocks of a page: a wider column makes lines too long to read (D-391).
     private const double PageWidth = 668;
 
-    /// The menu, and the same in a window too narrow for it: the page keeps a width that reads.
-    private const double NavWidth = 250;
+    /// The menu stands on the line of the list of sessions, so the line does not move when the settings open.
+    /// In a window too narrow for it the page keeps a width that reads.
+    private static double NavWidth => Aiko.Core.Series.PaneWidths.Default(Aiko.Core.Series.Pane.Sessions);
     private const double NarrowNavWidth = 200;
     private const double NarrowWindow = 820;
 
@@ -177,6 +178,8 @@ public partial class SettingsPanel : UserControl
     /// readable column on the left; the first run has one column in the middle and no menu.
     private void FitInWindow()
     {
+        NavColumn.Width = new GridLength(NavWidth);
+
         // The first run has the steps of the checklist in the place of the menu (AIKO-664).
         if (_firstRun)
         {
@@ -402,7 +405,8 @@ public partial class SettingsPanel : UserControl
         content.Children.Add(new TextBlock { Text = title, TextTrimming = TextTrimming.CharacterEllipsis });
         if (sub is not null)
         {
-            // The second line says quietly what is inside (D-558).
+            // The second line says quietly what is inside (D-558). It wraps: its last word is the state,
+            // and in the narrow menu «voice off» lost it.
             content.Children.Add(new TextBlock
             {
                 Text = sub,
@@ -410,6 +414,8 @@ public partial class SettingsPanel : UserControl
                 FontSize = Tokens.Get<double>("TextSmall"),
                 Foreground = Tokens.Brush("QuietText"),
                 Margin = new Thickness(0, 1, 0, 0),
+                TextWrapping = TextWrapping.Wrap,
+                TextTrimming = TextTrimming.None,
             });
         }
 

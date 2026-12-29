@@ -189,14 +189,11 @@ sealed class OfficeDashboardView : OfficeView
     {
         var quiet = PlanLook.Small(words, "QuietText");
         quiet.TextWrapping = TextWrapping.Wrap;
-        var top = new StageTop { Grow = quiet, Apart = scale, Margin = OfficeParts.Head };
-        top.Children.Add(new Head { Text = title, Small = true });
-        top.Children.Add(quiet);
-        top.Children.Add(ViewChoice());
 
-        // Two choices stand twice as far apart as the other parts of the top, as in the mockup.
-        top.Children.Add(scale);
-        return top;
+        // Two choices stand twice as far apart as the other parts of the top, as in the mockup, and go to a
+        // new line together: one of them at the right edge and the other at the left read as two things.
+        var choices = new StageTop { Apart = scale, Children = { ViewChoice(), scale } };
+        return new StageTop { Grow = quiet, Margin = OfficeParts.Head, Children = { new Head { Text = title, Small = true }, quiet, choices } };
     }
 
     /// The words keep together on a line: it breaks at a dash or a point, not inside «сделано 73».
@@ -359,6 +356,9 @@ sealed class OfficeDashboardView : OfficeView
         return (release?.Name ?? row.Name, release?.Deck ?? row.Deck);
     }
 
+    /// How far the words of a narrow column of the spend may stand out of it.
+    private const double Overhung = 40;
+
     /// The days side by side: over each the weight of the day, the bar of its decks from the bottom
     /// up, the biggest deck lowest, and the day under it. «30 дней» names only Mondays and today. A
     /// part is its share of the tallest day on whole pixels (DashHeights).
@@ -373,10 +373,17 @@ sealed class OfficeDashboardView : OfficeView
             var day = view.Days[index];
             var column = new StackPanel { VerticalAlignment = VerticalAlignment.Bottom };
             var last = index == view.Days.Count - 1;
-            // The number and the day may stand wider than a narrow column of 30 days: they overhang it.
-            var count = PlanLook.Small(day.Total > 0 && (seven || last) ? SpendBoard.Short(day.Total, view) : " ", "Muted");
-            count.Margin = new Thickness(0, 0, -40, Tokens.Get<double>("Space4"));
-            column.Children.Add(count);
+            // The number and the day may stand wider than a narrow column of 30 days: they overhang it,
+            // the last ones to the left, as nothing is drawn right of the last column.
+            void Overhang(TextBlock words, double above, double under)
+            {
+                var left = last && !seven;
+                words.HorizontalAlignment = left ? HorizontalAlignment.Right : HorizontalAlignment.Left;
+                words.Margin = new Thickness(left ? -Overhung : 0, above, left ? 0 : -Overhung, under);
+                column.Children.Add(words);
+            }
+
+            Overhang(PlanLook.Small(day.Total > 0 && (seven || last) ? SpendBoard.Short(day.Total, view) : " ", "Muted"), 0, Tokens.Get<double>("Space4"));
             var bar = new FlatBar { Orientation = Orientation.Vertical, Height = FlatBar.EmptyLine };
             bar.Show([]);
             if (day.Total > 0)
@@ -387,10 +394,8 @@ sealed class OfficeDashboardView : OfficeView
             // The column of decks lights the spend of a deck as it lights the done cards (D-595).
             _bars.Add(bar);
             column.Children.Add(bar);
-            var named = seven || last || day.Day.DayOfWeek == DayOfWeek.Monday;
-            var label = PlanLook.Small(named ? (seven ? DashLook.Day(day.Day) : day.Day.Day.ToString(CultureInfo.CurrentCulture)) : " ", last ? "Muted" : "QuietText");
-            label.Margin = new Thickness(0, Tokens.Get<double>("Space6"), -40, 0);
-            column.Children.Add(label);
+            var named = SpendBoard.Named(day.Day, view.Days[^1].Day, Days);
+            Overhang(PlanLook.Small(named ? (seven ? DashLook.Day(day.Day) : day.Day.Day.ToString(CultureInfo.CurrentCulture)) : " ", last ? "Muted" : "QuietText"), Tokens.Get<double>("Space6"), 0);
             columns.Add(column);
         }
 

@@ -46,7 +46,7 @@ struct ChecklistPageView: View {
     @ViewBuilder
     private var firstRun: some View {
         if let opened = model.opened {
-            HStack(spacing: 12) {
+            Flow(gap: 12) {
                 QuietHint(Strings.checklistWindowLanguage).fixedSize()
                 BracketChoice(words: [Strings.languageRussian, Strings.languageEnglish], chosen: ChecklistModel.languageNow) { at in
                     if let at { model.pickLanguage(ChecklistModel.languages[at]) }
@@ -102,10 +102,11 @@ struct ChecklistPageView: View {
     }
 
     /// One line on what Aiko is and what an environment is, before the first word about either (D-421).
+    /// On the page of the settings it leaves the corner to the "Saved" mark.
     private var welcome: some View {
         Control.rowName(Strings.wizardWelcome)
             .fixedSize(horizontal: false, vertical: true)
-            .padding(.trailing, 96)
+            .padding(.trailing, steps ? 0 : 96)
             .padding(.bottom, 14)
     }
 
@@ -551,11 +552,11 @@ private struct StartAction: View {
 
     var body: some View {
         HStack(spacing: Theme.keysKeyGap * 2) {
-            Text(pair.key).foregroundStyle(Theme.muted)
+            Text(pair.key).foregroundStyle(Lit(Theme.muted))
             Text(pair.verb).foregroundStyle(Theme.ink)
         }
         .font(Theme.mono(Theme.textTitle, weight: .medium))
-        .fixedSize()
+        .fixedSize(horizontal: false, vertical: true)
         .padding(.horizontal, 20)
         .padding(.vertical, 12)
         .lit(hovering)
@@ -581,19 +582,20 @@ private struct ChoiceLine: View {
         VStack(alignment: .leading, spacing: 2) {
             Text(BracketChoice.bracketed(name, chosen))
                 .font(Theme.mono(Theme.textSmall))
-                .foregroundStyle(chosen || hovering ? Theme.ink : Theme.muted)
+                .foregroundStyle(Lit(chosen ? Theme.ink : Theme.muted))
             if let facts {
                 Text(facts)
                     .font(Theme.mono(Theme.textTiny))
-                    .foregroundStyle(Theme.quietText)
+                    .foregroundStyle(Lit(Theme.quietText))
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.leading, chosen ? 8 : 0)
             }
         }
         .padding(.vertical, 4)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .lit(hovering && !chosen)
         .contentShape(Rectangle())
-        .onHoverFading { hovering = $0 && !chosen }
+        .onHoverFading { hovering = $0 }
         .onTapGesture { if !chosen { pick() } }
     }
 }

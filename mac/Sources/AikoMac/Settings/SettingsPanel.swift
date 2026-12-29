@@ -10,10 +10,17 @@ import SwiftUI
 struct SettingsPanelView: View {
     @ObservedObject var state: SettingsState
 
-    /// The width of the menu: the list of sessions, so the edge between them does not move.
-    let menuWidth: CGFloat
+    /// The width of the list of sessions: the menu is as wide, so the edge between them does not move.
+    let listWidth: CGFloat
+
+    /// The menu in a window too narrow for it: the page keeps a width that reads. The first run keeps
+    /// its steps as wide as they were measured.
+    private static let narrowMenu: CGFloat = 200
+    private static let narrowWindow: CGFloat = 820
 
     @State private var width: CGFloat = 1000
+
+    private var menuWidth: CGFloat { width <= Self.narrowWindow && !state.firstRun ? Self.narrowMenu : listWidth }
 
     var body: some View {
         HStack(spacing: 0) {
@@ -197,17 +204,16 @@ private struct NavItemView: View {
         VStack(alignment: .leading, spacing: 1) {
             Text(item.title)
                 .font(Theme.mono(Theme.textBody))
-                .foregroundStyle(chosen || hovering ? Theme.ink : Theme.muted)
+                .foregroundStyle(Lit(chosen ? Theme.ink : Theme.muted))
                 .lineLimit(1)
                 .truncationMode(.tail)
 
             if let note = item.note {
-                // The second line says quietly what is inside (D-558).
+                // What is inside, quietly (D-558). It wraps: its last word says whether the voice is on.
                 Text(note)
                     .font(Theme.mono(Theme.textSmall))
                     .foregroundStyle(Lit(Theme.quietText))
-                    .lineLimit(1)
-                    .truncationMode(.tail)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .padding(.horizontal, Theme.pageGutter)
@@ -270,7 +276,7 @@ private struct ChecklistStepRow: View {
                 if !status.isEmpty {
                     Text(status)
                         .font(Theme.mono(Theme.textSmall))
-                        .foregroundStyle(Theme.quietText)
+                        .foregroundStyle(Lit(Theme.quietText))
                 }
             }
             .lineLimit(1)
@@ -279,6 +285,7 @@ private struct ChecklistStepRow: View {
         .padding(.horizontal, 20)
         .padding(.vertical, 8)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .lit(hovering && state != .locked && !opened)
         .opacity(state == .locked ? Theme.offOpacity : 1)
         .background(opened ? Theme.raised : .clear)
         .contentShape(Rectangle())

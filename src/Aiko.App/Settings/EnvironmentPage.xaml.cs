@@ -127,8 +127,8 @@ public partial class EnvironmentPage : UserControl, IKeyedPage, IHeadedPage
         Heading.Text = environment.Name;
         TitleWords.Text = string.Join(" · ", new[] { account.PlanLabel, isDefault && two ? Strings.ByDefault : "" }.Where(word => word.Length > 0));
 
-        _email.Text = account.Email ?? "";
-        _plan.Text = account.PlanLabel;
+        Claude.Fill(_email, account.Email ?? "");
+        Claude.Fill(_plan, account.PlanLabel);
         _folderLine.Text = PageLines.ShortPath(_folder);
         Claude.ShowState(signedIn, signedIn ? Strings.StateConnected : Strings.StateSignInNeeded);
         Claude.Offer = Keys.Pair(SettingsKeys.SignIn(signedIn), SignIn);
@@ -226,7 +226,7 @@ public partial class EnvironmentPage : UserControl, IKeyedPage, IHeadedPage
     }
 
     /// «A add» and, with a folder to unbind, the red «Del unbind» under the list.
-    private StackPanel FolderKeys(AikoEnvironment environment)
+    private WrapPanel FolderKeys(AikoEnvironment environment)
     {
         var add = Keys.Pair(SettingsKeys.AddFolder, PickFolder);
         if (!Unbinding(environment))

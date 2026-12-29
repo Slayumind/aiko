@@ -53,6 +53,7 @@ sealed partial class HoldStrip : ContentControl
             Confirmed?.Invoke();
         };
         _caption = Widgets.Text(Strings.HoldStripCaption, "TextSmall", ready ? "Positive" : "Destructive", FontWeights.Normal);
+        _caption.TextTrimming = TextTrimming.CharacterEllipsis;
         _text = Widgets.Text("", "TextSmall", "Muted", FontWeights.Normal);
         _text.TextWrapping = TextWrapping.Wrap;
         _text.LineHeight = Tokens.Get<double>("TextSmall") * Tokens.Get<double>("LineShare");

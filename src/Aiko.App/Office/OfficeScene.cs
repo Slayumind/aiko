@@ -175,8 +175,18 @@ abstract class OfficeView
     }
 
     /// The row selected by a step comes into sight once the screen is drawn.
-    protected static void IntoSight(FrameworkElement? row) =>
-        row?.Dispatcher.BeginInvoke(() => row.BringIntoView(), System.Windows.Threading.DispatcherPriority.Loaded);
+    protected static void IntoSight(FrameworkElement? row, ScrollViewer board) =>
+        row?.Dispatcher.BeginInvoke(() => WithGutters(row, board), System.Windows.Threading.DispatcherPriority.Loaded);
+
+    /// Brings a part of the board into sight with the gutters of the page at its sides: by the part alone, a
+    /// stage as narrow as a column stopped with its words at the very edge. Where both gutters have no room the
+    /// left one stays whole. The plate of a chosen row reaches out of its column, into the gutters.
+    protected static void WithGutters(FrameworkElement part, ScrollViewer board)
+    {
+        var left = OfficeParts.Gutter + part.Margin.Left;
+        var right = Math.Max(0, Math.Min(OfficeParts.Gutter + part.Margin.Right, board.ViewportWidth - part.ActualWidth - left));
+        part.BringIntoView(new Rect(-left, 0, left + part.ActualWidth + right, part.ActualHeight));
+    }
 
     /// The page for the panel now, drawn again from the store when it is kept.
     protected OfficeDocumentPage? PanelPage()
@@ -253,9 +263,19 @@ abstract class OfficeView
     {
         null => null,
         { Deleting: true } => page.KeyActions,
-        OfficeReleasePage when Selected is { Kind: WorkKind.Release } => Scene.WithColumn([.. page.KeyActions.Take(1), new KeyAction(new Aiko.Core.Series.KeyPair(Aiko.Core.Series.InputMap.Key(Aiko.Core.Series.InputAction.Open), Aiko.Core.Strings.KeysWhole), OpenWhole), .. page.KeyActions.Skip(1)]),
+        OfficeReleasePage when Selected is { Kind: WorkKind.Release } => Scene.WithColumn(WithWhole(page.KeyActions)),
         _ => Scene.KeysOf(page),
     };
+
+    /// Enter in the panel opens the release whole (PageKey), so it stands in place of the Enter of the
+    /// page itself: «to the deck» of a shipped release or a reached goal is on the whole page.
+    private List<KeyAction> WithWhole(IReadOnlyList<KeyAction> actions)
+    {
+        var whole = new KeyAction(Aiko.Core.Series.InputMap.Pair(Aiko.Core.Series.InputAction.Open, Aiko.Core.Strings.KeysWhole), OpenWhole);
+        var keys = actions.Where(action => action.Pair.Key != whole.Pair.Key).ToList();
+        keys.Insert(1, whole);
+        return keys;
+    }
 
     /// Enter on a selected release: it opens whole in the main zone (D-595).
     protected void OpenWhole()
@@ -301,7 +321,8 @@ abstract class OfficeView
         Refresh();
     }
 
-    private OfficeDocumentPage Wired(OfficeDocumentPage page)
+    /// The page tells the screen of its keys and its steps.
+    protected OfficeDocumentPage Wired(OfficeDocumentPage page)
     {
         page.KeysChanged += DrawKeys;
         page.Stepped += Step;

@@ -195,6 +195,30 @@ sealed class TerminalSurface : Grid
     /// The height, in pixels of the screen, the control counts its rows for.
     internal double CountedHeightForCheck => _control.ActualHeight * VisualTreeHelper.GetDpi(_control).DpiScaleY;
 
+    /// The last lines of the command line, so that a check can say what stood there when it failed.
+    internal string ScreenForCheck
+    {
+        get
+        {
+            lock (_shellGate)
+            {
+                return _shell is null ? "" : string.Join(" | ", Enumerable.Range(0, _shell.Cursor.Row + 1).TakeLast(4).Select(_shell.LineText));
+            }
+        }
+    }
+
+    /// How many prompts the command line has shown.
+    internal int PromptsForCheck
+    {
+        get
+        {
+            lock (_shellGate)
+            {
+                return _shell?.Marks.Count(mark => mark.Kind == 'B') ?? 0;
+            }
+        }
+    }
+
     internal bool TerminalVisibleForCheck => _control.Visibility == Visibility.Visible;
 
     public bool IsRunning => _console.IsRunning;

@@ -102,7 +102,7 @@ sealed class SearchPanel(SearchLook look, IReadOnlyList<OfficeStore> stores)
     {
         if (archived.ArchivedAt is { } at)
         {
-            yield return Pair(Strings.SearchRemoved, SearchLook.Day(at));
+            yield return Pair(Strings.SearchRemoved, SearchLook.Date(at));
         }
 
         yield return Pair(Strings.OfficePropWhen, OfficeLook.WhenWord(card.When));

@@ -100,7 +100,7 @@ public partial class InputMapTests
         [
             PlanSelection.Keys(PlanScale.Day, session is null ? null : PlanPick.OfCard(new PlanKey("Aiko", 1)), session: session),
             DeckSelection.DeckKeys(selected: session is not null, session: session),
-            SearchMoves.Keys(session is null ? null : search, asking: false, session),
+            SearchMoves.Keys(session is null ? null : search, found: true, asking: false, session),
             DashSelection.Keys(dash, session is null ? null : DashPick.OfItem(new PlanKey("Aiko", 1)), session),
         ];
 
@@ -217,7 +217,8 @@ public partial class InputMapTests
     [Fact]
     public void Every_key_in_a_text_comes_from_the_map()
     {
-        Assert.Equal("Search · " + InputMap.Key(InputAction.Search), InputMap.Fill("Search · {key:search}"));
+        Assert.Equal("Search · Ctrl\u2060+\u2060Shift\u2060+\u2060K", InputMap.Fill("Search · {key:search}"));
+        Assert.Equal("Shift\u2060+\u2060←\u2060→ moves", InputMap.Fill("{key:step} moves"));
         Assert.Equal(InputMap.Key(InputAction.Back) + " close", InputMap.Fill("{key:Back} close"));
         var strings = File.ReadAllText(Path.Combine(SpecCases.Repository(), "tools", "strings.json"));
         var holes = KeyHole().Matches(strings).Select(hole => hole.Groups[1].Value).Distinct().ToList();

@@ -121,11 +121,7 @@ enum GuardCheck {
             let input = Pipe()
             process.executableURL = URL(fileURLWithPath: BridgePath.current() ?? "/usr/bin/false")
             process.arguments = [GuardHook.argument]
-            process.environment = [TerminalEvent.sessionVariable: session, "HOME": NSHomeDirectory()]
-            // A check in a home folder of its own asks there, not in the real one.
-            if let home = ProcessInfo.processInfo.environment["CFFIXED_USER_HOME"] {
-                process.environment?["CFFIXED_USER_HOME"] = home
-            }
+            process.environment = ApartHome.hook(session)
             process.standardInput = input
             process.standardOutput = output
             try? process.run()

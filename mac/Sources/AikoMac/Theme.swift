@@ -301,6 +301,13 @@ enum Theme {
         return .monospacedSystemFont(ofSize: size, weight: weight)
     }
 
+    /// The words of Aiko. Geist Mono has no italics, and the system then shows upright letters, so the
+    /// letters are leaned here by one in four, as a browser does; Windows leans them by itself.
+    static func leaned(_ font: NSFont) -> NSFont {
+        var lean = CGAffineTransform(a: 1, b: 0, c: 0.25, d: 1, tx: 0, ty: 0)
+        return CTFontCreateCopyWithAttributes(font, 0, &lean, nil) as NSFont
+    }
+
     /// The face of a head: Oswald, carried in Resources/Fonts. Without it the system font, narrow and
     /// in the same weight.
     static func headFont(_ size: CGFloat) -> NSFont {

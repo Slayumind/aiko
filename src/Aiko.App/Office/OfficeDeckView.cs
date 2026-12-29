@@ -570,7 +570,7 @@ sealed partial class OfficeDeckView : OfficeView
         _pick = _scale == DeckScale.Month ? BoardStep.Months(_months, _pick, step) : BoardStep.Deck(_board, _pick, step);
         _selectedRow = null;
         Draw();
-        IntoSight(_selectedRow);
+        IntoSight(_selectedRow, _scroll);
     }
 
     /// A card was let go in a column: it takes that place of the row and stays in its group, above
@@ -593,7 +593,11 @@ sealed partial class OfficeDeckView : OfficeView
     /// The group of the release the deck was opened on comes into view once.
     private void ShowRelease()
     {
-        _releaseHead?.BringIntoView();
+        if (_releaseHead is { } head)
+        {
+            WithGutters(head, _scroll);
+        }
+
         _releaseHead = null;
         _openedOn = null;
     }

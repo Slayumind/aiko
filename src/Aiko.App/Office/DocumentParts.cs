@@ -167,13 +167,15 @@ static class DocumentParts
         return row;
     }
 
-    /// The head of a section: its name quiet, then its count, 8 apart: «Чек-лист 0 из 4».
-    public static FrameworkElement Head(string name, string count)
+    /// The head of a section: its name quiet, then its count, 8 apart: «Чек-лист 0 из 4». The count goes
+    /// under a name that leaves it no room; a longer name is cut.
+    public static WrapPanel Head(string name, string count)
     {
         var words = Line(name, "QuietText");
-        var number = Line(count, "QuietText");
-        number.Margin = new Thickness(8, 0, 0, 0);
-        return new StackPanel { Orientation = Orientation.Horizontal, Children = { words, number } };
+        words.TextWrapping = TextWrapping.NoWrap;
+        words.TextTrimming = TextTrimming.CharacterEllipsis;
+        words.Margin = new Thickness(0, 0, 8, 0);
+        return new WrapPanel { Children = { words, Line(count, "QuietText") } };
     }
 
     /// A ticked line: «[ ]» quiet or «[x]» positive in the column of signs, the words beside it.

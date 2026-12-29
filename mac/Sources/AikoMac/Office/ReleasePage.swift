@@ -60,6 +60,9 @@ final class ReleasePage: DocumentPage {
         return store.environment + " · " + kind
     }
 
+    /// A new release has no row to move along yet.
+    override var work: OfficeWork? { number.map { OfficeWork(store: store, kind: .release, number: $0) } }
+
     override func shows(_ store: OfficeStore, _ number: Int?) -> Bool { store === self.store && number == self.number }
 
     override func refresh() {
@@ -444,7 +447,7 @@ struct ReleasePageView: View {
     @ViewBuilder private func cards(_ release: OfficeRelease) -> some View {
         let cards = page.store.office.cards.filter { $0.release == release.number && !(release.shipped && $0.done) }.inRow()
         if !cards.isEmpty {
-            HStack(alignment: .firstTextBaseline, spacing: 16) {
+            Flow(gap: 16) {
                 SectionHead(name: Strings.officePropCards, count: ProgressWords.of(cards, \.done))
                 if !release.shipped { WordLink(Strings.officeAllToday, Theme.quietText, click: page.allToday) }
             }
@@ -496,6 +499,8 @@ final class ReleaseScreen: OfficeScreen {
         super.init(scene: scene)
         whole?.onClose = { [weak scene] in DispatchQueue.main.async { scene?.goBack() } }
         whole?.onKeys = { [weak scene] in scene?.showKeys() }
+        whole?.onMove = { [weak self] in self?.move($0, self?.whole?.work) }
+        whole?.whole = true
     }
 
     /// The legend keeps the weights of the Plan, the lens a release is opened through.

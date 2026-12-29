@@ -161,12 +161,16 @@ internal static class Hover
 
         var light = Light();
         control.SetValue(LightProperty, light);
-        control.MouseEnter += (_, _) => Fade(light, on: true);
+        control.MouseEnter += (_, _) =>
+        {
+            Follow(control, light);
+            Fade(light, on: true);
+        };
         control.MouseLeave += (_, _) => Fade(light, on: false);
-        control.Loaded += (_, _) => Follow(control, light);
     }
 
-    /// Binds the parts of the template once it is applied; Loaded may come again later.
+    /// Binds the parts of the template and the words in it when the mouse comes: the template is applied by
+    /// then, and words that were changed since the last time are bound too.
     private static void Follow(Control control, FrameworkElement light)
     {
         if (control.Template?.FindName("Content", control) is FrameworkElement content
@@ -179,6 +183,27 @@ internal static class Hover
             && !BindingOperations.IsDataBound(line, Border.BorderBrushProperty))
         {
             line.SetBinding(Border.BorderBrushProperty, FollowingOf(control, Control.BorderBrushProperty, light));
+        }
+
+        FollowGiven(control, light);
+    }
+
+    /// Words given to the control as an element, not as a string. WPF hands their colour down from the
+    /// control itself, past the parts of the template, so the light goes to them, and to the quieter
+    /// lines among them, directly. Their own light marks that it was done.
+    private static void FollowGiven(Control control, FrameworkElement light)
+    {
+        var given = control is HeaderedItemsControl item ? item.Header : (control as ContentControl)?.Content;
+        if (given is not FrameworkElement words || GetLight(words) is not null)
+        {
+            return;
+        }
+
+        SetLight(words, light);
+        Brighten(words, light);
+        if (words.ReadLocalValue(TextElement.ForegroundProperty) == DependencyProperty.UnsetValue)
+        {
+            words.SetBinding(TextElement.ForegroundProperty, FollowingOf(control, Control.ForegroundProperty, light));
         }
     }
 

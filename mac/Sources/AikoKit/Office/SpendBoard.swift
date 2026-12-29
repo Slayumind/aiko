@@ -115,6 +115,12 @@ public enum SpendBoard {
         number(weight, view)
     }
 
+    /// Whether a day has its name under its column: every day of a week, and in 30 days Mondays and
+    /// today. A column of 30 days is narrower than a name, so a Monday right before today has none.
+    public static func named(_ day: DateOnly, _ today: DateOnly, days: Int) -> Bool {
+        days == 7 || day == today || (day.isoWeekday == 1 && today.daysSinceEpoch - day.daysSinceEpoch > 2)
+    }
+
     /// The weight of each deck of each environment in the window, for the column of decks.
     public static func byDeck(_ counts: [SpendCount], _ today: DateOnly, days: Int) -> [DeckId: Double] {
         let inDecks = inWindow(counts, today, days).filter { $0.deck != nil }

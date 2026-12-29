@@ -19,9 +19,10 @@
     <!-- The terminal window is the main window: the tray and the island are how Aiko waits while it is
          closed (D-372, D-394). Each answer is a small picture of a screen, so it is seen and not read. -->
     <TextBlock Text="{x:Static core:Strings.SectionWhenClosed}" Style="{StaticResource BlockLabel}" />
-    <WrapPanel>
+    <!-- 10 between the two where they stand one under the other, and nothing under the row itself. -->
+    <WrapPanel Margin="0,0,0,-10">
       <RadioButton x:Name="PlaceTray" Style="{StaticResource PlaceCard}" Tag="{x:Static core:Strings.PlaceTray}"
-                   GroupName="Place" Margin="0,0,20,0" Checked="OnPlaceChanged">
+                   GroupName="Place" Margin="0,0,20,10" Checked="OnPlaceChanged">
         <Grid VerticalAlignment="Bottom">
           <Border Height="9" Background="{StaticResource BarTrack}" />
           <Rectangle Width="5" Height="5" Fill="{StaticResource Positive}"
@@ -30,7 +31,7 @@
       </RadioButton>
 
       <RadioButton x:Name="PlaceIsland" Style="{StaticResource PlaceCard}" Tag="{x:Static core:Strings.PlaceIsland}"
-                   GroupName="Place" Checked="OnPlaceChanged">
+                   GroupName="Place" Margin="0,0,0,10" Checked="OnPlaceChanged">
         <Border Width="40" Height="9" Background="{StaticResource BarTrack}"
                 HorizontalAlignment="Center" VerticalAlignment="Top" />
       </RadioButton>

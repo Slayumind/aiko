@@ -98,6 +98,8 @@ final class DeckScreen: OfficeScreen {
         guard board != nil else { return }
         rescale(.day)
         adding = true
+        // The field stands in Later, which a narrow window has past its edge.
+        follow = Self.newCard
     }
 
     /// Enter makes the card at the end of the backlog, and the field stays for the next one.
@@ -107,9 +109,14 @@ final class DeckScreen: OfficeScreen {
         scene?.change(store) { OfficeCards.add($0, deck, title, OfficeStore.now, .owner) }
     }
 
-    func stopAdding() { adding = false }
+    func stopAdding() {
+        adding = false
+        if follow == Self.newCard { follow = nil }
+    }
 
     // ---- the drag ----
+
+    static let newCard = "new"
 
     static func key(_ pick: DeckPick) -> String { (pick.kind == .card ? "card:" : "release:") + "\(pick.number)" }
 
@@ -257,7 +264,7 @@ struct DeckScreenView: View {
 
     @ViewBuilder private func rows(_ board: DeckBoard, _ column: DeckColumn, _ at: Int) -> some View {
         let adding = column.when == .later && screen.adding
-        if adding { NewCardField(screen: screen) }
+        if adding { NewCardField(screen: screen).followed(DeckScreen.newCard) }
         if column.count == 0 && column.shipped.isEmpty && !adding {
             EmptyWords(InputMap.fill(Self.empty(board, column.when)), step: PlanLook.headStep)
         }
@@ -265,7 +272,7 @@ struct DeckScreenView: View {
             let key = DeckScreen.groupKey(column, group)
             groupHead(board, group)
                 .modifier(ColumnPlace(column: at, line: ColumnLine(key: key, id: nil), drag: screen.drag))
-                .id(group.release.map { "release:\($0.number)" } ?? key)
+                .followed(group.release.map { "release:\($0.number)" } ?? key)
             ForEach(group.cards, id: \.card.number) { card in
                 let lit = DeckSelection.lit(screen.pick, card)
                 let key = "card:\(card.card.number)"
@@ -275,7 +282,7 @@ struct DeckScreenView: View {
                 ) {
                     row(card, lit: lit, selected: screen.pick != nil && lit)
                 }
-                .id(key)
+                .followed(key)
             }
         }
         if !column.shipped.isEmpty {
@@ -368,7 +375,7 @@ struct DeckScreenView: View {
                 .simultaneousGesture(TapGesture(count: 2).onEnded {
                     if let store = screen.store { scene.openWhole(store, number) }
                 })
-                .id(key)
+                .followed(key)
             }
         } face: { id in
             if let row = screen.months.flatMap(\.rows).first(where: { $0.release.number == id }) { release(row, inAir: true) }

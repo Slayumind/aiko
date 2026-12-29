@@ -139,7 +139,7 @@ struct SpendPanel: View {
 
     /// The quiet head of a cut: Space16 over it, Space6 under it; the first one has nothing over it.
     private func section(_ words: String, first: Bool = false) -> some View {
-        PanelLabel(words).padding(.top, first ? 0 : Theme.space16).padding(.bottom, Theme.space6)
+        PanelLabel(words, first: true).padding(.top, first ? 0 : Theme.space16).padding(.bottom, Theme.space6)
     }
 
     /// What an environment spent, in tokens whichever one is picked.
@@ -192,7 +192,8 @@ private struct CutRow: View {
 }
 
 /// The limits of the agents of one environment: «Claude  5ч  31%  2ч 10м», the week under it. The numbers
-/// stand at the right, one under another.
+/// stand at the right, one under another. A row with only a note stands outside the columns: a wide
+/// note in three of them would take the room of the name.
 private struct AccountRows: View {
     let accounts: [AccountView]
 
@@ -200,9 +201,9 @@ private struct AccountRows: View {
         Grid(alignment: .trailing, horizontalSpacing: 8, verticalSpacing: 0) {
             ForEach(Array(accounts.enumerated()), id: \.offset) { _, account in
                 if account.windows.isEmpty {
-                    GridRow {
+                    HStack(spacing: 8) {
                         name(account)
-                        SmallText(account.note, Theme.quietText).fixedSize().gridCellColumns(3)
+                        SmallText(account.note, Theme.quietText).fixedSize()
                     }
                 }
                 ForEach(Array(account.windows.enumerated()), id: \.offset) { at, window in
@@ -214,10 +215,7 @@ private struct AccountRows: View {
                     }
                 }
                 if !account.windows.isEmpty, !account.note.isEmpty {
-                    GridRow {
-                        Color.clear.frame(height: 0)
-                        SmallText(account.note, Theme.quietText).fixedSize().gridCellColumns(3)
-                    }
+                    SmallText(account.note, Theme.quietText).fixedSize()
                 }
             }
         }
@@ -226,11 +224,16 @@ private struct AccountRows: View {
     }
 
     private func name(_ account: AccountView) -> some View {
-        HStack(spacing: 6) {
-            AgentSign(agent: account.agent, tone: Theme.muted)
-            SmallText(AgentCatalog.find(account.agent)?.name ?? account.agent, Theme.muted, cut: true)
-            Spacer(minLength: 0)
+        let words = SmallText(AgentCatalog.find(account.agent)?.name ?? account.agent, Theme.muted, cut: true)
+        // In a narrow panel the sign goes and the name stays whole.
+        return ViewThatFits(in: .horizontal) {
+            HStack(spacing: 6) {
+                AgentSign(agent: account.agent, tone: Theme.muted)
+                words.fixedSize()
+            }
+            words
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func tone(_ window: AccountWindow, _ account: AccountView) -> Color {

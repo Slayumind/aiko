@@ -213,7 +213,7 @@ sealed class OfficeCardPage : OfficeDocumentPage
         if (deck is not null)
         {
             var release = card.Release is { } r ? office.FindRelease(r) : null;
-            Add(deck.Kind == DeckKind.Area ? Strings.OfficePropGoal : Strings.OfficePropRelease, ReleaseLine(office, deck, release));
+            Add(deck.Kind == DeckKind.Area ? Strings.OfficePropGoal : Strings.OfficePropRelease, ReleaseValue(office, deck, release));
 
             // The wave shows only for a card that is in one (D-592).
             if (release is not null && card.Wave is { } id && release.Waves.FirstOrDefault(w => w.Id == id) is { } wave)
@@ -324,49 +324,21 @@ sealed class OfficeCardPage : OfficeDocumentPage
 
     /// The release by its name and the criterion the card serves (D-564). A click on the name opens
     /// the release (D-596, AIKO-654); «сменить» after it lists the releases of the deck and «без
-    /// релиза». With no release the value is «без релиза» itself, and a click lists them. A long
-    /// criterion is cut.
-    private DockPanel ReleaseLine(OfficeData office, OfficeDeck deck, OfficeRelease? release)
+    /// релиза». With no release the value is «без релиза» itself, and a click lists them.
+    private FrameworkElement ReleaseValue(OfficeData office, OfficeDeck deck, OfficeRelease? release)
     {
-        var row = new DockPanel { LastChildFill = true };
-        var none = deck.Kind == DeckKind.Area ? Strings.OfficeChipNoGoal : Strings.OfficeChipNoRelease;
-        TextBlock? name = null;
-        name = DocumentParts.Link(release?.Name ?? none, release is null ? "QuietText" : "Muted", () =>
+        if (release is null)
         {
-            if (release is not null)
-            {
-                OpenRelease(release.Number);
-            }
-            else
-            {
-                ReleaseList(name!, office, deck);
-            }
-        });
-        if (release is not null)
-        {
-            // «сменить» takes its place first: in a narrow panel a long name is cut, not this word.
-            TextBlock? change = null;
-            change = DocumentParts.Link(Strings.OfficeChangeRelease, "QuietText", () => ReleaseList(change!, office, deck));
-            var aside = Aside(change);
-            DockPanel.SetDock(aside, Dock.Right);
-            row.Children.Add(aside);
-            name.TextWrapping = TextWrapping.NoWrap;
-            name.TextTrimming = TextTrimming.CharacterEllipsis;
+            TextBlock? none = null;
+            none = DocumentParts.Link(deck.Kind == DeckKind.Area ? Strings.OfficeChipNoGoal : Strings.OfficeChipNoRelease, "QuietText", () => ReleaseList(none!, office, deck));
+            none.HorizontalAlignment = HorizontalAlignment.Left;
+            return none;
         }
 
-        DockPanel.SetDock(name, Dock.Left);
-        row.Children.Add(name);
-        if (release is not null && _card?.Criterion is { } id && release.Criteria.FirstOrDefault(c => c.Id == id) is { } criterion)
-        {
-            var words = PlanLook.Small(" · " + criterion.Text, "QuietText");
-            words.TextTrimming = TextTrimming.CharacterEllipsis;
-            words.ToolTip = criterion.Text;
-            row.Children.Add(words);
-            return row;
-        }
-
-        row.Children.Add(new FrameworkElement());
-        return row;
+        TextBlock? change = null;
+        change = DocumentParts.Link(Strings.OfficeChangeRelease, "QuietText", () => ReleaseList(change!, office, deck));
+        var criterion = _card?.Criterion is { } id ? release.Criteria.FirstOrDefault(c => c.Id == id)?.Text : null;
+        return new ReleaseLine(DocumentParts.Link(release.Name, "Muted", () => OpenRelease(release.Number)), criterion, change);
     }
 
     /// The wave by its name and «на проде» when it is live. A click on the name lists the waves of

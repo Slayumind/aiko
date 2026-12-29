@@ -57,7 +57,7 @@ enum PulseCheck {
         let process = Process()
         process.executableURL = URL(fileURLWithPath: bridge)
         process.arguments = [TerminalEvent.hookArgument]
-        process.environment = [TerminalEvent.sessionVariable: id, "HOME": NSHomeDirectory()]
+        process.environment = ApartHome.hook(id)
         let pipe = Pipe()
         process.standardInput = pipe
         try? process.run()

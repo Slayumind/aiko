@@ -10,7 +10,7 @@ namespace Aiko.App;
 /// is left of their line, so the choices stand at the right edge. Parts stand Space14 apart, lines
 /// Space4, and the parts of a line stand on one baseline: the last line of the head and of the
 /// words (.kx-headline, align-items: last baseline). A name that a person wrote can be any length:
-/// beside a name set as Cut the quiet words leave first, whole, because a count cut in the middle is
+/// beside a name set as Cut the quiet words leave first, whole or down to Fewer, because a count cut in the middle is
 /// another count. Then the name is cut, down to CutFloor, and only then a part goes to a new line.
 ///
 ///     var top = new StageTop { Grow = words };
@@ -24,6 +24,13 @@ sealed class StageTop : Panel
     /// The part that takes the rest of its line.
     public FrameworkElement? Grow { get; init; }
 
+    /// The start of the quiet words, such as the count alone: it comes in their place where the whole of
+    /// them has no room beside the cut part, and leaves the same way.
+    public FrameworkElement? Fewer { get; init; }
+
+    /// The quiet words that have a place now: Grow, Fewer or none.
+    private FrameworkElement? _words;
+
     /// The part that is cut once the quiet words have left, such as the name of a deck.
     public FrameworkElement? Cut { get; init; }
 
@@ -31,7 +38,8 @@ sealed class StageTop : Panel
     /// of a line it stands at the edge, as any other part.
     public FrameworkElement? Apart { get; init; }
 
-    private double Before(UIElement part) => ReferenceEquals(part, Apart) ? Across * 2 : Across;
+    /// Words with nothing in them take no gap and so no line: they only push the choices to the right edge.
+    private double Before(UIElement part) => IsWords(part) && part.DesiredSize.Width == 0 ? 0 : ReferenceEquals(part, Apart) ? Across * 2 : Across;
 
     /// The width of a line: its parts and the gaps between them.
     private double Taken(List<(UIElement Part, double Width)> parts) => parts.Sum(p => p.Width) + parts.Skip(1).Sum(p => Before(p.Part));
@@ -53,16 +61,17 @@ sealed class StageTop : Panel
             part.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
         }
 
-        var (cut, words) = Give(width);
+        var cut = Give(width);
         var line = new List<(UIElement, double)>();
         var used = 0.0;
         foreach (UIElement part in InternalChildren)
         {
-            var wide = ReferenceEquals(part, Cut) ? cut : ReferenceEquals(part, Grow) ? Math.Min(words, width) : Math.Min(part.DesiredSize.Width, width);
-            if (wide == 0 && ReferenceEquals(part, Grow))
+            if (IsWords(part) && !ReferenceEquals(part, _words))
             {
                 continue;
             }
+
+            var wide = ReferenceEquals(part, Cut) ? cut : Math.Min(part.DesiredSize.Width, width);
 
             var at = line.Count == 0 ? 0 : used + Before(part);
             if (line.Count > 0 && at + wide > width + Slack)
@@ -89,14 +98,14 @@ sealed class StageTop : Panel
             var taken = Taken(parts);
             // A name takes the room of a line with no quiet words: no word is cut beside an empty place.
             var own = parts.FindIndex(p => ReferenceEquals(p.Part, Cut));
-            if (own >= 0 && !double.IsInfinity(available.Width) && !parts.Exists(p => ReferenceEquals(p.Part, Grow)))
+            if (own >= 0 && !double.IsInfinity(available.Width) && !parts.Exists(p => IsWords(p.Part)))
             {
                 parts[own] = (parts[own].Part, parts[own].Width + Math.Max(0, width - taken));
             }
 
             for (var at = 0; at < parts.Count; at++)
             {
-                if (ReferenceEquals(parts[at].Part, Grow) && !double.IsInfinity(available.Width))
+                if (IsWords(parts[at].Part) && !double.IsInfinity(available.Width))
                 {
                     parts[at] = (parts[at].Part, parts[at].Width + Math.Max(0, width - taken));
                 }
@@ -111,28 +120,31 @@ sealed class StageTop : Panel
         return new Size(Math.Min(widest, width), height);
     }
 
-    /// The widths of the cut part and of the quiet words that leave the others their place on the line.
-    private (double Cut, double Words) Give(double width)
+    private bool IsWords(UIElement part) => ReferenceEquals(part, Grow) || ReferenceEquals(part, Fewer);
+
+    /// Picks the quiet words and gives the width of the cut part, so that the others keep their place on
+    /// the line.
+    private double Give(double width)
     {
-        var words = Grow?.DesiredSize.Width ?? 0;
+        _words = Grow;
         if (Cut is null)
         {
-            return (0, words);
+            return 0;
         }
 
         // A whole number up: a name must not lose a letter to the rounding of the layout.
         var natural = Math.Ceiling(Cut.DesiredSize.Width);
-        var others = InternalChildren.Cast<UIElement>().Where(part => !ReferenceEquals(part, Cut) && !ReferenceEquals(part, Grow)).Sum(part => part.DesiredSize.Width + Before(part));
-        return natural + Across + words + others <= width + Slack
-            ? (natural, words)
-            : (Math.Min(natural, Math.Max(CutFloor, width - others)), 0);
+        var others = InternalChildren.Cast<UIElement>().Where(part => !ReferenceEquals(part, Cut) && !IsWords(part)).Sum(part => part.DesiredSize.Width + Before(part));
+        _words = new[] { Grow, Fewer }.FirstOrDefault(words => words is not null && natural + Across + words.DesiredSize.Width + others <= width + Slack);
+        return _words is null ? Math.Min(natural, Math.Max(CutFloor, width - others)) : natural;
     }
 
     protected override Size ArrangeOverride(Size final)
     {
-        if (Grow is not null && !_lines.Any(line => line.Any(p => ReferenceEquals(p.Part, Grow))))
+        // Words with no room get no place: a panel has to put every part somewhere.
+        foreach (var part in InternalChildren.Cast<UIElement>().Where(part => IsWords(part) && !ReferenceEquals(part, _words)))
         {
-            Grow.Arrange(new Rect());
+            part.Arrange(new Rect());
         }
 
         var top = 0.0;

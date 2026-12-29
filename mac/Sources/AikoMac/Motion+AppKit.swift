@@ -19,8 +19,11 @@ extension Motion {
     /// The system is asked to show fewer animations: everything lands at its end state at once,
     /// the way Motion.IsOn works on Windows.
     static var reduceMotion: Bool {
-        NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+        offForCheck || NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
     }
+
+    /// For --try-calm: motion off for the rest of this run. The twin of Motion.TurnOff on Windows.
+    nonisolated(unsafe) static var offForCheck = false
 
     static func curve(_ bezier: CubicBezier, _ duration: Double) -> Animation {
         .timingCurve(

@@ -35,7 +35,13 @@
   <ItemGroup>
     <Compile Include="..\..\src\Aiko.Checks\Tree.cs" Link="Tree.cs" />
     <Compile Include="..\..\src\Aiko.Checks\PointerDoor.cs" Link="PointerDoor.cs" />
+    <Compile Include="..\..\src\Aiko.Checks\KeyDoor.cs" Link="KeyDoor.cs" />
     <Compile Include="..\..\src\Aiko.Checks\CheckBridge.cs" Link="CheckBridge.cs" />
+  </ItemGroup>
+
+  <!-- The one place that finds the case files. -->
+  <ItemGroup>
+    <Compile Include="..\Aiko.Core.Tests\SpecCases.cs" Link="SpecCases.cs" />
   </ItemGroup>
 
 </Project>

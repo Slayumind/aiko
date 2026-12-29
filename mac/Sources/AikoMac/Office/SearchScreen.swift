@@ -157,7 +157,7 @@ final class SearchScreen: OfficeScreen {
     /// The search keeps its own keys line also with a card or a release in the panel: letters type the
     /// query here, so the letters of the card do not act (D-579). A question keeps its own line.
     override var keyActions: [KeyAction] {
-        let pairs = SearchMoves.keys(pick, asking: asking, session: sessionRuns)
+        let pairs = SearchMoves.keys(pick, found: !found.groups.isEmpty, asking: asking, session: sessionRuns)
         let act: (KeyPair) -> KeyAction = { pair in
             let release: @MainActor () -> Void = { [weak self] in self?.strip?.hold.release() }
             return KeyAction(pair, { [weak self] in self?.run(pair) }, release: pair.holds ? release : nil)
@@ -233,10 +233,9 @@ final class SearchScreen: OfficeScreen {
 }
 
 struct SearchScreenView: View {
-    /// The columns of a row, as on the mockup of Cyberlution: the signs, the title, the deck at most 132
-    /// wide with its name cut and its icon kept, and when: at least 7ch, wider for «на неделе».
+    /// The columns of a row, as on the mockup of Cyberlution: the signs, the title, the deck
+    /// (TitleAndPlace), and when: at least 7ch, wider for «на неделе».
     private static let signColumn: CGFloat = 30
-    private static let placeColumn: CGFloat = 132
     private static let dateColumn: CGFloat = 50
     private static let gap: CGFloat = 10
 
@@ -306,12 +305,13 @@ struct SearchScreenView: View {
                         EmptyWords(screen.found.empty ? Strings.archiveEmpty : scene.stores.count > 1 ? Strings.searchNothing : Strings.searchNothingOne)
                     }
                     let shown = screen.found.groups.filter { screen.only == nil || $0.group == screen.only }
+                    let longest = shown.flatMap(\.items).map(when).max { $0.count < $1.count } ?? ""
                     ForEach(Array(shown.enumerated()), id: \.element.group) { at, group in
                         SmallText(SearchWords.group(group.group), Theme.muted).fixedSize()
                             .padding(.top, at == 0 ? 8 : 14)
                             .padding(.bottom, 4)
                         let rows = group.rows(alone: screen.only != nil)
-                        ForEach(rows, id: \.key) { row($0).id($0.key) }
+                        ForEach(rows, id: \.key) { row($0, longest).id($0.key) }
                         if group.total > rows.count {
                             SmallText(Strings.format(Strings.searchMore, group.total - rows.count), Theme.quietText)
                                 .padding(.leading, Self.signColumn + Self.gap)
@@ -330,28 +330,32 @@ struct SearchScreenView: View {
     /// takes all the room, a release's «13/28» quiet at its right, the deck with its icon and when, both
     /// on the first line of the title: the month of a release, the horizon of a card, the day of what is
     /// archived and of a conversation. A row not chosen while another is goes under the veil. A
-    /// double click opens it.
-    private func row(_ item: SearchItem) -> some View {
+    /// double click opens it. longest: the longest of the words of when, so that column is as wide in
+    /// every row and the decks stand in one line.
+    private func row(_ item: SearchItem, _ longest: String) -> some View {
         let selected = item.key == screen.pick
         return ClickRow(click: { screen.select(selected ? nil : item.key) }) {
             HStack(alignment: .firstTextBaseline, spacing: Self.gap) {
                 SignCell(sign: item.sign).frame(width: Self.signColumn)
-                HStack(alignment: .firstTextBaseline, spacing: Self.gap) {
-                    MatchedTitle(parts: item.title, tone: selected ? Theme.ink : Theme.muted, wraps: true)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Spacer(minLength: 0)
-                    if let count = item.count { SmallText(count, Theme.quietText).fixedSize() }
+                TitleAndPlace(gap: Self.gap, icon: item.group != .conversations) {
+                    HStack(alignment: .firstTextBaseline, spacing: 0) {
+                        MatchedTitle(parts: item.title, tone: selected ? Theme.ink : Theme.muted, wraps: true)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: item.count == nil ? 0 : Self.gap)
+                        if let count = item.count { SmallText(count, Theme.quietText).fixedSize() }
+                    }
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        if item.group != .conversations { DeckIcon(deck: scene.deck(item.deck)) }
+                        SmallText(place(item), Theme.quietText, cut: true)
+                    }
+                    .clipped()
                 }
-                .frame(maxWidth: .infinity)
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    if item.group != .conversations { DeckIcon(deck: scene.deck(item.deck)) }
-                    SmallText(place(item), Theme.quietText, cut: true)
+                ZStack(alignment: .trailing) {
+                    SmallText(longest, Theme.quietText).hidden().accessibilityHidden(true)
+                    SmallText(when(item), Theme.quietText)
                 }
-                // At most 132; in a narrow row the deck gives way before the title does.
-                .frame(minWidth: 0, maxWidth: Self.placeColumn, alignment: .leading)
-                .layoutPriority(-1)
-                SmallText(when(item), Theme.quietText).fixedSize()
-                    .frame(minWidth: Self.dateColumn, alignment: .trailing)
+                .fixedSize()
+                .frame(minWidth: Self.dateColumn, alignment: .trailing)
             }
             .shaded(screen.pick != nil && !selected)
         }
@@ -381,6 +385,58 @@ struct SearchScreenView: View {
         case .cards: item.horizon.map(OfficeLook.whenWord) ?? ""
         default: item.when.map(OfficeLook.rowDate) ?? ""
         }
+    }
+}
+
+/// The title of a row and its deck: they share the room two to one, and the deck stops at 132 with its
+/// name cut. In a wide row the title takes all the rest, in a narrow one the deck gives way first, and
+/// under 160 only its icon is left, and nothing of a place without one: the words of the title would
+/// break in the middle beside a name. Both stand on the first line of the title. The twin of the
+/// columns in SearchLook.cs: a stack gives the title, which takes any room, all of it, and the names of
+/// the decks were gone.
+private struct TitleAndPlace: Layout {
+    private static let widestPlace: CGFloat = 132
+    private static let withName: CGFloat = 160
+    private static let iconAlone = GlyphSize.list.rawValue
+
+    let gap: CGFloat
+    /// Whether the place begins with the icon of a deck: a conversation names its environment and folder.
+    let icon: Bool
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = proposal.replacingUnspecifiedDimensions(by: CGSize(width: 3 * Self.widestPlace, height: 0)).width
+        let line = baseline(subviews, width)
+        let below = zip(subviews, rooms(width)).map { view, room in
+            let size = view.dimensions(in: room)
+            return size.height - size[.firstTextBaseline]
+        }
+        return CGSize(width: width, height: line + (below.max() ?? 0))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let line = baseline(subviews, bounds.width)
+        var x = bounds.minX
+        for (view, room) in zip(subviews, rooms(bounds.width)) {
+            view.place(at: CGPoint(x: x, y: bounds.minY + line - view.dimensions(in: room)[.firstTextBaseline]), proposal: room)
+            x += (room.width ?? 0) + gap
+        }
+    }
+
+    /// The row around it lines up its sign and its date with this line.
+    func explicitAlignment(
+        of guide: VerticalAlignment, in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
+    ) -> CGFloat? {
+        guide == .firstTextBaseline ? bounds.minY + baseline(subviews, bounds.width) : nil
+    }
+
+    private func rooms(_ width: CGFloat) -> [ProposedViewSize] {
+        if width < Self.withName, !icon { return [ProposedViewSize(width: width, height: nil), .zero] }
+        let place = width < Self.withName ? min(width, Self.iconAlone) : min(Self.widestPlace, (width - gap) / 3)
+        return [ProposedViewSize(width: max(0, width - gap - place), height: nil), ProposedViewSize(width: place, height: nil)]
+    }
+
+    private func baseline(_ subviews: Subviews, _ width: CGFloat) -> CGFloat {
+        zip(subviews, rooms(width)).map { $0.dimensions(in: $1)[.firstTextBaseline] }.max() ?? 0
     }
 }
 

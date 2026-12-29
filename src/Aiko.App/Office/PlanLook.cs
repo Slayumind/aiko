@@ -267,6 +267,7 @@ sealed class PlanLook(IReadOnlyList<OfficeStore> stores)
         label.Margin = new Thickness(0, 0, 8, 0);
         grid.Children.Add(label);
         var text = Body(value, over ? "Caution" : "Ink");
+        text.TextWrapping = TextWrapping.Wrap;
         text.VerticalAlignment = VerticalAlignment.Top;
         Grid.SetColumn(text, 1);
         grid.Children.Add(text);

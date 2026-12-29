@@ -65,10 +65,33 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   your answer.
 - **`vim` and `less` work in a command line of Aiko.** The field under the terminal took the letters and `Esc`,
   so `q` could not close `less`. Now the field steps aside while such a program is open, and it gets every key.
+- **Aiko's own words lean on the Mac too.** The font of the window has no italics, so on the Mac her lines stood
+  upright in a session and on the Personality page. Now they lean, as on Windows.
+- **The window fits at its narrowest.** The panel of a new deck, the question before quitting, the languages of
+  the first run, the keys in the settings and the head of the Personality page went past the edge, words in the
+  account frames broke in the middle, and a count could lose its last letters. The icons of the decks in the
+  search stand in one line now, and the two choices of the Dashboard keep together. The release of a card and
+  the line about the voice in the menu of the settings are read whole.
+- **The field of a new card is always in sight.** In a narrow window it opened past the edge. Now the deck
+  moves to it.
+- **A key in a sentence stays in one piece.** On Windows a line could end with "Ctrl" and the next one began
+  with "+Shift+K".
+- **An account with no email or plan has no empty row.** The name of the row stood there with nothing beside it.
+- **Selected text in a field has the ground of the terminal.** It was the blue of the system.
+- **The menu of the settings lights up under the mouse.** Its rows, the free place for the second environment and
+  the steps of the first run stayed as they were, while every other row of the window grows brighter.
+- **The Mac window rests when nothing happens.** The dots of a starting session went on drawing out of sight
+  after the session had started, and took a few percent of a processor all the time. Now they go away.
 - **A click on a session of the island shows that session.** With the Office or the settings open in the window
   it opened under them. Now they close.
 - **Space answers the question before Aiko quits.** With agents still at work, holding Space did nothing on
   Windows. Now it stops them and closes Aiko.
+- **`Shift+←→` moves a release you opened whole.** The keys line named the key, but nothing happened. The line
+  there no longer offers `↑↓`, and `Esc` says that it goes back.
+- **The days of the spend stand apart.** In the 30 days the names of two days next to each other could run
+  together, as `2829`, and the number of today was cut at the edge.
+- **The search offers only the keys that work.** With nothing found or no row selected it still named
+  `Enter`, and `Enter` did nothing.
 
 ## [0.8.1] - 2026-12-15
 

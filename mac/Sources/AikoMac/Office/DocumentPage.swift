@@ -46,6 +46,9 @@ class DocumentPage: ObservableObject {
     /// The page was opened from the words of another one (D-644): Esc goes back to it.
     var followed = false
 
+    /// The page stands whole in the main zone, with no list beside it (D-595).
+    var whole = false
+
     private var moment: Timer?
 
     init(host: DocumentHost, store: OfficeStore) {
@@ -65,7 +68,7 @@ class DocumentPage: ObservableObject {
     /// something else.
     var work: OfficeWork? { nil }
 
-    private var pairs: [DocumentKey] { followed ? DocumentKeys.followed(keys) : keys }
+    private var pairs: [DocumentKey] { whole ? DocumentKeys.whole(keys) : followed ? DocumentKeys.followed(keys) : keys }
 
     /// The words of the red strip and the name drawn in ink in them, or nil when nothing can go.
     var deleteWords: (words: String, name: String)? { nil }
