@@ -53,14 +53,17 @@ enum FirstRunCheck {
         try? await Task.sleep(for: .seconds(1.5))
         guard let model = state.checklist else { return check("the checklist is open", false) }
         check("a clean home opens the first run", state.firstRun && model.steps)
-        check("it starts at the second environment", model.opened == .secondEnvironment, "\(String(describing: model.opened))")
+        // Claude Code is there and signed in, and Codex is not connected: everybody sees the accounts (D-664).
+        check("it starts at the accounts", model.opened == .firstAccount, "\(String(describing: model.opened))")
 
         let before = Strings.language
         await press(InputMap.key(.language), host)
-        check("G changes the language and keeps the step", Strings.language != before && model.opened == .secondEnvironment)
+        check("G changes the language and keeps the step", Strings.language != before && model.opened == .firstAccount)
         await press(InputMap.key(.language), host)
         check("G brings the language back", Strings.language == before)
 
+        await press(InputMap.key(.open), host)
+        check("Enter goes on to the second environment with Codex left for later", model.opened == .secondEnvironment, "\(String(describing: model.opened))")
         await press(InputMap.key(.later), host)
         check("→ leaves the second environment for later", model.secondSkipped && model.opened == .access)
         for item in [ChecklistItem.access, .commands, .meetAiko, .office] {
