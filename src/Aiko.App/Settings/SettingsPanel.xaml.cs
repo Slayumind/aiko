@@ -405,7 +405,8 @@ public partial class SettingsPanel : UserControl
         content.Children.Add(new TextBlock { Text = title, TextTrimming = TextTrimming.CharacterEllipsis });
         if (sub is not null)
         {
-            // The second line says quietly what is inside (D-558).
+            // The second line says quietly what is inside (D-558). It wraps: its last word is the state,
+            // and in the narrow menu «voice off» lost it.
             content.Children.Add(new TextBlock
             {
                 Text = sub,
@@ -413,6 +414,8 @@ public partial class SettingsPanel : UserControl
                 FontSize = Tokens.Get<double>("TextSmall"),
                 Foreground = Tokens.Brush("QuietText"),
                 Margin = new Thickness(0, 1, 0, 0),
+                TextWrapping = TextWrapping.Wrap,
+                TextTrimming = TextTrimming.None,
             });
         }
 

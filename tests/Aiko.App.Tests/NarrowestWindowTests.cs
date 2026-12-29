@@ -266,6 +266,92 @@ public sealed class NarrowestWindowTests : IDisposable
         Assert.Equal(second + island.ActualHeight + under.Margin.Top, under.TranslatePoint(default, place).Y, 0.5);
     });
 
+    /// Beside «change» three letters of the release were left. Now the name is whole at every width, and the
+    /// two share a line only where both fit.
+    [Theory]
+    [InlineData("en", "Garden Planner on phones")]
+    [InlineData("ru", "Перенос расписания студии")]
+    public void The_release_of_a_card_is_named_whole(string language, string release) => Window.Run(() =>
+    {
+        var before = CultureInfo.CurrentUICulture;
+        CultureInfo.CurrentUICulture = new CultureInfo(language);
+        try
+        {
+            Motion.TurnOff();
+            const string Criterion = "The plan of a week opens on a phone with no network";
+            var folder = Path.Combine(_home.Root, "release");
+            Directory.CreateDirectory(folder);
+            File.WriteAllText(Path.Combine(folder, "office.json"), $$"""
+                {
+                  "decks": [{ "code": "GAME", "name": "Game" }],
+                  "cards": [{ "number": 1, "deck": "GAME", "title": "The card", "release": 1, "criterion": 1, "created": "2026-12-01T09:00:00+01:00" }],
+                  "releases": [{ "number": 1, "deck": "GAME", "name": "{{release}}", "order": 0, "criteria": [{ "id": 1, "text": "{{Criterion}}" }] }]
+                }
+                """);
+            var store = new OfficeStore(new AikoEnvironment("Main", ["main"]) { OfficeFolder = folder }, Dispatcher.CurrentDispatcher);
+            var page = new OfficeCardPage(new OfficeScene([store]), store, 1, () => { });
+            foreach (var (width, oneLine) in new[] { (200.0, false), (280.0, false), (700.0, true) })
+            {
+                Window.Laid(page, width);
+                TextBlock Part(string words) => Window.All<TextBlock>(page).Single(text => text.Text == words);
+                var name = Part(release);
+                var line = (FrameworkElement)System.Windows.Media.VisualTreeHelper.GetParent(name);
+                var rows = name.ActualHeight / name.LineHeight;
+                Assert.True(name.ActualWidth * Math.Round(rows) >= Natural(name) - 1, $"the name has {rows} lines of {name.ActualWidth} in {width}");
+                Assert.Empty(Window.Broken(line));
+
+                var (criterion, change) = (Part(Criterion), Part(Strings.OfficeChangeRelease));
+
+                var (first, second, last) = (name.TranslatePoint(default, line), criterion.TranslatePoint(default, line), change.TranslatePoint(default, line));
+                if (oneLine)
+                {
+                    Assert.Equal(1, Math.Round(rows));
+                    var places = $"{first}, {second} and {last}, the criterion {criterion.ActualWidth} of {line.ActualWidth}";
+                    Assert.True(Math.Abs(first.Y - second.Y) < 0.5 && Math.Abs(second.Y - last.Y) < 0.5, places);
+                    Assert.True(Math.Abs(line.ActualWidth - last.X - change.ActualWidth) < 0.5, places);
+                    Assert.True(second.X + criterion.ActualWidth <= last.X, places);
+                }
+                else
+                {
+                    Assert.Equal((0.0, 0.0), (second.X, last.X));
+                    Assert.Equal(name.ActualHeight, second.Y, 0.5);
+                    Assert.Equal(1, Math.Round(criterion.ActualHeight / criterion.LineHeight));
+                    Assert.Equal(second.Y + criterion.ActualHeight, last.Y, 0.5);
+                }
+            }
+        }
+        finally
+        {
+            CultureInfo.CurrentUICulture = before;
+        }
+    });
+
+    /// The second line of a place in the menu ends with its state: cut, it did not say whether the voice is on.
+    [Theory]
+    [InlineData("en")]
+    [InlineData("ru")]
+    public void The_menu_of_the_settings_says_the_state_whole(string language) => Window.Run(() =>
+    {
+        var before = CultureInfo.CurrentUICulture;
+        CultureInfo.CurrentUICulture = new CultureInfo(language);
+        try
+        {
+            var panel = new SettingsPanel(SettingsPanel.GeneralPageKey) { Width = WindowPlace.MinWidth, Height = 900 };
+            Window.Laid(panel, WindowPlace.MinWidth);
+            Window.Laid(panel, WindowPlace.MinWidth);
+            Assert.Equal(200, panel.NavColumn.ActualWidth);
+            var state = Window.All<TextBlock>(panel.Nav).Single(text => text.Text == Strings.NavVoiceOff);
+            Assert.Equal(TextTrimming.None, state.TextTrimming);
+            Assert.True(Natural(state) <= state.ActualWidth + 0.5 || state.ActualHeight > state.FontSize * 2, $"{state.ActualWidth} by {state.ActualHeight}");
+            Assert.Empty(Window.Broken(panel.Nav));
+            panel.Leave();
+        }
+        finally
+        {
+            CultureInfo.CurrentUICulture = before;
+        }
+    });
+
     /// The field stands in Later, past the edge of a narrow window. By the key the focus brings it into
     /// sight; a click on the pair of the line has to do the same.
     [Theory]

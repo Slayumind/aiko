@@ -70,7 +70,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **The window fits at its narrowest.** The panel of a new deck, the question before quitting, the languages of
   the first run, the keys in the settings and the head of the Personality page went past the edge, words in the
   account frames broke in the middle, and a count could lose its last letters. The icons of the decks in the
-  search stand in one line now, and the two choices of the Dashboard keep together.
+  search stand in one line now, and the two choices of the Dashboard keep together. The release of a card and
+  the line about the voice in the menu of the settings are read whole.
 - **The field of a new card is always in sight.** In a narrow window it opened past the edge. Now the deck
   moves to it.
 - **An account with no email or plan has no empty row.** The name of the row stood there with nothing beside it.
