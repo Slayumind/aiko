@@ -75,8 +75,9 @@ static class FullScreenCheck
             string Now() => $"{(host.TerminalForCheck?.FullScreen == true ? "whole screen" : "blocks")}, editor {(host.EditorForCheck.IsVisible ? "shown" : "hidden")}, keys with the {(host.EditorForCheck.IsKeyboardFocusWithin ? "editor" : Program() ? "program" : "window")}{(GetActiveWindow() == IntPtr.Zero ? ", another program is in front" : "")}, the screen says: {host.TerminalForCheck?.ScreenForCheck}";
             Check("the editor of the command line has the keyboard", await Until(Typing, 5000), Now());
             var terminal = host.TerminalForCheck!;
-            // Bash drops what is typed before its first prompt, and under load that takes seconds.
-            Check("bash shows its first prompt", await Until(() => terminal.PromptedForCheck, 15000));
+            // A new Git Bash can lose the first letter it gets: "less" ran as "ess" in 5 runs of 12, with the
+            // letter there in the bytes of the console. So an empty line goes first, again if it is the one lost.
+            Check("bash answers an empty line", await Until(() => terminal.PromptsForCheck > 0, 15000) && await Answers(terminal), Now());
 
             terminal.Type("less note.txt\r");
             Check("less has the whole screen and the keyboard", await Until(Program, 8000), Now());
@@ -117,6 +118,21 @@ static class FullScreenCheck
 
         Log.Write($"--try-full-screen: {(failed ? "FAILED" : "ok")}");
         return failed ? 1 : 0;
+    }
+
+    private static async Task<bool> Answers(TerminalSurface terminal)
+    {
+        for (var tries = 0; tries < 3; tries++)
+        {
+            var before = terminal.PromptsForCheck;
+            terminal.Type("\r");
+            if (await Until(() => terminal.PromptsForCheck > before, 3000))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static IntPtr At(int x, int y) => (y << 16) | x;
