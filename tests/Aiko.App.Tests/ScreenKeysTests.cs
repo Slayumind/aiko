@@ -548,7 +548,7 @@ public sealed class ScreenKeysTests : IDisposable
                     _scene.Back();
                 }
             };
-            _window.Show();
+            Window.ShowWhole(_window);
         }
 
         private static string Month(int ahead) => OfficeStore.Today.AddDays(1 - OfficeStore.Today.Day).AddMonths(ahead).ToString("yyyy-MM", CultureInfo.InvariantCulture);

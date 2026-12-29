@@ -62,6 +62,34 @@ static class Window
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool SetKeyboardState(byte[] keys);
 
+    /// Shows the window in the whole size it asks for. Windows keeps a window no larger than the screen,
+    /// and the machine that builds Aiko has a small one: a wide page would be cut there.
+    public static void ShowWhole(System.Windows.Window window)
+    {
+        var (width, height) = (window.Width, window.Height);
+        window.SourceInitialized += (_, _) =>
+            ((System.Windows.Interop.HwndSource)PresentationSource.FromVisual(window)).AddHook(NoLimit);
+        window.Show();
+
+        // The window was made before the hook and keeps the limit it heard then: it hears the new one when
+        // its size changes, so it goes small first.
+        (window.Width, window.Height) = (width / 4, height / 4);
+        (window.Width, window.Height) = (width, height);
+    }
+
+    private static IntPtr NoLimit(IntPtr window, int message, IntPtr wParam, IntPtr limits, ref bool handled)
+    {
+        const int GetMinMaxInfo = 0x0024;
+        const int LargestSize = 32;
+        if (message == GetMinMaxInfo)
+        {
+            Marshal.WriteInt32(limits, LargestSize, 32_000);
+            Marshal.WriteInt32(limits, LargestSize + sizeof(int), 32_000);
+        }
+
+        return IntPtr.Zero;
+    }
+
     /// Gives the element a place, so its children exist and have sizes.
     public static T Laid<T>(T element, double width = 620)
         where T : FrameworkElement
