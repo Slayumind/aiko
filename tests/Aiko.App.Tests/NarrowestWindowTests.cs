@@ -6,6 +6,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Threading;
 using Aiko.Core;
 using Aiko.Core.Office;
+using Aiko.Core.Series;
 using Aiko.Core.Terminal;
 
 namespace Aiko.App.Tests;
@@ -345,6 +346,46 @@ public sealed class NarrowestWindowTests : IDisposable
             Assert.True(Natural(state) <= state.ActualWidth + 0.5 || state.ActualHeight > state.FontSize * 2, $"{state.ActualWidth} by {state.ActualHeight}");
             Assert.Empty(Window.Broken(panel.Nav));
             panel.Leave();
+        }
+        finally
+        {
+            CultureInfo.CurrentUICulture = before;
+        }
+    });
+
+    /// «Ctrl» ended a line and «+Shift+K» began the next one: two keys that nobody has.
+    [Theory]
+    [InlineData("en")]
+    [InlineData("ru")]
+    public void The_keys_in_the_words_of_the_window_stay_on_one_line(string language) => Window.Run(() =>
+    {
+        var before = CultureInfo.CurrentUICulture;
+        CultureInfo.CurrentUICulture = new CultureInfo(language);
+        try
+        {
+            Motion.TurnOff();
+            var panel = new TerminalPanel { Height = 560 };
+            panel.Show(new TerminalView([new("Main", true, SessionCounts.None, null)], null, [], "Main", null, null, MainView.NoSessions, null, null, DateTimeOffset.Now));
+            for (var width = WindowPlace.MinWidth; width <= 1400; width += 20)
+            {
+                panel.Width = width;
+                Window.Laid(panel, width);
+                var body = Window.All<TextBlock>(panel).Single(text => text.Text == Strings.TerminalEmptyBody);
+                Assert.True(Window.OnOneLine(body, InputMap.Key(InputAction.Search)), $"the search breaks in a window of {width}");
+                Assert.True(Window.OnOneLine(body, InputMap.Key(InputAction.ToSession)), $"the new agent breaks in a window of {width}");
+            }
+
+            // A line of the settings, and the key with the arrows of an empty column.
+            foreach (var (words, action) in new[] { (Strings.VoiceToggleWhat, InputAction.Dictate), (Strings.DeckEmptyToday, InputAction.Step) })
+            {
+                var text = PlanLook.Small(words, "Muted");
+                text.TextWrapping = TextWrapping.Wrap;
+                for (var width = 150; width <= 700; width += 5)
+                {
+                    Window.Laid(text, width);
+                    Assert.True(Window.OnOneLine(text, InputMap.Key(action)), $"{InputMap.Key(action)} breaks at {width}");
+                }
+            }
         }
         finally
         {

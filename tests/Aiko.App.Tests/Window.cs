@@ -83,6 +83,28 @@ static class Window
     /// The words of a text, whether it was given whole or in runs.
     public static string Words(TextBlock text) => text.Inlines.Count == 0 ? text.Text : string.Concat(text.Inlines.OfType<Run>().Select(run => run.Text));
 
+    /// Whether these words of a text stand on one line. The marks that hold a line together do not count.
+    public static bool OnOneLine(TextBlock text, string words)
+    {
+        var letters = new System.Text.StringBuilder();
+        var lines = new List<double>();
+        for (var at = text.ContentStart; at is not null; at = at.GetNextContextPosition(LogicalDirection.Forward))
+        {
+            var run = at.GetPointerContext(LogicalDirection.Forward) is TextPointerContext.Text ? at.GetTextInRun(LogicalDirection.Forward) : "";
+            for (var letter = 0; letter < run.Length; letter++)
+            {
+                if (run[letter] != '\u2060')
+                {
+                    letters.Append(run[letter]);
+                    lines.Add(Math.Round(at.GetPositionAtOffset(letter).GetCharacterRect(LogicalDirection.Forward).Top));
+                }
+            }
+        }
+
+        var start = letters.ToString().IndexOf(words, StringComparison.Ordinal);
+        return start >= 0 ? lines.GetRange(start, words.Length).Distinct().Count() == 1 : throw new ArgumentException($"no {words} in {letters}");
+    }
+
     /// The texts in sight cut with no ellipsis, by their own place or by a part around them: a word broken in
     /// the middle of a letter reads as another word, and words past the edge are lost. Words that left their
     /// line on purpose have no place at all (StageTop) or stand whole past the end of it (WholeRow), and

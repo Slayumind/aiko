@@ -74,6 +74,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   the line about the voice in the menu of the settings are read whole.
 - **The field of a new card is always in sight.** In a narrow window it opened past the edge. Now the deck
   moves to it.
+- **A key in a sentence stays in one piece.** On Windows a line could end with "Ctrl" and the next one began
+  with "+Shift+K".
 - **An account with no email or plan has no empty row.** The name of the row stood there with nothing beside it.
 - **Selected text in a field has the ground of the terminal.** It was the blue of the system.
 - **The menu of the settings lights up under the mouse.** Its rows, the free place for the second environment and
