@@ -37,9 +37,21 @@ internal readonly record struct PixelGrid(double OriginX, double OriginY, double
     }
 
     /// The nearest place in layout units that falls exactly on a pixel.
-    public double SnapX(double x) => (Math.Round(OriginX + (x * ScaleX)) - OriginX) / ScaleX;
+    public double SnapX(double x) => (Nearest(OriginX + (x * ScaleX)) - OriginX) / ScaleX;
 
-    public double SnapY(double y) => (Math.Round(OriginY + (y * ScaleY)) - OriginY) / ScaleY;
+    public double SnapY(double y) => (Nearest(OriginY + (y * ScaleY)) - OriginY) / ScaleY;
+
+    /// The nearest edge of a pixel, a half always to the next one. The edge two parts share comes to each of
+    /// them with its own error of floating point, and at a half they must not choose different pixels.
+    private static double Nearest(double place) => Math.Floor(place + 0.5 + Tiny);
+
+    private const double Tiny = 1e-6;
+
+    /// The edge of a pixel at this height or the first one above it, and the first one below. A height that is
+    /// a whole pixel in floating point stays where it is.
+    public double PixelUp(double y) => (Math.Floor(OriginY + (y * ScaleY) + Tiny) - OriginY) / ScaleY;
+
+    public double PixelDown(double y) => (Math.Ceiling(OriginY + (y * ScaleY) - Tiny) - OriginY) / ScaleY;
 
     /// The nearest centre of a pixel, in layout units. A line of one pixel through it covers that
     /// pixel and nothing beside it.

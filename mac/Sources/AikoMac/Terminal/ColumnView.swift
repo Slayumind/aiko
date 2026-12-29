@@ -11,18 +11,24 @@ struct ColumnView: View {
     var body: some View {
         VStack(spacing: 0) {
             ChipPair(chips: branches)
-            Rule()
+            line
                 .onGeometryChange(for: CGFloat.self, of: { $0.frame(in: .named("column")).maxY }) { state.listTopForCheck = $0 }
             Group {
                 if let scene = state.scene { DeckLegend(scene: scene) } else { SessionListView(state: state) }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-            Rule()
+            line
             ChipPair(chips: state.scene == nil ? environments : lenses)
         }
         .coordinateSpace(name: "column")
         .background(Theme.background)
         .overlay(alignment: .trailing) { Rule(down: true) }
+    }
+
+    /// A line across the column ends at the line down its right edge: a hairline is see-through, and the
+    /// place the two would share was brighter. The twin of Rule.EndsAtLine.
+    private var line: some View {
+        Rule().padding(.trailing, Theme.ruleLine)
     }
 
     private var branches: [ChipLook] {

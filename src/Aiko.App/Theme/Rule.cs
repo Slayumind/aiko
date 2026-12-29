@@ -36,23 +36,28 @@ internal sealed class Rule : PixelBorder
     /// between two pixels reaches half a pixel out of the box, and the clip cut it pale.
     public bool OnLastPixel { get; init; }
 
+    /// The same at the top of a box that clips, such as the line of keys: the first whole pixel inside.
+    public bool OnFirstPixel { get; init; }
+
+    /// A line across that ends at a line down at the right edge of the same box: the last pixel is of the
+    /// line down. Drawn over it, the line across stuck out past it where a line is thinner than its unit,
+    /// and the pixel they shared was brighter, because a hairline is see-through.
+    public bool EndsAtLine { get; init; }
+
     /// The thin side is as thick as a line of the window, from the pixel where the line starts.
     protected override Rect PixelBox(PixelGrid grid)
     {
         var box = base.PixelBox(grid);
+        var (width, height) = (PixelGrid.Line(Tokens.Get<double>("RuleLine"), grid.ScaleX), PixelGrid.Line(Tokens.Get<double>("RuleLine"), grid.ScaleY));
         if (Orientation == Orientation.Vertical)
         {
-            return box with { Width = PixelGrid.Line(Tokens.Get<double>("RuleLine"), grid.ScaleX) };
+            // A line down at the right edge of a box takes the last pixel of it, so what stands right of the
+            // box touches it. It takes every pixel its box touches, so it reaches the lines at its two ends.
+            var (top, end) = (grid.PixelUp(0), grid.PixelDown(ActualHeight));
+            return new Rect(HorizontalAlignment == HorizontalAlignment.Right ? box.Right - width : box.X, top, width, end - top);
         }
 
-        var height = PixelGrid.Line(Tokens.Get<double>("RuleLine"), grid.ScaleY);
-        if (!OnLastPixel)
-        {
-            return box with { Height = height };
-        }
-
-        // A tiny step back, so a bottom that is a whole pixel in floating point stays that pixel.
-        var bottom = (Math.Floor(grid.OriginY + (ActualHeight * grid.ScaleY) + 1e-6) - grid.OriginY) / grid.ScaleY;
-        return box with { Y = bottom - height, Height = height };
+        var y = OnLastPixel ? grid.PixelUp(ActualHeight) - height : OnFirstPixel ? grid.PixelDown(0) : box.Y;
+        return new Rect(box.X, y, EndsAtLine ? Math.Max(0, box.Width - width) : box.Width, height);
     }
 }

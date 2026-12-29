@@ -38,7 +38,10 @@ sealed class StageSplit : Grid
     private readonly Crossfade _stageFade;
     private readonly Crossfade _panelFade;
     private bool _fadeNext;
-    private readonly Rule _line = new() { Orientation = Orientation.Vertical, HorizontalAlignment = HorizontalAlignment.Left };
+
+    /// The line stands over the side and not in it: the side clips what it slides, and where it starts
+    /// between two pixels the clip would make the end of the line pale. The handle under it takes the mouse.
+    private readonly Rule _line = new() { Orientation = Orientation.Vertical, HorizontalAlignment = HorizontalAlignment.Left, Visibility = Visibility.Collapsed, IsHitTestVisible = false };
     private bool _panelOnly;
 
     public StageSplit(Pane pane, PaneMemory memory)
@@ -51,10 +54,9 @@ sealed class StageSplit : Grid
         Children.Add(_stage);
         _stageFade = new Crossfade(this, column: 0);
 
-        // The line goes with the panel: folded, nothing is left at the right edge.
         _side.Children.Add(_panel);
         _panelFade = new Crossfade(_side);
-        _side.Children.Add(_line);
+        _side.SizeChanged += (_, _) => ShowLine();
         SetColumn(_side, 1);
         Children.Add(_side);
 
@@ -68,6 +70,8 @@ sealed class StageSplit : Grid
         };
         SetColumn(_divider, 1);
         Children.Add(_divider);
+        SetColumn(_line, 1);
+        Children.Add(_line);
 
         SizeChanged += (_, e) =>
         {
@@ -111,9 +115,13 @@ sealed class StageSplit : Grid
             _panel.Content = value;
             _panel.ScrollToTop();
             _side.Visibility = value is null ? Visibility.Collapsed : Visibility.Visible;
+            ShowLine();
             Place(slide: false);
         }
     }
+
+    /// The line goes with the panel: folded, nothing is left at the right edge.
+    private void ShowLine() => _line.Visibility = _side.Visibility == Visibility.Visible && !_panelOnly && _side.Width > 0 ? Visibility.Visible : Visibility.Collapsed;
 
     /// The next picture and panel come from a selection of the owner: they fade in over the old ones.
     /// Every other redraw changes them at once.
@@ -142,7 +150,7 @@ sealed class StageSplit : Grid
 
             _panelOnly = value;
             _stage.Visibility = value ? Visibility.Collapsed : Visibility.Visible;
-            _line.Visibility = value ? Visibility.Collapsed : Visibility.Visible;
+            ShowLine();
             Place(slide: false);
         }
     }

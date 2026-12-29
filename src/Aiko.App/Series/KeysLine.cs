@@ -52,7 +52,7 @@ sealed class KeysLine : DockPanel
         ClipToBounds = true;
         LastChildFill = true;
         OpenQuestion.SetAnswers(this, true);
-        var rule = new Rule();
+        var rule = new Rule { OnFirstPixel = true };
         SetDock(rule, Dock.Top);
         Children.Add(rule);
         var gutter = Tokens.Get<double>("PageGutter");
