@@ -218,16 +218,29 @@ struct CardPageView: View {
 
     /// The release by its name and the criterion the card serves (D-564). A click on the name opens
     /// the release (D-596, AIKO-654); «сменить» after it lists the releases of the deck and «без
-    /// релиза». With no release the value is «без релиза» itself, and a click lists them.
+    /// релиза». With no release the value is «без релиза» itself, and a click lists them. In a panel too
+    /// narrow for the name and «сменить» side by side each has its own line, and the name keeps all its
+    /// letters; the criterion is cut in both.
     @ViewBuilder private func release(_ card: OfficeCard, _ deck: OfficeDeck) -> some View {
         if let release = page.release {
-            HStack(alignment: .firstTextBaseline, spacing: 0) {
-                WordLink(release.name, Theme.muted, cut: true) { page.host?.openRelease(page.store, release.number) }.layoutPriority(1)
-                if let criterion = release.criteria.first(where: { $0.id == card.criterion }) {
-                    SmallText(" · " + criterion.text, Theme.quietText, cut: true).tip(criterion.text)
+            let name = WordLink(release.name, Theme.muted) { page.host?.openRelease(page.store, release.number) }
+            let criterion = release.criteria.first { $0.id == card.criterion }?.text
+            let change = ListLink(text: Strings.officeChangeRelease, tone: Theme.quietText) { releases(card, deck) }.fixedSize()
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline, spacing: 0) {
+                    name.layoutPriority(1)
+                    // Its width counts for nothing: it takes what the name and the word leave.
+                    if let criterion {
+                        SmallText(" · " + criterion, Theme.quietText, cut: true).tip(criterion).frame(idealWidth: 0, alignment: .leading)
+                    }
+                    Spacer(minLength: 16)
+                    change
                 }
-                Spacer(minLength: 16)
-                ListLink(text: Strings.officeChangeRelease, tone: Theme.quietText) { releases(card, deck) }.fixedSize()
+                VStack(alignment: .leading, spacing: 0) {
+                    name
+                    if let criterion { SmallText(criterion, Theme.quietText, cut: true).tip(criterion) }
+                    change
+                }
             }
         } else {
             ListLink(text: none(deck), tone: Theme.quietText) { releases(card, deck) }
