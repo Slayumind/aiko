@@ -24,6 +24,7 @@ public sealed class SettingsKeysTests : IDisposable
         SettingsScene.Key = null;
         SettingsScene.Model = null;
         SettingsScene.VoiceEngine = null;
+        SettingsScene.SpeechModel = null;
         SettingsScene.AgentStage = null;
         SettingsScene.Update = null;
         SettingsScene.MemoryState = null;

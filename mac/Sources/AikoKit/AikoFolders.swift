@@ -111,9 +111,14 @@ public struct AikoFolders: Sendable, Equatable {
 
     public var logFile: String { platform.join(localFolder, "log.txt") }
 
-    /// The speech model of voice input, 465 MB, downloaded when voice input is first turned on
+    /// The speech models of voice input, each downloaded when it is first chosen
     /// (D-313). It can be downloaded again, so it sits with what Aiko makes for itself.
-    public var voiceModelFile: String { platform.join(localFolder, "models", "ggml-small.bin") }
+    public var voiceModelsFolder: String { platform.join(localFolder, "models") }
+
+    public func voiceModelFile(_ model: SpeechModel) -> String { platform.join(voiceModelsFolder, model.fileName) }
+
+    /// The marks that the last message of a session was dictated (DictatedMark), one file per session.
+    public var dictatedFolder: String { platform.join(localFolder, "dictated") }
 
     /// The installed app itself, as Velopack lays it out on Windows.
     public var installedAppFolder: String {

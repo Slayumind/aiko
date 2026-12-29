@@ -505,7 +505,7 @@ public enum Strings {
         "ClaudeDidNotOpen": ("Claude Code did not open. Try again; the log has the details.", "Claude Code не открылся. Попробуй ещё раз — подробности в журнале."),
         "FolderNotMade": ("Aiko could not create the folder {0}. The log has the details.", "Aiko не смогла создать папку {0}. Подробности в журнале."),
         "VoiceTurnedOff": ("Voice input is off.", "Голосовой ввод выключен."),
-        "VoiceNeedsModel": ("Voice input needs a speech model, 465MB.", "Для голосового ввода нужна модель распознавания, 465МБ."),
+        "VoiceNeedsModel": ("Voice input needs a speech model.", "Для голосового ввода нужна модель распознавания."),
         "VoiceNeedsKey": ("Recognition through OpenAI needs your key.", "Для распознавания через OpenAI нужен твой ключ."),
         "VoiceOpenSettings": ("Open settings", "Открыть настройки"),
         "NavTerminal": ("Window", "Окно"),
@@ -520,10 +520,11 @@ public enum Strings {
         "VoiceToggle": ("Voice input", "Голосовой ввод"),
         "VoiceToggleWhat": ("{key:dictate} or the microphone button in the editor.", "{key:dictate} или кнопка микрофона в редакторе."),
         "VoiceLanguageLabel": ("speech language", "язык речи"),
-        "VoiceLanguageWhat": ("Whisper on your computer listens for this language. OpenAI hears the language by itself.", "Whisper на компьютере слушает этот язык. OpenAI узнаёт язык сам."),
+        "VoiceLanguageWhat": ("The model on this computer listens for this language. OpenAI hears the language by itself.", "Модель на компьютере слушает этот язык. OpenAI узнаёт язык сам."),
         "VoiceEngineLabel": ("recognition", "распознавание"),
         "VoiceLocalTitle": ("On this computer", "На компьютере"),
-        "VoiceLocalWhat": ("Whisper small. Free, and the sound stays on this computer.", "Whisper small. Бесплатно, звук не уходит с компьютера."),
+        "VoiceLocalWhat": ("Free, and the sound stays on this computer.", "Бесплатно, звук не уходит с компьютера."),
+        "VoiceModelLabel": ("model", "модель"),
         "VoiceModelWillDownload": ("The speech model, {0}MB, downloads when you turn this on.", "Модель распознавания, {0}МБ, скачается при включении."),
         "VoiceModelDownloaded": ("{0} of {1}MB downloaded", "Скачано {0} из {1}МБ"),
         "VoiceModelReady": ("Model downloaded, {0}MB.", "Модель скачана, {0}МБ."),
@@ -2378,7 +2379,7 @@ public enum Strings {
     /// Voice input is off.
     public static var voiceTurnedOff: String { Strings.get("VoiceTurnedOff") }
 
-    /// Voice input needs a speech model, 465MB.
+    /// Voice input needs a speech model.
     public static var voiceNeedsModel: String { Strings.get("VoiceNeedsModel") }
 
     /// Recognition through OpenAI needs your key.
@@ -2423,7 +2424,7 @@ public enum Strings {
     /// speech language
     public static var voiceLanguageLabel: String { Strings.get("VoiceLanguageLabel") }
 
-    /// Whisper on your computer listens for this language. OpenAI hears the language by itself.
+    /// The model on this computer listens for this language. OpenAI hears the language by itself.
     public static var voiceLanguageWhat: String { Strings.get("VoiceLanguageWhat") }
 
     /// recognition
@@ -2432,8 +2433,11 @@ public enum Strings {
     /// On this computer
     public static var voiceLocalTitle: String { Strings.get("VoiceLocalTitle") }
 
-    /// Whisper small. Free, and the sound stays on this computer.
+    /// Free, and the sound stays on this computer.
     public static var voiceLocalWhat: String { Strings.get("VoiceLocalWhat") }
+
+    /// model
+    public static var voiceModelLabel: String { Strings.get("VoiceModelLabel") }
 
     /// The speech model, {0}MB, downloads when you turn this on.
     public static var voiceModelWillDownload: String { Strings.get("VoiceModelWillDownload") }

@@ -6,6 +6,21 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 [semantic versioning](https://semver.org/spec/v2.0.0.html). The same notes in Russian are in
 [CHANGELOG.ru.md](CHANGELOG.ru.md), under the same headings.
 
+## [Unreleased]
+
+### Added
+
+- **A second speech model on this computer.** On Windows, voice input can use tinyasr: 36 MB in place of
+  465, and the text is there almost as soon as you stop. It knows English, Russian and Ukrainian, one
+  language per recording. Whisper stays the default; the choice is on the **Window** page in settings.
+- **The agent knows that a message was dictated.** Where the personality is on, Aiko tells the agent that
+  words may be misheard, so it asks about a piece that makes no sense instead of guessing.
+
+### Fixed
+
+- Voice input hears the names of the files the session works with again. The hint to the recogniser had
+  only the folder and the branch.
+
 ## [0.9.0] - 2026-12-29
 
 ### Added

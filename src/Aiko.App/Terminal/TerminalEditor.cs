@@ -36,6 +36,9 @@ sealed partial class TerminalEditor : UserControl, IDictationField
         public List<string> Pictures = [];
         public CommandHistory History = CommandHistory.Empty;
         public bool Passing;
+
+        /// Some of the words were dictated and the field was not empty since.
+        public bool Dictated;
     }
 
     private readonly Dictionary<string, Draft> _drafts = [];
@@ -239,6 +242,9 @@ sealed partial class TerminalEditor : UserControl, IDictationField
 
     /// A message: the writes in their order (EditorSend).
     public event Action<IReadOnlyList<string>>? Sent;
+
+    /// Dictated words go to the session. Raised right before Sent or Inserted.
+    public event Action? DictatedGoes;
 
     /// Words in a command line that ask for a command, after a pause in the typing.
     public event Action<string>? SuggestionAsked;

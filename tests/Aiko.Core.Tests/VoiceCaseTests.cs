@@ -210,9 +210,16 @@ public class VoiceCaseTests
     public void The_model_and_the_key_follow_the_table()
     {
         var cases = SpecCases.Json("voice-model");
-        Assert.Equal(VoiceModel.Url, cases.GetProperty("url").GetString());
-        Assert.Equal(VoiceModel.Bytes, cases.GetProperty("bytes").GetInt64());
-        Assert.Equal(VoiceModel.Sha256, cases.GetProperty("sha256").GetString());
+        Assert.Equal(
+            cases.GetProperty("local").EnumerateArray().Select(row => new SpeechModel(
+                row.GetProperty("id").GetString()!, row.GetProperty("title").GetString()!, row.GetProperty("file").GetString()!,
+                row.GetProperty("url").GetString()!, row.GetProperty("bytes").GetInt64(), row.GetProperty("sha256").GetString()!)),
+            VoiceModel.Local);
+        foreach (var row in cases.GetProperty("chosen").EnumerateArray())
+        {
+            Assert.Equal(row.GetProperty("id").GetString(), VoiceModel.Chosen(row.GetProperty("setting").GetString()).Id);
+        }
+
         Assert.Equal(VoiceModel.CloudModel, cases.GetProperty("cloudModel").GetString());
         Assert.Equal(VoiceModel.CloudLanguages, cases.GetProperty("cloudLanguages").EnumerateArray().Select(language => language.GetString()));
 
@@ -228,6 +235,7 @@ public class VoiceCaseTests
                 Enum.Parse<VoiceReadiness>(row.GetProperty("ready").GetString()!),
                 VoiceModel.Readiness(
                     Enum.Parse<VoiceEngine>(row.GetProperty("engine").GetString()!),
+                    VoiceModel.Chosen(row.GetProperty("model").GetString()),
                     bytes.ValueKind == JsonValueKind.Null ? null : bytes.GetInt64(),
                     row.GetProperty("keyStored").GetBoolean()));
         }
@@ -261,6 +269,56 @@ public class VoiceCaseTests
             Assert.True(
                 row.GetProperty("files").EnumerateArray().Select(file => file.GetString()!).SequenceEqual(VoiceHint.Files(items)),
                 row.GetProperty("name").GetString());
+        }
+    }
+
+    [Fact]
+    public void An_event_of_the_hook_names_a_file_for_the_hint()
+    {
+        foreach (var row in SpecCases.Json("voice-hint").GetProperty("touches").EnumerateArray())
+        {
+            var happened = row.GetProperty("event");
+            var touch = FileTouch.From(new TerminalEvent(
+                Enum.Parse<TerminalEventKind>(happened.GetProperty("kind").GetString()!, ignoreCase: true), happened.GetProperty("detail").GetString()!, 0));
+            var wanted = row.GetProperty("touch");
+            Assert.True(
+                touch == (wanted.ValueKind == JsonValueKind.Null
+                    ? null
+                    : new FileTouch(Enum.Parse<TouchKind>(wanted.GetProperty("kind").GetString()!, ignoreCase: true), wanted.GetProperty("path").GetString()!)),
+                row.GetProperty("name").GetString());
+        }
+    }
+
+    [Fact]
+    public void A_session_keeps_its_newest_files_until_it_is_closed()
+    {
+        var files = new SessionFiles();
+        for (var number = 1; number <= 70; number++)
+        {
+            files.Add("one", new TerminalEvent(TerminalEventKind.Reading, $"File{number}.cs", 0));
+        }
+
+        files.Add("two", new TerminalEvent(TerminalEventKind.Editing, "Lantern.cs", 0));
+        files.Add("two", new TerminalEvent(TerminalEventKind.Running, "dotnet test", 0));
+
+        Assert.Equal("File70.cs", files.Of("one")[0]);
+        Assert.Equal(60, files.Of("one").Count);
+        Assert.Equal(["Lantern.cs"], files.Of("two"));
+        files.Forget("two");
+        Assert.Empty(files.Of("two"));
+    }
+
+    [Fact]
+    public void A_dictated_message_is_told_about_while_its_mark_is_fresh()
+    {
+        var cases = SpecCases.Json("dictated-mark");
+        var now = DateTimeOffset.FromUnixTimeMilliseconds(cases.GetProperty("now").GetInt64());
+        Assert.Equal(cases.GetProperty("keptMinutes").GetInt32(), DictatedMark.Kept.TotalMinutes);
+        Assert.Equal(cases.GetProperty("written").GetString(), DictatedMark.ToJson(now));
+        foreach (var row in cases.GetProperty("rows").EnumerateArray())
+        {
+            var said = DictatedMark.Said(row.GetProperty("file").GetString(), now);
+            Assert.True(said == (row.GetProperty("said").GetBoolean() ? DictatedMark.Context : null), row.GetProperty("name").GetString());
         }
     }
 

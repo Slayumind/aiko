@@ -72,7 +72,7 @@ final class VoiceDictation {
     }
 
     private func readiness() -> VoiceReadiness {
-        let ready = VoiceModel.readiness(settings.voiceEngine, modelBytes: ModelDownload.modelBytes, keyStored: VoiceKey.stored)
+        let ready = VoiceModel.readiness(settings.voiceEngine, model: VoiceModel.whisper, modelBytes: ModelDownload.modelBytes, keyStored: VoiceKey.stored)
         // A model on disk is no use without the model of silence that ships with the app.
         return ready == .ready && settings.voiceEngine == .local && LocalRecognizer.vadModelPath == nil ? .needsModel : ready
     }
@@ -271,7 +271,7 @@ final class Recording: @unchecked Sendable {
     }
 
     private func workOnComputer() {
-        guard let recognizer = LocalRecognizer.open(model: Store.folders.voiceModelFile, language: language, hint: hint) else {
+        guard let recognizer = LocalRecognizer.open(model: Store.folders.voiceModelFile(VoiceModel.whisper), language: language, hint: hint) else {
             Log.write("voice input: the speech model did not load")
             tell { $0.gone($1) }
             return

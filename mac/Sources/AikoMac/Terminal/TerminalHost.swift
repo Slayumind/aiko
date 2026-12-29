@@ -43,6 +43,9 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
     var hooksHold = false
     var titles: [String: ClaudeTitle] = [:]
     var lastEvents: [String: TerminalEvent] = [:]
+
+    /// The files each session works with, for the hint of voice input.
+    var files = SessionFiles()
     var seenAt: [String: Int64] = [:]
     var answeredAt: [String: Int64] = [:]
     var activities: [String: TerminalActivity] = [:]

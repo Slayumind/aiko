@@ -48,6 +48,9 @@ sealed partial class TerminalHost
     private readonly GuardAsks _guard;
     private readonly Dictionary<string, ClaudeTitle> _titles = [];
     private readonly Dictionary<string, TerminalEvent> _lastEvents = [];
+
+    /// The files each session worked with, for the hint of voice input (D-313).
+    private readonly SessionFiles _files = new();
     private readonly Dictionary<string, long> _seenAt = [];
     private readonly Dictionary<string, long> _answeredAt = [];
 
@@ -115,6 +118,7 @@ sealed partial class TerminalHost
 
         _events = new TerminalEvents(_window.Dispatcher);
         _events.Changed += EventCame;
+        _events.Changed += _files.Add;
         _guard = new GuardAsks(_window.Dispatcher);
         _guard.Changed += () => Draw();
         _panel.GuardAnswered += reply =>
@@ -483,6 +487,13 @@ sealed partial class TerminalHost
                 _ = WriteInTurn(terminal, writes);
             }
         };
+        editor.DictatedGoes += () =>
+        {
+            if (_model.Session(_sessions) is { Kind: SessionKind.Agent } session)
+            {
+                DictatedMarks.Write(session.Id);
+            }
+        };
         editor.TerminalSelection = () => OpenTerminal()?.TakeSelectedText();
         _voice = new VoiceDictation(editor, VoiceContextNow);
         _voice.SettingsAsked += () => OpenSettings(SettingsPanel.TerminalPageKey);
@@ -506,9 +517,9 @@ sealed partial class TerminalHost
     private TerminalSurface? OpenTerminal() =>
         _model.Session(_sessions) is { } open && _terminals.TryGetValue(open.Id, out var terminal) ? terminal : null;
 
-    private VoiceContext? VoiceContextNow() =>
+    internal VoiceContext? VoiceContextNow() =>
         _model.Session(_sessions) is { } session
-            ? new VoiceContext(session.Folder, [])
+            ? new VoiceContext(session.Folder, _files.Of(session.Id))
             : null;
 
     /// The pictures pasted for a session go with it.
@@ -714,6 +725,8 @@ sealed partial class TerminalHost
         _problems.Remove(id);
         Forget(id);
         _events.Forget(id);
+        _files.Forget(id);
+        DictatedMarks.Forget(id);
         _guard.Forget(id);
         _panel.Editor.Forget(id);
         RemovePictures(id);

@@ -65,6 +65,7 @@ struct AppSettingsTests {
         settings.language = .russian
         settings.voiceInput = true
         settings.voiceEngine = .openAI
+        settings.voiceLocalModel = VoiceModel.tinyAsr.id
         settings.voiceLanguage = .english
         settings.terminalShown = true
         settings.openTerminalAtStartup = true
@@ -166,6 +167,16 @@ struct AppSettingsTests {
 
         #expect(back.meetAikoShown)
         #expect(back.schemaVersion == AppSettings.currentSchema)
+    }
+
+    @Test
+    func aSpeechModelOfALaterVersionKeepsTheRestOfTheSettings() {
+        let settings = AppSettings.fromJson(#"{ "voiceInput": true, "voiceLocalModel": "a-later-one", "windowZoom": 125 }"#)
+
+        #expect(settings.voiceInput)
+        #expect(settings.windowZoom == 125)
+        #expect(VoiceModel.chosen(settings.voiceLocalModel) == VoiceModel.whisper)
+        #expect(AppSettings.fromJson(#"{ "voiceInput": true }"#).voiceLocalModel == VoiceModel.whisper.id)
     }
 
     /// It needs a 465 MB download or a key, so nobody gets it without turning it on (D-313).

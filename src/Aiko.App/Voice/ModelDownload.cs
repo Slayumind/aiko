@@ -7,39 +7,48 @@ using Aiko.Core.Terminal;
 
 namespace Aiko.App;
 
-/// The download of the speech model (D-313, D-316), one for the whole app: the settings page can
-/// close and open again and still see it going.
+/// The download of a speech model (D-313, D-316), one per model for the whole app: the settings page
+/// can close and open again and still see it going.
 ///
 /// The file grows as "<name>.part" next to its place and gets its real name only after its SHA256
 /// matched, so a model that is there is a model that is whole. A stopped download keeps its part
 /// and goes on from there next time.
-static class ModelDownload
+sealed class ModelDownload
 {
-    private static string Model => ThisComputer.Folders.VoiceModelFile;
-    private static string Part => Model + ".part";
-    private static CancellationTokenSource? CurrentDownload;
+    private static readonly Dictionary<SpeechModel, ModelDownload> All = VoiceModel.Local.ToDictionary(model => model, model => new ModelDownload(model));
+
+    private readonly SpeechModel _model;
+    private CancellationTokenSource? _current;
+
+    private ModelDownload(SpeechModel model) => _model = model;
+
+    public static ModelDownload Of(SpeechModel model) => All[model];
 
     /// Bytes so far, on a thread of the pool. The page brings it to its own thread.
-    public static event Action<long>? Progress;
+    public event Action<long>? Progress;
 
     /// The end: null when the model is in place, or a short reason for the log and the page.
-    public static event Action<string?>? Ended;
+    public event Action<string?>? Ended;
 
-    public static bool Running => CurrentDownload is not null;
+    public bool Running => _current is not null;
 
-    public static long Done { get; private set; }
+    public long Done { get; private set; }
 
     /// The size of the model file, or null when it is not there.
-    public static long? ModelBytes => File.Exists(Model) ? new FileInfo(Model).Length : null;
+    public long? ModelBytes => File.Exists(Model) ? new FileInfo(Model).Length : null;
 
-    public static void Start()
+    private string Model => ThisComputer.Folders.VoiceModelFile(_model);
+
+    private string Part => Model + ".part";
+
+    public void Start()
     {
-        if (CurrentDownload is not null || ModelBytes == VoiceModel.Bytes)
+        if (_current is not null || ModelBytes == _model.Bytes)
         {
             return;
         }
 
-        var stop = CurrentDownload = new CancellationTokenSource();
+        var stop = _current = new CancellationTokenSource();
         Task.Run(async () =>
         {
             string? problem;
@@ -56,29 +65,37 @@ static class ModelDownload
                 problem = exception.GetType().Name;
             }
 
-            Log.Write($"voice model download: {problem ?? "done"}");
-            CurrentDownload = null;
+            Log.Write($"voice model download, {_model.Id}: {problem ?? "done"}");
+            _current = null;
             Ended?.Invoke(problem);
         });
     }
 
-    public static void Stop() => CurrentDownload?.Cancel();
+    public void Stop() => _current?.Cancel();
+
+    public static void StopAll()
+    {
+        foreach (var one in All.Values)
+        {
+            one.Stop();
+        }
+    }
 
     /// Removes the model and any part of it: the page offers this when voice input is turned off.
-    public static void Remove()
+    public void Remove()
     {
         Stop();
         File.Delete(Model);
         File.Delete(Part);
     }
 
-    private static async Task<string?> Fetch(CancellationToken stop)
+    private async Task<string?> Fetch(CancellationToken stop)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(Model)!);
         var have = File.Exists(Part) ? new FileInfo(Part).Length : 0;
         // A part as long as the model itself asks the server for nothing, and it answers 416 every
         // time: such a part is read again from the start.
-        if (have >= VoiceModel.Bytes)
+        if (have >= _model.Bytes)
         {
             File.Delete(Part);
             have = 0;
@@ -87,7 +104,7 @@ static class ModelDownload
         // A large file over a slow line: the time is for the whole file, the stop button is the
         // real limit.
         using var client = AikoHttp.Plain(TimeSpan.FromHours(2));
-        using var request = new HttpRequestMessage(HttpMethod.Get, VoiceModel.Url);
+        using var request = new HttpRequestMessage(HttpMethod.Get, _model.Url);
         if (have > 0)
         {
             request.Headers.Range = new RangeHeaderValue(have, null);
@@ -126,7 +143,7 @@ static class ModelDownload
             }
         }
 
-        if (Done != VoiceModel.Bytes || Convert.ToHexStringLower(hash.GetHashAndReset()) != VoiceModel.Sha256)
+        if (Done != _model.Bytes || Convert.ToHexStringLower(hash.GetHashAndReset()) != _model.Sha256)
         {
             File.Delete(Part);
             return "the file did not match";

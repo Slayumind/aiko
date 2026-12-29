@@ -76,6 +76,7 @@ public class AppSettingsTests
             Language = AikoLanguage.Russian,
             VoiceInput = true,
             VoiceEngine = VoiceEngine.OpenAI,
+            VoiceLocalModel = VoiceModel.TinyAsr.Id,
             VoiceLanguage = AikoLanguage.English,
             TerminalShown = true,
             OpenTerminalAtStartup = true,
@@ -193,6 +194,17 @@ public class AppSettingsTests
 
         Assert.True(back.MeetAikoShown);
         Assert.Equal(AppSettings.CurrentSchema, back.SchemaVersion);
+    }
+
+    [Fact]
+    public void A_speech_model_of_a_later_version_keeps_the_rest_of_the_settings()
+    {
+        var settings = AppSettings.FromJson("""{ "voiceInput": true, "voiceLocalModel": "a-later-one", "windowZoom": 125 }""");
+
+        Assert.True(settings.VoiceInput);
+        Assert.Equal(125, settings.WindowZoom);
+        Assert.Equal(VoiceModel.Whisper, VoiceModel.Chosen(settings.VoiceLocalModel));
+        Assert.Equal(VoiceModel.Whisper.Id, AppSettings.FromJson("""{ "voiceInput": true }""").VoiceLocalModel);
     }
 
     /// It needs a 465 MB download or a key, so nobody gets it without turning it on (D-313).

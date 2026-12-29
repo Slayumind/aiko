@@ -348,15 +348,24 @@ static class Program
             return;
         }
 
-        // Reads a recorded phrase with the whisper the app ships, the way a recording is read. A door
-        // for checks: the text goes to the log, so use a phrase made for testing.
-        if (args is ["--try-voice", var voiceModel, var voiceWav, ..])
+        // Reads a recorded phrase with a model of this computer, the way a recording is read: --try-voice
+        // <id of the model> <its file> <wav>. tinyasr hears the phrase grow, as from the mic. A door for
+        // checks: the text goes to the log, so use a phrase made for testing.
+        if (args is ["--try-voice", var voiceModel, var voiceFile, var voiceWav, ..])
         {
+            var chosen = Aiko.Core.Terminal.VoiceModel.Chosen(voiceModel);
             var started = System.Diagnostics.Stopwatch.StartNew();
-            using var recognizer = LocalRecognizer.Open(voiceModel, "ru", "Aiko, in-progress, TalkInput.cs.");
+            using var recognizer = LocalEngines.Open(chosen, voiceFile, "ru", "Aiko, in-progress, TalkInput.cs.");
             var loaded = started.ElapsedMilliseconds;
-            var text = recognizer?.Read(TryVoiceSamples(voiceWav)) ?? "";
-            Log.Write($"--try-voice: whisper {(WhisperNative.Ready ? "ready" : "missing")}, loaded in {loaded} ms, "
+            var samples = TryVoiceSamples(voiceWav);
+            var heard = Aiko.Core.Terminal.DictationText.Empty;
+            for (var at = 4000; chosen == Aiko.Core.Terminal.VoiceModel.TinyAsr && at < samples.Length; at += 4000)
+            {
+                heard = recognizer?.Read(heard, samples[..at], last: false) ?? heard;
+            }
+
+            var text = recognizer?.Read(heard, samples, last: true).Text ?? "";
+            Log.Write($"--try-voice: {chosen.Id} {(LocalEngines.Ready(chosen) ? "ready" : "missing")}, loaded in {loaded} ms, "
                 + $"read in {started.ElapsedMilliseconds - loaded} ms: {text}");
             Environment.Exit(recognizer is null ? 1 : 0);
             return;
@@ -643,13 +652,14 @@ static class Program
         if (args is ["--snapshot-settings", var settingsPath, ..])
         {
             // The page to draw: --snapshot-settings out.png general | personality | terminal | privacy |
-            // terminal-openai | terminal-local | env1 | env2 [tall]
+            // terminal-openai | terminal-local | terminal-tinyasr | env1 | env2 [tall]
             // "tall" draws the whole page, not only the part that fits the window. The look of the
             // application comes first: without it the focus is the dotted frame of Windows.
             _ = AppLook.Install(new Application());
             var page = args.Length > 2 ? args[2] : null;
-            if (page is "terminal-openai" or "terminal-local")
+            if (page is "terminal-openai" or "terminal-local" or "terminal-tinyasr")
             {
+                SettingsScene.SpeechModel = page == "terminal-tinyasr" ? Aiko.Core.Terminal.VoiceModel.TinyAsr : Aiko.Core.Terminal.VoiceModel.Whisper;
                 SettingsScene.VoiceEngine = page == "terminal-openai" ? Aiko.Core.Terminal.VoiceEngine.OpenAI : Aiko.Core.Terminal.VoiceEngine.Local;
                 page = SettingsPanel.TerminalPageKey;
             }
@@ -657,11 +667,12 @@ static class Program
             // AIKO_TRY_KEY=<a made-up key> or none, AIKO_TRY_MODEL=ready | running | stopped | failed | none:
             // the picture never depends on what this computer has.
             SettingsScene.Key = Environment.GetEnvironmentVariable("AIKO_TRY_KEY") is { Length: > 0 } key ? (key == "none" ? "" : key) : null;
+            var modelBytes = (SettingsScene.SpeechModel ?? Aiko.Core.Terminal.VoiceModel.Whisper).Bytes;
             SettingsScene.Model = Environment.GetEnvironmentVariable("AIKO_TRY_MODEL") switch
             {
-                "ready" => new ModelState(Ready: true, Running: false, Failed: false, Aiko.Core.Terminal.VoiceModel.Bytes),
-                "running" => new ModelState(Ready: false, Running: true, Failed: false, Aiko.Core.Terminal.VoiceModel.Bytes / 3),
-                "stopped" => new ModelState(Ready: false, Running: false, Failed: false, Aiko.Core.Terminal.VoiceModel.Bytes / 3),
+                "ready" => new ModelState(Ready: true, Running: false, Failed: false, modelBytes),
+                "running" => new ModelState(Ready: false, Running: true, Failed: false, modelBytes / 3),
+                "stopped" => new ModelState(Ready: false, Running: false, Failed: false, modelBytes / 3),
                 "failed" => new ModelState(Ready: false, Running: false, Failed: true, 0),
                 "none" => new ModelState(Ready: false, Running: false, Failed: false, 0),
                 _ => null,

@@ -27,7 +27,7 @@ enum VoiceCheck {
         let editor = host.editor
 
         Task { @MainActor in
-            check("the model is on the disk", ModelDownload.modelBytes == VoiceModel.bytes)
+            check("the model is on the disk", ModelDownload.modelBytes == VoiceModel.whisper.bytes)
             check("the mic button stands in the editor", !editor.mic.isHidden && editor.mic.frame.width > 10)
             try? await Task.sleep(for: .seconds(1))
 

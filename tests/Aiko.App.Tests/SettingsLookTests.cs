@@ -122,11 +122,29 @@ public sealed class SettingsLookTests : IDisposable
         Assert.Equal("[" + Strings.VoiceCloudTitle + "]", ((TextBlock)Word(page.EngineChoice, Strings.VoiceCloudTitle).Content).Text);
     });
 
+    /// The words of the choice, the size and the question follow the model that was picked. Voice input is
+    /// off here, so nothing downloads.
+    [Fact]
+    public void The_model_of_this_computer_is_a_choice_and_the_page_follows_it() => InPanel(SettingsPanel.TerminalPageKey, panel =>
+    {
+        var page = (TerminalPage)Page(panel);
+        Assert.Contains("465", page.ModelLine.Text);
+        var before = page.ModelQuestionHost.Content;
+
+        Word(page.ModelChoice, VoiceModel.TinyAsr.Title).RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+
+        Assert.Equal(VoiceModel.TinyAsr.Id, SettingsStore.Load().VoiceLocalModel);
+        Assert.Equal("[" + VoiceModel.TinyAsr.Title + "]", ((TextBlock)Word(page.ModelChoice, VoiceModel.TinyAsr.Title).Content).Text);
+        Assert.Contains("36", page.ModelLine.Text);
+        Assert.NotSame(before, page.ModelQuestionHost.Content);
+        Assert.False(ModelDownload.Of(VoiceModel.TinyAsr).Running);
+    });
+
     [Fact]
     public void Every_word_of_a_choice_is_a_stop_of_the_keyboard() => InPanel(SettingsPanel.TerminalPageKey, panel =>
     {
         var page = (TerminalPage)Page(panel);
-        foreach (var host in new[] { page.ZoomSteps, page.SpeechChoice, page.EngineChoice })
+        foreach (var host in new[] { page.ZoomSteps, page.SpeechChoice, page.EngineChoice, page.ModelChoice })
         {
             var choice = (BracketChoice)host.Content;
             var words = Window.All<Button>(choice).ToList();
@@ -143,7 +161,7 @@ public sealed class SettingsLookTests : IDisposable
     [InlineData(false, false, false, 0, false, "Muted")]
     public void The_model_says_its_state_and_a_part_of_it_has_a_bar(bool ready, bool running, bool failed, int percent, bool bar, string tone)
     {
-        SettingsScene.Model = new ModelState(ready, running, failed, VoiceModel.Bytes * percent / 100);
+        SettingsScene.Model = new ModelState(ready, running, failed, VoiceModel.Whisper.Bytes * percent / 100);
         InPanel(SettingsPanel.TerminalPageKey, panel =>
         {
             var page = (TerminalPage)Page(panel);
@@ -161,7 +179,7 @@ public sealed class SettingsLookTests : IDisposable
     public void Del_asks_before_the_model_or_the_key_goes_and_its_letter_does_not(VoiceEngine engine)
     {
         SettingsScene.VoiceEngine = engine;
-        SettingsScene.Model = new ModelState(Ready: true, Running: false, Failed: false, VoiceModel.Bytes);
+        SettingsScene.Model = new ModelState(Ready: true, Running: false, Failed: false, VoiceModel.Whisper.Bytes);
         SettingsScene.Key = "sk-made-up-0000";
         InPanel(SettingsPanel.TerminalPageKey, panel =>
         {

@@ -21,6 +21,9 @@ static class SettingsScene
     /// The voice page with this engine chosen, without saving it.
     internal static VoiceEngine? VoiceEngine { get; set; }
 
+    /// The voice page with this model of the computer chosen, without saving it.
+    internal static SpeechModel? SpeechModel { get; set; }
+
     /// The model of the local engine in this state; the file on the disk is not looked at.
     internal static ModelState? Model { get; set; }
 

@@ -81,15 +81,15 @@ sealed class VoiceDictation
 
     private VoiceReadiness Readiness()
     {
-        var ready = VoiceModel.Readiness(_settings.VoiceEngine, ModelDownload.ModelBytes, VoiceKey.Stored);
+        var ready = VoiceModel.Readiness(_settings.VoiceEngine, LocalModel, ModelDownload.Of(LocalModel).ModelBytes, VoiceKey.Stored);
 
-        // A model on disk is no use without the engine that reads it, nor without the model of
-        // silence that comes with the engine: the recognizer will not open without both.
-        return ready == VoiceReadiness.Ready && _settings.VoiceEngine == VoiceEngine.Local
-            && (!WhisperNative.Ready || !File.Exists(LocalRecognizer.VadModel))
+        // A model on disk is no use without the program that reads it.
+        return ready == VoiceReadiness.Ready && _settings.VoiceEngine == VoiceEngine.Local && !LocalEngines.Ready(LocalModel)
             ? VoiceReadiness.NeedsModel
             : ready;
     }
+
+    private SpeechModel LocalModel => VoiceModel.Chosen(_settings.VoiceLocalModel);
 
     private void Press()
     {
@@ -142,7 +142,7 @@ sealed class VoiceDictation
 
         _text = DictationText.Empty;
         _input.BeginDictation();
-        _recording = new Recording(this, _settings.VoiceEngine, language, hint);
+        _recording = new Recording(this, _settings.VoiceEngine == VoiceEngine.OpenAI ? null : LocalModel, language, hint);
         if (!_recording.Open())
         {
             Cue(VoiceCue.NoMicrophone);
@@ -178,7 +178,7 @@ sealed class VoiceDictation
 
     // ---- what the worker and the mic report, brought to the window's thread ----
 
-    private void Heard(Recording from) => _window.BeginInvoke(() =>
+    private void Sounded(Recording from) => _window.BeginInvoke(() =>
     {
         if (from == _recording)
         {
@@ -194,30 +194,15 @@ sealed class VoiceDictation
         }
     });
 
-    private void Passed(Recording from, string text, bool final) => _window.BeginInvoke(() =>
+    /// The words of a recording grew: from the computer or from OpenAI.
+    private void Heard(Recording from, DictationText text, bool final) => _window.BeginInvoke(() =>
     {
         if (from != _recording)
         {
             return;
         }
 
-        _text = final ? _text.Final(text) : _text.Pass(text);
-        _input.ShowDictation(_text);
-        if (final)
-        {
-            Cue(VoiceCue.Finished);
-        }
-    });
-
-    /// Text from OpenAI: the phrases that are done and the one being read (D-317).
-    private void Phrased(Recording from, string done, string reading, bool final) => _window.BeginInvoke(() =>
-    {
-        if (from != _recording)
-        {
-            return;
-        }
-
-        _text = DictationText.Phrases(done, reading);
+        _text = text;
         _input.ShowDictation(_text);
         if (final)
         {
@@ -260,9 +245,11 @@ sealed class VoiceDictation
 
     /// One recording: the open mic and the worker that reads it. Dropped or finished, it is done;
     /// the next press makes a new one, so a late answer of an old one is easy to tell apart.
-    private sealed class Recording(VoiceDictation owner, VoiceEngine engine, string language, string hint)
+    /// model is the one that reads on this computer, null for OpenAI.
+    private sealed class Recording(VoiceDictation owner, SpeechModel? model, string language, string hint)
     {
         private readonly Microphone _mic = new();
+        private readonly VoiceMeter _meter = new(model?.Title ?? "OpenAI");
         private readonly CancellationTokenSource _dropped = new();
         private volatile bool _finishing;
 
@@ -270,7 +257,7 @@ sealed class VoiceDictation
 
         public bool Open()
         {
-            _mic.FirstSound += () => owner.Heard(this);
+            _mic.FirstSound += () => owner.Sounded(this);
             _mic.Lost += () => owner.Lost(this);
             if (!_mic.Start())
             {
@@ -278,13 +265,14 @@ sealed class VoiceDictation
                 return false;
             }
 
-            _ = engine == VoiceEngine.OpenAI ? Task.Run(WorkWithOpenAI) : Task.Run(WorkOnComputer);
+            _ = model is null ? Task.Run(WorkWithOpenAI) : Task.Run(() => WorkOnComputer(model));
             return true;
         }
 
         /// The second press: the mic closes now, the worker reads what was said to the end.
         public void Finish()
         {
+            _meter.Finishing();
             _finishing = true;
             _mic.Dispose();
         }
@@ -295,16 +283,17 @@ sealed class VoiceDictation
             _mic.Dispose();
         }
 
-        private void WorkOnComputer()
+        private void WorkOnComputer(SpeechModel chosen)
         {
-            using var recognizer = LocalRecognizer.Open(ThisComputer.Folders.VoiceModelFile, language, hint);
+            using var recognizer = LocalEngines.Open(chosen, language, hint);
             if (recognizer is null)
             {
-                Log.Write("voice input: the speech model did not load");
+                Log.Write($"voice input: the speech model did not load, {chosen.Id}");
                 owner.Gone(this);
                 return;
             }
 
+            var text = DictationText.Empty;
             while (!_finishing && !_dropped.IsCancellationRequested)
             {
                 var heard = _mic.Heard();
@@ -315,10 +304,11 @@ sealed class VoiceDictation
                 }
 
                 var started = Stopwatch.StartNew();
-                var text = Unechoed(recognizer.Read(heard), final: false);
+                text = recognizer.Read(text, heard, last: false);
+                _meter.Look();
                 if (!_finishing && !_dropped.IsCancellationRequested)
                 {
-                    owner.Passed(this, text, final: false);
+                    owner.Heard(this, text, final: false);
                 }
 
                 if (started.Elapsed < Breath)
@@ -329,7 +319,11 @@ sealed class VoiceDictation
 
             if (!_dropped.IsCancellationRequested)
             {
-                owner.Passed(this, Unechoed(recognizer.Read(_mic.Heard()), final: true), final: true);
+                var heard = _mic.Heard();
+                text = recognizer.Read(text, heard, last: true);
+                _meter.Look();
+                Log.Write(_meter.Line(heard.Length));
+                owner.Heard(this, text, final: true);
             }
         }
 
@@ -349,7 +343,7 @@ sealed class VoiceDictation
             {
                 if (!_dropped.IsCancellationRequested)
                 {
-                    owner.Phrased(this, done, reading, final: false);
+                    owner.Heard(this, DictationText.Phrases(done, reading), final: false);
                 }
             };
 
@@ -384,21 +378,10 @@ sealed class VoiceDictation
             }
             else
             {
-                owner.Phrased(this, text, "", final: true);
+                _meter.Look();
+                Log.Write(_meter.Line(sent));
+                owner.Heard(this, DictationText.Phrases(text, ""), final: true);
             }
-        }
-
-        /// whisper may give the hint back over noise as well, alone or in the middle of speech; the
-        /// echo is cut out. Every pass reads the whole recording again, so only the last one is logged.
-        private string Unechoed(string text, bool final)
-        {
-            var result = VoiceHint.WithoutEcho(text, hint);
-            if (final)
-            {
-                VoiceEchoLog.Write("Whisper", result);
-            }
-
-            return result.Text;
         }
 
         private static int Rate(TimeSpan time) => (int)(16000 * time.TotalSeconds);

@@ -494,7 +494,7 @@ public static class Strings
             ["ClaudeDidNotOpen"] = ("Claude Code did not open. Try again; the log has the details.", "Claude Code не открылся. Попробуй ещё раз — подробности в журнале."),
             ["FolderNotMade"] = ("Aiko could not create the folder {0}. The log has the details.", "Aiko не смогла создать папку {0}. Подробности в журнале."),
             ["VoiceTurnedOff"] = ("Voice input is off.", "Голосовой ввод выключен."),
-            ["VoiceNeedsModel"] = ("Voice input needs a speech model, 465MB.", "Для голосового ввода нужна модель распознавания, 465МБ."),
+            ["VoiceNeedsModel"] = ("Voice input needs a speech model.", "Для голосового ввода нужна модель распознавания."),
             ["VoiceNeedsKey"] = ("Recognition through OpenAI needs your key.", "Для распознавания через OpenAI нужен твой ключ."),
             ["VoiceOpenSettings"] = ("Open settings", "Открыть настройки"),
             ["NavTerminal"] = ("Window", "Окно"),
@@ -509,10 +509,11 @@ public static class Strings
             ["VoiceToggle"] = ("Voice input", "Голосовой ввод"),
             ["VoiceToggleWhat"] = ("{key:dictate} or the microphone button in the editor.", "{key:dictate} или кнопка микрофона в редакторе."),
             ["VoiceLanguageLabel"] = ("speech language", "язык речи"),
-            ["VoiceLanguageWhat"] = ("Whisper on your computer listens for this language. OpenAI hears the language by itself.", "Whisper на компьютере слушает этот язык. OpenAI узнаёт язык сам."),
+            ["VoiceLanguageWhat"] = ("The model on this computer listens for this language. OpenAI hears the language by itself.", "Модель на компьютере слушает этот язык. OpenAI узнаёт язык сам."),
             ["VoiceEngineLabel"] = ("recognition", "распознавание"),
             ["VoiceLocalTitle"] = ("On this computer", "На компьютере"),
-            ["VoiceLocalWhat"] = ("Whisper small. Free, and the sound stays on this computer.", "Whisper small. Бесплатно, звук не уходит с компьютера."),
+            ["VoiceLocalWhat"] = ("Free, and the sound stays on this computer.", "Бесплатно, звук не уходит с компьютера."),
+            ["VoiceModelLabel"] = ("model", "модель"),
             ["VoiceModelWillDownload"] = ("The speech model, {0}MB, downloads when you turn this on.", "Модель распознавания, {0}МБ, скачается при включении."),
             ["VoiceModelDownloaded"] = ("{0} of {1}MB downloaded", "Скачано {0} из {1}МБ"),
             ["VoiceModelReady"] = ("Model downloaded, {0}MB.", "Модель скачана, {0}МБ."),
@@ -2370,7 +2371,7 @@ public static class Strings
     /// Voice input is off.
     public static string VoiceTurnedOff => Get("VoiceTurnedOff");
 
-    /// Voice input needs a speech model, 465MB.
+    /// Voice input needs a speech model.
     public static string VoiceNeedsModel => Get("VoiceNeedsModel");
 
     /// Recognition through OpenAI needs your key.
@@ -2415,7 +2416,7 @@ public static class Strings
     /// speech language
     public static string VoiceLanguageLabel => Get("VoiceLanguageLabel");
 
-    /// Whisper on your computer listens for this language. OpenAI hears the language by itself.
+    /// The model on this computer listens for this language. OpenAI hears the language by itself.
     public static string VoiceLanguageWhat => Get("VoiceLanguageWhat");
 
     /// recognition
@@ -2424,8 +2425,11 @@ public static class Strings
     /// On this computer
     public static string VoiceLocalTitle => Get("VoiceLocalTitle");
 
-    /// Whisper small. Free, and the sound stays on this computer.
+    /// Free, and the sound stays on this computer.
     public static string VoiceLocalWhat => Get("VoiceLocalWhat");
+
+    /// model
+    public static string VoiceModelLabel => Get("VoiceModelLabel");
 
     /// The speech model, {0}MB, downloads when you turn this on.
     public static string VoiceModelWillDownload => Get("VoiceModelWillDownload");

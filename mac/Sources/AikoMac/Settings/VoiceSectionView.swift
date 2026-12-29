@@ -70,7 +70,7 @@ struct VoiceSectionView: View {
                     ZStack(alignment: .leading) {
                         Rectangle().fill(Theme.barTrack)
                         Rectangle().fill(Theme.ink)
-                            .frame(width: room.size.width * CGFloat(model.done) / CGFloat(VoiceModel.bytes))
+                            .frame(width: room.size.width * CGFloat(model.done) / CGFloat(VoiceModel.whisper.bytes))
                     }
                 }
                 .frame(height: Theme.barThin)
@@ -132,7 +132,7 @@ struct VoiceSectionView: View {
 /// page; while the page is shown it follows it.
 @MainActor
 final class VoicePageModel: ObservableObject {
-    static let totalMegabytes = VoiceModel.megabytes(VoiceModel.bytes)
+    static let totalMegabytes = VoiceModel.megabytes(VoiceModel.whisper.bytes)
 
     @Published private(set) var running = false
     @Published private(set) var done: Int64 = 0
@@ -175,7 +175,7 @@ final class VoicePageModel: ObservableObject {
     }
 
     private func showModel() {
-        ready = ModelDownload.modelBytes == VoiceModel.bytes
+        ready = ModelDownload.modelBytes == VoiceModel.whisper.bytes
         running = ModelDownload.running
         done = ModelDownload.done
         let megabytes = VoiceModel.megabytes(done)

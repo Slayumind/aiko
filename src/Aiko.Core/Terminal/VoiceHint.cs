@@ -12,7 +12,26 @@ public enum TouchKind
 
 /// A file a session touched. Hidden is a file of Aiko itself, such as its memory, which the hint
 /// leaves out.
-public sealed record FileTouch(TouchKind Kind, string Path, bool Hidden = false);
+public sealed record FileTouch(TouchKind Kind, string Path, bool Hidden = false)
+{
+    private static readonly string[] Pictures = [".png", ".jpg", ".jpeg", ".gif", ".webp"];
+
+    /// The file an event of the terminal hook names; null when it names none. The event keeps a short
+    /// name for the row of the session, so a name that was cut is no name of a file.
+    public static FileTouch? From(TerminalEvent happened)
+    {
+        TouchKind? kind = happened.Kind switch
+        {
+            TerminalEventKind.Reading => TouchKind.Read,
+            TerminalEventKind.Editing => TouchKind.Edit,
+            _ => null,
+        };
+        var name = happened.Detail;
+        return kind is { } done && FileLink.Parse(name) is not null && !Pictures.Any(end => name.EndsWith(end, StringComparison.OrdinalIgnoreCase))
+            ? new FileTouch(done, name)
+            : null;
+    }
+}
 
 /// A sentence cut out as the hint given back: how many parts it had and how many of them were items
 /// of the hint. For the log, which keeps numbers and never the words (PRIVACY.md).

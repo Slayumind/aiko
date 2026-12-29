@@ -61,18 +61,21 @@ static class CheckHome
         }
     }
 
-    /// Everything Aiko keeps except the programs and the speech model: it is half a gigabyte, so an
-    /// empty file of its size stands for it, and the settings show it as downloaded.
+    /// Everything Aiko keeps except the programs and the speech models: one is half a gigabyte, so an
+    /// empty file of its size stands for each, and the settings show it as downloaded.
     private static void CopyOf(AikoFolders real)
     {
         var copy = ThisComputer.Folders;
         Copy(Path.GetDirectoryName(real.SettingsFile)!, Path.GetDirectoryName(copy.SettingsFile)!);
-        Copy(Path.GetDirectoryName(real.LogFile)!, Path.GetDirectoryName(copy.LogFile)!, except: [real.LogFile, real.CommandsFolder, Path.GetDirectoryName(real.VoiceModelFile)!]);
-        if (new FileInfo(real.VoiceModelFile) is { Exists: true } model)
+        Copy(Path.GetDirectoryName(real.LogFile)!, Path.GetDirectoryName(copy.LogFile)!, except: [real.LogFile, real.CommandsFolder, real.VoiceModelsFolder]);
+        foreach (var model in Aiko.Core.Terminal.VoiceModel.Local)
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(copy.VoiceModelFile)!);
-            using var empty = File.Create(copy.VoiceModelFile);
-            empty.SetLength(model.Length);
+            if (new FileInfo(real.VoiceModelFile(model)) is { Exists: true } file)
+            {
+                Directory.CreateDirectory(copy.VoiceModelsFolder);
+                using var empty = File.Create(copy.VoiceModelFile(model));
+                empty.SetLength(file.Length);
+            }
         }
     }
 
