@@ -118,6 +118,9 @@ final class IslandWindow {
     }
 
     var isVisible: Bool { panel.isVisible }
+
+    /// What the island draws, for a check that compares its pictures.
+    var viewForCheck: NSView { view }
     var frame: NSRect { panel.frame }
 
     /// Where the slot of the landing is, for the self test. Nil when the island is not in hand.

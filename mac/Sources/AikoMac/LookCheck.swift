@@ -1,5 +1,6 @@
 import AikoKit
 import AppKit
+import SwiftUI
 
 /// --try-look <folder>: the window in every state with a chosen item, each one written to the folder
 /// as a picture for tools/check-plates.py, which measures that a plate reaches the edge of its place.
@@ -77,6 +78,8 @@ enum LookCheck {
     private static func rest(_ host: TerminalHost, _ folder: String) async {
         await picture(host, folder, "empty")
         voice(folder)
+        heads()
+        write(SmallLook(), folder, "small")
         _ = host.startForCheck(in: NSTemporaryDirectory())
         agents(host)
         host.askClose()
@@ -148,6 +151,33 @@ enum LookCheck {
         let italic = NSFontManager.shared.convert(terminal.font, toHaveTrait: .italicFontMask)
         let leans = CTFontGetMatrix(italic).c > 0 || NSFontManager.shared.traits(of: italic).contains(.italicFontMask)
         Log.write("self test: look \(leans ? "ok" : "FAIL") the italics of a terminal lean")
+    }
+
+    /// The capitals of a head end on the baseline at every size of the product: Head.belowBaseline from
+    /// the bottom, within a point. The twin of HeadBaselineTests on Windows. Д, Щ, Ц and Q have a tail
+    /// under the line, so the words have none of them.
+    private static func heads() {
+        let room: CGFloat = 40
+        for (width, small) in [(1000, true), (1000, false), (748, false), (320, false)] as [(CGFloat, Bool)] {
+            let size = Head.size(forWindow: width, small: small)
+            let view = NSHostingView(rootView: Head(text: "НЕНЕ HEAD", small: small, windowWidth: width).padding(room).background(Theme.background))
+            view.frame = NSRect(origin: .zero, size: view.fittingSize)
+            guard let drawn = view.bitmapImageRepForCachingDisplay(in: view.bounds) else {
+                Log.write("self test: look FAIL no picture of a head of \(Int(size))")
+                continue
+            }
+            view.cacheDisplay(in: view.bounds, to: drawn)
+            let scale = CGFloat(drawn.pixelsHigh) / view.bounds.height
+            let inked = (0..<drawn.pixelsHigh).filter { y in
+                (0..<drawn.pixelsWide).contains { (drawn.colorAt(x: $0, y: y)?.brightnessComponent ?? 0) > 0.5 }
+            }
+            let height = view.bounds.height - 2 * room
+            let baseline = height - Head.belowBaseline(size)
+            let top = inked.first.map { CGFloat($0) / scale - room } ?? -1
+            let bottom = inked.last.map { CGFloat($0 + 1) / scale - room } ?? -1
+            let stands = abs(bottom - baseline) <= 1 && top >= 0 && bottom <= height
+            Log.write("self test: look \(stands ? "ok" : "FAIL") a head of \(Int(size)) ends at \(bottom), its baseline is at \(baseline)")
+        }
     }
 
     private static func picture(_ host: TerminalHost, _ folder: String, _ name: String) async {

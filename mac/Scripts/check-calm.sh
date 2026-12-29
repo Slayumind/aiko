@@ -20,6 +20,7 @@ lines=$(grep -h "self test: calm" "$home/Library/Caches/Aiko/log.txt")
 passed=$(grep -c "calm ok without motion" <<< "$lines")
 failed=$(grep -c "calm FAIL" <<< "$lines")
 grep "calm FAIL" <<< "$lines"
+grep -o "with motion the check sees.*\|skipped the actions with motion.*" <<< "$lines"
 echo "calm: $passed actions stand at once, $failed do not"
 rm -rf "$home"
 # No line at all means that the app stopped before the end.
