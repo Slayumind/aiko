@@ -85,8 +85,16 @@ sealed class JsonFolderWatcher : IDisposable
 
     private void OnChanged(object sender, FileSystemEventArgs e) => Take(e.FullPath);
 
+    /// Windows also says "deleted" of a file that another one was moved over. Then the file is still there,
+    /// and it has a new text.
     private void OnDeleted(object sender, FileSystemEventArgs e)
     {
+        if (File.Exists(e.FullPath))
+        {
+            Take(e.FullPath);
+            return;
+        }
+
         var name = e.Name ?? "";
         lock (_texts)
         {

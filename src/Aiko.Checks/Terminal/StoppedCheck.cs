@@ -11,7 +11,8 @@ namespace Aiko.Checks;
 /// builds the command line of a started session in a fresh account folder, first with nothing saved,
 /// then with the file of the conversation. Nothing starts, nothing goes to the model; the folder is
 /// removed at the end. Without Claude Code on this computer the check says SKIP. Before that, a session
-/// whose folder is gone: the very first drawing says so in the strip and in the list.
+/// whose folder is gone: the very first drawing says so in the strip and in the list. And a session of Codex,
+/// with a small program of Windows in its place: its limit counts from the start of the session to its close.
 [System.Runtime.Versioning.SupportedOSPlatform("windows10.0.17763")]
 static class StoppedCheck
 {
@@ -50,6 +51,8 @@ static class StoppedCheck
                 var row = lost.Groups.SelectMany(group => group.Rows).Single(row => row.Id == gone);
                 Check("a folder that is gone: the first drawing says why", lost is { Problem: StartProblem.FolderGone, Terminal: null, Stopped: false });
                 Check("a folder that is gone: the row is a problem, not a sleep", row.State == RowState.Stopped && SessionRows.Says(row) == Strings.TerminalRowNotStarted, $"{row.State}, {SessionRows.Says(row)}");
+
+                CodexCounts(work, account, Check);
 
                 if (ClaudeLauncher.FindClaude() is null)
                 {
@@ -96,6 +99,31 @@ static class StoppedCheck
             }
         };
         return application.Run();
+    }
+
+    /// The limit of an agent counts while a session of it is open (D-675), and the window says when that changes.
+    private static void CodexCounts(string work, string account, Action<string, bool, string> check)
+    {
+        const string codex = "codex";
+        AgentSignIn.StandIn = Path.Combine(Environment.SystemDirectory, "where.exe");
+        var environment = new AikoEnvironment("Check", [account]) { AgentFolders = new Dictionary<string, string> { [codex] = Path.Combine(work, ".codex") } };
+        var id = Guid.NewGuid().ToString();
+        var sessions = TerminalSessions.Empty
+            .Add(id, environment.Name, work, "agent", DateTimeOffset.UtcNow.ToUnixTimeSeconds(), SessionKind.Agent, codex)
+            .Opened(id);
+        var limits = new AgentLimitsWatch(Application.Current.Dispatcher);
+        bool InUse() => limits.All(environment, null).Single(limit => limit.Agent == codex).InUse;
+
+        var host = new TerminalHost(new EnvironmentSettings([environment]), sessions, _ => null, keepsNothing: true, agentLimits: limits);
+        var said = 0;
+        host.AgentsInUseChanged += () => said++;
+        check("a session of Codex not started yet: its limit does not count", !InUse(), "");
+        // Started as for a drawing; the window is not shown, so a change of the list makes it look.
+        host.ViewForCheck();
+        host.RenameForCheck(id, "renamed");
+        check("a session of Codex runs: its limit counts, and the window says so", InUse() && said == 1, $"said {said}");
+        host.CloseForCheck(id);
+        check("the last session of Codex is closed: its limit does not count any more", !InUse() && said == 2, $"said {said}");
     }
 
     /// The flags of a command line and the word after each, for the report: no paths.

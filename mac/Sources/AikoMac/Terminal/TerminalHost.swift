@@ -51,6 +51,13 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
     /// The counts changed: the menu bar icon and the Dock icon show them.
     var onSessionsChanged: ((SessionCounts) -> Void)?
 
+    /// An agent came into use or out of it: its first session started, or its last one ended. The menu bar
+    /// and the buttons then show other limits (D-675).
+    var onAgentsInUseChanged: (() -> Void)?
+
+    /// The agents in use at the last drawing, each as its environment and its id.
+    var agentsInUse: Set<[String]> = []
+
     /// A session started to wait and the sound is due (D-375): the shell plays it.
     var onSound: ((StateSign) -> Void)?
 
@@ -217,6 +224,7 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
         wireSessionActions()
         wirePulse()
         wireGuard()
+        agentLimits.runsHere = { [weak self] environment, agent in self?.agentsInUseNow().contains([environment, agent]) ?? false }
         for environment in followed.environments {
             agentLimits.read(environment)
         }

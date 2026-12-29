@@ -135,7 +135,8 @@ enum Bridge {
             input: input,
             readFile: Disk.readIfThere,
             now: now,
-            offsetSeconds: TimeZone.current.secondsFromGMT(for: now))
+            offsetSeconds: TimeZone.current.secondsFromGMT(for: now),
+            outside: TerminalEvent.fileName(ProcessInfo.processInfo.environment[TerminalEvent.sessionVariable]) == nil)
 
         switch step {
         case .nothing:

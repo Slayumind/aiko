@@ -9,13 +9,17 @@ namespace Aiko.App;
 /// what it keeps in the folder are never read or logged (D-649).
 static class AgentSignIn
 {
+    /// A program in the place of every agent beside Claude Code. Only Aiko.Checks sets it, to start a session
+    /// of Codex on a computer without one.
+    internal static string? StandIn { get; set; }
+
     /// Looked up at every start: the app of Codex moves its program with each version.
     public static string? Find(AgentDescription agent) =>
-        agent.Account is { } account
+        StandIn ?? (agent.Account is { } account
             ? AgentAccounts.FindProgram(
                 ThisComputer.Platform, account, ClaudeLauncher.FreshPath(), ThisComputer.Home,
                 Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), ClaudeLauncher.SafeExists, NewestFirst)
-            : null;
+            : null);
 
     /// Whether the folder is signed in, as the program says.
     public static Task<bool> IsSignedIn(AgentDescription agent, string folder) =>

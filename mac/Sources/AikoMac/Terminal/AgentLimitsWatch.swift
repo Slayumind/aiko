@@ -20,6 +20,13 @@ final class AgentLimitsWatch {
     private var reading: Set<String> = []
     private var again: Set<String> = []
 
+    /// Whether a session of an agent runs in the window of Aiko, by the environment and the agent; nil until
+    /// the window is made.
+    var runsHere: ((String, String) -> Bool)?
+
+    /// Whether Claude Code works in an environment outside the window. Without it nobody can tell.
+    var worksOutside: ((AikoEnvironment) -> Bool)?
+
     /// New numbers came.
     var changed: (() -> Void)?
 
@@ -30,11 +37,21 @@ final class AgentLimitsWatch {
             .map { AgentLimit($0.key, known[$0.value] ?? .noData(environment.name)) }
     }
 
-    /// Every agent of an environment with what is known of its limits: Claude Code by its own snapshot,
-    /// the agent of the environment first.
+    /// Every agent of an environment with what is known of its limits and whether the person works with it
+    /// now: Claude Code by its own snapshot, the agent of the environment first.
     func all(_ environment: AikoEnvironment, _ claude: LimitSnapshot?) -> [AgentLimit] {
-        let all = [AgentLimit(AgentCatalog.claudeId, claude ?? .noData(environment.name))] + of(environment)
+        let all = ([AgentLimit(AgentCatalog.claudeId, claude ?? .noData(environment.name))] + of(environment)).map {
+            AgentLimit($0.agent, $0.snapshot, inUse: inUse(environment, $0.agent))
+        }
         return all.filter { $0.agent == environment.defaultAgent } + all.filter { $0.agent != environment.defaultAgent }
+    }
+
+    /// The hooks that tell of the sessions outside come with the persona (D-206).
+    private func inUse(_ environment: AikoEnvironment, _ agent: String) -> Bool {
+        AgentLimit.works(
+            agent,
+            runsHere: runsHere?(environment.name, agent) ?? false,
+            outside: environment.persona ? worksOutside?(environment) : nil)
     }
 
     /// When the last turn of a conversation ended on the limit; nil when it did not, or is not known.

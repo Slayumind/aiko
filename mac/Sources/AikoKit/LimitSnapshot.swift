@@ -118,9 +118,10 @@ public struct LimitSnapshot: Sendable, Equatable {
         windows.first { $0.kind == kind }?.resetsAt
     }
 
-    /// The first window to turn over after now; nil when none is known.
+    /// When the first window that is shown somewhere, from BranchChips.percentFrom, turns over after now;
+    /// nil when there is none. Rows: spec/cases/tray-mood, "nextReset".
     public func nextReset(_ now: Date) -> Date? {
-        windows.map(\.resetsAt).filter { $0 > now }.min()
+        windows.filter { $0.percent >= BranchChips.percentFrom }.map(\.resetsAt).filter { $0 > now }.min()
     }
 
     public func statusAt(_ now: Date, _ kind: LimitKind) -> LimitStatus? {

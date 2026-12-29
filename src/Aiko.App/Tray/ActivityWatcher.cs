@@ -31,6 +31,19 @@ sealed class ActivityWatcher : IDisposable
     /// Raised on a thread of the file system watcher, with what the file said before and says now.
     public event Action<ActivityRecord?, ActivityRecord>? Changed;
 
+    /// A session outside the window of Aiko ended. Raised on a thread of the file system watcher.
+    public event Action? OutsideEnded;
+
+    /// Whether a session outside the window of Aiko is open in one of these environments (D-675). One that
+    /// never said its end is believed for a day.
+    public bool AnyOutside(IReadOnlySet<string> environments)
+    {
+        lock (_sessions)
+        {
+            return _sessions.Values.Any(one => one.Outside && environments.Contains(one.Environment) && !ActivityRecord.IsStale(one.At, DateTimeOffset.Now));
+        }
+    }
+
     public void Dispose() => _watcher.Dispose();
 
     private void OnWritten(string name, string text)
@@ -57,9 +70,15 @@ sealed class ActivityWatcher : IDisposable
 
     private void OnRemoved(string name)
     {
+        bool outside;
         lock (_sessions)
         {
-            _sessions.Remove(name);
+            outside = _sessions.Remove(name, out var gone) && gone.Outside;
+        }
+
+        if (outside)
+        {
+            OutsideEnded?.Invoke();
         }
     }
 }

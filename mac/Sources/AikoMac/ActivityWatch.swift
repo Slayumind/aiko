@@ -16,6 +16,18 @@ final class ActivityWatch {
     /// What the file said before and what it says now.
     var changed: ((ActivityRecord?, ActivityRecord) -> Void)?
 
+    /// A session outside the window of Aiko ended.
+    var outsideEnded: (() -> Void)?
+
+    /// Whether a session outside the window of Aiko is open in one of these environments (D-675). One that
+    /// never said its end is believed for a day.
+    func anyOutside(_ environments: Set<String>) -> Bool {
+        let now = Date()
+        return sessions.values.contains {
+            $0.outside && environments.contains($0.environment.lowercased()) && !ActivityRecord.isStale($0.at, now)
+        }
+    }
+
     init(folder: String) {
         self.folder = folder
         try? FileManager.default.createDirectory(atPath: folder, withIntermediateDirectories: true)
@@ -30,6 +42,7 @@ final class ActivityWatch {
         FSEventStreamRelease(stream)
         self.stream = nil
         changed = nil
+        outsideEnded = nil
     }
 
     private func watch() {
@@ -72,6 +85,9 @@ final class ActivityWatch {
 
         for (file, record) in now where before[file] != record {
             changed?(before[file], record)
+        }
+        if before.contains(where: { $0.value.outside && now[$0.key] == nil }) {
+            outsideEnded?()
         }
     }
 

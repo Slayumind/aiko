@@ -64,7 +64,10 @@ public class AgentLimitsTests
             }
         }
 
-        return new AgentLimit(agent.GetProperty("agent").GetString()!, new LimitSnapshot("Work", LimitSource.SessionFile, now.AddSeconds(-agent.GetProperty("ageSeconds").GetInt32()), windows));
+        return new AgentLimit(agent.GetProperty("agent").GetString()!, new LimitSnapshot("Work", LimitSource.SessionFile, now.AddSeconds(-agent.GetProperty("ageSeconds").GetInt32()), windows))
+        {
+            InUse = !agent.TryGetProperty("inUse", out var use) || use.GetBoolean(),
+        };
     }
 
     [Fact]
@@ -105,6 +108,31 @@ public class AgentLimitsTests
         }
 
         Assert.True(wrong.Count == 0, string.Join("\n", wrong));
+    }
+
+    [Fact]
+    public void An_agent_is_in_use_while_a_session_of_it_is_open()
+    {
+        foreach (var row in Cases.GetProperty("use").EnumerateArray())
+        {
+            bool? outside = row.GetProperty("outside").ValueKind == JsonValueKind.Null ? null : row.GetProperty("outside").GetBoolean();
+            var got = AgentLimit.Works(row.GetProperty("agent").GetString()!, row.GetProperty("runsHere").GetBoolean(), outside);
+            Assert.True(got == row.GetProperty("inUse").GetBoolean(), row.ToString());
+        }
+    }
+
+    [Fact]
+    public void The_tooltip_names_the_agent_in_use_or_the_one_with_room()
+    {
+        foreach (var row in Cases.GetProperty("told").EnumerateArray())
+        {
+            var agents = row.GetProperty("agents").EnumerateArray().Select(agent => Agent(agent, Now)).ToList();
+            var got = LimitBadge.Told(agents, Now) is { } told ? $"{told.Agent} {LimitBadge.For(told.Snapshot, Now)!.Value.Percent}" : "none";
+            var want = row.GetProperty("told") is { ValueKind: JsonValueKind.Object } expected
+                ? $"{expected.GetProperty("agent").GetString()} {expected.GetProperty("percent").GetInt32()}"
+                : "none";
+            Assert.True(want == got, $"{row.GetProperty("name")}: {got}");
+        }
     }
 
     [Fact]

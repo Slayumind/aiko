@@ -44,6 +44,8 @@ struct SessionActivityTests {
         let json = record.toJson()
 
         #expect(ActivityRecord.fromJson(json) == record)
+        let outside = ActivityRecord(environment: "default", activity: .waiting, at: utc(2026, 9, 15, 9), outside: true)
+        #expect(ActivityRecord.fromJson(outside.toJson()) == outside)
         #expect(!json.contains("secret"))
         #expect(json.contains("+03:00"))
     }

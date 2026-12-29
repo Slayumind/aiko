@@ -1,5 +1,5 @@
 {
-  "comment": "The limits of an agent beside Claude Code (AIKO-716). reads: the new lines of a file of a session of Codex and what is known after them; before is what was known, null for nothing; a window is its percent and the second it turns over, at the time of the line. When the agent says that the limit is out, the line has no windows: the fuller window known is then at 100, as with Claude. nearest: the one limit of an environment (the chip, the column of the Office, the line of the dashboard): of two agents the one closer to its end, with its name for the sign; one agent has no sign. ageSeconds and the times of a reset are seconds from the moment of the question. step is the colour: plain, near, close, reached. accounts: the limits of one agent in the panel of Spend: name, percent, step and time of each window in English, then the name and the time in Russian; note is whether quiet words stand under them. ends: when the last turn of a session ended on the limit, null when it did not or a new turn began after it; the talk then says it stopped on the limit, with no new words. open: the limit the window of the terminal speaks for (its frame, the names of the folders, the glitches of the names): the one of the agent of the open talk; with no talk open, the one of Claude, as before there was another agent. room: how full the freest agent of the freest environment is; with an agent at work, the face of the Agents chip is tired only when no environment has an agent with room, and so is the face an event brings to the tray; face is the one with one agent at work. An agent with no numbers is no room; an environment with no numbers at all counts as one with room.",
+  "comment": "The limits of an agent beside Claude Code (AIKO-716). reads: the new lines of a file of a session of Codex and what is known after them; before is what was known, null for nothing; a window is its percent and the second it turns over, at the time of the line. When the agent says that the limit is out, the line has no windows: the fuller window known is then at 100, as with Claude. nearest: the one limit of an environment (the chip, the column of the Office, the line of the dashboard): of two agents the one closer to its end, with its name for the sign; one agent has no sign. ageSeconds and the times of a reset are seconds from the moment of the question. step is the colour: plain, near, close, reached. accounts: the limits of one agent in the panel of Spend: name, percent, step and time of each window in English, then the name and the time in Russian; note is whether quiet words stand under them. ends: when the last turn of a session ended on the limit, null when it did not or a new turn began after it; the talk then says it stopped on the limit, with no new words. open: the limit the window of the terminal speaks for (its frame, the names of the folders, the glitches of the names): the one of the agent of the open talk; with no talk open, the one of Claude, as before there was another agent. room: how full the freest agent of the freest environment is; with an agent at work, the face of the Agents chip is tired only when no environment has an agent with room, and so is the face an event brings to the tray; face is the one with one agent at work. An agent with no numbers is no room; an environment with no numbers at all counts as one with room. inUse is false for an agent the person does not work with now (D-675); missing is true. Only the limits of agents in use are shown by nearest and open, so a closed agent at its end troubles nobody. use: when an agent is in use: a session of it runs in the window of Aiko (runsHere), and for Claude Code also a session somewhere else (outside); outside is null when no hook can tell, and then Claude Code counts. told: the agent the tooltip names, with its fullest window: the one of nearest, and with nobody at work the one with the most room.",
   "reads": [
     {
       "name": "both windows of the last line",
@@ -487,6 +487,110 @@
         }
       ],
       "badge": null
+    },
+    {
+      "name": "an agent nobody works with leaves the place to the one in use",
+      "agents": [
+        {
+          "agent": "claude",
+          "fiveHour": [
+            52,
+            3600
+          ],
+          "sevenDay": [
+            12,
+            86400
+          ],
+          "ageSeconds": 10
+        },
+        {
+          "agent": "codex",
+          "fiveHour": [
+            100,
+            3600
+          ],
+          "sevenDay": [
+            16,
+            86400
+          ],
+          "ageSeconds": 10,
+          "inUse": false
+        }
+      ],
+      "badge": {
+        "agent": "claude",
+        "kind": "fiveHour",
+        "percent": 52,
+        "step": "plain"
+      }
+    },
+    {
+      "name": "the agent in use at its end is not hidden by one with room",
+      "agents": [
+        {
+          "agent": "claude",
+          "fiveHour": [
+            6,
+            3600
+          ],
+          "sevenDay": [
+            2,
+            86400
+          ],
+          "ageSeconds": 10,
+          "inUse": false
+        },
+        {
+          "agent": "codex",
+          "fiveHour": [
+            100,
+            3600
+          ],
+          "sevenDay": [
+            16,
+            86400
+          ],
+          "ageSeconds": 10
+        }
+      ],
+      "badge": {
+        "agent": "codex",
+        "kind": "fiveHour",
+        "percent": 100,
+        "step": "reached"
+      }
+    },
+    {
+      "name": "nobody works in the environment",
+      "agents": [
+        {
+          "agent": "claude",
+          "fiveHour": [
+            96,
+            3600
+          ],
+          "sevenDay": [
+            12,
+            86400
+          ],
+          "ageSeconds": 10,
+          "inUse": false
+        },
+        {
+          "agent": "codex",
+          "fiveHour": [
+            100,
+            3600
+          ],
+          "sevenDay": [
+            16,
+            86400
+          ],
+          "ageSeconds": 10,
+          "inUse": false
+        }
+      ],
+      "badge": null
     }
   ],
   "accounts": [
@@ -815,6 +919,38 @@
         "percent": 91,
         "step": "close"
       }
+    },
+    {
+      "name": "no talk open and nobody works with Claude: the window is quiet",
+      "agents": [
+        {
+          "agent": "claude",
+          "fiveHour": [
+            100,
+            3600
+          ],
+          "sevenDay": [
+            40,
+            86400
+          ],
+          "ageSeconds": 10,
+          "inUse": false
+        },
+        {
+          "agent": "codex",
+          "fiveHour": [
+            22,
+            3600
+          ],
+          "sevenDay": [
+            9,
+            86400
+          ],
+          "ageSeconds": 10
+        }
+      ],
+      "open": null,
+      "limit": null
     }
   ],
   "room": [
@@ -1063,6 +1199,175 @@
       ],
       "room": null,
       "face": "Working"
+    }
+  ],
+  "told": [
+    {
+      "name": "the agent in use closest to its end",
+      "agents": [
+        {
+          "agent": "claude",
+          "fiveHour": [
+            52,
+            3600
+          ],
+          "sevenDay": [
+            12,
+            86400
+          ],
+          "ageSeconds": 10
+        },
+        {
+          "agent": "codex",
+          "fiveHour": [
+            100,
+            3600
+          ],
+          "sevenDay": [
+            16,
+            86400
+          ],
+          "ageSeconds": 10,
+          "inUse": false
+        }
+      ],
+      "told": {
+        "agent": "claude",
+        "percent": 52
+      }
+    },
+    {
+      "name": "nobody works there: the one with the most room",
+      "agents": [
+        {
+          "agent": "codex",
+          "fiveHour": [
+            100,
+            3600
+          ],
+          "sevenDay": [
+            16,
+            86400
+          ],
+          "ageSeconds": 10,
+          "inUse": false
+        },
+        {
+          "agent": "claude",
+          "fiveHour": [
+            6,
+            3600
+          ],
+          "sevenDay": [
+            2,
+            86400
+          ],
+          "ageSeconds": 10,
+          "inUse": false
+        }
+      ],
+      "told": {
+        "agent": "claude",
+        "percent": 6
+      }
+    },
+    {
+      "name": "nobody works there and one has no numbers",
+      "agents": [
+        {
+          "agent": "claude",
+          "fiveHour": null,
+          "sevenDay": null,
+          "ageSeconds": 10,
+          "inUse": false
+        },
+        {
+          "agent": "codex",
+          "fiveHour": [
+            100,
+            3600
+          ],
+          "sevenDay": [
+            16,
+            86400
+          ],
+          "ageSeconds": 10,
+          "inUse": false
+        }
+      ],
+      "told": {
+        "agent": "codex",
+        "percent": 100
+      }
+    },
+    {
+      "name": "nothing is known",
+      "agents": [
+        {
+          "agent": "claude",
+          "fiveHour": null,
+          "sevenDay": null,
+          "ageSeconds": 10
+        },
+        {
+          "agent": "codex",
+          "fiveHour": null,
+          "sevenDay": null,
+          "ageSeconds": 10,
+          "inUse": false
+        }
+      ],
+      "told": null
+    }
+  ],
+  "use": [
+    {
+      "agent": "codex",
+      "runsHere": true,
+      "outside": false,
+      "inUse": true
+    },
+    {
+      "agent": "codex",
+      "runsHere": false,
+      "outside": false,
+      "inUse": false
+    },
+    {
+      "agent": "codex",
+      "runsHere": false,
+      "outside": true,
+      "inUse": false
+    },
+    {
+      "agent": "codex",
+      "runsHere": false,
+      "outside": null,
+      "inUse": false
+    },
+    {
+      "agent": "claude",
+      "runsHere": true,
+      "outside": false,
+      "inUse": true
+    },
+    {
+      "agent": "claude",
+      "runsHere": false,
+      "outside": false,
+      "inUse": false
+    },
+    {
+      "agent": "claude",
+      "runsHere": false,
+      "outside": true,
+      "inUse": true
+    },
+    {
+      "agent": "claude",
+      "runsHere": false,
+      "outside": null,
+      "inUse": true
     }
   ]
 }

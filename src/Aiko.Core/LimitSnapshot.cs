@@ -94,9 +94,11 @@ public sealed record LimitSnapshot(
         return null;
     }
 
-    /// The first window to turn over after now; null when none is known.
+    /// When the first window that is shown somewhere, from BranchChips.PercentFrom, turns over after now;
+    /// null when there is none. Rows: spec/cases/tray-mood, "nextReset".
     public DateTimeOffset? NextReset(DateTimeOffset now) =>
-        Windows.Select(window => (DateTimeOffset?)window.ResetsAt).Where(at => at > now).Min();
+        Windows.Where(window => window.Percent >= Terminal.BranchChips.PercentFrom)
+            .Select(window => (DateTimeOffset?)window.ResetsAt).Where(at => at > now).Min();
 
     public LimitStatus? StatusAt(DateTimeOffset now, LimitKind kind)
     {

@@ -36,6 +36,11 @@ final class AikoShell {
         self.terminalMade = true
         host.onSound = { [weak self] sign in self?.play(sign) }
         host.onSessionsChanged = { [weak self] counts in self?.showSessions(counts) }
+        host.onAgentsInUseChanged = { [weak self] in
+            // Not inside the drawing that found it.
+            guard let self else { return }
+            DispatchQueue.main.async { self.onSnapshotsChanged() }
+        }
         return host
     }()
 
@@ -80,7 +85,8 @@ final class AikoShell {
         faces.changed = { [weak self] in self?.onFaceStep() }
         let player = MoodPlay()
         player.faceChanged = { [weak self] face in self?.faces.show(face) }
-        player.limitsDue = { [weak self] in self?.showLimits() }
+        player.limitsDue = { [weak self] in self?.onSnapshotsChanged() }
+        agentLimits.worksOutside = { [weak player] in player?.worksOutside($0) ?? false }
         mood = player
         self.changingNothing = changingNothing
         followMoods()

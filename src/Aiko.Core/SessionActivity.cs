@@ -72,6 +72,10 @@ public sealed record HookEvent(string SessionId, SessionActivity Activity)
 /// AikoFolders.ActivityFolder.
 public sealed record ActivityRecord(string Environment, SessionActivity Activity, DateTimeOffset At)
 {
+    /// The session runs outside the window of Aiko: in an editor, another terminal, the app of Claude. The
+    /// window knows its own sessions better than their files do (D-675).
+    public bool Outside { get; init; }
+
     /// PostToolUse comes after every tool. The same activity within this time is not written again:
     /// the tray only needs to know the session is still alive, and 10 minutes is when it stops
     /// believing that (D-206).
@@ -109,13 +113,21 @@ public sealed record ActivityRecord(string Environment, SessionActivity Activity
 
     public static bool IsStale(DateTimeOffset written, DateTimeOffset now) => now - written > KeepFor;
 
-    public string ToJson() =>
-        new JsonObject
+    public string ToJson()
+    {
+        var root = new JsonObject
         {
             ["environment"] = Environment,
             ["activity"] = Activity.ToString(),
             ["at"] = At.ToString("O"),
-        }.ToJsonString(Plain) + "\n";
+        };
+        if (Outside)
+        {
+            root["outside"] = true;
+        }
+
+        return root.ToJsonString(Plain) + "\n";
+    }
 
     // The default encoder writes the plus of a time zone as an escape.
     private static readonly JsonSerializerOptions Plain = new() { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
@@ -133,7 +145,7 @@ public sealed record ActivityRecord(string Environment, SessionActivity Activity
                 return null;
             }
 
-            return new ActivityRecord(environment, activity, at);
+            return new ActivityRecord(environment, activity, at) { Outside = root["outside"]?.GetValue<bool>() ?? false };
         }
         catch (Exception e) when (e is JsonException or InvalidOperationException or FormatException)
         {

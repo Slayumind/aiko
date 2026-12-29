@@ -231,9 +231,18 @@ public class SharedCaseTests
             TimeSpan? Seconds(string name) =>
                 row.GetProperty(name).ValueKind == JsonValueKind.Null ? null : TimeSpan.FromSeconds(row.GetProperty(name).GetInt32());
 
-            var wait = TrayMood.LookAgainIn(Enum.Parse<AikoFace>(row.GetProperty("face").GetString()!), now + Seconds("resetIn"), now);
+            var wait = TrayMood.LookAgainIn(now + Seconds("resetIn"), now);
 
             Assert.True(wait == Seconds("seconds"), $"{row}: {wait}");
+        }
+
+        foreach (var row in cases.GetProperty("nextReset").EnumerateArray())
+        {
+            var windows = row.GetProperty("windows").EnumerateArray()
+                .Select(window => new LimitWindow(LimitKind.FiveHour, window[0].GetInt32(), now.AddSeconds(window[1].GetInt32())));
+            var next = new LimitSnapshot("Work", LimitSource.StatusLine, now, [.. windows]).NextReset(now);
+
+            Assert.True((next - now)?.TotalSeconds == (row.GetProperty("resetIn").ValueKind == JsonValueKind.Null ? null : row.GetProperty("resetIn").GetInt32()), $"{row}: {next}");
         }
     }
 

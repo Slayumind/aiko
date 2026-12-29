@@ -40,6 +40,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   the window drew a ring for a limit, and the face came for two seconds. Now the face is there all the time.
   With the personality on she looks tired as soon as one of your limits is at 75%, and sleeps when no agent has
   room left. The numbers are in the tooltip, on the environments of the window and on the Dashboard.
+- **Only the agents you work with count.** The limit of Codex tires Aiko and stands on the environment while a
+  Codex session is open. Close the last one, and it is only in Spend. Claude counts in the same way, also
+  when it runs in an editor or another terminal; with the personality off, Claude always counts.
 - **Settings are words and keys.** An action is written with its key beside it instead of a button, and
   a choice, such as the language, is a row of words with the chosen one in brackets. The OpenAI key and the speech model are removed
   with `Del`, as everything else; `K` saves the key and `M` downloads the model.

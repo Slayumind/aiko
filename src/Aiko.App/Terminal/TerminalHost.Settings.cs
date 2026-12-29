@@ -155,6 +155,8 @@ sealed partial class TerminalHost
         Draw();
     }
 
+    internal void CloseForCheck(string id) => CloseSession(id);
+
     internal string? SettingsPageForCheck => _settingsPanel?.CurrentPage;
 
     internal TerminalSessions SessionsForCheck => _sessions;

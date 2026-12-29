@@ -40,6 +40,7 @@ public class SessionActivityTests
 
         Assert.Equal(record, ActivityRecord.FromJson(json));
         Assert.DoesNotContain("secret", json);
+        Assert.Equal(record with { Outside = true }, ActivityRecord.FromJson((record with { Outside = true }).ToJson()));
         Assert.Contains("+03:00", json);
     }
 

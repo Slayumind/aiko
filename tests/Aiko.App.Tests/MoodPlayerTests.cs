@@ -40,6 +40,34 @@ public sealed class MoodPlayerTests
         Assert.Equal(new FaceNow(AikoFace.Fresh, IsMoment: false), told[^1]);
     });
 
+    /// The owner closed the last session of an agent at its end: it troubles nobody (D-675).
+    [Fact]
+    public void An_agent_nobody_works_with_does_not_make_her_tired() => Play((player, told) =>
+    {
+        player.OnLimits(WithRoomyClaude(codexInUse: true));
+        Assert.Equal(new FaceNow(AikoFace.Tired, IsMoment: false), told[^1]);
+
+        player.OnLimits(WithRoomyClaude(codexInUse: false));
+        Assert.Equal(new FaceNow(AikoFace.Fresh, IsMoment: false), told[^1]);
+    });
+
+    /// The percent on the button turns over too, and nobody else tells the window of it.
+    [Fact]
+    public void Without_a_persona_the_limits_are_shown_again_after_a_reset() => Play((player, _) =>
+    {
+        var due = 0;
+        player.LimitsDue += () => due++;
+        player.OnLimits(At(80, DateTimeOffset.Now.AddSeconds(0.2)));
+        var until = DateTime.UtcNow.AddSeconds(5);
+        while (due == 0 && DateTime.UtcNow < until)
+        {
+            Thread.Sleep(20);
+            Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+        }
+
+        Assert.Equal(1, due);
+    }, persona: false);
+
     /// A limit turns over with nobody at work, and no new number comes to say it.
     [Fact]
     public void After_a_reset_with_nobody_at_work_she_is_calm_by_herself() => Play((player, told) =>
@@ -72,6 +100,12 @@ public sealed class MoodPlayerTests
     private static EnvironmentSettings Settings(bool persona) =>
         new([new AikoEnvironment("Main", [@"C:\made-up\.claude"]) { Persona = persona }]);
 
+    private static IReadOnlyList<(string, IReadOnlyList<AgentLimit>)> WithRoomyClaude(bool codexInUse) =>
+        [("Main", [Limit(AgentCatalog.ClaudeId, 6, Later), Limit("codex", 100, Later) with { InUse = codexInUse }])];
+
     private static IReadOnlyList<(string, IReadOnlyList<AgentLimit>)> At(int percent, DateTimeOffset resets) =>
-        [("Main", [new AgentLimit(AgentCatalog.ClaudeId, new LimitSnapshot("Main", LimitSource.StatusLine, DateTimeOffset.Now, [new LimitWindow(LimitKind.FiveHour, percent, resets)]))])];
+        [("Main", [Limit(AgentCatalog.ClaudeId, percent, resets)])];
+
+    private static AgentLimit Limit(string agent, int percent, DateTimeOffset resets) =>
+        new(agent, new LimitSnapshot("Main", LimitSource.StatusLine, DateTimeOffset.Now, [new LimitWindow(LimitKind.FiveHour, percent, resets)]));
 }

@@ -231,7 +231,8 @@ static void RemindAboutBinding(string input)
 /// writes nothing, and the same activity is not written again every few seconds.
 static void RecordActivity(string configDirectory, string input)
 {
-    var step = BridgeWork.Activity(ThisComputer.Folders, configDirectory, input, path => File.Exists(path) ? File.ReadAllText(path) : null, DateTimeOffset.Now);
+    var outside = Aiko.Core.Terminal.TerminalEvent.FileName(Environment.GetEnvironmentVariable(Aiko.Core.Terminal.TerminalEvent.SessionVariable)) is null;
+    var step = BridgeWork.Activity(ThisComputer.Folders, configDirectory, input, path => File.Exists(path) ? File.ReadAllText(path) : null, DateTimeOffset.Now, outside);
     if (step.Remove is { } gone)
     {
         File.Delete(gone);

@@ -41,7 +41,8 @@ struct AgentLimitsTests {
             row?["agent"]?.stringValue ?? "",
             LimitSnapshot(
                 environment: "Work", source: .sessionFile,
-                receivedAt: now.addingTimeInterval(-Double(row?["ageSeconds"]?.int64Value ?? 0)), windows: windows(row, from: now)))
+                receivedAt: now.addingTimeInterval(-Double(row?["ageSeconds"]?.int64Value ?? 0)), windows: windows(row, from: now)),
+            inUse: row?["inUse"]?.boolValue ?? true)
     }
 
     @Test
@@ -91,6 +92,27 @@ struct AgentLimitsTests {
             let working = SessionCounts(working: 1, waiting: 0, done: 0, stopped: 0, firstWaiting: nil)
             let face = BranchChips.face(working, rooms: rooms, fullest: rooms, persona: true)
             #expect(face.map { "\($0)" } == row["face"]?.stringValue?.lowercased())
+        }
+    }
+
+    @Test
+    func anAgentIsInUseWhileASessionOfItIsOpen() {
+        #expect(!Self.rows("use").isEmpty)
+        for row in Self.rows("use") {
+            let works = AgentLimit.works(
+                row["agent"]?.stringValue ?? "", runsHere: row["runsHere"]?.boolValue ?? false, outside: row["outside"]?.boolValue)
+            #expect(works == row["inUse"]?.boolValue, "\(row.toJsonString(escaping: .relaxed))")
+        }
+    }
+
+    @Test
+    func theTooltipNamesTheAgentInUseOrTheOneWithRoom() {
+        #expect(!Self.rows("told").isEmpty)
+        for row in Self.rows("told") {
+            let told = LimitBadge.told((row["agents"]?.arrayValue ?? []).map(Self.agent), Self.now)
+            let want = row["told"].flatMap { $0.isObject ? $0 : nil }
+            #expect(told?.agent == want?["agent"]?.stringValue, "\(row["name"]?.stringValue ?? "")")
+            #expect(told.flatMap { LimitBadge.forSnapshot($0.snapshot, Self.now) }.map { Int64($0.percent) } == want?["percent"]?.int64Value)
         }
     }
 
