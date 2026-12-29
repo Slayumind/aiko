@@ -504,7 +504,7 @@ final class AikoShell {
         let ground: FaceGround = dock.isShown || island.isShown || isDarkMenuBar ? .dark : .light
         let size = dock.isShown ? Double(DockIcon.size)
             : island.isShown ? Self.islandFaceSize : Double(MenuBarIcon.size)
-        faces.show(FaceArt.draw(face, ground, size <= FaceArt.smallUpTo))
+        faces.show(FaceArt.draw(face, ground, points: size))
     }
 
     private var isDarkMenuBar: Bool {

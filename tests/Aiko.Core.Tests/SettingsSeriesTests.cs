@@ -10,19 +10,19 @@ public class SettingsSeriesTests
     private static JsonElement Cases => SpecCases.Json("face-shuffle");
 
     [Fact]
-    public void The_faces_are_the_six_of_the_cases()
+    public void The_moods_are_the_moods_of_the_cases()
     {
-        var faces = Cases.GetProperty("faces").EnumerateArray().Select(f => Enum.Parse<AikoFace>(f.GetString()!));
-        Assert.Equal(faces, FaceShuffle.Faces);
+        var moods = Cases.GetProperty("moods").EnumerateArray().Select(m => Enum.Parse<AikoMood>(m.GetString()!));
+        Assert.Equal(moods, FaceShuffle.Moods);
         Assert.Equal(Cases.GetProperty("fadeMs").GetInt32(), (int)FaceShuffle.Fade.TotalMilliseconds);
     }
 
     [Fact]
-    public void Every_roll_picks_the_face_of_the_cases()
+    public void Every_roll_picks_the_mood_of_the_cases()
     {
         foreach (var row in Cases.GetProperty("next").EnumerateArray())
         {
-            var now = Enum.Parse<AikoFace>(row[0].GetString()!);
+            var now = Enum.Parse<AikoMood>(row[0].GetString()!);
             var next = FaceShuffle.Next(now, row[1].GetDouble());
             Assert.True(next.ToString() == row[2].GetString(), row.GetRawText());
         }
@@ -31,11 +31,11 @@ public class SettingsSeriesTests
     [Fact]
     public void The_face_always_changes()
     {
-        foreach (var face in FaceShuffle.Faces)
+        foreach (var mood in FaceShuffle.Moods)
         {
             for (var roll = 0.0; roll <= 1; roll += 0.05)
             {
-                Assert.NotEqual(face, FaceShuffle.Next(face, roll));
+                Assert.NotEqual(mood, FaceShuffle.Next(mood, roll));
             }
         }
     }

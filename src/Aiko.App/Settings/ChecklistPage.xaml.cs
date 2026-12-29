@@ -40,7 +40,7 @@ public partial class ChecklistPage : UserControl, IKeyedPage
     private readonly List<ChecklistRow> _rows;
 
     /// The chibi of «Meet Aiko»: it answers the person and is still otherwise (D-656).
-    private readonly ChibiFace _meetFace = new(44);
+    private readonly ChibiFace _meetFace = new();
 
     /// The crimson mass of the last page, the only one of the first run.
     private readonly Mass _allSet = Mass.With(Strings.ChecklistAllSet);

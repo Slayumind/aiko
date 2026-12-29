@@ -91,7 +91,7 @@ final class ChecklistModel: ObservableObject {
     private var greeting = false
 
     /// The face of Aiko on «Meet Aiko»: it answers the person and is still otherwise (D-656).
-    @Published private(set) var face = AikoFace.fresh
+    @Published private(set) var mood = AikoMood.neutral
     @Published var creating = false
     /// Grows each time the field of the new name is to take the keyboard.
     @Published var newNameAsked = 0
@@ -320,7 +320,7 @@ final class ChecklistModel: ObservableObject {
     }
 
     private func changeFace() {
-        face = FaceShuffle.next(face, roll: .random(in: 0..<1))
+        mood = FaceShuffle.next(mood, roll: .random(in: 0..<1))
     }
 
     /// Where Aiko speaks, picked by the person.

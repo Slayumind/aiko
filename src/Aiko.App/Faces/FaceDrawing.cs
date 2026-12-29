@@ -9,38 +9,23 @@ namespace Aiko.App;
 static class FaceDrawing
 {
     public static DrawingImage For(AikoFace face, FaceGround ground, double pixels) =>
-        Image(FaceArt.Draw(face, ground, small: pixels <= FaceArt.SmallUpTo));
+        Image(FaceArt.Draw(face, ground, pixels));
 
-    public static DrawingImage Image(FacePicture picture)
+    public static DrawingImage For(AikoMood mood, FaceGround ground, double pixels) =>
+        Image(FaceArt.Draw(mood, ground, pixels));
+
+    private static DrawingImage Image(FacePicture picture)
     {
-        var view = new Rect(picture.ViewLeft, picture.ViewTop, picture.ViewSize, picture.ViewSize);
+        var view = new Rect(picture.Frame.Left, picture.Frame.Top, picture.Frame.Size, picture.Frame.Size);
         var root = new DrawingGroup { ClipGeometry = new RectangleGeometry(view) };
 
         // An empty square as big as the view box: without it the image shrinks to what is drawn,
         // and every face would sit at a different size and place.
         root.Children.Add(new GeometryDrawing(Brushes.Transparent, null, new RectangleGeometry(view)));
 
-        foreach (var group in picture.Groups)
+        foreach (var shape in picture.Shapes)
         {
-            var drawings = new DrawingGroup();
-            if (group.Scale != 1 || group.OffsetX != 0 || group.OffsetY != 0)
-            {
-                drawings.Transform = new TransformGroup
-                {
-                    Children =
-                    {
-                        new ScaleTransform(group.Scale, group.Scale, group.CenterX, group.CenterY),
-                        new TranslateTransform(group.OffsetX, group.OffsetY),
-                    },
-                };
-            }
-
-            foreach (var shape in group.Shapes)
-            {
-                drawings.Children.Add(Drawing(shape));
-            }
-
-            root.Children.Add(drawings);
+            root.Children.Add(Drawing(shape));
         }
 
         var image = new DrawingImage(root);
@@ -51,22 +36,11 @@ static class FaceDrawing
     private static GeometryDrawing Drawing(FaceShape shape)
     {
         // F1 is the non-zero fill rule, the one SVG uses. WPF's own default is even-odd.
-        Geometry geometry = Geometry.Parse("F1 " + shape.Data);
-        if (shape.Holes is { Count: > 0 } holes)
-        {
-            var cut = new GeometryGroup { FillRule = FillRule.Nonzero };
-            foreach (var hole in holes)
-            {
-                cut.Children.Add(Geometry.Parse("F1 " + hole));
-            }
-
-            geometry = new CombinedGeometry(GeometryCombineMode.Exclude, geometry, cut);
-        }
-
-        var fill = shape.Fill is null ? null : Brush(shape.Fill, shape.Opacity);
+        var geometry = Geometry.Parse("F1 " + shape.Data);
+        var fill = shape.Fill is null ? null : Brush(shape.Fill);
         var pen = shape.Stroke is null
             ? null
-            : new Pen(Brush(shape.Stroke, shape.Opacity), shape.StrokeWidth)
+            : new Pen(Brush(shape.Stroke), shape.Width)
             {
                 StartLineCap = PenLineCap.Round,
                 EndLineCap = PenLineCap.Round,
@@ -76,9 +50,9 @@ static class FaceDrawing
         return new GeometryDrawing(fill, pen, geometry);
     }
 
-    private static SolidColorBrush Brush(string hex, double opacity)
+    private static SolidColorBrush Brush(string hex)
     {
-        var brush = new SolidColorBrush((Color)ColorConverter.ConvertFromString(hex)) { Opacity = opacity };
+        var brush = new SolidColorBrush((Color)ColorConverter.ConvertFromString(hex));
         brush.Freeze();
         return brush;
     }

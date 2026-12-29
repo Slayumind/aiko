@@ -98,8 +98,8 @@ downloaded. Your own plugins, output style and settings stay as they are. If you
 style, the settings page tells you that the personality's style wins while it is on.
 
 Where the personality is on, Aiko shows her mood in the tray or on the island for two seconds when a
-session starts working, waits for you, finishes, fails or runs out of limit. A chibi drawing or an
-emoji, your pick.
+session starts working, waits for you, finishes, fails or runs out of limit. Her face is a small drawing
+of her porcelain mask.
 
 The skills also work without Aiko:
 

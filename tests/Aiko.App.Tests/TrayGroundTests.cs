@@ -79,6 +79,13 @@ public sealed class TrayGroundTests
     });
 
     [Fact]
+    public void The_plate_of_the_taskbar_button_is_a_whole_square() => Window.Run(() =>
+    {
+        var pixels = TrayCountTests.Pixels(RingIcon.RenderPng(32, null, null, plate: IconPlate.Button), 32);
+        Assert.All(new[] { (0, 0), (31, 0), (0, 31), (31, 31) }, corner => Assert.Equal(Tokens.Colour("BackgroundColor"), pixels[corner.Item1, corner.Item2]));
+    });
+
+    [Fact]
     public void A_new_theme_of_Windows_draws_the_icon_again() => Window.Run(() =>
     {
         var light = false;
