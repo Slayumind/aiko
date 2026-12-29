@@ -1,5 +1,5 @@
 <!--
-  The tip of every window: the island, the terminal window and the settings. It is merged into the
+  The tip of every window: the terminal window and the settings. It is merged into the
   application, not into one window, so a tip looks the same wherever it opens. The look is the one
   of the right-click menu: Surface, one line, radius 8, the small sans text. It takes the zoom of
   the window it opens over (PopupZoom).

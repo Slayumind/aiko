@@ -297,12 +297,10 @@
         </StackPanel>
       </local:ChecklistRow>
 
-      <local:ChecklistRow x:Name="PlaceRow" Item="Place" Title="{x:Static core:Strings.WizardStepWhere}">
+      <local:ChecklistRow x:Name="StartupRow" Item="Startup" Title="{x:Static core:Strings.WizardStepStartup}">
         <StackPanel>
-          <ContentControl x:Name="PlaceChoice" Focusable="False" />
-
           <CheckBox x:Name="RunAtStartup" Style="{StaticResource Tick}" Content="{x:Static core:Strings.StartWithWindows}"
-                    Margin="0,14,0,0" IsChecked="True" />
+                    IsChecked="True" />
           <CheckBox x:Name="CheckUpdates" Style="{StaticResource Tick}" Content="{x:Static core:Strings.CheckUpdatesToggle}"
                     Margin="0,10,0,0" />
         </StackPanel>
@@ -322,11 +320,10 @@
               <ColumnDefinition Width="*" />
               <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-            <TextBlock x:Name="DoneWhere" Style="{StaticResource RowName}" TextWrapping="Wrap" />
+            <TextBlock Text="{x:Static core:Strings.WizardDoneTray}" Style="{StaticResource RowName}" TextWrapping="Wrap" />
             <ContentControl x:Name="FinishPairs" Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Top" Focusable="False" />
           </Grid>
-        <TextBlock x:Name="DoneOverflow" Style="{StaticResource RowHint}" Margin="0,8,0,0"
-                   Text="{x:Static core:Strings.WizardDoneOverflow}" />
+        <TextBlock Text="{x:Static core:Strings.WizardDoneOverflow}" Style="{StaticResource RowHint}" Margin="0,8,0,0" />
         <!-- What Finish is about to change, so nothing happens behind the person's back (D-421). -->
         <StackPanel x:Name="Summary" Margin="0,14,0,0">
           <TextBlock x:Name="SummaryTitle" Text="{x:Static core:Strings.WizardSummaryTitle}" Style="{StaticResource SectionLabel}" Margin="0,0,0,6" />

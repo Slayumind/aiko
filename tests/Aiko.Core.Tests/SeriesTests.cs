@@ -80,7 +80,7 @@ public class SeriesTests
         Assert.Empty(found);
     }
 
-    /// The tab, the island, the card of the limits and the rows show a session with the same sign,
+    /// The tab and the rows show a session with the same sign,
     /// because the window takes it from one table (D-580): no file of the window names the sign of
     /// a session by hand.
     [Fact]
@@ -95,7 +95,7 @@ public class SeriesTests
         Assert.Empty(found);
     }
 
-    /// Red first, then yellow, then green: the one order of tabs, the island, the tray and the sound.
+    /// Red first, then yellow, then green: the one order of tabs, the tray and the sound.
     [Fact]
     public void Signs_go_by_importance_as_the_cases_say()
     {

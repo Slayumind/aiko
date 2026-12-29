@@ -59,7 +59,7 @@ internal class PixelBorder : Border
     }
 
     /// The pixels under the border now. It draws again when they are no longer the same.
-    protected PixelGrid TakeGrid() => _drawnOn = PixelGrid.Of(this);
+    private PixelGrid TakeGrid() => _drawnOn = PixelGrid.Of(this);
 
     /// The box the border fills, from pixel to pixel: its edges are rounded to the nearest pixel, and
     /// it is at least one pixel each way.

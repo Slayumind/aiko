@@ -40,17 +40,6 @@ struct GeneralPageView: View {
         VStack(alignment: .leading, spacing: 0) {
             PageHead(title: Strings.navGeneral)
 
-            Control.blockLabel(Strings.sectionWhenClosed)
-            place
-
-            Reveal(isOpen: state.app.place == .island) {
-                SwitchRow(title: Strings.hideIslandInFullScreen, isOn: state.app.hideIslandInFullScreen, size: Theme.textBody) { on in
-                    state.change { $0.hideIslandInFullScreen = on }
-                }
-                .padding(.top, Theme.space14)
-                .padding(.bottom, Theme.space4)
-            }
-
             Control.blockLabel(Strings.sectionStartupAndUpdates)
             SwitchRow(title: Strings.startAtLogin, isOn: startsAtLogin, size: Theme.textBody, set: setStartup)
                 .padding(.vertical, Theme.space4)
@@ -127,17 +116,6 @@ struct GeneralPageView: View {
             if version == newsVersion { news = titles }
         }
     }
-
-    // ---- where Aiko shows ----
-
-    private var place: some View {
-        Flow(gap: Theme.space20, lineGap: Theme.space10) {
-            PlaceCard(name: Strings.placeMenuBar, show: .menuBar, chosen: state.app.place == .tray) { setPlace(.tray) }
-            PlaceCard(name: Strings.placeIsland, show: .island, chosen: state.app.place == .island) { setPlace(.island) }
-        }
-    }
-
-    private func setPlace(_ place: AikoPlace) { state.change { $0.place = place } }
 
     // ---- startup and updates ----
 
@@ -393,7 +371,6 @@ struct GeneralPageView: View {
         var facts = DiagnosticsFacts()
         facts.version = AppVersion.withCommit()
         facts.system = AppVersion.system()
-        facts.place = state.app.place
         facts.language = state.app.language
         facts.startsAtLogin = LoginItem.isEnabled()
         facts.checksUpdates = state.app.checkUpdates

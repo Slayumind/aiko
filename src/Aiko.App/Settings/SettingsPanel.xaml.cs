@@ -87,7 +87,7 @@ public partial class SettingsPanel : UserControl
     /// Raised when the window has to come back in another language.
     public event Action? ReopenRequested;
 
-    /// Raised after any change, so the tray, the island and direct mode follow it at once.
+    /// Raised after any change, so the tray and direct mode follow it at once.
     public event Action? SettingsChanged;
 
     public string CurrentPage => _page;

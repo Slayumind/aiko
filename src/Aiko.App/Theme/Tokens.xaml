@@ -171,7 +171,6 @@
 
   <!-- The cut corner of a mass, at 45 degrees: one size on every mass, whatever its width and height. CutSmall: the free corners of a small plate at the edge of the screen. -->
   <sys:Double x:Key="Cut">24</sys:Double>
-  <sys:Double x:Key="CutSmall">8</sys:Double>
 
   <!-- The grain of a mass: the period of its square points, and how much of Background they add. -->
   <sys:Double x:Key="Grain">4</sys:Double>

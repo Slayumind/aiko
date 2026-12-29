@@ -75,10 +75,10 @@ public sealed class SettingsLookTests : IDisposable
         Assert.Equal(Visibility.Collapsed, saved.Visibility);
 
         var page = (GeneralPage)Page(panel);
-        page.PlaceIsland.IsChecked = true;
+        page.TerminalAtStartup.IsChecked = true;
         panel.UpdateLayout();
 
-        Assert.Equal(AikoPlace.Island, SettingsStore.Load().Place);
+        Assert.True(SettingsStore.Load().OpenTerminalAtStartup);
         Assert.Equal(Visibility.Visible, saved.Visibility);
         PointerDoor.Pump(Motion.Screen.TimeSpan + TimeSpan.FromMilliseconds(100));
         Assert.Equal(line.ActualWidth - Tokens.Get<double>("PageGutter"), saved.TranslatePoint(new Point(saved.ActualWidth, 0), line).X, 1);
@@ -105,25 +105,6 @@ public sealed class SettingsLookTests : IDisposable
         Assert.Equal(Aiko.Core.Series.PaneWidths.Default(Aiko.Core.Series.Pane.Sessions), panel.NavColumn.ActualWidth);
         Size(panel, 640);
         Assert.Equal(200, panel.NavColumn.ActualWidth);
-    });
-
-    [Fact]
-    public void The_chosen_place_of_Aiko_is_in_brackets_and_its_picture_has_a_bright_line() => InPanel(SettingsPanel.GeneralPageKey, panel =>
-    {
-        var page = (GeneralPage)Page(panel);
-        page.PlaceIsland.IsChecked = true;
-        panel.UpdateLayout();
-
-        Assert.Equal(Strings.PlaceTray, Name(page.PlaceTray));
-        Assert.Equal("[" + Strings.PlaceIsland + "]", Name(page.PlaceIsland));
-        Assert.Equal(Tokens.Colour("InkColor"), ((SolidColorBrush)Window.All<PixelBorder>(page.PlaceIsland).First().BorderBrush).Color);
-        Assert.Equal(Tokens.Colour("HairlineColor"), ((SolidColorBrush)Window.All<PixelBorder>(page.PlaceTray).First().BorderBrush).Color);
-        Assert.Equal(Strings.PlaceIsland, AutomationProperties.GetName(page.PlaceIsland));
-        Assert.True(page.IslandOnly.IsOpen);
-
-        page.PlaceTray.IsChecked = true;
-        Assert.False(page.IslandOnly.IsOpen);
-        Assert.Equal(AikoPlace.Tray, SettingsStore.Load().Place);
     });
 
     [Fact]
@@ -321,9 +302,6 @@ public sealed class SettingsLookTests : IDisposable
     private static ScrollViewer Scroll(SettingsPanel panel) => Window.All<ScrollViewer>(panel).Last(scroll => scroll.IsAncestorOf(panel.PageHost));
 
     private static List<RadioButton> Menu(SettingsPanel panel) => [.. panel.Nav.Children.OfType<RadioButton>()];
-
-    private static string Name(RadioButton place) =>
-        string.Concat(Window.All<TextBlock>(place).Last().Inlines.OfType<System.Windows.Documents.Run>().Select(run => run.Text));
 
     private static Button Word(ContentControl host, string word) =>
         Window.All<Button>((BracketChoice)host.Content).Single(button => AutomationProperties.GetName(button) == word);

@@ -19,7 +19,7 @@ public class WizardChecklistTests
         Assert.Equal(ChecklistItem.Install, WizardChecklist.NextToOpen(FreshMachine));
         Assert.Equal(ItemState.Locked, WizardChecklist.StateOf(ChecklistItem.FirstAccount, FreshMachine));
         Assert.Equal(ItemState.Locked, WizardChecklist.StateOf(ChecklistItem.Access, FreshMachine));
-        Assert.Equal(ItemState.Open, WizardChecklist.StateOf(ChecklistItem.Place, FreshMachine));
+        Assert.Equal(ItemState.Open, WizardChecklist.StateOf(ChecklistItem.Startup, FreshMachine));
         Assert.Equal((0, 10), WizardChecklist.Progress(FreshMachine));
         Assert.False(WizardChecklist.CanFinish(FreshMachine));
     }
@@ -93,11 +93,11 @@ public class WizardChecklistTests
     }
 
     [Fact]
-    public void The_place_comes_last_and_counts_once_it_was_seen()
+    public void Startup_comes_last_and_counts_once_it_was_seen()
     {
         var facts = TwoAccountsFound with { AccessGranted = true, CommandsWanted = true, FoldersVisited = true, PersonaWanted = false, OfficeWanted = true, StatsWanted = false };
 
-        Assert.Equal(ChecklistItem.Place, WizardChecklist.NextToOpen(facts));
+        Assert.Equal(ChecklistItem.Startup, WizardChecklist.NextToOpen(facts));
         Assert.Equal((9, 10), WizardChecklist.Progress(facts));
         Assert.True(WizardChecklist.CanFinish(facts));
     }
@@ -105,7 +105,7 @@ public class WizardChecklistTests
     [Fact]
     public void Every_item_is_answered_at_the_end()
     {
-        var facts = TwoAccountsFound with { AccessGranted = true, CommandsWanted = true, FoldersVisited = true, PersonaWanted = false, OfficeWanted = false, StatsWanted = false, PlaceSeen = true };
+        var facts = TwoAccountsFound with { AccessGranted = true, CommandsWanted = true, FoldersVisited = true, PersonaWanted = false, OfficeWanted = false, StatsWanted = false, StartupSeen = true };
 
         Assert.Equal((10, 10), WizardChecklist.Progress(facts));
         Assert.Null(WizardChecklist.NextToOpen(facts));
@@ -159,13 +159,13 @@ public class WizardChecklistTests
     }
 
     [Fact]
-    public void The_Office_and_privacy_come_after_meeting_Aiko_and_before_the_place()
+    public void The_Office_and_privacy_come_after_meeting_Aiko_and_before_startup()
     {
         var order = WizardChecklist.Order.ToList();
 
         Assert.Equal(order.IndexOf(ChecklistItem.MeetAiko) + 1, order.IndexOf(ChecklistItem.Office));
         Assert.Equal(order.IndexOf(ChecklistItem.Office) + 1, order.IndexOf(ChecklistItem.Privacy));
-        Assert.Equal(order.IndexOf(ChecklistItem.Privacy) + 1, order.IndexOf(ChecklistItem.Place));
+        Assert.Equal(order.IndexOf(ChecklistItem.Privacy) + 1, order.IndexOf(ChecklistItem.Startup));
     }
 
     [Fact]

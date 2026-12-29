@@ -80,57 +80,6 @@
     <Setter Property="BorderThickness" Value="1" />
   </Style>
 
-  <!-- Where to show Aiko: a small picture of a screen beside each answer, so the choice is seen
-       and not read. -->
-  <Style x:Key="PlaceCard" TargetType="RadioButton">
-    <Setter Property="FocusVisualStyle" Value="{DynamicResource {x:Static SystemParameters.FocusVisualStyleKey}}" />
-    <Setter Property="AutomationProperties.Name" Value="{Binding Tag, RelativeSource={RelativeSource Self}}" />
-    <Setter Property="Cursor" Value="Hand" />
-    <Setter Property="Width" Value="170" />
-    <Setter Property="FontFamily" Value="{StaticResource Mono}" />
-    <Setter Property="FontSize" Value="{StaticResource TextBody}" />
-    <Setter Property="Foreground" Value="{StaticResource QuietText}" />
-    <Setter Property="BorderBrush" Value="{StaticResource Hairline}" />
-    <Setter Property="local:Hover.Template" Value="True" />
-    <Setter Property="Template">
-      <Setter.Value>
-        <ControlTemplate TargetType="RadioButton">
-          <StackPanel Background="Transparent">
-            <local:PixelBorder Height="58" BorderThickness="1">
-              <local:PixelBorder.BorderBrush>
-                <MultiBinding Converter="{x:Static local:Hover.Following}">
-                  <Binding Path="BorderBrush" RelativeSource="{RelativeSource TemplatedParent}" />
-                  <Binding Path="(local:Hover.Light).Opacity" RelativeSource="{RelativeSource TemplatedParent}" />
-                </MultiBinding>
-              </local:PixelBorder.BorderBrush>
-              <ContentPresenter />
-            </local:PixelBorder>
-            <TextBlock Margin="0,6,0,0">
-              <TextBlock.Foreground>
-                <MultiBinding Converter="{x:Static local:Hover.Following}">
-                  <Binding Path="Foreground" RelativeSource="{RelativeSource TemplatedParent}" />
-                  <Binding Path="(local:Hover.Light).Opacity" RelativeSource="{RelativeSource TemplatedParent}" />
-                </MultiBinding>
-              </TextBlock.Foreground>
-              <Run x:Name="Open" /><Run Text="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}, Mode=OneWay}" /><Run x:Name="Close" /></TextBlock>
-          </StackPanel>
-          <ControlTemplate.Triggers>
-            <Trigger Property="IsChecked" Value="True">
-              <Setter TargetName="Open" Property="Text" Value="[" />
-              <Setter TargetName="Close" Property="Text" Value="]" />
-            </Trigger>
-          </ControlTemplate.Triggers>
-        </ControlTemplate>
-      </Setter.Value>
-    </Setter>
-    <Style.Triggers>
-      <Trigger Property="IsChecked" Value="True">
-        <Setter Property="Foreground" Value="{StaticResource Ink}" />
-        <Setter Property="BorderBrush" Value="{StaticResource Ink}" />
-      </Trigger>
-    </Style.Triggers>
-  </Style>
-
   <!-- The one field with a frame. Its line grows one step brighter under the mouse over MotionHover, and
        is Ink while the keyboard is in it. The template of Windows would draw its own blue line there.
        Widgets.Field gives it to the fields made in code. -->

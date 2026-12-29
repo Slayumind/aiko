@@ -2,11 +2,11 @@ using Aiko.Core.Terminal;
 
 namespace Aiko.Core.Series;
 
-/// The state of a row: one sign left of its name, in every list, on the island and on the tabs
-/// (D-552). Every sign is one character, and no two signs share it (D-571). A sign says what the
+/// The state of a row: one sign left of its name, in every list and on the tabs (D-552).
+/// Every sign is one character, and no two signs share it (D-571). A sign says what the
 /// person reads in it, not what happens inside the agent (D-580): a question, a plan to approve and
 /// a permission for a command are one sign, the agent asks you. In a row it stands in brackets,
-/// «[~]», a column three characters wide; in a count on the island and the tabs it stands alone.
+/// «[~]», a column three characters wide; in a count on the tabs it stands alone.
 /// The word of the state is only in the tip of the sign.
 public enum StateSign
 {
@@ -76,7 +76,7 @@ public static class StateSigns
     };
 
     /// The order of the signs where the person is counted (D-584): red first, then yellow, then
-    /// green. Tabs, the island, «Ждут тебя», the tray and the sound all take it from here.
+    /// green. Tabs, «Ждут тебя», the tray and the sound all take it from here.
     public static IReadOnlyList<StateSign> ByImportance(IEnumerable<StateSign> signs) =>
         [.. signs.OrderByDescending(sign => Tone(sign))];
 
@@ -98,8 +98,7 @@ public static class StateSigns
         _ => Strings.SignDone,
     };
 
-    /// The island and the tabs of the environments count only the signs where the person is
-    /// needed: `~ ? /`.
+    /// The tabs of the environments count only the signs where the person is needed: `~ ? /`.
     public static bool NeedsYou(StateSign sign) =>
         sign is StateSign.YourTurn or StateSign.AsksYou or StateSign.Stopped;
 

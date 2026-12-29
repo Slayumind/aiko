@@ -115,7 +115,7 @@ struct ChecklistPageView: View {
     private var done: some View {
         VStack(alignment: .leading, spacing: 0) {
             PageLine {
-                Control.rowName(model.island ? Strings.wizardDoneWindowIsland : Strings.wizardDoneTray)
+                Control.rowName(Strings.wizardDoneTray)
                     .fixedSize(horizontal: false, vertical: true)
             } pairs: {
                 if !steps {
@@ -123,9 +123,7 @@ struct ChecklistPageView: View {
                     PagePair(KeyPair(finish.key, finish.verb, tone: .ready)) { model.finish() }
                 }
             }
-            if !model.island {
-                Control.rowHint(Strings.wizardDoneMenuBarRoom).padding(.top, 8)
-            }
+            Control.rowHint(Strings.wizardDoneMenuBarRoom).padding(.top, 8)
             let summary = model.summary
             if !summary.isEmpty {
                 Control.sectionLabel(steps ? Strings.checklistFirst : Strings.wizardSummaryTitle).padding(.top, 14).padding(.bottom, 6)
@@ -150,7 +148,7 @@ struct ChecklistPageView: View {
         case .meetAiko: meetAiko
         case .office: office
         case .privacy: privacy
-        case .place: place
+        case .startup: startup
         }
     }
 
@@ -454,17 +452,11 @@ struct ChecklistPageView: View {
         }
     }
 
-    // ---- where Aiko shows ----
+    // ---- startup and updates ----
 
-    /// The menu bar item is the default here and the island is the equal second choice (D-250).
-    private var place: some View {
+    private var startup: some View {
         VStack(alignment: .leading, spacing: 0) {
-            BracketChoice(words: [Strings.placeMenuBar, Strings.placeIsland], chosen: model.island ? 1 : 0) { at in
-                if let at { model.island = at == 1 }
-            }
-
             SwitchRow(title: Strings.startAtLogin, isOn: model.runAtStartup) { model.runAtStartup = $0 }
-                .padding(.top, 14)
 
             SwitchRow(title: Strings.checkUpdatesToggle, isOn: model.checkUpdates, under: model.updatesWhat) {
                 model.checkUpdates = $0

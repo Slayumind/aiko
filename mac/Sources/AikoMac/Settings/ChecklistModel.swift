@@ -61,8 +61,8 @@ final class ChecklistModel: ObservableObject {
     /// Keep the plan in the Office in every environment, or not now (D-601).
     @Published var officeWanted: Bool?
 
-    /// Where Aiko lives was shown, here or in an earlier run of the checklist (D-421).
-    @Published var placeSeen = false
+    /// How Aiko starts and updates was shown, here or in an earlier run of the checklist (D-421).
+    @Published var startupSeen = false
 
     /// The step of the accounts was shown, here or in an earlier run of the checklist (AIKO-721).
     private var accountsSeen = false
@@ -72,7 +72,6 @@ final class ChecklistModel: ObservableObject {
     @Published var newName = ""
     @Published var projectFolders: [String] = []
     @Published var defaultIndex = 0
-    @Published var island = false
     @Published var runAtStartup = true
     @Published var checkUpdates = false
 
@@ -156,7 +155,7 @@ final class ChecklistModel: ObservableObject {
         facts.personaWanted = personaWanted
         facts.officeWanted = officeWanted
         facts.statsWanted = statsWanted
-        facts.placeSeen = placeSeen
+        facts.startupSeen = startupSeen
         return facts
     }
 
@@ -166,7 +165,6 @@ final class ChecklistModel: ObservableObject {
         words.connected = agents.filter { $0.isConnected }.map { $0.agent }
         words.commands = commandsInUse
         words.boundFolders = projectFolders.count
-        words.island = island
         return words
     }
 
@@ -201,7 +199,7 @@ final class ChecklistModel: ObservableObject {
         // What is already in place counts as answered, so adding a second environment asks only
         // about the second environment.
         // Somebody who finished it before connects an agent on the page of the environment.
-        placeSeen = existing.hasEnvironments
+        startupSeen = existing.hasEnvironments
         accountsSeen = existing.hasEnvironments
         if existing.hasEnvironments {
             accessGranted = existing.environments.flatMap(\.configDirectories)
@@ -233,7 +231,6 @@ final class ChecklistModel: ObservableObject {
         statsWanted = app.privacyAsked ? app.sendStats : nil
         officeWanted = existing.officeWanted
 
-        island = app.place == .island
         runAtStartup = existing.hasEnvironments ? LoginItem.isEnabled() : app.runAtStartup
         checkUpdates = app.checkUpdates
 
@@ -258,8 +255,8 @@ final class ChecklistModel: ObservableObject {
         if item != opened { passFolders() }
         opened = item
 
-        if item == .place {
-            placeSeen = true
+        if item == .startup {
+            startupSeen = true
         }
 
         if another && item == .firstAccount {
@@ -740,7 +737,7 @@ final class ChecklistModel: ObservableObject {
 
         let problems = accessGranted == true ? EnvironmentSetup.applyAccess(settings) : []
         let commands = commandsWanted == true ? EnvironmentSetup.applyCommands(settings) : nil
-        applyPlace()
+        applyApp()
 
         // Installs the persona plugin when it was turned on here. With the persona off everywhere
         // it only reads a few files.
@@ -823,7 +820,7 @@ final class ChecklistModel: ObservableObject {
     /// For a picture of the last page: every item answered, with nothing written.
     func showDoneForCheck() {
         (accessGranted, commandsWanted, personaWanted, officeWanted, statsWanted) = (true, false, true, true, false)
-        (claudeInstalled, firstSignedIn, foldersVisited, placeSeen) = (true, true, true, true)
+        (claudeInstalled, firstSignedIn, foldersVisited, startupSeen) = (true, true, true, true)
         accountsSeen = true
         open(nil)
     }
@@ -870,11 +867,11 @@ final class ChecklistModel: ObservableObject {
             : Strings.wizardUpdatesVersion
     }
 
-    private func applyPlace() {
+    /// The answers about Aiko herself, not about an environment.
+    private func applyApp() {
         LoginItem.set(runAtStartup)
 
         var app = Store.settings()
-        app.place = island ? .island : .tray
         app.runAtStartup = runAtStartup
         app.checkUpdates = checkUpdates
         app.sendStats = statsWanted == true

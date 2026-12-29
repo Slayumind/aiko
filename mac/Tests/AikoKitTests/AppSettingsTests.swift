@@ -4,13 +4,11 @@ import Testing
 
 struct AppSettingsTests {
     @Test
-    func byDefaultAikoSitsInTheTrayAndStartsWithTheSystem() {
+    func byDefaultAikoStartsWithTheSystemAndSpeaksItsLanguage() {
         let settings = AppSettings.default
 
-        #expect(settings.place == .tray)
         #expect(settings.runAtStartup)
         #expect(settings.language == .system)
-        #expect(settings.hideIslandInFullScreen)
     }
 
     @Test
@@ -60,14 +58,11 @@ struct AppSettingsTests {
     @Test
     func settingsSurviveATripThroughTheFile() {
         var settings = AppSettings()
-        settings.place = .island
         settings.runAtStartup = false
         settings.checkUpdates = true
         settings.sendStats = true
         settings.privacyAsked = true
         settings.language = .russian
-        settings.hideIslandInFullScreen = false
-        settings.island = IslandPosition(.right, 0.25)
         settings.voiceInput = true
         settings.voiceEngine = .openAI
         settings.voiceLanguage = .english
@@ -80,41 +75,86 @@ struct AppSettingsTests {
     @Test
     func choicesAreWrittenAsWords() {
         var settings = AppSettings()
-        settings.place = .island
+        settings.voiceEngine = .openAI
         settings.language = .english
 
         let json = settings.toJson()
 
-        #expect(json.contains("\"Island\""))
+        #expect(json.contains("\"OpenAI\""))
         #expect(json.contains("\"English\""))
     }
 
-    @Test(arguments: ["", "   ", "not json at all", #"{ "place": "#])
+    @Test(arguments: ["", "   ", "not json at all", #"{ "language": "#])
     func aBrokenFileReadsAsTheDefaults(json: String) {
         #expect(AppSettings.fromJson(json) == .default)
     }
 
     @Test
     func fieldsWeDoNotKnowAreIgnored() {
-        let settings = AppSettings.fromJson(#"{ "place": "Island", "somethingFromALaterVersion": 42 }"#)
+        let settings = AppSettings.fromJson(#"{ "language": "Russian", "somethingFromALaterVersion": 42 }"#)
 
-        #expect(settings.place == .island)
+        #expect(settings.language == .russian)
         #expect(settings.runAtStartup)
     }
 
     @Test
     func aChoiceWeDoNotKnowReadsAsTheDefaults() {
-        // A newer Aiko may write a place this one has never heard of. Better the whole file falls
+        // A newer Aiko may write a language this one has never heard of. Better the whole file falls
         // back than the app starts with half of it applied.
-        #expect(AppSettings.fromJson(#"{ "place": "Wallpaper" }"#) == .default)
+        #expect(AppSettings.fromJson(#"{ "language": "Klingon", "runAtStartup": false }"#) == .default)
+    }
+
+    /// Up to 0.8 Aiko could sit in an island at the edge of the screen (D-674). Whoever had it there gets
+    /// the menu bar icon after the update, keeps every other choice, and the next save takes the island
+    /// out of the file. A word nobody knows any more must not send the whole file back to the defaults.
+    @Test(arguments: ["Right", "Top"])
+    func aFileWithTheIslandKeepsEveryOtherChoice(edge: String) {
+        let settings = AppSettings.fromJson("""
+            {
+              "schemaVersion": 3,
+              "place": "Island",
+              "runAtStartup": false,
+              "checkUpdates": true,
+              "sendStats": true,
+              "privacyAsked": true,
+              "memoryShown": true,
+              "language": "Russian",
+              "hideIslandInFullScreen": false,
+              "island": { "edge": "\(edge)", "along": 0.25 },
+              "meetAikoShown": true,
+              "voiceInput": true,
+              "voiceEngine": "OpenAI",
+              "terminalShown": true,
+              "openTerminalAtStartup": true,
+              "windowZoom": 130,
+              "notifySound": false
+            }
+            """)
+
+        var expected = AppSettings()
+        expected.runAtStartup = false
+        expected.checkUpdates = true
+        expected.sendStats = true
+        expected.privacyAsked = true
+        expected.memoryShown = true
+        expected.language = .russian
+        expected.meetAikoShown = true
+        expected.voiceInput = true
+        expected.voiceEngine = .openAI
+        expected.terminalShown = true
+        expected.openTerminalAtStartup = true
+        expected.windowZoom = 130
+        expected.notifySound = false
+        #expect(settings == expected)
+        #expect(!settings.toJson().lowercased().contains("island"))
+        #expect(!settings.toJson().contains("\"place\""))
     }
 
     @Test
     func meetAikoHasNotBeenShownInAFileFrom01() {
-        let settings = AppSettings.fromJson(#"{ "schemaVersion": 1, "place": "Island" }"#)
+        let settings = AppSettings.fromJson(#"{ "schemaVersion": 1, "place": "Tray" }"#)
 
         #expect(!settings.meetAikoShown)
-        #expect(settings.place == .island)
     }
 
     @Test

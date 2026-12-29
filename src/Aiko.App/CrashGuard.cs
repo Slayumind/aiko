@@ -3,7 +3,7 @@ using System.Windows.Threading;
 
 namespace Aiko.App;
 
-/// A mistake in one window must not close Aiko: the tray, the island and the sessions of the
+/// A mistake in one window must not close Aiko: the tray and the sessions of the
 /// terminal stay. The error goes to the log with its stack, and the program goes on.
 ///
 /// An error that comes again and again, such as one in every layout pass, would fill the log and

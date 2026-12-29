@@ -204,8 +204,8 @@ enum TerminalCheck {
         let kept = host.placeForCheck(saved)
         let gone = host.placeForCheck(WindowPlace(left: 99_999, top: 99_999, width: 900, height: 600, maximized: false))
         _ = host.placeForCheck(nil)
-        func describe(_ box: Box?) -> String {
-            box.map { "\(Int($0.x)),\(Int($0.y)) \(Int($0.width))x\(Int($0.height))" } ?? "none"
+        func describe(_ area: ScreenArea?) -> String {
+            area.map { "\(Int($0.left)),\(Int($0.top)) \(Int($0.width))x\(Int($0.height))" } ?? "none"
         }
         Log.write("self test: terminal window place: saved 120,140 900x600 opens at \(describe(kept)), "
             + "a place off every screen opens at \(describe(gone))")

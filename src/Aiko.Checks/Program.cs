@@ -277,8 +277,8 @@ static class Program
             return;
         }
 
-        // Starts the real shell without writing anything and walks it through the icon, the card,
-        // a face, the island and the settings window.
+        // Starts the real shell without writing anything and walks it through the icon, a face
+        // and the settings window.
         if (args is ["--try-shell", ..])
         {
             Environment.Exit(ShellCheck.Run());
@@ -306,31 +306,10 @@ static class Program
             return;
         }
 
-        // Layout faults of the new look: frames and the shape of the island.
+        // Layout faults of the new look: frames, bars and lines.
         if (args is ["--try-look", var lookReport, ..])
         {
             Environment.Exit(LookCheck.Run(lookReport));
-            return;
-        }
-
-        // Drags the island with the real mouse to the left edge and checks where it lands.
-        if (args is ["--try-island", ..])
-        {
-            Environment.Exit(IslandCheck.Run());
-            return;
-        }
-
-        // Drags an island to the bottom edge from code and holds it there, to look at the slot.
-        if (args is ["--try-landing", ..])
-        {
-            Environment.Exit(IslandCheck.TryLanding());
-            return;
-        }
-
-        // Shows the slot of the landing at the bottom of the screen for a moment, without touching the mouse.
-        if (args is ["--try-slot", ..])
-        {
-            Environment.Exit(IslandCheck.ShowSlot());
             return;
         }
 
@@ -580,40 +559,6 @@ static class Program
             return;
         }
 
-        // Every state of the island in one picture: --snapshot-island-sheet out.png
-        if (args is ["--snapshot-island-sheet", var islandSheetPath])
-        {
-            IslandSheet.Write(islandSheetPath);
-            return;
-        }
-
-        if (args is ["--snapshot-island", var islandPath, ..])
-        {
-            var edge = args.Length > 2 && Enum.TryParse<ScreenEdge>(args[2], true, out var asked)
-                ? asked
-                : ScreenEdge.Top;
-
-            var panel = new IslandPanel();
-            panel.ShowLimits(CardSnapshot.Example());
-            panel.StandAt(edge);
-
-            // --snapshot-island out.png Left sessions: one session waits, one is done, one stopped
-            // and two work (D-364, D-409).
-            if (args is [.., "sessions"])
-            {
-                panel.ShowSessions(new SessionCounts(Working: 2, Waiting: 1, Done: 1, Stopped: 1, FirstWaiting: "a2"));
-            }
-
-            // --snapshot-island out.png Top face: another face than the calm one.
-            if (args is [.., "face"])
-            {
-                panel.ShowFace(AikoFace.Done, animate: false);
-            }
-
-            Snapshot.Write(panel, islandPath);
-            return;
-        }
-
         if (args is ["--spend-scan", var spendReport])
         {
             // The spend journal on the real logs (D-556): reads what is new, then the window of 7 and
@@ -680,7 +625,7 @@ static class Program
             // --snapshot-wizard out.png Commands | Done | Start [width] [height]
             var name = args.Length > 2 ? args[2] : "";
             ChecklistAnswers? answers = name is "Done" or "Start"
-                ? new ChecklistAnswers { Access = true, Commands = false, FoldersVisited = true, Persona = true, Office = name == "Done", Stats = false, AccountsSeen = true, PlaceSeen = true, SecondSkipped = true, Place = 1 }
+                ? new ChecklistAnswers { Access = true, Commands = false, FoldersVisited = true, Persona = true, Office = name == "Done", Stats = false, AccountsSeen = true, StartupSeen = true, SecondSkipped = true }
                 : null;
             var checklist = new SettingsPanel(SettingsPanel.ChecklistPageKey, firstRun: true, answers);
             if (answers is null && Enum.TryParse<ChecklistItem>(name, true, out var open))

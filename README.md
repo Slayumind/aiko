@@ -12,8 +12,8 @@ The goal is one window for agent sessions, your projects and your limits.
 
 That window is here, on Windows and on macOS. Real Claude Code and Codex sessions and command lines run
 in it, grouped by account and project folder, with the limits of each account in the header. Close the
-window and the sessions keep working. Aiko stays by the clock on Windows or in the menu bar on macOS,
-or as an island at the top of the screen, and shows the limits and the sessions that wait for you.
+window and the sessions keep working. Aiko stays by the clock on Windows or in the menu bar on macOS and
+shows the limits and the sessions that wait for you.
 
 Free and open source. Not affiliated with Anthropic or OpenAI.
 
@@ -97,7 +97,7 @@ Aiko installs all of this as Claude Code plugins from a marketplace on your own 
 downloaded. Your own plugins, output style and settings stay as they are. If you set your own output
 style, the settings page tells you that the personality's style wins while it is on.
 
-Aiko's face is her icon in the tray, in the menu bar and on the island, a small drawing of her porcelain mask.
+Aiko's face is her icon in the tray and in the menu bar, a small drawing of her porcelain mask.
 Where the personality is on, it changes for two seconds when a session starts working, waits for you,
 finishes, fails or runs out of limit, and looks tired while one of your limits is at 75% or more.
 

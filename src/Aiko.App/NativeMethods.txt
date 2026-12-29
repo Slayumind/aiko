@@ -4,7 +4,6 @@ NOTIFYICONDATAW
 NOTIFYICONIDENTIFIER
 NOTIFYICON_VERSION_4
 RegisterWindowMessage
-GetCursorPos
 FindWindow
 MonitorFromWindow
 MonitorFromPoint
@@ -13,14 +12,8 @@ EnumDisplayMonitors
 MONITORINFOF_PRIMARY
 GetDpiForMonitor
 GetSystemMetricsForDpi
-SetWinEventHook
-UnhookWinEvent
-GetForegroundWindow
-GetClassName
 CreateIconFromResourceEx
 DestroyIcon
-SetWindowPos
-GetWindowRect
 SetForegroundWindow
 CreatePopupMenu
 AppendMenu
@@ -37,7 +30,6 @@ SendMessage
 SendMessageTimeout
 CreateHardLink
 HWND_BROADCAST
-HWND_TOPMOST
 Direct3DCreate9
 D3D_SDK_VERSION
 PostMessage

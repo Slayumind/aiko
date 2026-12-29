@@ -26,8 +26,8 @@ public struct FaceBlend: Sendable, Equatable {
     }
 }
 
-/// The way from one face to another (D-211, D-673): one fade over MotionScreen, for the menu bar icon,
-/// the Dock icon and the island. The twin of TrayFaceMotion.cs, without the pictures Windows counts.
+/// The way from one face to another (D-211, D-673): one fade over MotionScreen, for the menu bar icon
+/// and the Dock icon. The twin of TrayFaceMotion.cs, without the pictures Windows counts.
 public enum TrayFaceMotion {
     /// The moment at t, from 0 to 1 of the time.
     public static func at(_ start: FaceBlend, _ t: Double) -> FaceBlend {

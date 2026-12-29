@@ -3,7 +3,7 @@ using System.Windows;
 namespace Aiko.App;
 
 /// The tips of every window share one look (Theme/ToolTip.xaml). The style is merged into the
-/// application before any window is made, so the island, which takes only the tokens, gets it too.
+/// application before any window is made, so every window gets it.
 static class Tips
 {
     public static Application Install(Application application)

@@ -4,7 +4,7 @@ import SwiftUI
 
 /// One face as a picture, for the window. The twin of what FaceDrawing.For hands a WPF Image on Windows.
 ///
-/// The island and the icons draw their faces themselves, because they turn from one to another. A face on
+/// The icons draw their faces themselves, because they turn from one to another. A face on
 /// a page never moves, so a picture is enough.
 enum FaceImage {
     static func make(_ picture: FacePicture, size: CGFloat, head: Bool = true, features: Bool = true) -> NSImage {

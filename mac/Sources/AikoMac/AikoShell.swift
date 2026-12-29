@@ -1,20 +1,18 @@
 import AikoKit
 import AppKit
 
-/// The one owner of everything Aiko shows on macOS: the icon in the menu bar or the island at the
-/// edge of the screen, and the terminal window with the settings in it. All of them show the same
-/// numbers and the user swaps between the two places at will, so one class decides who is told
-/// what and when.
+/// The one owner of everything Aiko shows on macOS: the icon in the menu bar, the Dock icon and
+/// the terminal window with the settings in it. All of them show the same numbers, so one class decides
+/// who is told what and when.
 ///
-/// The parts do the work: MenuBarIcon and MenuBarMenu, IslandHost, TerminalHost, ShellNumbers for what
-/// the numbers are, StartupChores for what is put right at every start. This class only connects
+/// The parts do the work: MenuBarIcon and MenuBarMenu, TerminalHost, ShellNumbers for what the
+/// numbers are, StartupChores for what is put right at every start. This class only connects
 /// them. The twin of AikoShell.cs on Windows.
 @MainActor
 final class AikoShell {
     private let numbers = ShellNumbers()
     private let icon = MenuBarIcon()
     private let menu = MenuBarMenu()
-    private let island = IslandHost()
     private let dock = DockIcon()
 
     private var watch: SnapshotWatch?
@@ -31,10 +29,7 @@ final class AikoShell {
         host.onSettingsChanged = { [weak self] in self?.onRefresh() }
         host.onShownChanged = { [weak self] shown in
             self?.windowOpen = shown
-            // The window has the Dock icon, shown or minimized: the island steps aside until the
-            // window is closed (D-409, D-410).
-            self?.island.followTerminal(shown)
-            self?.applyPlace()
+            self?.showIconUnlessInDock()
             self?.followDock(shown)
         }
         host.showUpdate(self.updates?.newerVersion != nil)
@@ -67,12 +62,8 @@ final class AikoShell {
                 self?.numbers.cards() ?? [], sessions: self?.sessions ?? .none, newerVersion: self?.updates?.newerVersion)
         }
         dock.faces = faces
-        island.faces = faces
         icon.onClick = { [weak self] in self?.onIconClicked() }
         icon.onMenu = { [weak self] in self?.onMenuRequested() }
-
-        island.onClick = { [weak self] in self?.openWindow() }
-        island.onWaitingClick = { [weak self] id in self?.terminal.openSession(id) }
     }
 
     /// A self test draws one thing to be looked at and must leave the machine as it found it.
@@ -95,12 +86,11 @@ final class AikoShell {
         followMoods()
 
         numbers.noteWhereWeHaveNoAccess()
-        applyPlace()
+        showIconUnlessInDock()
 
         let environments = Store.environments()
         Log.write("found \(environments.environments.count) environments, "
-            + "\(watcher.byFile.count) snapshot files, showing the "
-            + (Store.settings().place == .island ? "island" : "menu bar icon"))
+            + "\(watcher.byFile.count) snapshot files")
 
         // The answer about the Office of an older file comes before the question is asked.
         if !changingNothing {
@@ -206,27 +196,18 @@ final class AikoShell {
         watch?.stop()
         updates?.stop()
         mood?.stop()
-        island.close()
         icon.remove()
     }
 
-    // ---- Where Aiko sits: the menu bar icon or the island ----
+    // ---- Where Aiko sits: the menu bar icon or the Dock icon ----
 
-    /// The icon or the island, whichever the settings say. Called again after a settings change,
-    /// so a change takes effect at once. The default on macOS is the menu bar icon (D-250).
-    private func applyPlace() {
-        let settings = Store.settings()
-
-        if settings.place == .island {
+    /// The menu bar icon, unless the window is open: the window has the Dock icon, shown or minimized
+    /// (D-409, D-410).
+    private func showIconUnlessInDock() {
+        if windowOpen {
             icon.remove()
-            island.show(numbers.cards(), at: settings.island, newerVersion: updates?.newerVersion)
         } else {
-            island.close()
-            if windowOpen {
-                icon.remove()
-            } else {
-                icon.add()
-            }
+            icon.add()
         }
     }
 
@@ -239,8 +220,8 @@ final class AikoShell {
         }
     }
 
-    /// How many sessions wait, ended a turn, stopped and work (D-364, D-409): the menu bar icon, the
-    /// Dock icon and the island show them, as a number and in words.
+    /// How many sessions wait, ended a turn, stopped and work (D-364, D-409): the menu bar icon and
+    /// the Dock icon show them, as a number and in words.
     private(set) var sessions = SessionCounts.none
 
     private func showSessions(_ counts: SessionCounts) {
@@ -248,7 +229,6 @@ final class AikoShell {
         icon.badge = counts.badge
         icon.updateTooltip()
         dock.badge = counts.badge
-        island.showSessions(counts)
     }
 
     /// The menu of the Dock icon: who waits for the person, in words. A screen reader cannot read the
@@ -294,12 +274,11 @@ final class AikoShell {
     func selfTest(_ what: String, value: String? = nil) {
         selfTesting = true
         ShipSound.silent = true
-        island.changingNothing = true
         // A check opens the screen it looks at; the window does not start on the Plan.
         terminal.shownOnce = true
 
-        // AIKO_TRY_SESSIONS="waiting,done,stopped,working" puts counts on the island and the icon for
-        // a snapshot, with no sessions running.
+        // AIKO_TRY_SESSIONS="waiting,done,stopped,working" puts counts on the icon for a
+        // snapshot, with no sessions running.
         if let asked = ProcessInfo.processInfo.environment["AIKO_TRY_SESSIONS"] {
             let n = asked.split(separator: ",").map { Int($0) ?? 0 } + [0, 0, 0, 0]
             showSessions(SessionCounts(working: n[3], waiting: n[0], done: n[1], stopped: n[2], firstWaiting: n[0] > 0 ? "check" : nil))
@@ -395,8 +374,14 @@ final class AikoShell {
             return
         }
 
-        if what != "1" {
-            IslandCheck.run(what, shell: self)
+        if what == "face-icon" {
+            IconCheck.run(self)
+            return
+        }
+
+        guard what == "1" else {
+            Log.write("self test: there is no check called \(what)")
+            NSApp.terminate(nil)
             return
         }
 
@@ -424,16 +409,6 @@ final class AikoShell {
 
         Log.write("self test: menu picked \"\(Strings.settings)\", settings open: \(terminal.settingsOpenForCheck)")
         DispatchQueue.main.asyncAfter(deadline: .now() + 1) { NSApp.terminate(nil) }
-    }
-
-    /// The island the self test drives, made if the settings have Aiko in the menu bar.
-    func islandForCheck() -> IslandWindow {
-        if !island.isShown {
-            icon.remove()
-            island.show(numbers.cards(), at: Store.settings().island, newerVersion: updates?.newerVersion)
-        }
-
-        return island.window!
     }
 
     /// One face, without waiting for a session to do anything. Only the self test calls it.
@@ -470,13 +445,11 @@ final class AikoShell {
     private func showLimits() {
         mood?.onLimits(numbers.limits())
         icon.updateTooltip()
-        island.update(numbers.cards())
     }
 
     /// The daily check found a newer version, or stopped seeing one. Only the words change.
     private func onNewerVersion() {
         icon.updateTooltip()
-        island.update(numbers.cards(), newerVersion: updates?.newerVersion)
         if terminalMade {
             terminal.showUpdate(updates?.newerVersion != nil)
         }
@@ -494,16 +467,12 @@ final class AikoShell {
     /// One step of the way to another face, wherever Aiko is. Only the picture changes, nothing is read again.
     private func onFaceStep() {
         dock.redraw()
-        if island.isShown {
-            island.redraw()
-        } else {
-            icon.redraw()
-        }
+        icon.redraw()
     }
 
     // ---- The icon is clicked ----
 
-    /// A click on the icon or the island opens the terminal window, as on Windows (D-399, D-425);
+    /// A click on the icon opens the terminal window, as on Windows (D-399, D-425);
     /// before the first environment, the first run.
     private func onIconClicked() {
         openWindow()
@@ -541,7 +510,6 @@ final class AikoShell {
     private func onRefresh() {
         numbers.noteWhereWeHaveNoAccess()
         followMoods()
-        applyPlace()
         showLimits()
     }
 

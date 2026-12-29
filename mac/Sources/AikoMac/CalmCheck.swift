@@ -47,13 +47,8 @@ enum CalmCheck {
         host.closeSettings()
         host.openOffice(at: OfficePlace(.plan))
         try? await Task.sleep(for: over)
-        let island = IslandWindow()
-        island.show([], at: .default)
-        defer { island.close() }
-        let faces = FacePlay()
-        faces.changed = { island.draw(faces.blend) }
         var result: [(name: String, pixels: Int)] = []
-        for step in steps(host) + steps(faces, on: island.viewForCheck) {
+        for step in steps(host) {
             guard let view = step.on ?? host.window?.contentView else { continue }
             let before = pixels(view)
             step.act()
@@ -114,13 +109,6 @@ enum CalmCheck {
             Step(name: "the first run") { host.openSettings(at: .checklist, item: .access).firstRun = true },
             Step(name: "the next step of the first run") { OfficeCheck.press("↓", host) },
             Step(name: "the last page of the first run") { host.openSettings(at: .checklist).checklist?.showDoneForCheck() },
-        ]
-    }
-
-    private static func steps(_ faces: FacePlay, on island: NSView) -> [Step] {
-        [
-            Step(name: "another face comes to the island", on: island) { faces.show(.done) },
-            Step(name: "the calm face comes back", on: island) { faces.show(.fresh) },
         ]
     }
 

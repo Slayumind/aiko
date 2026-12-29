@@ -58,13 +58,10 @@ static class FullScreenCheck
             var host = new TerminalHost(settings, sessions, _ => null, keepsNothing: true);
             host.Show();
             await Until(() => host.AnyRunning && host.TerminalForCheck?.Drawn == true, 15000);
-            // With nothing running the window opens on the Office, and the sign on the island leads out of it.
+            // With nothing running the window opens on the Office, and a session named there leads out of it.
             Check("the window opens on the Office", host.OfficePageForCheck is not null);
-            host.OpenSession(id);
-            Check("a click on the sign of a session closes the Office", host.OfficePageForCheck is null);
-            host.OpenSettings(SettingsPanel.GeneralPageKey);
-            host.OpenSession(id);
-            Check("a click on the sign of a session closes the settings", host.SettingsPageForCheck is null);
+            Tree.Walk(application.Windows.OfType<TerminalWindow>().Single()).OfType<OfficeScene>().Single().OpenSession(id);
+            Check("a click on a session closes the Office", host.OfficePageForCheck is null);
 
             bool Typing() => host.EditorForCheck.IsVisible && host.EditorForCheck.IsKeyboardFocusWithin
                 && host.KeysLineSaysForCheck(Strings.KeysAskCommand);

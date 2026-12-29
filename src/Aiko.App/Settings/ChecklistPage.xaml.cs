@@ -19,7 +19,6 @@ public partial class ChecklistPage : UserControl, IKeyedPage
     /// stand in the keys line instead, and this has none.
     public PageKeys Keys { get; } = new();
 
-    private readonly BracketChoice _placeChoice = new([Strings.PlaceTray, Strings.PlaceIsland], 0);
     private readonly BracketChoice _meetWhere = new(["", ""], 0);
     private bool _creating;
 
@@ -60,7 +59,7 @@ public partial class ChecklistPage : UserControl, IKeyedPage
     private bool? _personaWanted;
     private bool? _statsWanted;
     private bool? _officeWanted;
-    private bool _placeSeen;
+    private bool _startupSeen;
     private bool _accountsSeen;
 
     /// "Meet Aiko" was answered with environment 2 rather than environment 1.
@@ -79,7 +78,7 @@ public partial class ChecklistPage : UserControl, IKeyedPage
         FollowFields();
 
         // The order of WizardChecklist.Order: the dots, Next and the next open item agree (D-421).
-        _rows = [InstallRow, FirstRow, SecondRow, AccessRow, CommandsRow, FoldersRow, MeetRow, OfficeRow, PrivacyRow, PlaceRow];
+        _rows = [InstallRow, FirstRow, SecondRow, AccessRow, CommandsRow, FoldersRow, MeetRow, OfficeRow, PrivacyRow, StartupRow];
         foreach (var row in _rows)
         {
             row.HeaderClicked += OnRowClicked;
@@ -91,7 +90,7 @@ public partial class ChecklistPage : UserControl, IKeyedPage
 
         MakeAccounts(answers?.AgentFolders ?? AikoEnvironment.NoFolders);
         InstallHow.Text = string.Format(InputMap.Fill(Strings.InstallHowButton), InstallCommandText);
-        PlaceChoices();
+        MakeMeetChoice();
         if (steps)
         {
             SummaryTitle.Text = Strings.ChecklistFirst;
@@ -198,7 +197,7 @@ public partial class ChecklistPage : UserControl, IKeyedPage
         PersonaWanted = _personaWanted,
         OfficeWanted = _officeWanted,
         StatsWanted = _statsWanted,
-        PlaceSeen = _placeSeen,
+        StartupSeen = _startupSeen,
     };
 
     /// Going through the wizard again starts from what is set up now, not from nothing.
@@ -208,9 +207,9 @@ public partial class ChecklistPage : UserControl, IKeyedPage
 
         // What is already in place counts as answered, so adding a second environment asks only
         // about the second environment.
-        // Somebody who finished the checklist before has seen where Aiko lives, and connects an agent on
+        // Somebody who finished the checklist before has seen how Aiko starts, and connects an agent on
         // the page of the environment.
-        _placeSeen = _accountsSeen = _existing.HasEnvironments;
+        _startupSeen = _accountsSeen = _existing.HasEnvironments;
         if (_existing.HasEnvironments)
         {
             _accessGranted = _existing.Environments.SelectMany(e => e.ConfigDirectories).All(ClaudeSettingsFile.HasOurLine) ? true : null;
@@ -238,7 +237,6 @@ public partial class ChecklistPage : UserControl, IKeyedPage
         _statsWanted = settings.PrivacyAsked ? settings.SendStats : null;
         _officeWanted = _existing.OfficeWanted;
 
-        _placeChoice.Show(settings.Place == AikoPlace.Island ? 1 : 0);
         // What Windows holds, as on the general page: Finish writes this tick back to Windows.
         RunAtStartup.IsChecked = _existing.HasEnvironments ? Startup.IsEnabled() : settings.RunAtStartup;
         CheckUpdates.IsChecked = settings.CheckUpdates;
@@ -261,8 +259,6 @@ public partial class ChecklistPage : UserControl, IKeyedPage
 
         var (done, total) = WizardChecklist.Progress(facts);
         Counter.Text = string.Format(Strings.ChecklistCount, done, total);
-        DoneWhere.Text = Island ? Strings.WizardDoneWindowIsland : Strings.WizardDoneTray;
-        DoneOverflow.Visibility = Island ? Visibility.Collapsed : Visibility.Visible;
         MeetChoice(facts.SecondSignedIn);
         OfficeFoldersNote.Text = string.Format(Strings.OfficeStepFolders, string.Join(Strings.OfficeStepAnd, OfficeFoldersToBe()));
 
@@ -478,7 +474,7 @@ public partial class ChecklistPage : UserControl, IKeyedPage
             ChecklistItem.MeetAiko => state is ItemState.Done ? Strings.StateOn : Strings.StateOptional,
             ChecklistItem.Office => state is ItemState.Done ? Strings.StateOfficeOn : "",
             ChecklistItem.Privacy => state is ItemState.Done ? Strings.StatsStateOn : Strings.StatsStateUnset,
-            ChecklistItem.Place => Island ? Strings.StateIsland : Strings.StateTray,
+            ChecklistItem.Startup => state is ItemState.Done ? "" : Strings.StateOptional,
             _ => "",
         };
     }
@@ -517,9 +513,9 @@ public partial class ChecklistPage : UserControl, IKeyedPage
             row.IsOpen = row.Item == item;
         }
 
-        var seesPlace = item == ChecklistItem.Place && !_placeSeen;
-        _placeSeen |= seesPlace;
-        if (passedFolders || seesPlace)
+        var seesStartup = item == ChecklistItem.Startup && !_startupSeen;
+        _startupSeen |= seesStartup;
+        if (passedFolders || seesStartup)
         {
             Refresh();
         }
@@ -1126,7 +1122,7 @@ public partial class ChecklistPage : UserControl, IKeyedPage
 
         var problems = ApplyAccess(settings);
         var commands = ApplyCommands(settings);
-        ApplyPlace();
+        ApplyApp();
 
         // Installs the persona plugin when it was turned on here. With the persona off everywhere it
         // only reads a few files.
@@ -1197,14 +1193,14 @@ public partial class ChecklistPage : UserControl, IKeyedPage
             ? EnvironmentSetup.ApplyCommands(settings, _functions.Where(f => f.Off.IsChecked == true).Select(f => (f.Profile.Path, f.Function)))
             : null;
 
-    private void ApplyPlace()
+    /// The answers about Aiko herself, not about an environment.
+    private void ApplyApp()
     {
         var runAtStartup = RunAtStartup.IsChecked == true;
         Startup.Set(runAtStartup);
 
         SettingsStore.Change(settings => settings with
         {
-            Place = Island ? AikoPlace.Island : AikoPlace.Tray,
             RunAtStartup = runAtStartup,
             CheckUpdates = CheckUpdates.IsChecked == true,
             SendStats = _statsWanted == true,
@@ -1271,21 +1267,10 @@ public partial class ChecklistPage : UserControl, IKeyedPage
 
     // ---- the pairs ----
 
-    /// Where Aiko lives, as the place the person chose: the island or the tray.
-    private bool Island => _placeChoice.Chosen == 1;
-
-    /// The two choices in brackets, put at their blocks once.
-    private void PlaceChoices()
+    /// Where «Meet Aiko» turns her on, a choice in brackets put at its block once.
+    private void MakeMeetChoice()
     {
-        PlaceChoice.Content = _placeChoice;
         MeetWhere.Content = _meetWhere;
-        _placeChoice.Picked += _ =>
-        {
-            if (IsLoaded)
-            {
-                Refresh();
-            }
-        };
         _meetWhere.Picked += _ =>
         {
             Refresh();

@@ -1,5 +1,5 @@
 {
-  "about": "The words of the limits in both languages (CardText). Times are counted from 0: resetsIn and timeLeft are seconds; at is a Unix time read on the UTC clock. waiting: the tip of the icon and of the island over one environment at 42 %, with who waits for the person first; agents that work are not in it (TrayText).",
+  "about": "The words of the limits in both languages (CardText). Times are counted from 0: resetsIn and timeLeft are seconds; at is a Unix time read on the UTC clock. waiting: the tip of the icon over one environment at 42 %, with who waits for the person first; agents that work are not in it (TrayText).",
   "window": [
     { "kind": "FiveHour", "model": null, "en": "5 hours", "ru": "5 часов" },
     { "kind": "SevenDay", "model": null, "en": "Week", "ru": "Неделя" },

@@ -1,11 +1,5 @@
 import Foundation
 
-/// Where Aiko sits: down by the clock, or in a small island at the edge of the screen.
-public enum AikoPlace: String, Sendable, Equatable, CaseIterable {
-    case tray = "Tray"
-    case island = "Island"
-}
-
 public enum AikoLanguage: String, Sendable, Equatable, CaseIterable {
     /// Follow the system. The other two are a deliberate choice by the user.
     case system = "System"
@@ -23,10 +17,12 @@ public struct AppSettings: Sendable, Equatable {
     /// 3 split the counting off the update check. A file of schema 2 reads as "not asked, not
     /// sending": the consent given to the old single switch covered a smaller thing than 0.2.1
     /// sends, so it is asked again rather than carried over.
+    /// Up to 0.8 a file of schema 3 also held the island: place, island and hideIslandInFullScreen
+    /// (D-674). They are read past, so whoever had the island gets the menu bar icon, and the next save
+    /// drops them.
     public static let currentSchema = 3
 
     public var schemaVersion: Int = currentSchema
-    public var place: AikoPlace = .tray
 
     /// On by default: a tray app that has to be started by hand is no use (decided 2026-09-12).
     public var runAtStartup = true
@@ -50,13 +46,6 @@ public struct AppSettings: Sendable, Equatable {
     public var memoryShown = false
 
     public var language: AikoLanguage = .system
-
-    /// Games, video and presentations take the whole screen, and the island would sit on top.
-    public var hideIslandInFullScreen = true
-
-    /// Where the island was left. Kept as an edge and a share along it, so it survives a change
-    /// of screen size.
-    public var island: IslandPosition = .default
 
     /// The checklist opens once on "Meet Aiko" for people who update from 0.1 (D-200).
     public var meetAikoShown = false
@@ -106,10 +95,6 @@ public struct AppSettings: Sendable, Equatable {
 
         // A word this version has never heard of makes the whole file fall back, the way
         // JsonSerializer throws on an unknown enum member. Better the defaults than half a file.
-        if let text = root["place"]?.stringValue {
-            guard let place = AikoPlace(rawValue: text) else { return .default }
-            settings.place = place
-        }
         if let text = root["language"]?.stringValue {
             guard let language = AikoLanguage(rawValue: text) else { return .default }
             settings.language = language
@@ -129,7 +114,6 @@ public struct AppSettings: Sendable, Equatable {
         if let value = root["sendStats"]?.boolValue { settings.sendStats = value }
         if let value = root["privacyAsked"]?.boolValue { settings.privacyAsked = value }
         if let value = root["memoryShown"]?.boolValue { settings.memoryShown = value }
-        if let value = root["hideIslandInFullScreen"]?.boolValue { settings.hideIslandInFullScreen = value }
         if let value = root["meetAikoShown"]?.boolValue { settings.meetAikoShown = value }
         if let value = root["officeAskShown"]?.boolValue { settings.officeAskShown = value }
         if let value = root["voiceInput"]?.boolValue { settings.voiceInput = value }
@@ -137,11 +121,6 @@ public struct AppSettings: Sendable, Equatable {
         if let value = root["openTerminalAtStartup"]?.boolValue { settings.openTerminalAtStartup = value }
         if let value = root["windowZoom"]?.int64Value { settings.windowZoom = Int(value) }
         if let value = root["notifySound"]?.boolValue { settings.notifySound = value }
-
-        if let object = root["island"]?.objectValue {
-            guard let text = object["edge"]?.stringValue, let edge = screenEdge(text) else { return .default }
-            settings.island = IslandPosition(edge, object["along"]?.doubleValue ?? 0)
-        }
 
         return settings
     }
@@ -153,18 +132,12 @@ public struct AppSettings: Sendable, Equatable {
     public func toJson() -> String {
         let root = JsonObject([
             ("schemaVersion", .number(String(AppSettings.currentSchema))),
-            ("place", .string(place.rawValue)),
             ("runAtStartup", .bool(runAtStartup)),
             ("checkUpdates", .bool(checkUpdates)),
             ("sendStats", .bool(sendStats)),
             ("privacyAsked", .bool(privacyAsked)),
             ("memoryShown", .bool(memoryShown)),
             ("language", .string(language.rawValue)),
-            ("hideIslandInFullScreen", .bool(hideIslandInFullScreen)),
-            ("island", .object(JsonObject([
-                ("edge", .string(name(island.edge))),
-                ("along", .number(numberText(island.along))),
-            ]))),
             ("meetAikoShown", .bool(meetAikoShown)),
             ("officeAskShown", .bool(officeAskShown)),
             ("voiceInput", .bool(voiceInput)),
@@ -177,32 +150,5 @@ public struct AppSettings: Sendable, Equatable {
         ])
 
         return JsonNode.object(root).toJsonString(indented: true) + "\n"
-    }
-
-    private static func screenEdge(_ text: String) -> ScreenEdge? {
-        switch text {
-        case "Top": return .top
-        case "Bottom": return .bottom
-        case "Left": return .left
-        case "Right": return .right
-        default: return nil
-        }
-    }
-
-    private func name(_ edge: ScreenEdge) -> String {
-        switch edge {
-        case .top: return "Top"
-        case .bottom: return "Bottom"
-        case .left: return "Left"
-        case .right: return "Right"
-        }
-    }
-
-    /// The shortest text that reads back as the same double, the way System.Text.Json writes one.
-    private func numberText(_ value: Double) -> String {
-        if value == value.rounded() && abs(value) < 1e15 {
-            return String(Int64(value))
-        }
-        return String(value)
     }
 }

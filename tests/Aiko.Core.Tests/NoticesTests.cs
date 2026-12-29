@@ -100,8 +100,7 @@ public class NoticesTests
         Assert.Equal(3, new[] { Aiko.Core.Series.SignTone.Positive, Aiko.Core.Series.SignTone.Caution, Aiko.Core.Series.SignTone.Critical }.Select(Notices.FileOf).Distinct().Count());
     }
 
-    /// Tabs and the island draw the marks the most important first: / ? ~, then * works (D-584,
-    /// D-587).
+    /// Tabs draw the marks the most important first: / ? ~, then * works (D-584, D-587).
     [Fact]
     public void Marks_go_red_then_yellow_then_green_then_working()
     {

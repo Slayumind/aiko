@@ -7,7 +7,7 @@ struct ChecklistLayoutTests {
     func theTenItemsAreReadInTheOneOrderOfTheSteps() {
         #expect(ChecklistLayout.order == [
             .install, .firstAccount, .secondEnvironment, .access,
-            .commands, .projectFolders, .meetAiko, .office, .privacy, .place,
+            .commands, .projectFolders, .meetAiko, .office, .privacy, .startup,
         ])
         #expect(Set(ChecklistLayout.order) == Set(ChecklistItem.allCases))
     }
@@ -64,6 +64,7 @@ struct ChecklistLayoutTests {
         #expect(ChecklistLayout.status(.projectFolders, .done, words) == Strings.format(Strings.stateBound, 2))
         #expect(ChecklistLayout.status(.meetAiko, .done, words) == Strings.stateOn)
         #expect(ChecklistLayout.status(.privacy, .done, words) == Strings.statsStateOn)
+        #expect(ChecklistLayout.status(.startup, .done, words).isEmpty)
     }
 
     @Test
@@ -73,16 +74,6 @@ struct ChecklistLayoutTests {
         #expect(ChecklistLayout.status(.projectFolders, .open, words) == Strings.stateOptional)
         #expect(ChecklistLayout.status(.meetAiko, .open, words) == Strings.stateOptional)
         #expect(ChecklistLayout.status(.privacy, .open, words) == Strings.statsStateUnset)
-    }
-
-    /// The menu bar item is the default on macOS (D-250), and the island is the equal second
-    /// choice: the same two answers as the tray and the island on Windows.
-    @Test
-    func wherePartSaysTheMenuBarUntilTheIslandIsPicked() {
-        var words = ChecklistWords()
-        #expect(ChecklistLayout.status(.place, .done, words) == Strings.stateMenuBar)
-
-        words.island = true
-        #expect(ChecklistLayout.status(.place, .done, words) == Strings.stateIsland)
+        #expect(ChecklistLayout.status(.startup, .open, words) == Strings.stateOptional)
     }
 }

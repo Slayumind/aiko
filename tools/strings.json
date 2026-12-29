@@ -196,13 +196,6 @@
     ]
   ],
   [
-    "SectionWhenClosed",
-    [
-      "when the window is closed",
-      "когда окно закрыто"
-    ]
-  ],
-  [
     "SectionStartupAndUpdates",
     [
       "startup and updates",
@@ -270,34 +263,6 @@
     [
       "Aiko can't find its bridge program, so nothing changed.",
       "Aiko не нашла свою программу-посредник, поэтому ничего не изменилось."
-    ]
-  ],
-  [
-    "PlaceTray",
-    [
-      "Tray",
-      "Трей"
-    ]
-  ],
-  [
-    "PlaceIsland",
-    [
-      "Island",
-      "Остров"
-    ]
-  ],
-  [
-    "PlaceMenuBar",
-    [
-      "Menu bar",
-      "Строка меню"
-    ]
-  ],
-  [
-    "HideIslandInFullScreen",
-    [
-      "Hide the island in full screen",
-      "Прятать остров в полноэкранных окнах"
     ]
   ],
   [
@@ -483,10 +448,10 @@
     ]
   ],
   [
-    "WizardStepWhere",
+    "WizardStepStartup",
     [
-      "Where to show Aiko",
-      "Где показывать Aiko"
+      "Startup and updates",
+      "Запуск и обновления"
     ]
   ],
   [
@@ -570,13 +535,6 @@
     [
       "Windows 11 hides the icons of new apps under the arrow by the clock. Drag Aiko onto the taskbar to see at once when an agent waits for you.",
       "Windows 11 прячет значки новых приложений под стрелку у часов. Перетащи Aiko на панель задач, чтобы сразу видеть, когда агент тебя ждёт."
-    ]
-  ],
-  [
-    "WizardDoneWindowIsland",
-    [
-      "Close the window and Aiko becomes an island at the top of the screen while the agents keep working. Drag it to any edge.",
-      "Закроешь окно — Aiko встанет островом вверху экрана, а агенты продолжат работу. Перетащи её к любому краю."
     ]
   ],
   [
@@ -808,27 +766,6 @@
     [
       "{0} bound",
       "привязано: {0}"
-    ]
-  ],
-  [
-    "StateTray",
-    [
-      "tray",
-      "трей"
-    ]
-  ],
-  [
-    "StateIsland",
-    [
-      "island",
-      "остров"
-    ]
-  ],
-  [
-    "StateMenuBar",
-    [
-      "menu bar",
-      "строка меню"
     ]
   ],
   [
@@ -3353,13 +3290,13 @@
   [
     "NotifyWhat",
     [
-      "The tray icon, the taskbar button and the island show how many agents wait, have finished or stopped. A number goes when you open that session.",
-      "Значок в трее, кнопка в панели задач и остров показывают, сколько агентов ждут, закончили или остановились. Число уходит, когда ты открываешь эту сессию."
+      "The tray icon and the taskbar button show how many agents wait, have finished or stopped. A number goes when you open that session.",
+      "Значок в трее и кнопка в панели задач показывают, сколько агентов ждут, закончили или остановились. Число уходит, когда ты открываешь эту сессию."
     ],
     {
       "mac": [
-        "The menu bar icon, the Dock icon and the island show how many agents wait, have finished or stopped. A number goes when you open that session.",
-        "Значок в строке меню, значок в Dock и остров показывают, сколько агентов ждут, закончили или остановились. Число уходит, когда ты открываешь эту сессию."
+        "The menu bar icon and the Dock icon show how many agents wait, have finished or stopped. A number goes when you open that session.",
+        "Значки в строке меню и в Dock показывают, сколько агентов ждут, закончили или остановились. Число уходит, когда ты открываешь эту сессию."
       ]
     }
   ],

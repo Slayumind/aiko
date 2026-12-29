@@ -10,8 +10,8 @@ namespace Aiko.App;
 /// web: a frame is a still state, so software rendering never draws a blurred middle. With motion
 /// off the end state comes at once. A second call on the same element ends the first.
 ///
-///   Snap    the thing that changed lands in SnapFrames steps: shifted by Shift on a plate of Ink. A
-///           thing with a picture on it has no plate: its owner moves it, and nothing else changes.
+///   Snap    the thing that changed lands in SnapFrames steps: shifted by Shift on a plate of
+///           Ink.
 ///   Cut     a mass or a picture opens from its left edge in CutFrames steps.
 ///   Type    the head of a new screen is set letter by letter.
 internal static class Spice
@@ -39,17 +39,8 @@ internal static class Spice
         });
     }
 
-    /// Snap with no plate, for a thing its owner moves by itself, such as a window: move is told how far
-    /// it stands from its place in each frame, and 0 at the end.
-    public static void Snap(FrameworkElement element, Action<double> move)
-    {
-        var frames = Frames("SnapFrames");
-        var shift = Tokens.Get<double>("Shift");
-        Play(element, frames, frame => move(frame < frames - 1 ? shift : 0), () => move(0));
-    }
-
     /// Ends the move that still plays on the element, if any: it is at rest at once.
-    public static void End(FrameworkElement element) => (element.GetValue(RunningProperty) as Action)?.Invoke();
+    private static void End(FrameworkElement element) => (element.GetValue(RunningProperty) as Action)?.Invoke();
 
     public static void Cut(FrameworkElement element)
     {

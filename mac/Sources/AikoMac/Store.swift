@@ -23,7 +23,7 @@ enum Store {
     }
 
     /// The settings file is written back whole, so a field this version does not know about would
-    /// be lost. Only the island's place is saved from here, and only after the person moved it.
+    /// be lost.
     static func saveSettings(_ settings: AppSettings) {
         write(folders.settingsFile, settings.toJson())
     }
@@ -108,7 +108,7 @@ enum Store {
     /// A file of Aiko, by the rule of StoredFile (D-431): a spoiled one is set aside as .bad, and
     /// one that could not be read is kept from saves until it can be. Nil gives the defaults.
     private static func readOwn(_ path: String) -> String? {
-        // The window, the menu bar and the island ask on every status line: a file that did not
+        // The window and the menu bar ask on every status line: a file that did not
         // change since the last read is not read again, as on Windows.
         let stamp = (try? FileManager.default.attributesOfItem(atPath: path)).map {
             Stamp(changed: $0[.modificationDate] as? Date ?? .distantPast, size: ($0[.size] as? NSNumber)?.int64Value ?? -1)

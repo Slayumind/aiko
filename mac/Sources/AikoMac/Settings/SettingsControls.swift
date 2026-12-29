@@ -88,34 +88,6 @@ struct Chip: View {
     }
 }
 
-/// A place where Aiko waits: a small picture of a screen and its name, so the choice is seen and not
-/// read. The chosen name is in brackets, and its picture has a line of Ink.
-struct PlaceCard: View {
-    let name: String
-    let show: ScreenPicture.Where
-    let chosen: Bool
-    let pick: () -> Void
-
-    @State private var hovering = false
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: Theme.space6) {
-            ScreenPicture(show: show)
-                .hairlineFrame(chosen ? Theme.ink : hovering ? Theme.muted : Theme.hairline)
-            Text(BracketChoice.bracketed(name, chosen))
-                .font(Theme.mono(Theme.textBody))
-                .foregroundStyle(chosen ? Theme.ink : hovering ? Theme.muted : Theme.quietText)
-        }
-        .frame(width: 170, alignment: .leading)
-        .contentShape(Rectangle())
-        .onHoverFading { hovering = $0 }
-        .onTapGesture(perform: pick)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(name)
-        .accessibilityAddTraits(chosen ? [.isButton, .isSelected] : .isButton)
-    }
-}
-
 /// The one yes or no of the window (Keyline): «[x]» or «[ ]», then the words, which wrap, and a quiet
 /// line under them that says what the choice does. The brackets are quiet, the sign is Positive. The
 /// whole row hears the click, and the words grow one step brighter under the mouse. The twin of the
@@ -432,36 +404,6 @@ extension View {
         frame(maxWidth: .infinity, alignment: .leading)
             .background(Theme.cautionZone)
             .hairlineFrame(Theme.cautionZoneLine)
-    }
-}
-
-/// The picture of a screen beside each answer of "where to show Aiko". The menu bar runs along the
-/// top of every Mac screen, so the mark sits up there and not down by a taskbar.
-struct ScreenPicture: View {
-    enum Where {
-        case menuBar
-        case island
-    }
-
-    let show: Where
-    var height: CGFloat = 58
-
-    var body: some View {
-        ZStack(alignment: .top) {
-            Rectangle().fill(Theme.background)
-
-            switch show {
-            case .menuBar:
-                ZStack(alignment: .trailing) {
-                    Rectangle().fill(Theme.barTrack)
-                    Rectangle().fill(Theme.positive).frame(width: 5, height: 5).padding(.trailing, Theme.space8)
-                }
-                .frame(height: 9)
-            case .island:
-                Rectangle().fill(Theme.barTrack).frame(width: 40, height: 9)
-            }
-        }
-        .frame(height: height)
     }
 }
 

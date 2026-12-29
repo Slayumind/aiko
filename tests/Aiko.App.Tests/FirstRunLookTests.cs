@@ -27,7 +27,7 @@ public sealed class FirstRunLookTests : IDisposable
         Office = true,
         Stats = false,
         AccountsSeen = true,
-        PlaceSeen = true,
+        StartupSeen = true,
     };
 
     private readonly TestHome _home = new();
@@ -129,7 +129,7 @@ public sealed class FirstRunLookTests : IDisposable
     [Fact]
     public void Only_the_mass_of_the_last_page_moves() => Window.Run(() =>
     {
-        using var run = new Shown(Answered with { Opened = ChecklistItem.Place });
+        using var run = new Shown(Answered with { Opened = ChecklistItem.Startup });
 
         run.Press(Key.Enter);
 
@@ -158,24 +158,10 @@ public sealed class FirstRunLookTests : IDisposable
         Assert.Equal(Strings.WizardStats, run.Seen<Head>().Single().Text);
     });
 
-    [Fact]
-    public void The_place_picked_is_said_in_the_list_at_once() => Window.Run(() =>
-    {
-        using var run = new Shown(Answered with { Opened = ChecklistItem.Place });
-        string Said() => run.Page.StepRows.Single(step => step.Item == ChecklistItem.Place).Status;
-        Assert.Equal(Strings.StateTray, Said());
-
-        Click(run.Page, Strings.PlaceIsland);
-        run.Panel.UpdateLayout();
-
-        Assert.Equal(Strings.StateIsland, Said());
-        Assert.Contains(run.Seen<RadioButton>().SelectMany(Window.All<TextBlock>), text => text.Text == Strings.StateIsland);
-    });
-
     [Theory]
     [InlineData(ChecklistItem.Install)]
     [InlineData(ChecklistItem.Privacy)]
-    [InlineData(ChecklistItem.Place)]
+    [InlineData(ChecklistItem.Startup)]
     public void The_open_step_is_whole_in_the_list_of_a_low_window(ChecklistItem item) => Window.Run(() =>
     {
         using var run = new Shown(Answered with { Opened = item }, 640, 480);
@@ -244,7 +230,7 @@ public sealed class FirstRunLookTests : IDisposable
     [Fact]
     public void A_bound_folder_makes_the_step_done() => Window.Run(() =>
     {
-        using var run = new Shown(WithSecond() with { Folders = [_home.Root], Opened = ChecklistItem.Place });
+        using var run = new Shown(WithSecond() with { Folders = [_home.Root], Opened = ChecklistItem.Startup });
 
         var folders = run.Page.StepRows.Single(step => step.Item == ChecklistItem.ProjectFolders);
         Assert.Equal((ItemState.Done, string.Format(Strings.StateBound, 1)), (folders.State, folders.Status));
@@ -270,7 +256,7 @@ public sealed class FirstRunLookTests : IDisposable
     /// A yes or no is the shared tick here as in the settings: the whole row hears the click.
     [Theory]
     [InlineData(ChecklistItem.ProjectFolders, 1)]
-    [InlineData(ChecklistItem.Place, 2)]
+    [InlineData(ChecklistItem.Startup, 2)]
     public void A_yes_or_no_is_the_shared_tick(ChecklistItem item, int count) => Window.Run(() =>
     {
         using var run = new Shown(WithSecond() with { Opened = item });
@@ -288,7 +274,7 @@ public sealed class FirstRunLookTests : IDisposable
     [Fact]
     public void Space_turns_a_tick_and_stays_out_of_the_keys_of_the_step() => Window.Run(() =>
     {
-        using var run = new Shown(Answered with { Opened = ChecklistItem.Place });
+        using var run = new Shown(Answered with { Opened = ChecklistItem.Startup });
         var tick = run.Seen<CheckBox>().First();
         var before = tick.IsChecked;
         Assert.True(PointerDoor.Focus(tick));
@@ -296,7 +282,7 @@ public sealed class FirstRunLookTests : IDisposable
         run.Type(tick, Key.Space);
 
         Assert.Equal(!before, tick.IsChecked);
-        Assert.Contains(run.Page.StepRows, step => step.Opened && step.Item == ChecklistItem.Place);
+        Assert.Contains(run.Page.StepRows, step => step.Opened && step.Item == ChecklistItem.Startup);
     });
 
     [Fact]
@@ -304,7 +290,7 @@ public sealed class FirstRunLookTests : IDisposable
     {
         foreach (var stats in new[] { true, false })
         {
-            using var run = new Shown(Answered with { Opened = ChecklistItem.Place, Stats = stats });
+            using var run = new Shown(Answered with { Opened = ChecklistItem.Startup, Stats = stats });
             var said = string.Concat(run.Seen<CheckBox>().SelectMany(Window.All<TextBlock>).Select(text => text.Text));
             Assert.Contains(Strings.WizardUpdatesVersion, said);
             Assert.Equal(stats, said.Contains(Strings.WizardUpdatesCount));
@@ -400,7 +386,7 @@ public sealed class FirstRunLookTests : IDisposable
     public void An_account_connected_in_the_first_run_comes_into_the_environment() => WithAgent(AccountStage.Connected, () =>
     {
         var folder = Path.Combine(_home.Root, Agent.ConfigFolder + "-main");
-        using var run = new Shown(WithSecond() with { Opened = ChecklistItem.Place });
+        using var run = new Shown(WithSecond() with { Opened = ChecklistItem.Startup });
         run.Page.KeepAccount(Agent.Id, folder);
         Assert.False(SettingsStore.LoadEnvironments().HasEnvironments);
 

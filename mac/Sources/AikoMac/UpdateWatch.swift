@@ -7,8 +7,7 @@ import AppKit
 /// Until 0.4.0 the Mac asked only when the button in settings was pressed. The switches promise
 /// "once a day", and a count that waits for a button counts almost nobody.
 ///
-/// Nothing pops up. The answer goes into the tooltip of the icon or the island and into the
-/// settings window.
+/// Nothing pops up. The answer goes into the tooltip of the icon and into the settings window.
 @MainActor
 final class UpdateWatch {
     /// Not at once: the first minutes after login belong to the machine, not to us.

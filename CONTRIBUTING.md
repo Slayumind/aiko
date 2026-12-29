@@ -43,7 +43,7 @@ To look at a window without running the whole app:
 dotnet run --project src/Aiko.Checks -- --snapshot-terminal window.png folders
 ```
 
-There are also `--snapshot-icon`, `--snapshot-island`,
+There are also `--snapshot-icon`,
 `--snapshot-settings <file> general|personality|terminal|privacy|env1|env2 [tall]` and `--snapshot-wizard <file> [item]`,
 which draws the checklist page with one item open, for example `Commands`.
 
