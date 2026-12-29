@@ -94,6 +94,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   together, as `2829`, and the number of today was cut at the edge.
 - **The search offers only the keys that work.** With nothing found or no row selected it still named
   `Enter`, and `Enter` did nothing.
+- **The lines of the window meet exactly.** On a screen at 150 % or with the window made larger, the lines of
+  the left column stuck out past its edge with a bright dot there, and the line over the keys could go pale.
 
 ## [0.8.1] - 2026-12-15
 

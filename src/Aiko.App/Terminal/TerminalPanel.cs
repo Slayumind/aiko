@@ -225,7 +225,7 @@ sealed partial class TerminalPanel : UserControl
 
         // The column: the pair of the branches over a line, its middle, the bottom pair under a line.
         var top = new DockPanel();
-        var topRule = new Rule { VerticalAlignment = VerticalAlignment.Bottom };
+        var topRule = new Rule { VerticalAlignment = VerticalAlignment.Bottom, EndsAtLine = true };
         DockPanel.SetDock(topRule, Dock.Bottom);
         top.Children.Add(topRule);
         top.Children.Add(_branchPair);
@@ -234,7 +234,7 @@ sealed partial class TerminalPanel : UserControl
         DockPanel.SetDock(top, Dock.Top);
         _columnInner.Children.Add(top);
         var bottom = new DockPanel();
-        var bottomRule = new Rule { VerticalAlignment = VerticalAlignment.Top };
+        var bottomRule = new Rule { VerticalAlignment = VerticalAlignment.Top, EndsAtLine = true };
         DockPanel.SetDock(bottomRule, Dock.Top);
         bottom.Children.Add(bottomRule);
         bottom.Children.Add(_bottomPair);
@@ -248,11 +248,6 @@ sealed partial class TerminalPanel : UserControl
         _columns.ColumnDefinitions.Add(new ColumnDefinition());
         var listSide = new Grid();
         listSide.Children.Add(_list);
-        // The rule at the right of the column goes with the column: a folded column leaves no line
-        // at the edge of the window, and a sliding one keeps its rule.
-        var listRule = new Rule { Orientation = Orientation.Vertical, HorizontalAlignment = HorizontalAlignment.Right, Visibility = Visibility.Collapsed };
-        _list.SizeChanged += (_, e) => listRule.Visibility = e.NewSize.Width > 0 ? Visibility.Visible : Visibility.Collapsed;
-        listSide.Children.Add(listRule);
         _columns.Children.Add(listSide);
         listSide.Children.Add(_listDivider);
         _body.Children.Add(WorkSplit(_main));
@@ -261,6 +256,14 @@ sealed partial class TerminalPanel : UserControl
         main.Children.Add(_officeHost);
         Grid.SetColumn(main, 1);
         _columns.Children.Add(main);
+
+        // The rule at the right of the column goes with the column: a folded column leaves no line
+        // at the edge of the window, and a sliding one keeps its rule. It stands over the main zone too:
+        // where the zone starts between two pixels, its ground would make the line pale. The handle of the
+        // column under it takes the mouse.
+        var listRule = new Rule { Orientation = Orientation.Vertical, HorizontalAlignment = HorizontalAlignment.Right, Visibility = Visibility.Collapsed, IsHitTestVisible = false };
+        _list.SizeChanged += (_, e) => listRule.Visibility = e.NewSize.Width > 0 ? Visibility.Visible : Visibility.Collapsed;
+        _columns.Children.Add(listRule);
 
         var all = new DockPanel();
         DockPanel.SetDock(_bar, Dock.Top);

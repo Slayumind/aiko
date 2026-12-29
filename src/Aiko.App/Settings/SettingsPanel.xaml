@@ -36,7 +36,8 @@
         <StackPanel x:Name="Nav" />
       </ScrollViewer>
     </DockPanel>
-    <local:Rule x:Name="NavLine" Orientation="Vertical" HorizontalAlignment="Right" />
+    <!-- Over the keys line, which is added later: its ground would make the end of this line pale. -->
+    <local:Rule x:Name="NavLine" Orientation="Vertical" HorizontalAlignment="Right" Panel.ZIndex="1" />
 
     <ScrollViewer x:Name="PageScroll" Grid.Column="1" x:FieldModifier="private" Style="{StaticResource QuietScroll}">
       <ContentControl x:Name="PageHost" Margin="20,20,20,40" Focusable="False" />

@@ -295,6 +295,10 @@ static class LookCheck
             panel.LayoutTransform = zoom == 1 ? Transform.Identity : new ScaleTransform(zoom, zoom);
             // Rounded to whole units, as the terminal window is (TerminalWindow).
             var root = new Border { Child = panel, UseLayoutRounding = true };
+
+            // The scale goes down to the parts that exist, and the panel makes its parts in the first layout.
+            root.Measure(new Size(1000 * zoom, 300 * zoom));
+            root.UpdateLayout();
             VisualTreeHelper.SetRootDpi(root, new DpiScale(scale, scale));
             root.Measure(new Size(1000 * zoom, 300 * zoom));
             root.Arrange(new Rect(0, 0, 1000 * zoom, 300 * zoom));
