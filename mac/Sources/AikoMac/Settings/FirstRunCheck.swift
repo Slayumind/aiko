@@ -6,6 +6,14 @@ import AppKit
 /// with such a home Aiko leaves both alone, and its app stays where it is.
 enum ApartHome {
     static let on = ProcessInfo.processInfo.environment["CFFIXED_USER_HOME"]?.isEmpty == false
+
+    /// What a check gives the bridge when it runs it as a hook of a session. Without the home of the check the
+    /// bridge wrote the events into the real one.
+    static func hook(_ session: String) -> [String: String] {
+        var environment = [TerminalEvent.sessionVariable: session, "HOME": NSHomeDirectory()]
+        environment["CFFIXED_USER_HOME"] = ProcessInfo.processInfo.environment["CFFIXED_USER_HOME"]
+        return environment
+    }
 }
 
 /// The self test doors `--try-first-run` and `--try-remove keep|all|over`: the first run answered to
