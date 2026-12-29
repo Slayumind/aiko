@@ -181,6 +181,17 @@ public class SpendJournalCaseTests
     }
 
     [Fact]
+    public void A_name_under_a_narrow_column_leaves_room_for_the_next_one()
+    {
+        foreach (var row in Cases.GetProperty("named").EnumerateArray())
+        {
+            DateOnly Day(string name) => DateOnly.Parse(row.GetProperty(name).GetString()!, CultureInfo.InvariantCulture);
+
+            Assert.True(row.GetProperty("named").GetBoolean() == SpendBoard.Named(Day("day"), Day("today"), row.GetProperty("days").GetInt32()), row.GetRawText());
+        }
+    }
+
+    [Fact]
     public void A_weight_reads_in_millions_or_as_a_share()
     {
         foreach (var language in new[] { StringLanguage.Russian, StringLanguage.English })
