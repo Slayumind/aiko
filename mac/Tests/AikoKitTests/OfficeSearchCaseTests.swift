@@ -110,8 +110,8 @@ struct OfficeSearchCaseTests {
         for row in Self.cases["keys"]?.arrayValue ?? [] {
             let parts = row.arrayValue ?? []
             let pick = Self.group(parts[0]).map { SearchKey($0, "Work", "1") }
-            let keys = SearchMoves.keys(pick, asking: parts[1].boolValue ?? false).map { String($0.key.split(separator: " ").first ?? "") }
-            #expect(keys == (parts[2].arrayValue ?? []).map { $0.stringValue ?? "" })
+            let keys = SearchMoves.keys(pick, found: parts[1].boolValue ?? false, asking: parts[2].boolValue ?? false).map { String($0.key.split(separator: " ").first ?? "") }
+            #expect(keys == (parts[3].arrayValue ?? []).map { $0.stringValue ?? "" })
         }
     }
 

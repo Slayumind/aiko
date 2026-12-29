@@ -157,7 +157,7 @@ final class SearchScreen: OfficeScreen {
     /// The search keeps its own keys line also with a card or a release in the panel: letters type the
     /// query here, so the letters of the card do not act (D-579). A question keeps its own line.
     override var keyActions: [KeyAction] {
-        let pairs = SearchMoves.keys(pick, asking: asking, session: sessionRuns)
+        let pairs = SearchMoves.keys(pick, found: !found.groups.isEmpty, asking: asking, session: sessionRuns)
         let act: (KeyPair) -> KeyAction = { pair in
             let release: @MainActor () -> Void = { [weak self] in self?.strip?.hold.release() }
             return KeyAction(pair, { [weak self] in self?.run(pair) }, release: pair.holds ? release : nil)

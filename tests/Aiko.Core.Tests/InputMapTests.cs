@@ -100,7 +100,7 @@ public partial class InputMapTests
         [
             PlanSelection.Keys(PlanScale.Day, session is null ? null : PlanPick.OfCard(new PlanKey("Aiko", 1)), session: session),
             DeckSelection.DeckKeys(selected: session is not null, session: session),
-            SearchMoves.Keys(session is null ? null : search, asking: false, session),
+            SearchMoves.Keys(session is null ? null : search, found: true, asking: false, session),
             DashSelection.Keys(dash, session is null ? null : DashPick.OfItem(new PlanKey("Aiko", 1)), session),
         ];
 

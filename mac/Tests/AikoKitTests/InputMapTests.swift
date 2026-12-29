@@ -68,7 +68,7 @@ struct InputMapTests {
             [
                 PlanSelection.keys(.day, session == nil ? nil : .ofCard(item), session: session),
                 DeckSelection.deckKeys(selected: session != nil, session: session),
-                SearchMoves.keys(session == nil ? nil : SearchKey(.cards, "Aiko", "1"), asking: false, session: session),
+                SearchMoves.keys(session == nil ? nil : SearchKey(.cards, "Aiko", "1"), found: true, asking: false, session: session),
                 DashSelection.keys(dash, session == nil ? nil : .ofItem(item), session: session),
             ]
         }
