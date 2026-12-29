@@ -43,10 +43,18 @@ final class LocalRecognizer: @unchecked Sendable {
 
     /// The text of all the sound given. Takes under a second for a phrase on Metal; call it off
     /// the main thread, and not from two threads at once.
+    ///
+    /// whisper reads half a minute at a time. Two of its defaults hurt a longer recording:
+    /// - Without timestamps it jumps to the next half minute and loses the words in between.
+    /// - It gives the words it has read to the next half minute, and one wrong phrase came back thirteen
+    ///   times. So every half minute gets the hint alone: the hint is carried, and the room for text
+    ///   (n_max_text_ctx) holds its tokens and the one mark whisper puts before them.
     func read(_ samples: [Float]) -> String {
         var parameters = whisper_full_default_params(WHISPER_SAMPLING_GREEDY)
         parameters.n_threads = Int32(min(max(ProcessInfo.processInfo.activeProcessorCount / 2, 1), 8))
-        parameters.no_timestamps = true
+        parameters.no_timestamps = false
+        parameters.carry_initial_prompt = true
+        parameters.n_max_text_ctx = (hint.isEmpty ? 0 : whisper_token_count(context, hint)) + 1
         parameters.print_progress = false
         parameters.print_realtime = false
         parameters.print_timestamps = false

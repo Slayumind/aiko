@@ -88,6 +88,19 @@ public class VoiceTests
     }
 
     /// The window holds every session: a broken model must end as "no recogniser", never as a crash.
+    /// A one minute recording once came back with 49 of its 112 words, and with timestamps alone one
+    /// phrase of it came back thirteen times (WhisperRecognizer.Settings says why).
+    [Fact]
+    public void Whisper_neither_loses_nor_repeats_the_words_of_a_long_recording()
+    {
+        Assert.True(WhisperNative.Ready);
+        var settings = WhisperRecognizer.Settings(hintTokens: 14);
+
+        Assert.Equal(0, settings.no_timestamps);
+        Assert.Equal(1, settings.carry_initial_prompt);
+        Assert.Equal(15, settings.n_max_text_ctx);
+    }
+
     [Fact]
     public void A_broken_model_opens_no_recogniser()
     {

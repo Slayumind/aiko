@@ -14,6 +14,7 @@ sealed unsafe class WhisperRecognizer : ILocalRecognizer
     private readonly IntPtr _context;
     private readonly IntPtr _language;
     private readonly IntPtr _hint;
+    private readonly int _hintTokens;
     private readonly IntPtr _vadModel;
     private readonly string _hintText;
 
@@ -23,6 +24,7 @@ sealed unsafe class WhisperRecognizer : ILocalRecognizer
         _language = Marshal.StringToCoTaskMemUTF8(language);
         _hintText = hint;
         _hint = hint.Length > 0 ? Marshal.StringToCoTaskMemUTF8(hint) : IntPtr.Zero;
+        _hintTokens = hint.Length > 0 ? WhisperNative.whisper_token_count(context, _hint) : 0;
         _vadModel = Marshal.StringToCoTaskMemUTF8(vadModel);
     }
 
@@ -59,17 +61,32 @@ sealed unsafe class WhisperRecognizer : ILocalRecognizer
         return soFar.Final(result.Text);
     }
 
-    private string Pass(float[] samples)
+    /// What every pass asks of whisper, whatever the language and the words of the hint.
+    ///
+    /// whisper reads half a minute at a time. Two of its defaults hurt a longer recording:
+    /// - Without timestamps it jumps to the next half minute and loses the words in between.
+    /// - It gives the words it has read to the next half minute, and one wrong phrase came back thirteen
+    ///   times. So every half minute gets the hint alone: the hint is carried, and the room for text
+    ///   (n_max_text_ctx) holds its tokens and the one mark whisper puts before them.
+    internal static WhisperNative.FullParams Settings(int hintTokens)
     {
         var parameters = WhisperNative.DefaultParams();
         parameters.n_threads = Math.Clamp(Environment.ProcessorCount / 2, 1, 8);
-        parameters.no_timestamps = 1;
+        parameters.no_timestamps = 0;
+        parameters.carry_initial_prompt = 1;
+        parameters.n_max_text_ctx = hintTokens + 1;
         parameters.print_progress = 0;
         parameters.print_realtime = 0;
         parameters.print_timestamps = 0;
+        parameters.vad = 1;
+        return parameters;
+    }
+
+    private string Pass(float[] samples)
+    {
+        var parameters = Settings(_hintTokens);
         parameters.language = _language;
         parameters.initial_prompt = _hint;
-        parameters.vad = 1;
         parameters.vad_model_path = _vadModel;
 
         int result;

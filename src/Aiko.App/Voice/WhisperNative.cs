@@ -163,6 +163,7 @@ static unsafe class WhisperNative
     [DllImport("whisper")] public static extern void whisper_log_set(delegate* unmanaged[Cdecl]<int, byte*, void*, void> callback, void* data);
     [DllImport("whisper")] public static extern IntPtr whisper_init_from_file_with_params(IntPtr path, ContextParams parameters);
     [DllImport("whisper")] public static extern int whisper_full(IntPtr context, FullParams parameters, float* samples, int count);
+    [DllImport("whisper")] public static extern int whisper_token_count(IntPtr context, IntPtr text);
     [DllImport("whisper")] public static extern int whisper_full_n_segments(IntPtr context);
     [DllImport("whisper")] public static extern IntPtr whisper_full_get_segment_text(IntPtr context, int segment);
     [DllImport("whisper")] public static extern void whisper_free(IntPtr context);

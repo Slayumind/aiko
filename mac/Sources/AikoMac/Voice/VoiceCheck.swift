@@ -59,12 +59,38 @@ enum VoiceCheck {
             check("Esc drops the recording and keeps what was typed", cancelled && editor.text.string == "kept",
                   editor.text.string)
             check("no line above the field", editor.noticeBar.isHidden)
+            await longRecording(beside: wav)
 
             if let id { host.closeSession(id) }
             host.closeForCheck()
             try? await Task.sleep(for: .milliseconds(500))
             NSApp.terminate(nil)
         }
+    }
+
+    /// whisper reads half a minute at a time, and a wrong setting loses half of the words of a longer
+    /// recording or repeats a phrase of it many times. The phrases beside the given one are read one by
+    /// one and then as one recording, in two orders: the whole must have about the words of its parts.
+    private static func longRecording(beside wav: String) async {
+        let folder = (wav as NSString).deletingLastPathComponent
+        let names = ((try? FileManager.default.contentsOfDirectory(atPath: folder)) ?? []).filter { $0.hasSuffix(".wav") }.sorted()
+        let parts = names.compactMap { FileSound.read((folder as NSString).appendingPathComponent($0)) }
+        let gap = [Float](repeating: 0, count: Int(Microphone.rate / 2))
+        let wholes = [Array(parts.joined(separator: gap)), Array(parts.reversed().joined(separator: gap))]
+        guard Double(wholes[0].count) / Microphone.rate > 45 else {
+            Log.write("self test: voice SKIP the long recording: the phrases beside it are under 45 s")
+            return
+        }
+        let model = Store.folders.voiceModelFile(VoiceModel.whisper)
+        let counted = await Task.detached { () -> (parts: Int, wholes: [Int])? in
+            guard let recognizer = LocalRecognizer.open(model: model, language: "ru", hint: "Aiko, in-progress, TalkInput.cs.") else { return nil }
+            func words(_ sound: [Float]) -> Int { recognizer.read(sound).split(separator: " ").count }
+            return (parts.map(words).reduce(0, +), wholes.map(words))
+        }.value
+        guard let counted else { return check("a long recording keeps its words", false, "the model did not load") }
+        check("a long recording keeps its words, each once",
+              counted.wholes.allSatisfy { $0 * 100 >= counted.parts * 85 && $0 * 100 <= counted.parts * 115 },
+              "\(counted.wholes) of \(counted.parts) words")
     }
 
     private static func check(_ what: String, _ ok: Bool, _ seen: String = "") {
