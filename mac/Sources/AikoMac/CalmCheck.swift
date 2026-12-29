@@ -21,15 +21,7 @@ enum CalmCheck {
     }
 
     static func run(_ host: TerminalHost) {
-        let offices = OfficeCheckData.make()
-        host.changingNothing = true
-        host.officeFoldersForCheck = offices
-        host.sessions = TerminalSessions.fromJson(nil)
-        host.model = TerminalWindowModel.opened(host.sessions, Store.environments().environments.map(\.name))
-        host.zoomForCheck = 1
-        host.show()
-        host.applyZoom()
-        host.window?.setContentSize(NSSize(width: 1180, height: 760))
+        let offices = LookCheck.open(host)
 
         Task { @MainActor in
             if Motion.reduceMotion {
@@ -132,7 +124,7 @@ enum CalmCheck {
     }
 
     /// Made-up numbers of two environments, for the rings of the island.
-    private static var ringsForCheck: [CardState] {
+    static var ringsForCheck: [CardState] {
         let now = Date()
         return [("Main", 31), ("Work", 93)].map { name, percent in
             let window = LimitWindow(kind: .fiveHour, percent: percent, resetsAt: now.addingTimeInterval(7800))

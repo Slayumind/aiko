@@ -695,7 +695,7 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
     func closedForCheck(_ id: String) -> Bool { sessions.find(id)?.closed == true }
 
     /// Whether the loader stands over the terminal now.
-    var loaderShownForCheck: Bool { loader.map { !$0.isHidden && $0.superview != nil } ?? false }
+    var loaderShownForCheck: Bool { loader?.superview != nil }
 
     /// Puts the window where a saved place says and tells where it stands, from the top left.
     func placeForCheck(_ saved: WindowPlace?) -> Box? {

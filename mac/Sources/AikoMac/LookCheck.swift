@@ -9,22 +9,21 @@ import SwiftUI
 ///
 /// AIKO_TRY_VIEW=rest draws the other screens instead, for a look by eye: the questions of the list, the
 /// rest of the Office and the steps of the first run. AIKO_TRY_WIDTH gives the window another width.
+/// AIKO_TRY_HOVER=1 draws everything that answers the mouse as if the mouse were on it, and
+/// AIKO_TRY_FOCUS=1 every focus ring: one picture shows all of a screen, and the mouse of the person
+/// stays free.
 @MainActor
 enum LookCheck {
+    /// What AIKO_TRY_HOVER and AIKO_TRY_FOCUS ask for. Both are off outside this check.
+    private(set) static var everythingHovered = false
+    private(set) static var everythingFocused = false
+
     static func run(_ host: TerminalHost, _ folder: String) {
-        let offices = OfficeCheckData.make()
-        host.changingNothing = true
-        host.officeFoldersForCheck = offices
-        host.sessions = TerminalSessions.fromJson(nil)
-        let environments = Store.environments().environments
-        host.model = TerminalWindowModel.opened(host.sessions, environments.map(\.name))
-        host.zoomForCheck = 1
-        host.show()
-        host.applyZoom()
         let asked = ProcessInfo.processInfo.environment
-        let width = asked["AIKO_TRY_WIDTH"].flatMap(Double.init) ?? 1180
-        host.window?.setContentSize(NSSize(width: width, height: 760))
-        host.followWidth()
+        everythingHovered = asked["AIKO_TRY_HOVER"] == "1"
+        everythingFocused = asked["AIKO_TRY_FOCUS"] == "1"
+        let offices = open(host, width: asked["AIKO_TRY_WIDTH"].flatMap(Double.init) ?? 1180)
+        let environments = Store.environments().environments
 
         Task { @MainActor in
             host.closeSettings()
@@ -75,6 +74,22 @@ enum LookCheck {
         }
     }
 
+    /// The window with an Office that is made up and no sessions, saving nothing. Gives back the folders
+    /// of the Office, for the check to remove at its end.
+    static func open(_ host: TerminalHost, width: Double = 1180) -> [String] {
+        let offices = OfficeCheckData.make()
+        host.changingNothing = true
+        host.officeFoldersForCheck = offices
+        host.sessions = TerminalSessions.fromJson(nil)
+        host.model = TerminalWindowModel.opened(host.sessions, Store.environments().environments.map(\.name))
+        host.zoomForCheck = 1
+        host.show()
+        host.applyZoom()
+        host.window?.setContentSize(NSSize(width: width, height: 760))
+        host.followWidth()
+        return offices
+    }
+
     private static func rest(_ host: TerminalHost, _ folder: String) async {
         await picture(host, folder, "empty")
         voice(folder)
@@ -117,7 +132,7 @@ enum LookCheck {
 
     /// Sessions of both agents in every state, with the plus open into the signs of the agents. The open
     /// session stays the command line, so no agent starts.
-    private static func agents(_ host: TerminalHost) {
+    static func agents(_ host: TerminalHost) {
         guard let open = host.model.session(host.sessions) else { return }
         let rows: [(String, String, TerminalActivity, TerminalEvent?)] = [
             ("Sort the seeds by month", "claude", .working, TerminalEvent(kind: .editing, detail: "seeds.json", at: 0)),
