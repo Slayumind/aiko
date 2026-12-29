@@ -5,7 +5,7 @@ using Aiko.Core.Terminal;
 namespace Aiko.App;
 
 /// Keeps the pin of Aiko on the taskbar at the picture the button of the window would have: the
-/// rings, a face in their place, the move between them (D-632). A shortcut is a file and Explorer
+/// face of Aiko and the move from one to another (D-632, D-673). A shortcut is a file and Explorer
 /// takes a moment to read it, so the pictures go from a thread of their own, the newest one first:
 /// what came in between is skipped, and the last one always arrives.
 ///
@@ -20,7 +20,7 @@ sealed class PinPainter : IDisposable
     /// Explorer showed every one of ten changes at 150 ms.
     private static readonly TimeSpan Pace = TimeSpan.FromMilliseconds(150);
 
-    /// The rings take a new picture with every percent, so old ones go.
+    /// Every step of a move is a picture of its own, so old ones go.
     private const int KeptPictures = 60;
 
     private readonly object _lock = new();

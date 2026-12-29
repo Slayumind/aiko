@@ -56,7 +56,6 @@ public static class Strings
             ["TrayOpenClaudeCode"] = ("open Claude Code", "открой Claude Code"),
             ["TrayLastSeen"] = ("as of {0}", "данные на {0}"),
             ["TrayUpdateOut"] = ("Aiko {0} is out", "вышла Aiko {0}"),
-            ["MenuShowInRing"] = ("Show {0} in the ring", "Показать в кольце: {0}"),
             ["MenuOpen"] = ("Open", "Открыть"),
             ["Settings"] = ("Settings", "Настройки"),
             ["SettingsCloseTip"] = ("Close settings · {key:back}", "Закрыть настройки · {key:back}"),
@@ -114,7 +113,7 @@ public static class Strings
             ["WizardUpdatesVersion"] = ("Once a day, Aiko asks slayumind.org for the latest version.", "Раз в сутки Aiko спрашивает у slayumind.org свежую версию."),
             ["WizardUpdatesCount"] = ("With statistics on, the same request says that one copy of Aiko ran today.", "С включённой статистикой вместе с вопросом уходит, что одна копия сегодня работала."),
             ["WizardDoneTray"] = ("Close the window and Aiko stays in the tray while the agents keep working. A click on the icon brings the window back.", "Закроешь окно — Aiko останется в трее, а агенты продолжат работу. Щелчок по значку вернёт окно."),
-            ["WizardDoneOverflow"] = ("Windows 11 hides the icons of new apps under the arrow by the clock. Drag Aiko onto the taskbar to keep the limit rings in sight.", "Windows 11 прячет значки новых приложений под стрелку у часов. Перетащи Aiko на панель задач, чтобы кольца лимитов было видно всегда."),
+            ["WizardDoneOverflow"] = ("Windows 11 hides the icons of new apps under the arrow by the clock. Drag Aiko onto the taskbar to see at once when an agent waits for you.", "Windows 11 прячет значки новых приложений под стрелку у часов. Перетащи Aiko на панель задач, чтобы сразу видеть, когда агент тебя ждёт."),
             ["WizardDoneWindowIsland"] = ("Close the window and Aiko becomes an island at the top of the screen while the agents keep working. Drag it to any edge.", "Закроешь окно — Aiko встанет островом вверху экрана, а агенты продолжат работу. Перетащи её к любому краю."),
             ["WizardSummaryTitle"] = ("on Finish, Aiko", "по «Готово» Aiko"),
             ["WizardSummaryAccess"] = ("adds the limits line to Claude Code in {0}", "добавит строку лимитов в Claude Code: {0}"),
@@ -123,7 +122,7 @@ public static class Strings
             ["WizardSummaryPersona"] = ("turns the personality on in {0}", "включит личность в среде «{0}»"),
             ["WizardSummaryOffice"] = ("sets up the Office in {0}", "заведёт Офис в средах {0}"),
             ["WizardDoneMenuBarRoom"] = ("A full menu bar hides the icons furthest from the clock. Close a menu bar app if Aiko doesn't fit.", "В переполненной строке меню macOS прячет значки, которые дальше от часов. Если Aiko не помещается, закрой лишнее приложение."),
-            ["WizardDoneFirstNumbers"] = ("The first numbers arrive after your next answer from Claude Code. Until then, the ring is thin.", "Первые цифры придут после следующего ответа Claude Code. До этого кольцо тонкое."),
+            ["WizardDoneFirstNumbers"] = ("The first numbers arrive after your next answer from Claude Code.", "Первые цифры придут после следующего ответа Claude Code."),
             ["WizardDoneNoAccess"] = ("Aiko can't see your limits yet. You can turn on access at any time on the General page.", "Aiko пока не видит лимиты. Доступ можно включить в любой момент на странице «Общее»."),
             ["SettingsWriteFailed"] = ("Aiko couldn't write the Claude Code settings file. Try again.", "Aiko не смогла записать файл настроек Claude Code. Попробуй ещё раз."),
             ["SettingsBridgeUnknown"] = ("Aiko can't find its bridge program.", "Aiko не нашла свою программу-посредник."),
@@ -1066,9 +1065,6 @@ public static class Strings
     /// Aiko {0} is out
     public static string TrayUpdateOut => Get("TrayUpdateOut");
 
-    /// Show {0} in the ring
-    public static string MenuShowInRing => Get("MenuShowInRing");
-
     /// Open
     public static string MenuOpen => Get("MenuOpen");
 
@@ -1267,7 +1263,7 @@ public static class Strings
     /// A full menu bar hides the icons furthest from the clock. Close a menu bar app if Aiko doe...
     public static string WizardDoneMenuBarRoom => Get("WizardDoneMenuBarRoom");
 
-    /// The first numbers arrive after your next answer from Claude Code. Until then, the ring is...
+    /// The first numbers arrive after your next answer from Claude Code.
     public static string WizardDoneFirstNumbers => Get("WizardDoneFirstNumbers");
 
     /// Aiko can't see your limits yet. You can turn on access at any time on the General page.

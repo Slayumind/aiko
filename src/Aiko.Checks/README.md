@@ -53,7 +53,6 @@ take the keyboard from the person: a key they press may go to the check.
 | `--try-keyline` * | a window on top, in the corner |
 | `--try-ground` | a window in the corner, red for a moment |
 | `--try-landing` | an island that goes to the bottom edge |
-| `--try-unfold` | an island at the top that opens and closes |
 | `--try-slot` | the place of a landing at the bottom, for three seconds |
 
 ## Off the screen, but takes the keyboard or the clipboard
@@ -75,12 +74,12 @@ No window on the screen, nothing taken from the person.
 | `--try-claude` | `--try-column` |
 | `--try-commands` | `--try-crash-guard` |
 | `--try-first-run-sheet` | `--try-idle` |
-| `--try-island-moves` | `--try-office-store` |
-| `--try-pixel-circle` | `--try-pty` |
-| `--try-rename` | `--try-row-close` |
-| `--try-shell-blocks` | `--try-steady` |
-| `--try-stopped` | `--try-surface-leak` |
-| `--try-tab` | `--try-voice` |
+| `--try-office-store` | `--try-pixel-circle` |
+| `--try-pty` | `--try-rename` |
+| `--try-row-close` | `--try-shell-blocks` |
+| `--try-steady` | `--try-stopped` |
+| `--try-surface-leak` | `--try-tab` |
+| `--try-voice` | |
 
 ## Doors in the window
 

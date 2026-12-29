@@ -149,10 +149,10 @@ static class CalmCheck
         firstRun.Leave();
 
         var island = new IslandPanel();
-        island.Show(CardSnapshot.Example(), ScreenEdge.Top);
+        island.StandAt(ScreenEdge.Top);
         await On(new Border { Width = 400, Height = 100, Background = Tokens.Brush("Background"), Child = island },
-            new("the island opens", () => island.Unfold(true)),
-            new("the island closes", () => island.Unfold(false)));
+            new("another face comes to the island", () => island.ShowFace(AikoFace.Done)),
+            new("the calm face comes back", () => island.ShowFace(AikoFace.Fresh)));
 
         Directory.Delete(copy, recursive: true);
         return result;

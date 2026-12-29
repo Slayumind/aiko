@@ -17,7 +17,7 @@ stamp, not a table (D-255).
 | `launch-command/` | the command name of an environment, and what makes a command bad (`LaunchCommand`) |
 | `shim-launch/` | which environment a start of Claude Code belongs to (`ShimLaunch`) |
 | `hook-events/` | what a hook of the persona plugin says a session is doing (`HookEvent`, `ActivityRecord`) |
-| `tray-mood/` | which face an event brings (`TrayMood`) |
+| `tray-mood/` | which face an event brings, which one Aiko has while nothing happens, and when she looks at the limits again by herself (`TrayMood`) |
 | `snapshot-name/` | the file name one environment reports into (`SnapshotName`) |
 | `stored-file/` | what Aiko does with its own file after a read: use it, set it aside as .bad, or keep it from saves when it could not be read (`StoredFile`) |
 | `snapshot-leftovers/` | temporary files of a bridge that Aiko removes when it starts (`SnapshotLeftovers`) |

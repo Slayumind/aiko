@@ -167,17 +167,15 @@ struct SvgPathTests {
     /// The real proof: every shape of every face reads as an outline that starts with a move.
     @Test
     func everyFaceReads() {
-        for ground in FaceGround.allCases {
-            for points in [16.0, 64.0] {
-                let pictures = AikoMood.allCases.map { FaceArt.draw($0, ground, points: points) }
-                    + AikoFace.allCases.map { FaceArt.draw($0, ground, points: points) }
-                for shape in pictures.flatMap(\.shapes) {
-                    let steps = SvgPath.steps(shape.data)
-                    #expect(steps.count > 1, "\(shape.data)")
-                    guard case .move = steps.first else {
-                        Issue.record("a shape does not start with a move: \(shape.data)")
-                        continue
-                    }
+        for points in [16.0, 64.0] {
+            let pictures = AikoMood.allCases.map { FaceArt.draw($0, points: points) }
+                + AikoFace.allCases.map { FaceArt.draw($0, points: points) }
+            for shape in pictures.flatMap({ [$0.head] + $0.features }) {
+                let steps = SvgPath.steps(shape.data)
+                #expect(steps.count > 1, "\(shape.data)")
+                guard case .move = steps.first else {
+                    Issue.record("a shape does not start with a move: \(shape.data)")
+                    continue
                 }
             }
         }

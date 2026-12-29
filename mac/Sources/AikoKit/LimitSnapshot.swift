@@ -118,6 +118,11 @@ public struct LimitSnapshot: Sendable, Equatable {
         windows.first { $0.kind == kind }?.resetsAt
     }
 
+    /// The first window to turn over after now; nil when none is known.
+    public func nextReset(_ now: Date) -> Date? {
+        windows.map(\.resetsAt).filter { $0 > now }.min()
+    }
+
     public func statusAt(_ now: Date, _ kind: LimitKind) -> LimitStatus? {
         for window in windows where window.kind == kind {
             let countdown = ResetCountdown.between(now, window.resetsAt)

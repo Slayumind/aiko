@@ -1158,11 +1158,8 @@ public partial class ChecklistPage : UserControl, IKeyedPage
         var defaultName = RestToSecond.IsChecked == true && environments.Count > 1 ? environments[1].Name
             : _existing.DefaultEnvironment is null ? null
             : environments[0].Name;
-        // The ring keeps the environment the person put there, when it is still in the list.
-        var ring = environments.Any(e => e.Name == _existing.RingEnvironment) ? _existing.RingEnvironment : environments[0].Name;
         return new EnvironmentSettings(environments)
         {
-            RingEnvironment = ring,
             DefaultEnvironment = defaultName,
             OfficeWanted = _existing.OfficeWanted,
         };

@@ -277,17 +277,16 @@ public class DesignSystemTests
     }
 
     /// A colour is a token, written as "#…" or as bytes: the blocks of a command line had a palette
-    /// of their own in bytes, and the guard read only "#…". The tray and the badge draw on a taskbar
-    /// that may be light, so their own see-through greys are allowed there and only there.
+    /// of their own in bytes, and the guard read only "#…". The badge draws on a taskbar
+    /// that may be light, so its own see-through greys are allowed there and only there.
     [Fact]
     public void Colours_are_written_only_among_the_tokens()
     {
         NoneMatch("\"#[0-9A-Fa-f]{6,8}\"", Sources("*.xaml", "*.cs"), Path.Combine("Theme", "Tokens.xaml"));
-        NoneMatch(@"Color\.FromA?Rgb\(\s*0x|Brush\(\s*0x|(?<!&\s?)\b0x[0-9A-Fa-f]{6}\b", Sources("*.cs"), "BadgeDrawing.cs", "RingDrawing.cs");
+        NoneMatch(@"Color\.FromA?Rgb\(\s*0x|Brush\(\s*0x|(?<!&\s?)\b0x[0-9A-Fa-f]{6}\b", Sources("*.cs"), "BadgeDrawing.cs");
     }
 
-    /// Keyline draws no dashed or dotted lines: an empty place is a slot or a hatching, a ring with
-    /// no data is a thin solid ring. WPF's own dotted focus is replaced too (AppLook).
+    /// Keyline draws no dashed or dotted lines: an empty place is a slot or a hatching. WPF's own dotted focus is replaced too (AppLook).
     [Fact]
     public void Nothing_is_dashed() =>
         NoneMatch(@"StrokeDashArray|DashStyle\b|DashStyles\.", Sources("*.xaml", "*.cs"));

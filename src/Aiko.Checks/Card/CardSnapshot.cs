@@ -18,15 +18,6 @@ static class CardSnapshot
         ];
     }
 
-    /// One environment at this percent of its session limit; null has not reported yet.
-    public static CardState At(string name, int? percent)
-    {
-        var now = DateTimeOffset.Now;
-        return percent is { } value
-            ? Card(name, now, fiveHour: value, sevenDay: 18, fiveHourLeft: 2.4, model: null)
-            : new CardState(name, DataFreshness.None, null, []);
-    }
-
     private static CardState Card(
         string name,
         DateTimeOffset now,

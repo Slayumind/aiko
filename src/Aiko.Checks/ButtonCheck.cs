@@ -8,7 +8,7 @@ using Aiko.Core.Terminal;
 namespace Aiko.Checks;
 
 /// --show-button state.txt: a window whose taskbar button goes through its states, four seconds
-/// each (D-617): the rings, two environments, limits, no data, the signs of the sessions, the faces.
+/// each (D-617, D-673): the face at rest, the signs of the sessions, the faces of events.
 /// The name of the state shown is in state.txt, so a script in the sandbox can take a picture of
 /// the button as Windows really draws it.
 [System.Runtime.Versioning.SupportedOSPlatform("windows10.0.17763")]
@@ -19,21 +19,18 @@ static class ButtonCheck
     public static void Run(string statePath)
     {
         var application = AppLook.Install(new Application());
-        (CardRow? Ring, CardRow? Dot) rows = (null, null);
         var window = new Window { Title = "Aiko", Width = 480, Height = 360, Content = new System.Windows.Controls.Border() };
-        var button = new TaskbarButton(window, () => rows);
-        var second = IconSheet.Row(30, LimitTone.Normal);
-        (string Name, int? Ring, CardRow? Dot, SessionBadge Badge, AikoFace? Face)[] states =
+        var button = new TaskbarButton(window);
+        var calm = new FaceNow(AikoFace.Fresh, IsMoment: false);
+        (string Name, SessionBadge Badge, FaceNow Face)[] states =
         [
-            ("nodata", null, null, SessionBadge.None, null),
-            ("one", 42, null, SessionBadge.None, null),
-            ("two", 42, second, SessionBadge.None, null),
-            ("limits", 82, IconSheet.Row(95, LimitTone.Critical), SessionBadge.None, null),
-            ("waiting", 42, second, new(BadgeKind.Waiting, 2), null),
-            ("stopped", 42, second, new(BadgeKind.Stopped, 3), null),
-            ("done", 42, second, new(BadgeKind.Done, 1), null),
-            ("face", 42, second, SessionBadge.None, AikoFace.Done),
-            ("facewaiting", 42, second, new(BadgeKind.Waiting, 2), AikoFace.Waiting),
+            ("rest", SessionBadge.None, calm),
+            ("tired", SessionBadge.None, new(AikoFace.Tired, IsMoment: false)),
+            ("waiting", new(BadgeKind.Waiting, 2), calm),
+            ("stopped", new(BadgeKind.Stopped, 3), calm),
+            ("done", new(BadgeKind.Done, 1), calm),
+            ("face", SessionBadge.None, new(AikoFace.Done, IsMoment: true)),
+            ("facewaiting", new(BadgeKind.Waiting, 2), new(AikoFace.Waiting, IsMoment: true)),
         ];
 
         var at = 0;
@@ -47,8 +44,6 @@ static class ButtonCheck
             }
 
             var state = states[at++];
-            rows = (state.Ring is { } percent ? IconSheet.Row(percent, percent < 75 ? LimitTone.Normal : LimitTone.Caution) : null, state.Dot);
-            button.Update();
             button.ShowBadge(state.Badge);
             button.ShowFace(state.Face);
             File.WriteAllText(statePath, state.Name);

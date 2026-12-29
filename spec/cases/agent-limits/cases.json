@@ -1,5 +1,5 @@
 {
-  "comment": "The limits of an agent beside Claude Code (AIKO-716). reads: the new lines of a file of a session of Codex and what is known after them; before is what was known, null for nothing; a window is its percent and the second it turns over, at the time of the line. When the agent says that the limit is out, the line has no windows: the fuller window known is then at 100, as with Claude. nearest: the one limit of an environment (the chip, the column of the Office, the line of the dashboard): of two agents the one closer to its end, with its name for the sign; one agent has no sign. ageSeconds and the times of a reset are seconds from the moment of the question. step is the colour: plain, near, close, reached. accounts: the limits of one agent in the panel of Spend: name, percent, step and time of each window in English, then the name and the time in Russian; note is whether quiet words stand under them. ends: when the last turn of a session ended on the limit, null when it did not or a new turn began after it; the talk then says it stopped on the limit, with no new words. open: the limit the window of the terminal speaks for (its frame, the names of the folders, the glitches of the names): the one of the agent of the open talk; with no talk open, the one of Claude, as before there was another agent. room: how full the freest agent of the freest environment is; the face of the Agents chip and of the tray is tired only when no environment has an agent with room. An agent with no numbers is no room; an environment with no numbers at all counts as one with room.",
+  "comment": "The limits of an agent beside Claude Code (AIKO-716). reads: the new lines of a file of a session of Codex and what is known after them; before is what was known, null for nothing; a window is its percent and the second it turns over, at the time of the line. When the agent says that the limit is out, the line has no windows: the fuller window known is then at 100, as with Claude. nearest: the one limit of an environment (the chip, the column of the Office, the line of the dashboard): of two agents the one closer to its end, with its name for the sign; one agent has no sign. ageSeconds and the times of a reset are seconds from the moment of the question. step is the colour: plain, near, close, reached. accounts: the limits of one agent in the panel of Spend: name, percent, step and time of each window in English, then the name and the time in Russian; note is whether quiet words stand under them. ends: when the last turn of a session ended on the limit, null when it did not or a new turn began after it; the talk then says it stopped on the limit, with no new words. open: the limit the window of the terminal speaks for (its frame, the names of the folders, the glitches of the names): the one of the agent of the open talk; with no talk open, the one of Claude, as before there was another agent. room: how full the freest agent of the freest environment is; with an agent at work, the face of the Agents chip is tired only when no environment has an agent with room, and so is the face an event brings to the tray; face is the one with one agent at work. An agent with no numbers is no room; an environment with no numbers at all counts as one with room.",
   "reads": [
     {
       "name": "both windows of the last line",
@@ -819,7 +819,7 @@
   ],
   "room": [
     {
-      "name": "Claude at its end and Codex with room: rested",
+      "name": "Claude at its end and Codex with room: she works on",
       "environments": [
         [
           {
@@ -849,7 +849,7 @@
         ]
       ],
       "room": 22,
-      "face": "Fresh"
+      "face": "Working"
     },
     {
       "name": "no agent with room anywhere: tired",
@@ -964,7 +964,7 @@
         ]
       ],
       "room": 40,
-      "face": "Fresh"
+      "face": "Working"
     },
     {
       "name": "a window past its reset is empty",
@@ -985,7 +985,7 @@
         ]
       ],
       "room": 41,
-      "face": "Fresh"
+      "face": "Working"
     },
     {
       "name": "an agent with no numbers does not make room",
@@ -1041,7 +1041,7 @@
         ]
       ],
       "room": 0,
-      "face": "Fresh"
+      "face": "Working"
     },
     {
       "name": "nothing is known anywhere",
@@ -1062,7 +1062,7 @@
         ]
       ],
       "room": null,
-      "face": "Fresh"
+      "face": "Working"
     }
   ]
 }

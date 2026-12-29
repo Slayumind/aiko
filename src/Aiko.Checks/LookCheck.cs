@@ -332,7 +332,7 @@ static class LookCheck
         double Height(ScreenEdge edge)
         {
             var panel = new IslandPanel();
-            panel.Show(CardSnapshot.Example(), edge);
+            panel.StandAt(edge);
             panel.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
             return panel.DesiredSize.Height;
         }
@@ -345,7 +345,7 @@ static class LookCheck
     private static void CheckIslandEdge(Action<string, bool, string> check, ScreenEdge edge)
     {
         var panel = new IslandPanel();
-        panel.Show(CardSnapshot.Example(), edge);
+        panel.StandAt(edge);
         var window = Offscreen(panel);
         window.Width = double.NaN;
         window.Height = double.NaN;
@@ -374,13 +374,13 @@ static class LookCheck
 
         // The panel once stood in a large window: its shape must not hold that size.
         var panel = new IslandPanel();
-        panel.Show(CardSnapshot.Example(), ScreenEdge.Top);
+        panel.StandAt(ScreenEdge.Top);
         var window = Offscreen(panel);
         window.Width = 1200;
         window.Height = 700;
         window.Show();
         window.UpdateLayout();
-        panel.MarkForMeasure();
+        panel.StandAt(ScreenEdge.Top);
         panel.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
         var size = panel.DesiredSize;
         window.Close();

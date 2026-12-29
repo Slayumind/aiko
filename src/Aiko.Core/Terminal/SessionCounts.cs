@@ -27,7 +27,7 @@ public sealed record SessionBadge(BadgeKind Kind, int Count)
 
     public string Text => Kind is BadgeKind.None ? "" : Count > Most ? $"{Most}+" : $"{Count}";
 
-    /// While somebody waits, the number takes the whole tray icon in place of the rings (Keyline,
+    /// While somebody waits, the number takes the whole tray icon in place of the face (Keyline,
     /// release Cyberlution). Rows: spec/cases/notices, "tray".
     public bool FillsIcon => Kind != BadgeKind.None;
 }

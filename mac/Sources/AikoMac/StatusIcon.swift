@@ -1,106 +1,42 @@
 import AikoKit
 import AppKit
 
-/// The icon in the menu bar: a ring for the chosen environment and a dot for the other one. Both
-/// take their colour from the same thresholds as the card. After a session event the rings give
-/// way to a face for two seconds (D-211).
-///
-/// The twin of RingIcon.cs on Windows. The numbers are in RingArt and the arc in RingPaint, so the
-/// two systems cannot drift apart; what is left here is putting the picture together.
+/// The face of Aiko as an icon (D-673), in the menu bar and in the Dock. No ground comes with it: the
+/// black line around the head holds it on a dark and on a light one. The twin of FaceIcon.cs on Windows.
 enum StatusIcon {
-    /// ring: the environment the icon shows. dot: the other one, or nil with a single environment.
-    /// Both nil means Claude Code has not reported yet, and the ring is thin.
-    /// frame: where the icon is between the rings and a face. Without one, only the rings.
-    /// plate: the dark ground under it all, so the icon is seen on any menu bar and any Dock.
-    static func image(
-        size: CGFloat,
-        ring: CardRow?,
-        dot: CardRow?,
-        frame: IconFrame = .rings,
-        face: FacePicture? = nil,
-        badge: SessionBadge = .none,
-        plate: IconPlate = .none
-    ) -> NSImage {
-        let onDock = plate == .dock
-        let image = NSImage(size: NSSize(width: size, height: size), flipped: false) { _ in
-            // In the menu bar the corner is too tight for a chip: while somebody waits the number
-            // takes the whole icon and the rings wait (Keyline, the count chip). The Dock keeps its
-            // picture and has the chip over the corner of the plate, as the taskbar button on Windows.
-            if !onDock, badge.fillsIcon {
+    /// The icon in the menu bar. The corner is too tight there for a chip: while somebody waits the number
+    /// takes the place of the face (Keyline, the count chip).
+    static func menuBar(size: CGFloat, _ blend: FaceBlend, badge: SessionBadge = .none) -> NSImage {
+        image(size) { box in
+            if badge.fillsIcon {
                 BadgePaint.fill(size, badge)
-                return true
+            } else {
+                face(blend, in: box) { FaceArt.draw($0, points: size) }
             }
+        }
+    }
 
-            // Drawing happens on a 16 unit grid and is scaled to the real size, so the icon keeps
-            // the same proportions whatever the menu bar asks for. In the Dock the grid is the plate.
-            let side = onDock ? size * RingArt.plateShare : size
-            let scale = side / RingArt.grid
-            let centre = NSPoint(x: size / 2, y: size / 2)
+    /// The icon in the Dock, in the square of the icon of the app, with the chip over the corner of the
+    /// face, as on the taskbar button of Windows.
+    static func dock(size: CGFloat, _ blend: FaceBlend, badge: SessionBadge = .none) -> NSImage {
+        image(size) { box in
+            face(blend, in: box) { FaceArt.icon($0, points: size) }
+            BadgePaint.corner(of: box, badge)
+        }
+    }
 
-            if onDock {
-                drawDockPlate(centre, side)
-            } else if plate == .menuBar {
-                Theme.nsColour(RingArt.plate).setFill()
-                square(centre, side).fill()
-            }
+    private static func face(_ blend: FaceBlend, in box: NSRect, _ picture: (AikoFace) -> FacePicture) {
+        FacePaint.upwards(in: box) { FacePaint.draw(blend, in: box, picture) }
+    }
 
-            if frame.ringOpacity > 0 {
-                drawRings(centre, scale, ring, dot, frame, onDock: onDock)
-            }
-
-            if let face, frame.showsFace {
-                // In the Dock the face takes the whole place of the rings, inside its edge.
-                drawFace(face, onDock ? side * (1 - (2 * RingArt.plateFaceInset)) : side, centre, frame)
-            }
-
-            if onDock {
-                BadgePaint.corner(of: square(centre, side), badge)
-            }
+    private static func image(_ size: CGFloat, _ draw: @escaping (NSRect) -> Void) -> NSImage {
+        let image = NSImage(size: NSSize(width: size, height: size), flipped: false) { box in
+            draw(box)
             return true
         }
 
-        // The colours say what the state is, so the menu bar must not repaint the icon in its own
-        // black or white.
+        // The colours are hers, so the menu bar must not repaint the icon in its own black or white.
         image.isTemplate = false
         return image
-    }
-
-    private static func drawDockPlate(_ centre: NSPoint, _ side: CGFloat) {
-        let corner = side * RingArt.plateCorner
-        Theme.nsColour(RingArt.plate).setFill()
-        NSBezierPath(roundedRect: square(centre, side), xRadius: corner, yRadius: corner).fill()
-    }
-
-    private static func drawRings(
-        _ centre: NSPoint, _ scale: CGFloat, _ ring: CardRow?, _ dot: CardRow?, _ frame: IconFrame, onDock: Bool
-    ) {
-        let radius = (onDock ? RingArt.plateRingRadius : RingArt.ringRadius) * scale
-        let thickness = (onDock ? RingArt.plateRingThickness : RingArt.ringThickness) * scale
-        let alpha = CGFloat(frame.ringOpacity)
-
-        RingPaint.draw(
-            centre: centre,
-            radius: radius,
-            thickness: thickness,
-            percent: ring?.percent,
-            tone: ring?.tone ?? .unknown,
-            alpha: alpha,
-            onDark: onDock)
-
-        if ring != nil, let dot {
-            Theme.nsColour(RingArt.limitColour(for: dot.tone, percent: dot.percent, onDark: onDock)).withAlphaComponent(alpha).setFill()
-            let dotRadius = (onDock ? RingArt.plateDotRadius : RingArt.dotRadius) * scale
-            NSBezierPath(ovalIn: square(centre, dotRadius * 2)).fill()
-        }
-    }
-
-    private static func drawFace(
-        _ face: FacePicture, _ side: CGFloat, _ centre: NSPoint, _ frame: IconFrame
-    ) {
-        FacePaint.drawUpwards(face, in: square(centre, side), alpha: CGFloat(frame.face))
-    }
-
-    private static func square(_ centre: NSPoint, _ side: CGFloat) -> NSRect {
-        NSRect(x: centre.x - (side / 2), y: centre.y - (side / 2), width: side, height: side)
     }
 }

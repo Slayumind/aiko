@@ -23,13 +23,19 @@ public struct LimitBadge: Sendable, Equatable {
     /// first, the agent of the environment. An agent with no data leaves the place to the other, which
     /// keeps its sign. Rows: spec/cases/agent-limits, "nearest".
     public static func nearest(_ agents: [AgentLimit], _ now: Date) -> LimitBadge? {
-        var nearest: LimitBadge?
+        guard let nearest = nearestAgent(agents, now), var badge = forSnapshot(nearest.snapshot, now) else { return nil }
+        badge.agent = agents.count > 1 ? nearest.agent : ""
+        return badge
+    }
+
+    /// The agent of that limit; nil when no agent has numbers.
+    public static func nearestAgent(_ agents: [AgentLimit], _ now: Date) -> AgentLimit? {
+        var nearest: (agent: AgentLimit, percent: Int)?
         for one in agents {
-            guard var badge = forSnapshot(one.snapshot, now), badge.percent > (nearest?.percent ?? -1) else { continue }
-            badge.agent = agents.count > 1 ? one.agent : ""
-            nearest = badge
+            guard let percent = forSnapshot(one.snapshot, now)?.percent, percent > (nearest?.percent ?? -1) else { continue }
+            nearest = (one, percent)
         }
-        return nearest
+        return nearest?.agent
     }
 
     /// The limit the window of the terminal speaks for: the one of the agent of the open talk, nil when

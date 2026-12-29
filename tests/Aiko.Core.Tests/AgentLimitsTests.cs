@@ -96,7 +96,7 @@ public class AgentLimitsTests
         {
             var rooms = row.GetProperty("environments").EnumerateArray()
                 .Select(environment => LimitBadge.Room([.. environment.EnumerateArray().Select(agent => Agent(agent, Now))], Now)).ToList();
-            var got = $"{TrayMood.Room(rooms)?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "none"} {BranchChips.Face(SessionCounts.None, rooms, persona: true)}";
+            var got = $"{TrayMood.Room(rooms)?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "none"} {BranchChips.Face(SessionCounts.None with { Working = 1 }, rooms, rooms, persona: true)}";
             var want = $"{(row.GetProperty("room").ValueKind == JsonValueKind.Number ? row.GetProperty("room").GetInt32().ToString(System.Globalization.CultureInfo.InvariantCulture) : "none")} {row.GetProperty("face").GetString()}";
             if (want != got)
             {

@@ -64,23 +64,22 @@ public sealed record CardState(
 
     public bool HasData => Rows.Count > 0;
 
-    /// What the ring or the dot shows for this environment: the session window drives the icon,
-    /// because it is the one that runs out during a working day.
-    ///
-    /// Written out on purpose: FirstOrDefault over a struct hands back a zeroed CardRow instead of
-    /// nothing, and the icon would then show a made up zero where there is no data at all.
-    public CardRow? IconRow
+    /// The limit closest to its end, which the tooltip names: the same number as on the button of the
+    /// environment (LimitBadge.For), the five hour one of two equal ones. Null without numbers.
+    public CardRow? Fullest
     {
         get
         {
+            CardRow? fullest = null;
             foreach (var row in Rows)
             {
-                if (row.Kind == LimitKind.FiveHour)
+                if (row.Kind != LimitKind.ModelWeek && (fullest is not { } best || row.Percent > best.Percent))
                 {
-                    return row;
+                    fullest = row;
                 }
             }
-            return Rows.Count > 0 ? Rows[0] : null;
+
+            return fullest;
         }
     }
 

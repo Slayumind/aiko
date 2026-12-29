@@ -3,7 +3,7 @@ namespace Aiko.Core;
 /// What one change in the settings window does to the environments (D-178, D-179, D-180).
 ///
 /// Every change is applied at once and saved, so each one has to leave a list that makes sense on
-/// its own: the ring and the default follow a renamed environment, a folder is bound to one
+/// its own: the default follows a renamed environment, a folder is bound to one
 /// environment at most, and the environment in .claude cannot be removed.
 public static class EnvironmentEdits
 {
@@ -50,7 +50,6 @@ public static class EnvironmentEdits
         var updated = settings with
         {
             Environments = settings.Environments.Select(e => e == environment ? renamed : e).ToList(),
-            RingEnvironment = settings.RingEnvironment == current ? name : settings.RingEnvironment,
             DefaultEnvironment = settings.DefaultEnvironment == current ? name : settings.DefaultEnvironment,
         };
 
@@ -182,7 +181,6 @@ public static class EnvironmentEdits
         return settings with
         {
             Environments = settings.Environments.Where(e => e.Name != environment).ToList(),
-            RingEnvironment = settings.RingEnvironment == environment ? null : settings.RingEnvironment,
             DefaultEnvironment = settings.DefaultEnvironment == environment ? null : settings.DefaultEnvironment,
         };
     }

@@ -10,7 +10,7 @@ using Aiko.App;
 namespace Aiko.Checks;
 
 /// --try-keyline: the shared parts of Keyline on the real screen. A window shows a mass with its
-/// hole and head, a word and a sign; each spice plays while the screen is read every few
+/// hole and head, a word; each spice plays while the screen is read every few
 /// milliseconds. A spice must show no more different pictures than it has frames (no tween), and
 /// end on exactly the picture it started from. With motion off it must land at once. The grain of
 /// the mass must be two colours only. The pictures are saved for the eyes.
@@ -51,8 +51,7 @@ static class KeylineCheck
         var head = new Head { Text = "В Личной агенты не запущены", Small = false, Foreground = Tokens.Brush("Ink") };
         var mass = new Mass { Width = 520, Height = 200, Child = new Hole { Child = head, Margin = new Thickness(16) } };
         var word = new TextBlock { Text = "AIKO-753", FontFamily = Tokens.Mono, FontSize = 20, Foreground = Tokens.Brush("Ink"), Margin = new Thickness(0, 24, 0, 0), HorizontalAlignment = HorizontalAlignment.Left };
-        var sign = new TextBlock { Text = "остановить?", FontFamily = Tokens.Mono, FontSize = 20, Foreground = Tokens.Brush("Ink"), Margin = new Thickness(0, 16, 0, 0), HorizontalAlignment = HorizontalAlignment.Left };
-        var page = new StackPanel { Margin = new Thickness(24), Children = { mass, word, sign } };
+        var page = new StackPanel { Margin = new Thickness(24), Children = { mass, word } };
         var window = new Window
         {
             Content = new AdornerDecorator { Child = page },
@@ -81,14 +80,13 @@ static class KeylineCheck
         lines.Add($"head: {head.ActualWidth:0} x {head.ActualHeight:0}, size {Head.SizeFor(window.ActualWidth, false)}");
 
         ok &= Spiced(lines, pictures, window, rest, "snap", (int)Tokens.Get<double>("SnapFrames"), () => Spice.Snap(word));
-        ok &= Spiced(lines, pictures, window, rest, "glitch", (int)Tokens.Get<double>("GlitchFrames"), () => Spice.Glitch(sign));
         ok &= Spiced(lines, pictures, window, rest, "cut", (int)Tokens.Get<double>("CutFrames"), () => Spice.Cut(mass));
         ok &= Spiced(lines, pictures, window, rest, "type", int.MaxValue, () => Spice.Type(head));
 
         ok &= Bars(lines, pictures, scale);
 
         Motion.TurnOff();
-        foreach (var (name, play) in new (string, Action)[] { ("snap", () => Spice.Snap(word)), ("glitch", () => Spice.Glitch(sign)), ("cut", () => Spice.Cut(mass)), ("type", () => Spice.Type(head)) })
+        foreach (var (name, play) in new (string, Action)[] { ("snap", () => Spice.Snap(word)), ("cut", () => Spice.Cut(mass)), ("type", () => Spice.Type(head)) })
         {
             play();
             Settle(window);

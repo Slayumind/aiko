@@ -71,10 +71,9 @@ sealed partial class TerminalHost
     /// The page of the settings that was open when the question came. A no opens it again.
     private string? _settingsBeforeAsking;
 
-    /// limitsOf gives the latest limits of an environment by its name. iconRows: what the tray icon
-    /// draws, for the taskbar button (D-409). A check keeps nothing:
+    /// limitsOf gives the latest limits of an environment by its name. A check keeps nothing:
     /// terminal.json is not written.
-    public TerminalHost(EnvironmentSettings settings, TerminalSessions sessions, Func<string, LimitSnapshot?> limitsOf, Func<(CardRow? Ring, CardRow? Dot)> iconRows, bool keepsNothing = false, AgentLimitsWatch? agentLimits = null)
+    public TerminalHost(EnvironmentSettings settings, TerminalSessions sessions, Func<string, LimitSnapshot?> limitsOf, bool keepsNothing = false, AgentLimitsWatch? agentLimits = null)
     {
         _keepsNothing = keepsNothing;
         _settings = settings;
@@ -98,8 +97,7 @@ sealed partial class TerminalHost
         };
 
         _window = new TerminalWindow(_panel, WindowPlace.Fit(sessions.Window, WorkAreas.All()));
-        Button = new TaskbarButton(_window, iconRows);
-        Button.Update();
+        Button = new TaskbarButton(_window);
         _window.MayClose = MayCloseWindow;
         // The shell keeps the limits of the agents for the tray too; a check makes its own.
         _agentLimits = agentLimits ?? new AgentLimitsWatch(_window.Dispatcher);

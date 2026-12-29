@@ -1,13 +1,13 @@
 using System.IO;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using Aiko.Core;
 using Aiko.Core.Terminal;
 
 namespace Aiko.App.Tests;
 
 /// The tray icon while somebody waits (Keyline, the count chip): the number takes the whole icon, a
-/// flat square in the colour of the most important state, with no rings around it; with nobody
-/// waiting the rings come back.
+/// flat square in the colour of the most important state; with nobody waiting the face comes back.
 public sealed class TrayCountTests
 {
     [Theory]
@@ -18,7 +18,7 @@ public sealed class TrayCountTests
     {
         foreach (var size in new[] { 16, 20, 24, 32 })
         {
-            var pixels = Pixels(RingIcon.RenderPng(size, null, null, badge: new SessionBadge(kind, 3)), size);
+            var pixels = Pixels(FaceIcon.RenderPng(size, FaceBlend.Whole(AikoFace.Fresh), new SessionBadge(kind, 3)), size);
             var tone = ((SolidColorBrush)Tokens.Brush(token)).Color;
             foreach (var (x, y) in new[] { (0, 0), (size - 1, 0), (0, size - 1), (size - 1, size - 1) })
             {
@@ -30,7 +30,7 @@ public sealed class TrayCountTests
     [Fact]
     public void With_nobody_waiting_the_corner_stays_clear() => Window.Run(() =>
     {
-        var pixels = Pixels(RingIcon.RenderPng(16, null, null, badge: SessionBadge.None), 16);
+        var pixels = Pixels(FaceIcon.RenderPng(16, FaceBlend.Whole(AikoFace.Fresh), SessionBadge.None), 16);
         Assert.Equal(0, pixels[0, 0].A);
     });
 

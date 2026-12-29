@@ -35,23 +35,24 @@ public enum BranchChips {
     public static let nearFrom = 75
 
     /// The face of the Agents chip, from all agents of both environments in the order of D-584:
-    /// stopped, asks, free, then the limit, then working, then nobody. limits holds the room of each
-    /// environment (LimitBadge.room), and the freest decides (TrayMood.room): Aiko is tired only when
-    /// no environment has an agent with room left. Nil without a persona in any
-    /// environment (D-199): the chip shows square-terminal instead.
-    public static func face(_ agents: SessionCounts, _ limits: [Int?], persona: Bool) -> AikoFace? {
+    /// stopped, asks, free, then the limit, then working. rooms holds the room of each environment
+    /// (LimitBadge.room), and the freest decides (TrayMood.room): the limit comes before the work only when
+    /// no environment has an agent with room left. With nobody to speak of the face is the one at rest,
+    /// as on the menu bar icon (TrayMood.rest); fullest is the limit of each environment closest to its end.
+    /// Nil without a persona in any environment (D-199): the chip shows square-terminal instead.
+    public static func face(_ agents: SessionCounts, rooms: [Int?], fullest: [Int?], persona: Bool) -> AikoFace? {
         if !persona {
             return nil
         }
 
-        let limit = TrayMood.room(limits) ?? 0
-        var faces: [AikoFace] = [.fresh]
+        let limit = TrayMood.room(rooms) ?? 0
+        var faces: [AikoFace] = []
         if agents.stopped > 0 { faces.append(.error) }
         if agents.waiting > 0 { faces.append(.waiting) }
         if agents.done > 0 { faces.append(.done) }
         if limit >= TrayMood.asleepAt { faces.append(.asleep) } else if limit >= TrayMood.tiredAt { faces.append(.tired) }
         if agents.working > 0 { faces.append(.working) }
-        return faces.max { TrayMood.importance($0) < TrayMood.importance($1) }
+        return faces.max { TrayMood.importance($0) < TrayMood.importance($1) } ?? TrayMood.rest(fullest, rooms, persona: persona)
     }
 
     /// The mark of the Agents chip, always (D-597), and of the chip of an environment not chosen

@@ -161,7 +161,7 @@ static class SettingsCheck
     /// Everything a person would notice about the environments, in one line to compare.
     private static string Describe(Core.EnvironmentSettings settings, string home) =>
         string.Join(" | ", settings.Environments.Select(e => $"{e.Name}/{e.Command}/{e.DirectMode}/{string.Join(";", e.ConfigDirectories)}/{string.Join(";", e.ProjectFolders)}"))
-        + $" | ring {settings.Ring?.Name} | default {settings.Default(home)?.Name}";
+        + $" | default {settings.Default(home)?.Name}";
 
     private static void Click(Point point)
     {

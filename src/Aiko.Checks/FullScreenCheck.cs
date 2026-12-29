@@ -55,7 +55,7 @@ static class FullScreenCheck
         var application = AppLook.Install(new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown });
         application.Startup += async (_, _) =>
         {
-            var host = new TerminalHost(settings, sessions, _ => null, () => (null, null), keepsNothing: true);
+            var host = new TerminalHost(settings, sessions, _ => null, keepsNothing: true);
             host.Show();
             await Until(() => host.AnyRunning && host.TerminalForCheck?.Drawn == true, 15000);
             // With nothing running the window opens on the Office, and the sign on the island leads out of it.

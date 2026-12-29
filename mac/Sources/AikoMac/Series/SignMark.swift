@@ -147,9 +147,9 @@ struct SignOutline: Shape {
 /// A sign drawn straight into an AppKit view whose y grows downwards: the island.
 @MainActor
 enum SignPaint {
-    static func draw(_ sign: StateSign, in field: NSRect, alpha: CGFloat) {
+    static func draw(_ sign: StateSign, in field: NSRect) {
         let size = Theme.textSmall
-        let colour = NSColor(SignMark.colour(StateSigns.tone(sign))).withAlphaComponent(alpha)
+        let colour = NSColor(SignMark.colour(StateSigns.tone(sign)))
         let text = StateSigns.text(sign)
         if let outline = SignOutline(text) {
             let box = BareSign.box(size)

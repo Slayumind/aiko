@@ -97,9 +97,9 @@ Aiko installs all of this as Claude Code plugins from a marketplace on your own 
 downloaded. Your own plugins, output style and settings stay as they are. If you set your own output
 style, the settings page tells you that the personality's style wins while it is on.
 
-Where the personality is on, Aiko shows her mood in the tray or on the island for two seconds when a
-session starts working, waits for you, finishes, fails or runs out of limit. Her face is a small drawing
-of her porcelain mask.
+Aiko's face is her icon in the tray, in the menu bar and on the island, a small drawing of her porcelain mask.
+Where the personality is on, it changes for two seconds when a session starts working, waits for you,
+finishes, fails or runs out of limit, and looks tired while one of your limits is at 75% or more.
 
 The skills also work without Aiko:
 
@@ -203,7 +203,7 @@ certificate from [SignPath Foundation](https://signpath.org). The [code signing 
 says what will be signed and who approves each release.
 
 Windows 11 hides new app icons under the arrow next to the clock. Open the arrow and drag Aiko onto
-the taskbar to keep the limit rings in sight.
+the taskbar to see at once when an agent waits for you.
 
 ### macOS
 

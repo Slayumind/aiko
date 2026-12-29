@@ -3,7 +3,8 @@ import Foundation
 /// The line shown when the mouse rests on the icon in the menu bar.
 ///
 /// It used to say "Aiko" and nothing else, which wasted the one surface that always works. A
-/// screen reader reads it too, and the ring and the dot say nothing to one.
+/// screen reader reads it too, and a face says nothing to one. The percent is the one on the button of
+/// the environment, so it explains a tired face.
 ///
 /// The twin of TrayText.cs on Windows, including the length: Windows keeps 128 characters with the
 /// closing zero, macOS has no such limit, and one text for both is one text to read and translate.
@@ -18,7 +19,7 @@ public enum TrayText {
         var parts: [String] = []
 
         for card in cards {
-            parts.append(card.iconRow.map { "\(card.environment) \($0.percent)%" }
+            parts.append(card.fullest.map { "\(card.environment) \($0.percent)%" }
                 ?? "\(card.environment): \(Strings.cardNoDataYet)")
         }
 

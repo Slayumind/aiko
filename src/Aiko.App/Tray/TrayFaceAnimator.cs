@@ -1,17 +1,14 @@
-using System.Windows.Media;
 using System.Windows.Threading;
 using Aiko.Core;
-using Microsoft.Win32;
 
 namespace Aiko.App;
 
-/// Plays the frames between the rings and a face on the tray icon (D-211). The timer runs only
-/// through the fade, MotionScreen; while a face stays or the rings are back it is
-/// stopped.
+/// Plays the pictures from one face to another on the tray icon and the taskbar button (D-211). The timer
+/// runs only through the fade, MotionScreen; while a face stays it is stopped.
 sealed class TrayFaceAnimator
 {
     private readonly DispatcherTimer _timer;
-    private Queue<IconFrame> _frames = new();
+    private Queue<FaceBlend> _frames = new();
 
     public TrayFaceAnimator(Dispatcher dispatcher)
     {
@@ -19,75 +16,38 @@ sealed class TrayFaceAnimator
         _timer.Tick += (_, _) => Step();
     }
 
-    /// Raised for every new frame, on the dispatcher thread.
+    /// Raised for every new picture, on the dispatcher thread.
     public event Action? Changed;
 
-    public IconFrame Frame { get; private set; } = IconFrame.Rings;
+    public FaceBlend Blend { get; private set; } = FaceBlend.Whole(AikoFace.Fresh);
 
-    /// The face being drawn, kept while it fades out. Null once the rings are back.
-    public ImageSource? Face { get; private set; }
-
-    public void Show(ImageSource face)
+    /// animate: false where nobody sees the icon. With animations off in Windows only the end of the way
+    /// is drawn too, at once.
+    public void Show(AikoFace face, bool animate = true)
     {
-        Face = face;
-        Play(IconFrame.WholeFace);
-    }
-
-    public void Hide()
-    {
-        if (Face is not null)
+        var moves = animate && Motion.IsOn;
+        if (face == Blend.To && (moves || Blend.IsWhole))
         {
-            Play(IconFrame.Rings);
+            return;
         }
-    }
 
-    /// With animations off in Windows only the end of the way is drawn, at once.
-    private void Play(IconFrame to)
-    {
         _timer.Stop();
-        _frames = new Queue<IconFrame>(Motion.IsOn ? TrayFaceMotion.Frames(Frame, to) : [to]);
+        _frames = new Queue<FaceBlend>(moves ? TrayFaceMotion.Frames(Blend.Toward(face)) : [FaceBlend.Whole(face)]);
         Step();
     }
 
     private void Step()
     {
-        Frame = _frames.Dequeue();
+        Blend = _frames.Dequeue();
         if (_frames.Count == 0)
         {
             _timer.Stop();
-            Finish();
-            return;
         }
-
-        _timer.Start();
-        Changed?.Invoke();
-    }
-
-    private void Finish()
-    {
-        if (!Frame.ShowsFace)
+        else
         {
-            Face = null;
+            _timer.Start();
         }
 
         Changed?.Invoke();
-    }
-}
-
-/// Whether the taskbar is light. The tray icon needs its plate there, and the face in the corner of the
-/// taskbar button its outline (D-214).
-static class TaskbarTheme
-{
-    public static FaceGround Ground()
-    {
-        try
-        {
-            using var key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize");
-            return key?.GetValue("SystemUsesLightTheme") is int light && light == 1 ? FaceGround.Light : FaceGround.Dark;
-        }
-        catch (Exception e) when (e is System.Security.SecurityException or UnauthorizedAccessException or System.IO.IOException)
-        {
-            return FaceGround.Dark;
-        }
     }
 }

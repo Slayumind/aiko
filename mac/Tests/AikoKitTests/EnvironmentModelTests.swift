@@ -24,15 +24,14 @@ struct EnvironmentModelTests {
     }
 
     @Test
-    func withThreeEnvironmentsFromAnOlderListTheOneInTheRingIsTheSecond() {
-        // This machine before the two-environment rule: Personal in the ring, Main, and a dead Work.
+    func withThreeEnvironmentsFromAnOlderListTheFirstOtherOneIsTheSecond() {
+        // This machine before the two-environment rule: Personal, Main, and a dead Work.
         let settings = EnvironmentSettings(
             [
                 Self.env("Personal", ".claude-personal"),
                 Self.env("Main", ".claude"),
                 Self.env("Work", ".claude-work"),
-            ],
-            ringEnvironment: "Personal")
+            ])
 
         #expect(settings.first(.windows, Self.home)?.name == "Main")
         #expect(settings.second(.windows, Self.home)?.name == "Personal")

@@ -11,6 +11,9 @@ final class IslandHost {
     /// The id of the session a click on the mark of "waits" opens.
     var onWaitingClick: ((String) -> Void)?
 
+    /// The face being played, shared with the icons: an island made later starts with it.
+    var faces: FacePlay?
+
     /// The counts of the sessions, kept for an island made later.
     private var sessions = SessionCounts.none
 
@@ -33,6 +36,7 @@ final class IslandHost {
                 if let id = self?.sessions.firstWaiting { self?.onWaitingClick?(id) }
             }
             made.showSessions(sessions)
+            made.draw(faces?.blend ?? .whole(.fresh))
             made.onMoved = { [weak self] moved in self?.savePosition(moved) }
             window = made
         }
@@ -77,17 +81,17 @@ final class IslandHost {
         window?.show(cards, at: position)
     }
 
-    /// One step of the way to a face and back, drawn on the island.
-    func draw(_ faces: FacePlay) {
-        window?.face(faces.frame, picture: faces.picture)
+    /// One step of the way to another face, drawn on the island.
+    func redraw() {
+        window?.draw(faces?.blend ?? .whole(.fresh))
     }
 
     func holds(_ point: NSPoint) -> Bool {
         window?.holds(point) == true
     }
 
-    /// The window of the terminal has the Dock icon, shown or minimized (D-409, D-410): its title
-    /// shows the limit, so the island steps aside. Only a closed window brings it back.
+    /// The window of the terminal has the Dock icon, shown or minimized (D-409, D-410): the icon shows the
+    /// face and the number of those who wait, so the island steps aside. Only a closed window brings it back.
     func followTerminal(_ inView: Bool) {
         underTerminal = inView
         apply()

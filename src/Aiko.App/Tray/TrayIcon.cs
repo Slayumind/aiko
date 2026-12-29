@@ -14,9 +14,9 @@ using Windows.Win32.UI.WindowsAndMessaging;
 
 namespace Aiko.App;
 
-/// The icon in the tray, and the hidden window Windows talks to it through. It draws the ring, the
-/// dot and a face, keeps the tooltip, and says what the mouse did. What the numbers are and what a
-/// click means is not its business: it asks for the rows and the tooltip, and raises events.
+/// The icon in the tray, and the hidden window Windows talks to it through. It draws the face of Aiko or
+/// the number of who waits, keeps the tooltip, and says what the mouse did. What the numbers are and what
+/// a click means is not its business: it asks for the tooltip, and raises events.
 ///
 /// Windows 10 1809 is the minimum, the same as in app.manifest: asking the taskbar monitor for
 /// its scaling needs it. Saying so here instead of in the project file keeps the WinRT
@@ -28,41 +28,26 @@ sealed class TrayIcon : IDisposable
     private const uint CallbackMessage = PInvoke.WM_APP + 1;
     private const uint NinSelect = PInvoke.WM_USER;
 
-    private readonly Func<(CardRow? Ring, CardRow? Dot)> _rows;
     private readonly Func<string> _tooltip;
-    private readonly Func<bool> _isTaskbarLight;
     private readonly Action<NOTIFY_ICON_MESSAGE, NOTIFYICONDATAW> _tell;
     private readonly TrayFaceAnimator _faceAnimator;
     private readonly uint _taskbarCreatedMessage;
 
-    /// The rows the icon last drew. Frames of a face transition reuse them instead of reading the
-    /// settings and the snapshots sixteen times in half a second.
-    private (CardRow? Ring, CardRow? Dot) _lastRows;
     private SessionBadge _badge = SessionBadge.None;
     private string _lastTooltip = "";
     private HwndSource? _source;
     private HICON _icon;
     private uint _iconDpi;
-    private bool _iconOnLight;
-    private int _iconSize;
 
-    public TrayIcon(Dispatcher dispatcher, Func<(CardRow? Ring, CardRow? Dot)> rows, Func<string> tooltip)
-        : this(dispatcher, rows, tooltip, () => TaskbarTheme.Ground() == FaceGround.Light, (message, data) => PInvoke.Shell_NotifyIcon(message, in data))
+    public TrayIcon(Dispatcher dispatcher, Func<string> tooltip)
+        : this(dispatcher, tooltip, (message, data) => PInvoke.Shell_NotifyIcon(message, in data))
     {
     }
 
-    /// The taskbar and its answer come from outside, so a test can change the theme with no icon in
-    /// the tray of the person.
-    internal TrayIcon(
-        Dispatcher dispatcher,
-        Func<(CardRow? Ring, CardRow? Dot)> rows,
-        Func<string> tooltip,
-        Func<bool> isTaskbarLight,
-        Action<NOTIFY_ICON_MESSAGE, NOTIFYICONDATAW> tell)
+    /// What Windows is told goes through tell, so a test needs no icon in the tray of the person.
+    internal TrayIcon(Dispatcher dispatcher, Func<string> tooltip, Action<NOTIFY_ICON_MESSAGE, NOTIFYICONDATAW> tell)
     {
-        _isTaskbarLight = isTaskbarLight;
         _tell = tell;
-        _rows = rows;
         _tooltip = tooltip;
         _taskbarCreatedMessage = PInvoke.RegisterWindowMessage("TaskbarCreated");
         _faceAnimator = new TrayFaceAnimator(dispatcher);
@@ -77,7 +62,8 @@ sealed class TrayIcon : IDisposable
 
     public bool IsShown { get; private set; }
 
-    public bool HasFace => _faceAnimator.Face is not null;
+    /// The face shown now, or the one on its way.
+    public AikoFace Face => _faceAnimator.Blend.To;
 
     /// The window that owns the icon. The menu needs it to close after a click somewhere else.
     public HWND Window => (HWND)_source!.Handle;
@@ -120,8 +106,8 @@ sealed class TrayIcon : IDisposable
         IsShown = false;
     }
 
-    /// New numbers: the picture and the tooltip are both made again. Most events change nothing the
-    /// icon shows, and then nothing is drawn.
+    /// New numbers for the tooltip, or another scale of the taskbar. Most events change neither, and then
+    /// Windows is told nothing.
     public void Update()
     {
         if (!IsShown)
@@ -130,14 +116,12 @@ sealed class TrayIcon : IDisposable
         }
 
         var dpi = TaskbarDpi();
-        var rows = _rows();
-        if (!IsGroundNew(dpi) && rows == _lastRows && _tooltip() == _lastTooltip)
+        if (dpi == _iconDpi && _tooltip() == _lastTooltip)
         {
             return;
         }
 
-        _lastRows = rows;
-        var old = ReplacePicture(dpi, sameRows: true);
+        var old = ReplacePicture(dpi);
         var data = NewData();
         data.uFlags = NOTIFY_ICON_DATA_FLAGS.NIF_ICON | NOTIFY_ICON_DATA_FLAGS.NIF_TIP;
         data.hIcon = _icon;
@@ -162,24 +146,8 @@ sealed class TrayIcon : IDisposable
         Redraw();
     }
 
-    /// A face comes onto the icon or goes (D-211). Nothing happens while the icon is not shown.
-    public void ShowFace(AikoFace? face)
-    {
-        if (!IsShown)
-        {
-            return;
-        }
-
-        if (face is { } shown)
-        {
-            // Dark on both taskbars: a light one has the plate under the icon.
-            _faceAnimator.Show(FaceDrawing.For(shown, FaceGround.Dark, _iconSize));
-        }
-        else
-        {
-            _faceAnimator.Hide();
-        }
-    }
+    /// Another face (D-211, D-673). While the icon is not shown the face is kept for when it is.
+    public void ShowFace(AikoFace face) => _faceAnimator.Show(face, animate: IsShown);
 
     /// Where Windows put our icon, in real pixels. It answers even when the icon sits in the
     /// overflow area, which is where Windows 11 puts a new app by default.
@@ -228,7 +196,7 @@ sealed class TrayIcon : IDisposable
             return;
         }
 
-        var old = ReplacePicture(TaskbarDpi(), sameRows: true);
+        var old = ReplacePicture(TaskbarDpi());
         var data = NewData();
         data.uFlags = NOTIFY_ICON_DATA_FLAGS.NIF_ICON;
         data.hIcon = _icon;
@@ -240,8 +208,7 @@ sealed class TrayIcon : IDisposable
         }
     }
 
-    /// The numbers go in the tooltip as well as in the ring. Under the Windows 11 overflow arrow
-    /// the hover card never opens, so for some people this is the whole product, and a screen
+    /// The numbers go in the tooltip: the face says only that a limit is near its end, and a screen
     /// reader has nothing else to read.
     private void WriteTooltip(ref NOTIFYICONDATAW data)
     {
@@ -251,24 +218,13 @@ sealed class TrayIcon : IDisposable
         text.AsSpan(0, Math.Min(text.Length, room.Length - 1)).CopyTo(room);
     }
 
-    private HICON ReplacePicture(uint dpi, bool sameRows = false)
+    private HICON ReplacePicture(uint dpi)
     {
         var old = _icon;
-        _iconSize = PInvoke.GetSystemMetricsForDpi(SYSTEM_METRICS_INDEX.SM_CXSMICON, dpi);
         _iconDpi = dpi;
-        _iconOnLight = _isTaskbarLight();
-
-        if (!sameRows)
-        {
-            _lastRows = _rows();
-        }
-
-        _icon = RingIcon.Render(_iconSize, _lastRows.Ring, _lastRows.Dot, _faceAnimator.Frame, _faceAnimator.Face, _badge, RingIcon.TrayPlate(_iconOnLight));
+        _icon = FaceIcon.Render(PInvoke.GetSystemMetricsForDpi(SYSTEM_METRICS_INDEX.SM_CXSMICON, dpi), _faceAnimator.Blend, _badge);
         return old;
     }
-
-    /// Another scale or another theme of Windows since the icon was drawn.
-    private bool IsGroundNew(uint dpi) => dpi != _iconDpi || _isTaskbarLight() != _iconOnLight;
 
     private static uint TaskbarDpi()
     {
@@ -304,9 +260,8 @@ sealed class TrayIcon : IDisposable
         }
         else if (message is PInvoke.WM_DPICHANGED or PInvoke.WM_DISPLAYCHANGE or PInvoke.WM_SETTINGCHANGE)
         {
-            // WM_DPICHANGED never arrives at a hidden window, so the other two carry the news. A new
-            // theme of Windows comes as WM_SETTINGCHANGE.
-            if (IsGroundNew(TaskbarDpi()))
+            // WM_DPICHANGED never arrives at a hidden window, so the other two carry the news.
+            if (TaskbarDpi() != _iconDpi)
             {
                 Update();
             }

@@ -133,7 +133,7 @@ enum Theme {
     /// The ground of the words on a mass.
     static let onPulse = colour(Swatch.onPulse)
 
-    /// The colour of a limit in the window. The ring of the menu bar icon keeps its own colours.
+    /// The colour of a limit in the window.
     static func tone(_ tone: LimitTone) -> Color {
         switch tone {
         case .normal: return ink
@@ -161,7 +161,7 @@ enum Theme {
 
 
     /// The same tokens for the parts Aiko draws by hand: the island is an NSView, not SwiftUI,
-    /// because it changes its own size every frame while it unfolds, and the editor is AppKit text.
+    /// because it answers a drag by hand and draws a face in its own steps, and the editor is AppKit text.
     static var nsBackground: NSColor { nsColour(Swatch.background) }
     static var nsInk: NSColor { nsColour(Swatch.ink) }
     static var nsMuted: NSColor { nsColour(Swatch.muted) }
@@ -170,8 +170,6 @@ enum Theme {
     static var nsDestructive: NSColor { nsColour(Swatch.destructive) }
     static var nsCaution: NSColor { nsColour(Swatch.caution) }
     static var nsScrim: NSColor { nsColour(Swatch.scrim) }
-    static var nsPulse: NSColor { nsColour(Swatch.pulse) }
-    static var nsPositive: NSColor { nsColour(Swatch.positive) }
     static var nsBarTrack: NSColor { nsColour(Swatch.barTrack) }
 
     /// The sixteen colours of the terminal, the twin of TerminalColors.Ansi: black, red, green, yellow,
@@ -266,9 +264,7 @@ enum Theme {
     static let focusRing: CGFloat = 4
     /// The moves that play once: how far a thing that lands is shifted, how far the copies of a broken word stand apart, and how many frames each move has. All of them last MotionScreen.
     static let shift: CGFloat = 6
-    static let shiftSmall: CGFloat = 3
     static let snapFrames: CGFloat = 2
-    static let glitchFrames: CGFloat = 3
     static let cutFrames: CGFloat = 3
     /// Progress as a step of brightness: a thing that is not done, then a quarter, a half and three quarters.
     static let stepOpen: Double = 0.3

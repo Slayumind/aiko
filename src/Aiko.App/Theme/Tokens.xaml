@@ -187,9 +187,7 @@
 
   <!-- The moves that play once: how far a thing that lands is shifted, how far the copies of a broken word stand apart, and how many frames each move has. All of them last MotionScreen. -->
   <sys:Double x:Key="Shift">6</sys:Double>
-  <sys:Double x:Key="ShiftSmall">3</sys:Double>
   <sys:Double x:Key="SnapFrames">2</sys:Double>
-  <sys:Double x:Key="GlitchFrames">3</sys:Double>
   <sys:Double x:Key="CutFrames">3</sys:Double>
 
   <!-- Progress as a step of brightness: a thing that is not done, then a quarter, a half and three quarters. -->

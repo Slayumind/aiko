@@ -78,20 +78,16 @@ public struct AikoEnvironment: Sendable, Equatable {
 public struct EnvironmentSettings: Sendable, Equatable {
     public var environments: [AikoEnvironment]
 
-    /// Which environment the ring shows. The click on the tray icon swaps it, so it is a name,
-    /// not an index: renaming an environment must not silently point at the other one.
-    public var ringEnvironment: String?
-
-    /// Which environment runs in folders bound to none. A name, for the same reason as the ring.
+    /// Which environment runs in folders bound to none. A name, not an index: renaming an environment
+    /// must not silently point at the other one.
     public var defaultEnvironment: String?
 
     /// The answer to the step «Офис» of the checklist, for every environment at once (D-601):
     /// true keeps the plan in the Office, false is «not now», nil is not asked yet.
     public var officeWanted: Bool?
 
-    public init(_ environments: [AikoEnvironment], ringEnvironment: String? = nil, defaultEnvironment: String? = nil) {
+    public init(_ environments: [AikoEnvironment], defaultEnvironment: String? = nil) {
         self.environments = environments
-        self.ringEnvironment = ringEnvironment
         self.defaultEnvironment = defaultEnvironment
     }
 
@@ -106,28 +102,12 @@ public struct EnvironmentSettings: Sendable, Equatable {
     /// with Claude alone.
     public static let currentSchema = 6
 
-    /// The tray has a ring and a dot, so Aiko keeps two environments (D-152).
+    /// Aiko keeps two environments (D-152).
     public static let maxEnvironments = 2
 
     public static let empty = EnvironmentSettings([])
 
     public var hasEnvironments: Bool { !environments.isEmpty }
-
-    public var ring: AikoEnvironment? {
-        environments.first { $0.name == ringEnvironment } ?? environments.first
-    }
-
-    public var dot: AikoEnvironment? {
-        environments.count < 2 ? nil : environments.first { $0.name != ring?.name }
-    }
-
-    /// The click swaps the ring and the dot; with one environment there is nothing to swap.
-    public func swapRing() -> EnvironmentSettings {
-        guard let other = dot else { return self }
-        var copy = self
-        copy.ringEnvironment = other.name
-        return copy
-    }
 
     /// Environment 1 is always the one in .claude: the VS Code panel, Claude Desktop and a plain
     /// claude all use that folder, whatever Aiko says (D-156).
@@ -140,25 +120,7 @@ public struct EnvironmentSettings: Sendable, Equatable {
     /// The environment beside the one in .claude. Without a .claude environment there is no
     /// second one either: the wizard sets up environment 1 first.
     public func second(_ platform: PlatformConventions, _ userProfile: String) -> AikoEnvironment? {
-        first(platform, userProfile) == nil ? nil : Array(kept(platform, userProfile).dropFirst()).first
-    }
-
-    /// Environment 1 first, then the others with the ring ahead of the rest: the ring was the
-    /// person's own choice of what to watch.
-    private func kept(_ platform: PlatformConventions, _ userProfile: String) -> [AikoEnvironment] {
-        let head = first(platform, userProfile)
-        let others = environments
-            .filter { $0 != head }
-            .enumerated()
-            .sorted { left, right in
-                let a = left.element.name == ringEnvironment ? 0 : 1
-                let b = right.element.name == ringEnvironment ? 0 : 1
-                return a == b ? left.offset < right.offset : a < b
-            }
-            .map(\.element)
-
-        let all = head == nil ? others : [head!] + others
-        return Array(all.prefix(EnvironmentSettings.maxEnvironments))
+        first(platform, userProfile).flatMap { head in environments.first { $0 != head } }
     }
 
     /// `Default(userProfile)` on Windows; `default` is a keyword in Swift.
@@ -213,7 +175,6 @@ public struct EnvironmentSettings: Sendable, Equatable {
 
         var settings = EnvironmentSettings(
             read,
-            ringEnvironment: root["ringEnvironment"]?.stringValue,
             defaultEnvironment: root["defaultEnvironment"]?.stringValue)
         settings.officeWanted = root["officeWanted"]?.boolValue
         return settings
@@ -222,9 +183,6 @@ public struct EnvironmentSettings: Sendable, Equatable {
     public func toJson() -> String {
         var root = JsonObject()
         root["schemaVersion"] = .number(String(EnvironmentSettings.currentSchema))
-        if let ringName = ringEnvironment ?? ring?.name {
-            root["ringEnvironment"] = .string(ringName)
-        }
         if let defaultName = defaultEnvironment {
             root["defaultEnvironment"] = .string(defaultName)
         }
