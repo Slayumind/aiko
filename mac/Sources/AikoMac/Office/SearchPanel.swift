@@ -50,7 +50,7 @@ struct SearchPanel: View {
 
     /// The pairs, the strip, the checklist and the last comment of a card of the archive.
     @ViewBuilder private func cardBody(_ card: OfficeCard, archivedAt: OfficeMoment?, strip: DocumentPage.Strip?) -> some View {
-        if let archivedAt { pair(Strings.searchRemoved, OfficeLook.day(archivedAt)) }
+        if let archivedAt { pair(Strings.searchRemoved, OfficeLook.rowDate(archivedAt)) }
         pair(Strings.officePropWhen, OfficeLook.whenWord(card.when))
         pair(Strings.searchComments, "\(card.comments.count)")
         if let strip { HoldStrip(hold: strip.hold, words: strip.words, names: [strip.name]).padding(.top, 14) }

@@ -224,11 +224,16 @@ private struct AccountRows: View {
     }
 
     private func name(_ account: AccountView) -> some View {
-        HStack(spacing: 6) {
-            AgentSign(agent: account.agent, tone: Theme.muted)
-            SmallText(AgentCatalog.find(account.agent)?.name ?? account.agent, Theme.muted, cut: true)
-            Spacer(minLength: 0)
+        let words = SmallText(AgentCatalog.find(account.agent)?.name ?? account.agent, Theme.muted, cut: true)
+        // In a narrow panel the sign goes and the name stays whole.
+        return ViewThatFits(in: .horizontal) {
+            HStack(spacing: 6) {
+                AgentSign(agent: account.agent, tone: Theme.muted)
+                words.fixedSize()
+            }
+            words
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func tone(_ window: AccountWindow, _ account: AccountView) -> Color {

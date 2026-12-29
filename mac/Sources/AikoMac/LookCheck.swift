@@ -76,6 +76,7 @@ enum LookCheck {
 
     private static func rest(_ host: TerminalHost, _ folder: String) async {
         await picture(host, folder, "empty")
+        voice(folder)
         _ = host.startForCheck(in: NSTemporaryDirectory())
         agents(host)
         host.askClose()
@@ -135,9 +136,28 @@ enum LookCheck {
         host.state.agentChoices = [AgentCatalog.claude] + AgentCatalog.all.filter { $0.id != AgentCatalog.claudeId }
     }
 
+    /// The words of Aiko in a terminal with no program: leaned, though the font of the window has no
+    /// italics (LeaningFontManager).
+    private static func voice(_ folder: String) {
+        let terminal = AikoTerminalView(frame: NSRect(x: 0, y: 0, width: 480, height: 120))
+        terminal.font = TerminalHost.terminalFont()
+        terminal.nativeForegroundColor = Theme.nsInk
+        terminal.nativeBackgroundColor = Theme.nsBackground
+        terminal.feed(text: "● \u{1B}[3m(^_^) Leaned words, наклонные слова\u{1B}[23m\r\n\r\n  Upright words, прямые слова\r\n")
+        write(terminal, folder, "voice")
+        let italic = NSFontManager.shared.convert(terminal.font, toHaveTrait: .italicFontMask)
+        let leans = CTFontGetMatrix(italic).c > 0 || NSFontManager.shared.traits(of: italic).contains(.italicFontMask)
+        Log.write("self test: look \(leans ? "ok" : "FAIL") the italics of a terminal lean")
+    }
+
     private static func picture(_ host: TerminalHost, _ folder: String, _ name: String) async {
         try? await Task.sleep(for: .seconds(0.8))
-        guard let view = host.window?.contentView, let drawn = view.bitmapImageRepForCachingDisplay(in: view.bounds) else {
+        guard let view = host.window?.contentView else { return Log.write("self test: look FAIL no window for \(name)") }
+        write(view, folder, name)
+    }
+
+    private static func write(_ view: NSView, _ folder: String, _ name: String) {
+        guard let drawn = view.bitmapImageRepForCachingDisplay(in: view.bounds) else {
             return Log.write("self test: look FAIL no picture of \(name)")
         }
         view.cacheDisplay(in: view.bounds, to: drawn)

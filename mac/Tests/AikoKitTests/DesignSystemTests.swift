@@ -179,6 +179,18 @@ struct DesignSystemTests {
         #expect(found.isEmpty, "a fixed width in a window that can be narrower: \(found)")
     }
 
+    /// Geist Mono has no italics and SwiftUI then shows upright letters: the words of Aiko are leaned by
+    /// Theme.leaned, and the terminal gets them from the font manager of the app.
+    @Test
+    func theWordsOfAikoAreLeanedByUs() throws {
+        let found = Self.filesMatching(#"\.italic\("#)
+        #expect(found.isEmpty, "italics the font does not have: \(found)")
+        let start = try #require(Self.sources["main.swift"])
+        let manager = try #require(start.range(of: "setFontManagerFactory(LeaningFontManager.self)"))
+        let application = try #require(start.range(of: "NSApplication.shared"))
+        #expect(manager.lowerBound < application.lowerBound)
+    }
+
     /// Selected text of a field was the blue of the system, while the terminal had a ground of the
     /// palette: every field of the window takes the same one.
     @Test

@@ -11,6 +11,8 @@ enum CalmCheck {
     /// Longer than the longest motion of a screen, and the hover after it.
     private static let over = Duration.milliseconds(600)
 
+    private static let frame = Duration.milliseconds(17)
+
     private struct Step {
         let name: String
         let act: @MainActor () -> Void
@@ -54,11 +56,12 @@ enum CalmCheck {
         var result: [(name: String, pixels: Int)] = []
         for step in steps(host) {
             step.act()
-            await Task.yield()
+            // One frame: Esc closes a panel in the next turn of the main queue, after the drawing.
+            try? await Task.sleep(for: frame)
             let first = pixels(host)
             try? await Task.sleep(for: over)
             let last = pixels(host)
-            result.append((step.name, first.count == last.count ? zip(first, last).filter { $0 != $1 }.count : max(first.count, last.count)))
+            result.append((step.name, different(first, last)))
         }
         return result
     }
@@ -100,16 +103,22 @@ enum CalmCheck {
         ]
     }
 
-    /// The window drawn by itself, one number for a pixel. The caret of a field blinks by itself, with
+    /// The window drawn by itself, one piece of data for a row of pixels. The caret of a field blinks by itself, with
     /// motion and without, so it is not drawn.
-    private static func pixels(_ host: TerminalHost) -> [UInt32] {
+    private static func pixels(_ host: TerminalHost) -> [Data] {
         (host.window?.firstResponder as? NSTextView)?.insertionPointColor = .clear
         guard let view = host.window?.contentView, let drawn = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { return [] }
         view.cacheDisplay(in: view.bounds, to: drawn)
         guard let bytes = drawn.bitmapData, drawn.bitsPerPixel == 32 else { return [] }
-        return (0..<drawn.pixelsHigh).flatMap { y in
-            let row = UnsafeRawPointer(bytes + y * drawn.bytesPerRow)
-            return (0..<drawn.pixelsWide).map { row.loadUnaligned(fromByteOffset: $0 * 4, as: UInt32.self) }
+        return (0..<drawn.pixelsHigh).map { Data(bytes: bytes + $0 * drawn.bytesPerRow, count: drawn.pixelsWide * 4) }
+    }
+
+    /// How many pixels differ. Whole rows are compared first: most of them are the same, and pixel by
+    /// pixel the check took minutes. A picture that could not be drawn differs from everything.
+    private static func different(_ first: [Data], _ last: [Data]) -> Int {
+        guard !first.isEmpty, first.count == last.count else { return max(first.count, last.count, 1) }
+        return zip(first, last).filter { $0 != $1 }.reduce(0) { sum, rows in
+            sum + stride(from: 0, to: min(rows.0.count, rows.1.count), by: 4).filter { rows.0[$0..<$0 + 4] != rows.1[$0..<$0 + 4] }.count
         }
     }
 

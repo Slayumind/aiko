@@ -337,11 +337,11 @@ struct SearchScreenView: View {
         return ClickRow(click: { screen.select(selected ? nil : item.key) }) {
             HStack(alignment: .firstTextBaseline, spacing: Self.gap) {
                 SignCell(sign: item.sign).frame(width: Self.signColumn)
-                TitleAndPlace(gap: Self.gap) {
-                    HStack(alignment: .firstTextBaseline, spacing: Self.gap) {
+                TitleAndPlace(gap: Self.gap, icon: item.group != .conversations) {
+                    HStack(alignment: .firstTextBaseline, spacing: 0) {
                         MatchedTitle(parts: item.title, tone: selected ? Theme.ink : Theme.muted, wraps: true)
                             .fixedSize(horizontal: false, vertical: true)
-                        Spacer(minLength: 0)
+                        Spacer(minLength: item.count == nil ? 0 : Self.gap)
                         if let count = item.count { SmallText(count, Theme.quietText).fixedSize() }
                     }
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
@@ -390,15 +390,18 @@ struct SearchScreenView: View {
 
 /// The title of a row and its deck: they share the room two to one, and the deck stops at 132 with its
 /// name cut. In a wide row the title takes all the rest, in a narrow one the deck gives way first, and
-/// under 160 only its icon is left: the words of the title would break in the middle beside a name. Both
-/// stand on the first line of the title. The twin of the columns in SearchLook.cs: a stack gives the
-/// title, which takes any room, all of it, and the names of the decks were gone.
+/// under 160 only its icon is left, and nothing of a place without one: the words of the title would
+/// break in the middle beside a name. Both stand on the first line of the title. The twin of the
+/// columns in SearchLook.cs: a stack gives the title, which takes any room, all of it, and the names of
+/// the decks were gone.
 private struct TitleAndPlace: Layout {
     private static let widestPlace: CGFloat = 132
     private static let withName: CGFloat = 160
     private static let iconAlone = GlyphSize.list.rawValue
 
     let gap: CGFloat
+    /// Whether the place begins with the icon of a deck: a conversation names its environment and folder.
+    let icon: Bool
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let width = proposal.replacingUnspecifiedDimensions(by: CGSize(width: 3 * Self.widestPlace, height: 0)).width
@@ -427,6 +430,7 @@ private struct TitleAndPlace: Layout {
     }
 
     private func rooms(_ width: CGFloat) -> [ProposedViewSize] {
+        if width < Self.withName, !icon { return [ProposedViewSize(width: width, height: nil), .zero] }
         let place = width < Self.withName ? min(width, Self.iconAlone) : min(Self.widestPlace, (width - gap) / 3)
         return [ProposedViewSize(width: max(0, width - gap - place), height: nil), ProposedViewSize(width: place, height: nil)]
     }

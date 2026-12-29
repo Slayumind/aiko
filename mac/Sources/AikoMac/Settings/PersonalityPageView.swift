@@ -187,8 +187,7 @@ struct PersonalityPageView: View {
 
     private func chat(_ text: String, _ colour: Color = Theme.muted, leaned: Bool = false) -> some View {
         Text(text)
-            .font(Theme.mono(Theme.textBody))
-            .italic(leaned)
+            .font(leaned ? Font(Theme.leaned(Theme.monoFont(Theme.textBody)) as CTFont) : Theme.mono(Theme.textBody))
             .foregroundStyle(colour)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)

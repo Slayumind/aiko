@@ -447,7 +447,7 @@ struct ReleasePageView: View {
     @ViewBuilder private func cards(_ release: OfficeRelease) -> some View {
         let cards = page.store.office.cards.filter { $0.release == release.number && !(release.shipped && $0.done) }.inRow()
         if !cards.isEmpty {
-            HStack(alignment: .firstTextBaseline, spacing: 16) {
+            Flow(gap: 16) {
                 SectionHead(name: Strings.officePropCards, count: ProgressWords.of(cards, \.done))
                 if !release.shipped { WordLink(Strings.officeAllToday, Theme.quietText, click: page.allToday) }
             }
