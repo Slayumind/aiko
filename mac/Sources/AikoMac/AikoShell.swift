@@ -503,17 +503,11 @@ final class AikoShell {
             return
         }
 
-        // The island is always dark, whatever the menu bar is. The icon follows the menu bar, which
-        // follows the person's appearance.
-        // While the window is open the face plays on the plate of the Dock icon, which is dark too.
-        let ground: FaceGround = dock.isShown || island.isShown || isDarkMenuBar ? .dark : .light
+        // Dark everywhere: the island and the plate of the Dock icon are, and on a light menu bar the
+        // icon has a dark square under it.
         let size = dock.isShown ? Double(DockIcon.size)
             : island.isShown ? Self.islandFaceSize : Double(MenuBarIcon.size)
-        faces.show(FaceArt.draw(face, ground, points: size))
-    }
-
-    private var isDarkMenuBar: Bool {
-        NSApp.effectiveAppearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
+        faces.show(FaceArt.draw(face, .dark, points: size))
     }
 
     /// One step of the way to a face and back. Only the picture changes, nothing is read again.

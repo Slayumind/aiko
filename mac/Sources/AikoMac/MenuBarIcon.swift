@@ -23,6 +23,12 @@ final class MenuBarIcon: NSResponder {
 
     private var statusItem: NSStatusItem?
 
+    /// Tells when the menu bar turns light or dark while the icon is shown.
+    private var barWatch: NSKeyValueObservation?
+
+    /// The menu bar the icon was last drawn for.
+    private var drawnOnLight = false
+
     /// The rows the icon last drew. Frames of a face transition reuse them instead of reading the
     /// settings and the snapshots sixty times a second.
     private var lastRows: (ring: CardRow?, dot: CardRow?) = (nil, nil)
@@ -39,6 +45,9 @@ final class MenuBarIcon: NSResponder {
             button.target = self
             button.action = #selector(clicked)
             button.sendAction(on: [.leftMouseUp, .rightMouseUp])
+            barWatch = button.observe(\.effectiveAppearance) { [weak self] _, _ in
+                DispatchQueue.main.async { self?.barChanged() }
+            }
         }
 
         update()
@@ -46,6 +55,7 @@ final class MenuBarIcon: NSResponder {
 
     func remove() {
         guard let statusItem else { return }
+        barWatch = nil
         NSStatusBar.system.removeStatusItem(statusItem)
         self.statusItem = nil
     }
@@ -69,13 +79,27 @@ final class MenuBarIcon: NSResponder {
     func redraw() {
         guard let button = statusItem?.button else { return }
 
+        drawnOnLight = isBarLight
         button.image = StatusIcon.image(
             size: Self.size,
             ring: lastRows.ring,
             dot: lastRows.dot,
             frame: faces?.frame ?? .rings,
             face: faces?.picture,
-            badge: badge)
+            badge: badge,
+            plate: .forMenuBar(isLight: drawnOnLight))
+    }
+
+    private func barChanged() {
+        if isBarLight != drawnOnLight { redraw() }
+    }
+
+    /// Asked of the button and not of the app: the menu bar takes its look from the wallpaper behind
+    /// it, so it can be dark while the windows are light.
+    private var isBarLight: Bool {
+        let look = statusItem?.button?.effectiveAppearance
+            .bestMatch(from: [.aqua, .darkAqua, .vibrantLight, .vibrantDark])
+        return look == .aqua || look == .vibrantLight
     }
 
     /// The sign of the sessions (D-409): how many wait for the person. It takes the whole icon.

@@ -76,6 +76,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   moves to it.
 - **A key in a sentence stays in one piece.** On Windows a line could end with "Ctrl" and the next one began
   with "+Shift+K".
+- **The icon is easy to see on a light bar.** On a light taskbar, and on a light menu bar of the Mac, its rings
+  were pale. Now a dark square stands under them.
 - **An account with no email or plan has no empty row.** The name of the row stood there with nothing beside it.
 - **Selected text in a field has the ground of the terminal.** It was the blue of the system.
 - **The menu of the settings lights up under the mouse.** Its rows, the free place for the second environment and

@@ -35,33 +35,34 @@ final class SmallLook: NSView {
     override func draw(_ dirtyRect: NSRect) {
         NSColor(white: 0.35, alpha: 1).setFill()
         bounds.fill()
-        bar(y: 20, NSColor(white: 0.12, alpha: 1), .dark)
-        bar(y: 64, NSColor(white: 0.93, alpha: 1), .light)
+        bar(y: 20, isLight: false)
+        bar(y: 64, isLight: true)
 
         let badge = SessionBadge(kind: .waiting, count: 2)
         let dock: [NSImage] = [
-            StatusIcon.image(size: 64, ring: Self.main.iconRow, dot: Self.work.iconRow, plate: true),
-            StatusIcon.image(size: 64, ring: Self.main.iconRow, dot: Self.work.iconRow, badge: badge, plate: true),
+            StatusIcon.image(size: 64, ring: Self.main.iconRow, dot: Self.work.iconRow, plate: .dock),
+            StatusIcon.image(size: 64, ring: Self.main.iconRow, dot: Self.work.iconRow, badge: badge, plate: .dock),
         ] + AikoFace.allCases.map {
-            StatusIcon.image(size: 64, ring: nil, dot: nil, frame: .wholeFace, face: FaceArt.draw($0, .dark, points: 64), plate: true)
+            StatusIcon.image(size: 64, ring: nil, dot: nil, frame: .wholeFace, face: FaceArt.draw($0, .dark, points: 64), plate: .dock)
         }
         for (at, image) in dock.enumerated() { put(image, NSPoint(x: 12 + CGFloat(at) * 68, y: 330)) }
     }
 
     /// The icon in every state on a bar as high as the menu bar.
-    private func bar(y: CGFloat, _ ground: NSColor, _ faces: FaceGround) {
-        ground.setFill()
+    private func bar(y: CGFloat, isLight: Bool) {
+        NSColor(white: isLight ? 0.93 : 0.12, alpha: 1).setFill()
         NSRect(x: 0, y: y, width: bounds.width, height: 30).fill()
         let size = MenuBarIcon.size
+        let plate = IconPlate.forMenuBar(isLight: isLight)
         let icons: [NSImage] = [
-            StatusIcon.image(size: size, ring: nil, dot: nil),
-            StatusIcon.image(size: size, ring: Self.main.iconRow, dot: nil),
-            StatusIcon.image(size: size, ring: Self.main.iconRow, dot: Self.work.iconRow),
-            StatusIcon.image(size: size, ring: Self.card("Main", 80).iconRow, dot: Self.main.iconRow),
-            StatusIcon.image(size: size, ring: Self.card("Main", 100).iconRow, dot: Self.main.iconRow),
-            StatusIcon.image(size: size, ring: Self.main.iconRow, dot: nil, badge: SessionBadge(kind: .waiting, count: 2)),
+            StatusIcon.image(size: size, ring: nil, dot: nil, plate: plate),
+            StatusIcon.image(size: size, ring: Self.main.iconRow, dot: nil, plate: plate),
+            StatusIcon.image(size: size, ring: Self.main.iconRow, dot: Self.work.iconRow, plate: plate),
+            StatusIcon.image(size: size, ring: Self.card("Main", 80).iconRow, dot: Self.main.iconRow, plate: plate),
+            StatusIcon.image(size: size, ring: Self.card("Main", 100).iconRow, dot: Self.main.iconRow, plate: plate),
+            StatusIcon.image(size: size, ring: Self.main.iconRow, dot: nil, badge: SessionBadge(kind: .waiting, count: 2), plate: plate),
         ] + AikoFace.allCases.map {
-            StatusIcon.image(size: size, ring: nil, dot: nil, frame: .wholeFace, face: FaceArt.draw($0, faces, points: Double(size)))
+            StatusIcon.image(size: size, ring: nil, dot: nil, frame: .wholeFace, face: FaceArt.draw($0, .dark, points: Double(size)), plate: plate)
         }
         for (at, image) in icons.enumerated() {
             put(image, NSPoint(x: 20 + CGFloat(at) * Self.step, y: y + (30 - size) / 2))

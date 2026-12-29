@@ -91,6 +91,6 @@ final class DockIcon {
         given = look
         picturesForCheck += 1
         NSApp.applicationIconImage = StatusIcon.image(
-            size: Self.size, ring: ring, dot: dot, frame: look.frame, face: look.face, badge: badge, plate: true)
+            size: Self.size, ring: ring, dot: dot, frame: look.frame, face: look.face, badge: badge, plate: .dock)
     }
 }
