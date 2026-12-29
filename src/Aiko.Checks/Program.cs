@@ -43,6 +43,13 @@ static class Program
         // AIKO_TRY_AGENT=Waiting or another AccountStage draws the account of Codex at that stage.
         SettingsScene.AgentStage = Enum.TryParse<AccountStage>(Environment.GetEnvironmentVariable("AIKO_TRY_AGENT"), out var account) ? account : null;
 
+        // AIKO_TRY_HOME=<folder> puts a made-up home in the place of the real one, with its accounts and the
+        // files of Aiko: a picture of the settings then shows nothing of the person at this computer.
+        if (Environment.GetEnvironmentVariable("AIKO_TRY_HOME") is { Length: > 0 } home)
+        {
+            ThisComputer.MoveTo(System.IO.Path.GetFullPath(home));
+        }
+
         // AIKO_TRY_ENVIRONMENTS=<environments.json> draws the environments and their Office folders
         // from that file; the real list is not read, and nothing is saved.
         SettingsScene.EnvironmentsFile = Environment.GetEnvironmentVariable("AIKO_TRY_ENVIRONMENTS") is { Length: > 0 } madeUp ? madeUp : null;
