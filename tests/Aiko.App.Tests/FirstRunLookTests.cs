@@ -488,6 +488,7 @@ public sealed class FirstRunLookTests : IDisposable
         /// A key pressed and let go on a part, after the window had its look at it.
         public void Type(UIElement part, Key key)
         {
+            Window.NothingHeld();
             KeyEventArgs Args(RoutedEvent kind) => new(Keyboard.PrimaryDevice, _source, 0, key) { RoutedEvent = kind };
             Assert.False(Panel.KeyDownInWindow(Args(Keyboard.PreviewKeyDownEvent)));
             part.RaiseEvent(Args(Keyboard.KeyDownEvent));
