@@ -68,8 +68,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **Aiko's own words lean on the Mac too.** The font of the window has no italics, so on the Mac her lines stood
   upright in a session and on the Personality page. Now they lean, as on Windows.
 - **The window fits at its narrowest.** The panel of a new deck, the question before quitting, the languages of
-  the first run and the head of the Personality page went past the edge, words in the account frames broke in the
-  middle, and a count could lose its last letters. The icons of the decks in the search stand in one line now.
+  the first run, the keys in the settings and the head of the Personality page went past the edge, words in the
+  account frames broke in the middle, and a count could lose its last letters. The icons of the decks in the search stand in one line now.
 - **An account with no email or plan has no empty row.** The name of the row stood there with nothing beside it.
 - **Selected text in a field has the ground of the terminal.** It was the blue of the system.
 - **The menu of the settings lights up under the mouse.** Its rows, the free place for the second environment and
