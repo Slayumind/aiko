@@ -39,7 +39,7 @@ enum OfficeCheck {
 
     // ---- the pictures ----
 
-    private static func show(_ host: TerminalHost, _ what: String, deck: String) async {
+    static func show(_ host: TerminalHost, _ what: String, deck: String) async {
         host.openOffice(at: OfficePlace(.plan))
         guard let office = host.office else {
             Log.write("self test: office FAIL no Office")

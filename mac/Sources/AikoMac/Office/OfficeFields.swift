@@ -118,14 +118,17 @@ extension View {
     }
 }
 
-/// A window whose fields show the caret in Ink, as CaretBrush = Ink on Windows. SwiftUI types
-/// through a field editor of its own that it makes when a field takes the keyboard, so the colour
-/// is given each time a text view becomes the first responder. Without it the caret was the blue
-/// of the system.
+/// A window whose fields show the caret in Ink, as CaretBrush = Ink on Windows, and selected text on
+/// the ground of a selection in the terminal. SwiftUI types through a field editor of its own that it
+/// makes when a field takes the keyboard, so the colours are given each time a text view becomes the
+/// first responder. Without it both were the blue of the system.
 class InkCaretWindow: NSWindow {
     override func makeFirstResponder(_ responder: NSResponder?) -> Bool {
         let taken = super.makeFirstResponder(responder)
-        (firstResponder as? NSTextView)?.insertionPointColor = Theme.nsInk
+        if let text = firstResponder as? NSTextView {
+            text.insertionPointColor = Theme.nsInk
+            text.selectedTextAttributes = [.backgroundColor: Theme.nsBarTrack]
+        }
         return taken
     }
 }

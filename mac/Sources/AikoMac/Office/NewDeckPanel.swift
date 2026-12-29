@@ -134,7 +134,7 @@ final class NewDeckModel: ObservableObject {
     }
 }
 
-/// The panel over the screen: 520 wide, in the look of every panel that floats over the window.
+/// The panel over the screen: at most 520 wide, in the look of every panel that floats over the window.
 struct NewDeckPanel: View {
     /// The cells of the type the path has beside its pairs.
     private static let pathCells = 38
@@ -148,7 +148,7 @@ struct NewDeckPanel: View {
             content
             ScrollView { content }
         }
-        .frame(width: 520)
+        .frame(maxWidth: 520)
         .floatingPanel()
     }
 
@@ -239,9 +239,9 @@ struct NewDeckPanel: View {
             .fixedSize(horizontal: false, vertical: true)
     }
 
-    /// The icons in rows of 14 cells, 32 by 28, as the wrap panel of Windows lays them in 480.
+    /// The icons in cells of 32 by 28, as many in a row as fit: 14 in the 480 of a whole panel.
     private var icons: some View {
-        LazyVGrid(columns: Array(repeating: GridItem(.fixed(32), spacing: 2), count: 14), alignment: .leading, spacing: 2) {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 32, maximum: 32), spacing: 2)], alignment: .leading, spacing: 2) {
             ForEach(OfficeDecks.icons, id: \.self) { key in
                 IconChoice(key: key, chosen: key == model.icon) { model.icon = key }
             }
@@ -302,8 +302,7 @@ extension View {
                         .contentShape(Rectangle())
                         .onTapGesture(perform: close)
                     NewDeckPanel(model: panel)
-                        .padding(.top, 52)
-                        .padding(.bottom, 12)
+                        .padding(EdgeInsets(top: 52, leading: Theme.pageGutter, bottom: 12, trailing: Theme.pageGutter))
                 }
                 .transition(.opacity)
             }

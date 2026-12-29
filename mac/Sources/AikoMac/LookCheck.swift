@@ -5,6 +5,9 @@ import AppKit
 /// as a picture for tools/check-plates.py, which measures that a plate reaches the edge of its place.
 /// The window draws itself into the picture, so no permission to record the screen is needed. The
 /// Office is made up and nothing is saved. The twin of --try-look on Windows.
+///
+/// AIKO_TRY_VIEW=rest draws the other screens instead, for a look by eye: the questions of the list, the
+/// rest of the Office and the steps of the first run. AIKO_TRY_WIDTH gives the window another width.
 @MainActor
 enum LookCheck {
     static func run(_ host: TerminalHost, _ folder: String) {
@@ -17,11 +20,20 @@ enum LookCheck {
         host.zoomForCheck = 1
         host.show()
         host.applyZoom()
-        host.window?.setContentSize(NSSize(width: 1180, height: 760))
+        let asked = ProcessInfo.processInfo.environment
+        let width = asked["AIKO_TRY_WIDTH"].flatMap(Double.init) ?? 1180
+        host.window?.setContentSize(NSSize(width: width, height: 760))
+        host.followWidth()
 
         Task { @MainActor in
             host.closeSettings()
             host.closeOffice()
+            if asked["AIKO_TRY_VIEW"] == "rest" {
+                await rest(host, folder)
+                offices.forEach { try? FileManager.default.removeItem(atPath: $0) }
+                NSApp.terminate(nil)
+                return
+            }
             _ = host.startForCheck(in: NSTemporaryDirectory())
             await picture(host, folder, "sessions")
             agents(host)
@@ -62,6 +74,44 @@ enum LookCheck {
         }
     }
 
+    private static func rest(_ host: TerminalHost, _ folder: String) async {
+        await picture(host, folder, "empty")
+        voice(folder)
+        _ = host.startForCheck(in: NSTemporaryDirectory())
+        agents(host)
+        host.askClose()
+        host.state.closeHold.showForCheck(0.4)
+        await picture(host, folder, "closing")
+        OfficeCheck.press("Esc", host)
+        host.startRename(host.model.sessionId)
+        await picture(host, folder, "renaming")
+        OfficeCheck.press("Esc", host)
+        host.toggleColumn()
+        await picture(host, folder, "folded")
+        host.toggleColumn()
+        host.askToStop(.quit) { _ in }
+        await picture(host, folder, "quit")
+        OfficeCheck.press("Esc", host)
+
+        for what in ["month", "column", "whole", "release", "months", "adding", "quarter", "day", "spend", "search", "archive"] {
+            host.closeOffice()
+            await OfficeCheck.show(host, what, deck: OfficeCheckData.deck)
+            await picture(host, folder, "office-" + what)
+        }
+        host.closeOffice()
+
+        for item in ChecklistLayout.order {
+            host.openSettings(at: .checklist, item: item).firstRun = true
+            // The head of a step is set letter by letter.
+            try? await Task.sleep(for: .seconds(0.6))
+            await picture(host, folder, "first-run-\(item)")
+        }
+        host.openSettings(at: .checklist).checklist?.showDoneForCheck()
+        try? await Task.sleep(for: .seconds(0.6))
+        await picture(host, folder, "first-run-done")
+        host.closeSettings()
+    }
+
     /// Sessions of both agents in every state, with the plus open into the signs of the agents. The open
     /// session stays the command line, so no agent starts.
     private static func agents(_ host: TerminalHost) {
@@ -86,9 +136,28 @@ enum LookCheck {
         host.state.agentChoices = [AgentCatalog.claude] + AgentCatalog.all.filter { $0.id != AgentCatalog.claudeId }
     }
 
+    /// The words of Aiko in a terminal with no program: leaned, though the font of the window has no
+    /// italics (LeaningFontManager).
+    private static func voice(_ folder: String) {
+        let terminal = AikoTerminalView(frame: NSRect(x: 0, y: 0, width: 480, height: 120))
+        terminal.font = TerminalHost.terminalFont()
+        terminal.nativeForegroundColor = Theme.nsInk
+        terminal.nativeBackgroundColor = Theme.nsBackground
+        terminal.feed(text: "● \u{1B}[3m(^_^) Leaned words, наклонные слова\u{1B}[23m\r\n\r\n  Upright words, прямые слова\r\n")
+        write(terminal, folder, "voice")
+        let italic = NSFontManager.shared.convert(terminal.font, toHaveTrait: .italicFontMask)
+        let leans = CTFontGetMatrix(italic).c > 0 || NSFontManager.shared.traits(of: italic).contains(.italicFontMask)
+        Log.write("self test: look \(leans ? "ok" : "FAIL") the italics of a terminal lean")
+    }
+
     private static func picture(_ host: TerminalHost, _ folder: String, _ name: String) async {
         try? await Task.sleep(for: .seconds(0.8))
-        guard let view = host.window?.contentView, let drawn = view.bitmapImageRepForCachingDisplay(in: view.bounds) else {
+        guard let view = host.window?.contentView else { return Log.write("self test: look FAIL no window for \(name)") }
+        write(view, folder, name)
+    }
+
+    private static func write(_ view: NSView, _ folder: String, _ name: String) {
+        guard let drawn = view.bitmapImageRepForCachingDisplay(in: view.bounds) else {
             return Log.write("self test: look FAIL no picture of \(name)")
         }
         view.cacheDisplay(in: view.bounds, to: drawn)

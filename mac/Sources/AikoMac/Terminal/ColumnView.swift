@@ -191,7 +191,8 @@ private struct ChipShares: Layout {
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
         guard !subviews.isEmpty else { return }
         let room = bounds.width - gap * CGFloat(subviews.count - 1)
-        let needs = subviews.map { Double($0.sizeThatFits(.unspecified).width) }
+        // In whole points, as the edges below: half a point less would cut the word of the chosen chip.
+        let needs = subviews.map { Double($0.sizeThatFits(.unspecified).width.rounded(.up)) }
         let shares = BranchChips.shares(Double(room), needs, chosen: chosen)
         let all = max(shares.reduce(0, +), .ulpOfOne)
         var left: CGFloat = 0

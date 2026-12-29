@@ -212,7 +212,8 @@ struct DashScreenView: View {
     /// right, on one line while they fit; else the choices go to a second line. Parts stand Space14
     /// apart, two choices twice that.
     private func top<Scale: View>(_ title: String, _ words: String, _ window: CGFloat, _ scale: Scale) -> some View {
-        let choices = HStack(alignment: .firstTextBaseline, spacing: Theme.space14 * 2) {
+        // One under the other where a line has no room for two.
+        let choices = Flow(gap: Theme.space14 * 2) {
             viewChoice
             scale.fixedSize()
         }

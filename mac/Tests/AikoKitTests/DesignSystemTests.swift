@@ -160,6 +160,47 @@ struct DesignSystemTests {
         #expect(own.isEmpty, "a hover with a time of its own: \(own)")
     }
 
+    /// SwiftUI casts the shadow of every part of a view on its own: in the deck panel each square of
+    /// colour lay in the shadow of the next one and came out with a gradient. liftShadow puts the view
+    /// together first, and it is the only place that casts a shadow.
+    @Test
+    func aFloatingThingCastsOneShadow() throws {
+        let found = Self.filesMatching(#"\.shadow\("#, allowed: ["ThemeParts.swift"])
+        #expect(found.isEmpty, "a shadow of its own: \(found)")
+        let parts = try #require(Self.sources["ThemeParts.swift"])
+        #expect(parts.matches(of: /\.shadow\(/).count == parts.matches(of: /compositingGroup\(\)\s*\.shadow\(/).count)
+    }
+
+    /// The window is 480 at its narrowest, and its stage is less. The panel of a new deck and the question
+    /// before quitting had a width of their own and went past the edge: a wide thing takes a maximum.
+    @Test
+    func nothingWideHasAFixedWidth() {
+        let found = Self.filesMatching(#"\.frame\(width: [3-9][0-9]{2}\b"#)
+        #expect(found.isEmpty, "a fixed width in a window that can be narrower: \(found)")
+    }
+
+    /// Geist Mono has no italics and SwiftUI then shows upright letters: the words of Aiko are leaned by
+    /// Theme.leaned, and the terminal gets them from the font manager of the app.
+    @Test
+    func theWordsOfAikoAreLeanedByUs() throws {
+        let found = Self.filesMatching(#"\.italic\("#)
+        #expect(found.isEmpty, "italics the font does not have: \(found)")
+        let start = try #require(Self.sources["main.swift"])
+        let manager = try #require(start.range(of: "setFontManagerFactory(LeaningFontManager.self)"))
+        let application = try #require(start.range(of: "NSApplication.shared"))
+        #expect(manager.lowerBound < application.lowerBound)
+    }
+
+    /// Selected text of a field was the blue of the system, while the terminal had a ground of the
+    /// palette: every field of the window takes the same one.
+    @Test
+    func selectedTextOfAFieldStandsOnTheGroundOfTheTerminal() throws {
+        let window = try #require(Self.sources["Office/OfficeFields.swift"])
+        #expect(window.contains("selectedTextAttributes = [.backgroundColor: Theme.nsBarTrack]"))
+        let terminal = try #require(Self.sources["Terminal/TerminalHost.swift"])
+        #expect(terminal.contains("selectedTextBackgroundColor = Theme.nsBarTrack"))
+    }
+
     /// Brightness says "under the mouse" (D-540), so a state is never told by a brighter icon.
     @Test
     func iconActionsKeepOneTone() {

@@ -117,7 +117,7 @@ struct SessionListView: View {
                 .frame(width: frame.width)
                 .background(Theme.raised)
                 .rotationEffect(.degrees(landing ? 0 : RowDragLook.tilt))
-                .shadow(color: .black.opacity(Theme.shadowOpacity), radius: Theme.shadowBlur / 2, y: Theme.shadowOffset)
+                .liftShadow()
                 .offset(x: frame.minX, y: frame.minY + drag.moved.height)
                 .allowsHitTesting(false)
         }

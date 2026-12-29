@@ -46,7 +46,7 @@ struct ChecklistPageView: View {
     @ViewBuilder
     private var firstRun: some View {
         if let opened = model.opened {
-            HStack(spacing: 12) {
+            Flow(gap: 12) {
                 QuietHint(Strings.checklistWindowLanguage).fixedSize()
                 BracketChoice(words: [Strings.languageRussian, Strings.languageEnglish], chosen: ChecklistModel.languageNow) { at in
                     if let at { model.pickLanguage(ChecklistModel.languages[at]) }
@@ -102,10 +102,11 @@ struct ChecklistPageView: View {
     }
 
     /// One line on what Aiko is and what an environment is, before the first word about either (D-421).
+    /// On the page of the settings it leaves the corner to the "Saved" mark.
     private var welcome: some View {
         Control.rowName(Strings.wizardWelcome)
             .fixedSize(horizontal: false, vertical: true)
-            .padding(.trailing, 96)
+            .padding(.trailing, steps ? 0 : 96)
             .padding(.bottom, 14)
     }
 
@@ -555,7 +556,7 @@ private struct StartAction: View {
             Text(pair.verb).foregroundStyle(Theme.ink)
         }
         .font(Theme.mono(Theme.textTitle, weight: .medium))
-        .fixedSize()
+        .fixedSize(horizontal: false, vertical: true)
         .padding(.horizontal, 20)
         .padding(.vertical, 12)
         .lit(hovering)
