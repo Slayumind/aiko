@@ -216,6 +216,37 @@ public sealed class NarrowestWindowTests : IDisposable
         }
     });
 
+    /// The field stands in Later, past the edge of a narrow window. By the key the focus brings it into
+    /// sight; a click on the pair of the line has to do the same.
+    [Theory]
+    [InlineData(Stage)]
+    [InlineData(480)]
+    [InlineData(1000)]
+    public void The_field_of_a_new_card_comes_into_sight(double width) => Window.Run(() => Window.Behind(() =>
+    {
+        var scene = Office(OfficePage.Plan, width);
+        var window = new System.Windows.Window { Left = -10000, Top = -10000, Width = width, Height = 700, ShowInTaskbar = false, ShowActivated = false, WindowStyle = WindowStyle.None, Content = scene };
+        try
+        {
+            window.Show();
+            scene.Go(new OfficePlace(OfficePage.Deck, "GAME", Environment: "Main"));
+            scene.UpdateLayout();
+            var pair = Window.All<TextBlock>(scene.ScreenKeys!).First(text => text.Text == Strings.DeckKeyNewCard);
+            pair.RaiseEvent(new System.Windows.Input.MouseButtonEventArgs(System.Windows.Input.Mouse.PrimaryDevice, 0, System.Windows.Input.MouseButton.Left) { RoutedEvent = UIElement.MouseUpEvent });
+            Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+
+            var field = Assert.Single(Window.All<TextBox>(scene));
+            var (start, end) = (field.TranslatePoint(default, scene).X, field.TranslatePoint(new Point(field.ActualWidth, 0), scene).X);
+            Assert.True(start >= OfficeParts.Gutter - 0.5, $"the field starts at {start} of {width}");
+            // A stage narrower than a column keeps its left gutter, as for a chosen card.
+            Assert.True(end <= width + 0.5 || Math.Abs(start - OfficeParts.Gutter) < 0.5, $"the field stands from {start} to {end} of {width}");
+        }
+        finally
+        {
+            window.Close();
+        }
+    }));
+
     /// The width a text got; words that left their line have no place at all.
     private static double LaidWidth(TextBlock text) => LayoutInformation.GetLayoutSlot(text).Width;
 
