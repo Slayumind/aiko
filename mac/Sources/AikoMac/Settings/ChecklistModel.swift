@@ -792,12 +792,7 @@ final class ChecklistModel: ObservableObject {
             ? environments[1].name
             : (existing.defaultEnvironment == nil ? nil : environments[0].name)
 
-        // The ring keeps the environment the person put there, when it is still in the list.
-        let ring = environments.contains { $0.name == existing.ringEnvironment }
-            ? existing.ringEnvironment
-            : environments[0].name
-
-        var settings = EnvironmentSettings(environments, ringEnvironment: ring, defaultEnvironment: defaultName)
+        var settings = EnvironmentSettings(environments, defaultEnvironment: defaultName)
         settings.officeWanted = existing.officeWanted
         return settings
     }

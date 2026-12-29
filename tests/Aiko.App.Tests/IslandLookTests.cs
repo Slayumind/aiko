@@ -7,18 +7,10 @@ using Aiko.Core.Terminal;
 
 namespace Aiko.App.Tests;
 
-/// How the island is drawn (Keyline 1.0): a body with its free corners cut, rings with flat ends, and an empty place
-/// where a number is not known.
+/// How the island is drawn (Keyline 1.0): a body with its free corners cut, the face in the middle of it, and the marks
+/// of the sessions after the face.
 public sealed class IslandLookTests
 {
-    private static readonly DateTimeOffset Now = new(2026, 9, 14, 12, 0, 0, TimeSpan.Zero);
-
-    private static CardState Card(string environment, int? percent) => CardState.From(
-        percent is { } value
-            ? new LimitSnapshot(environment, LimitSource.StatusLine, Now, [new LimitWindow(LimitKind.FiveHour, value, Now.AddHours(3))])
-            : LimitSnapshot.NoData(environment),
-        Now);
-
     [Theory]
     [InlineData(ScreenEdge.Top)]
     [InlineData(ScreenEdge.Bottom)]
@@ -27,7 +19,7 @@ public sealed class IslandLookTests
     public void The_free_corners_of_the_island_are_cut_and_the_ones_at_the_screen_are_whole(ScreenEdge edge) => Window.Run(() =>
     {
         var island = new IslandPanel();
-        island.Show([Card("Main", 42)], edge);
+        island.StandAt(edge);
         var picture = Drawn(Window.Laid(island));
 
         var (right, bottom) = (picture.PixelWidth - 1, picture.PixelHeight - 1);
@@ -44,32 +36,44 @@ public sealed class IslandLookTests
         }
     });
 
-    [Fact]
-    public void An_environment_with_no_numbers_leaves_the_place_of_the_percent_empty() => Window.Run(() =>
+    /// Alone, the face stands in a square at every edge, whole and in the middle of it.
+    [Theory]
+    [InlineData(ScreenEdge.Top, 34)]
+    [InlineData(ScreenEdge.Bottom, 34)]
+    [InlineData(ScreenEdge.Left, 38)]
+    [InlineData(ScreenEdge.Right, 38)]
+    public void The_face_alone_stands_in_a_square(ScreenEdge edge, double side) => Window.Run(() =>
     {
-        var island = new IslandPanel();
-        island.Show([Card("Main", null), Card("Work", 0)], ScreenEdge.Top);
-        island.Unfold(true, animate: false);
+        foreach (var docked in new[] { true, false })
+        {
+            var island = new IslandPanel();
+            island.StandAt(edge, docked);
+            Window.Laid(island);
+            Assert.Equal(new Size(side, side), island.DesiredSize);
 
-        var words = Window.All<TextBlock>(Window.Laid(island)).Select(text => text.Text).ToList();
-        Assert.Equal(["M", "W", "0%"], words);
+            var face = Window.All<FaceView>(island).Single();
+            Assert.Equal(new Point((side - 18) / 2, (side - 18) / 2), face.TranslatePoint(default, island));
+        }
     });
 
+    /// No limit is on the island (D-673): only the face, and the signs of the sessions with numbers.
     [Fact]
-    public void The_arc_of_a_ring_has_flat_ends() => Window.Run(() =>
+    public void The_island_has_the_face_and_the_numbers_of_the_sessions() => Window.Run(() =>
     {
-        var visual = new DrawingVisual();
-        using (var context = visual.RenderOpen())
-        {
-            RingDrawing.Draw(context, new Point(50, 50), 40, 16, 25, LimitTone.Normal);
-        }
+        var island = new IslandPanel();
+        island.StandAt(ScreenEdge.Top);
+        Window.Laid(island);
+        var alone = island.DesiredSize.Width;
 
-        var picture = new RenderTargetBitmap(100, 100, 96, 96, PixelFormats.Pbgra32);
-        picture.Render(visual);
+        island.ShowSessions(new SessionCounts(Working: 3, Waiting: 2, Done: 0, Stopped: 0, FirstWaiting: "a"));
+        Window.Laid(island);
 
-        // The arc goes from the top to the right. A round end would reach past the top to the left.
-        Assert.True(Pixel(picture, 53, 10).A == 255, "the arc starts at the top");
-        Assert.True(Pixel(picture, 46, 10).A < 255, "the arc reaches back past the top");
+        Assert.Equal(["2", "3"], Window.All<TextBlock>(island).Select(text => text.Text).Where(text => int.TryParse(text, out _)));
+        Assert.True(island.DesiredSize.Width > alone);
+
+        island.ShowSessions(SessionCounts.None);
+        island.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        Assert.Equal(alone, island.DesiredSize.Width);
     });
 
     /// The slot has the shape of the island: the side at the screen is open, a free side is whole, and
@@ -103,7 +107,7 @@ public sealed class IslandLookTests
     public void The_tip_of_the_island_says_who_waits() => Window.Run(() =>
     {
         var panel = new IslandPanel();
-        panel.Show([], ScreenEdge.Top);
+        panel.ShowLimits([]);
         Assert.Equal("Aiko", panel.ToolTip);
 
         var sessions = new SessionCounts(Working: 1, Waiting: 2, Done: 0, Stopped: 0, FirstWaiting: "a");

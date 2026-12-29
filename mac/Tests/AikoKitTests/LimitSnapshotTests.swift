@@ -130,4 +130,16 @@ struct LimitSnapshotTests {
 
         #expect(LimitSnapshot.newer(statusLine, direct) == LimitSnapshot.newer(direct, statusLine))
     }
+
+    @Test
+    func theNextResetIsTheFirstOneStillToCome() {
+        let snapshot = snapshotWith(
+            LimitWindow(kind: .fiveHour, percent: 88, resetsAt: Self.now.adding(minutes: -1)),
+            LimitWindow(kind: .sevenDay, percent: 80, resetsAt: Self.now.adding(days: 2)),
+            LimitWindow(kind: .sevenDay, percent: 40, resetsAt: Self.now.adding(days: 5)))
+
+        #expect(snapshot.nextReset(Self.now) == Self.now.adding(days: 2))
+        #expect(snapshot.nextReset(Self.now.adding(days: 5)) == nil)
+        #expect(LimitSnapshot.noData("Work").nextReset(Self.now) == nil)
+    }
 }

@@ -48,10 +48,12 @@ enum CalmCheck {
         host.openOffice(at: OfficePlace(.plan))
         try? await Task.sleep(for: over)
         let island = IslandWindow()
-        island.show(ringsForCheck, at: .default)
+        island.show([], at: .default)
         defer { island.close() }
+        let faces = FacePlay()
+        faces.changed = { island.draw(faces.blend) }
         var result: [(name: String, pixels: Int)] = []
-        for step in steps(host) + steps(island) {
+        for step in steps(host) + steps(faces, on: island.viewForCheck) {
             guard let view = step.on ?? host.window?.contentView else { continue }
             let before = pixels(view)
             step.act()
@@ -115,21 +117,11 @@ enum CalmCheck {
         ]
     }
 
-    private static func steps(_ island: IslandWindow) -> [Step] {
-        let view = island.viewForCheck
-        return [
-            Step(name: "the island opens", on: view) { island.unfold(true) },
-            Step(name: "the island closes", on: view) { island.unfold(false) },
+    private static func steps(_ faces: FacePlay, on island: NSView) -> [Step] {
+        [
+            Step(name: "another face comes to the island", on: island) { faces.show(.done) },
+            Step(name: "the calm face comes back", on: island) { faces.show(.fresh) },
         ]
-    }
-
-    /// Made-up numbers of two environments, for the rings of the island.
-    static var ringsForCheck: [CardState] {
-        let now = Date()
-        return [("Main", 31), ("Work", 93)].map { name, percent in
-            let window = LimitWindow(kind: .fiveHour, percent: percent, resetsAt: now.addingTimeInterval(7800))
-            return .from(LimitSnapshot(environment: name, source: .statusLine, receivedAt: now, windows: [window]), now)
-        }
     }
 
     /// The view drawn by itself, one piece of data for a row of pixels. The caret of a field blinks by itself, with

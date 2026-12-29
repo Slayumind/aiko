@@ -13,8 +13,6 @@ enum IslandCheck {
             + "a full screen window in front: \(FullScreenWatch.isFullScreenInFront())")
 
         switch what {
-        case "island", "unfold":
-            unfold(shell.islandForCheck())
         case "drag":
             drag(shell.islandForCheck())
         case "slot":
@@ -25,9 +23,8 @@ enum IslandCheck {
             faceOnTheIcon(shell)
         case "hold":
             // The island as it stands, for a snapshot: AIKO_TRY_SESSIONS gives it marks, and
-            // AIKO_TRY_SECONDS how long it stays; AIKO_TRY_OPEN=1 holds it open.
+            // AIKO_TRY_SECONDS how long it stays.
             let island = shell.islandForCheck()
-            if ProcessInfo.processInfo.environment["AIKO_TRY_OPEN"] == "1" { island.unfold(true, animate: false) }
             Log.write("self test: island \(size(island)) at \(place(island))")
             quit(after: Double(ProcessInfo.processInfo.environment["AIKO_TRY_SECONDS"] ?? "") ?? 8)
         default:
@@ -62,27 +59,6 @@ enum IslandCheck {
         }
     }
 
-    /// The island unfolds its percentages and folds them again, and its size is written down on
-    /// the way: the numbers have to grow and come back, and the height must not move.
-    private static func unfold(_ island: IslandWindow) {
-        Log.write("self test: folded \(size(island)) at \(place(island))")
-
-        let sampler = Sampler(island)
-
-        island.unfold(true)
-        after(0.6) {
-            Log.write("self test: unfolded \(size(island)) at \(place(island)), "
-                + "on the way \(sampler.takeSizes())")
-            island.unfold(false)
-        }
-
-        after(1.2) {
-            sampler.stop()
-            Log.write("self test: folded again \(size(island)), on the way \(sampler.takeSizes())")
-            quit(after: 0.2)
-        }
-    }
-
     /// The island is taken from the top of the screen to the left edge, the way a person would
     /// drag it, and what it does on the way is written down: the shape in hand, the slot,
     /// and where it ends up.
@@ -106,7 +82,6 @@ enum IslandCheck {
         after(0.6) {
             let slot = island.landingSlot
             Log.write("self test: in hand \(size(island)) at \(place(island)), "
-                + "column already in hand: \(island.frame.height > island.frame.width), "
                 + "slot \(slot.map { "\(Int($0.width))x\(Int($0.height)) at \(Int($0.minX)),\(Int($0.minY))" } ?? "missing")")
             island.letGo()
         }
@@ -115,27 +90,27 @@ enum IslandCheck {
             let landed = Screens.box(island.frame)
             Log.write("self test: landed \(size(island)) at \(place(island)) on the \(island.edge) edge, "
                 + "left edge of the work area: \(Int(work.x)), island left: \(Int(landed.x)), "
-                + "rings in a column: \(island.frame.height > island.frame.width), "
                 + "slot gone: \(island.landingSlot == nil)")
             quit(after: 0.2)
         }
     }
 
-    /// A face plays on the island: the rings go, the island closes in to a 34 point square around
-    /// the face, and then everything comes back.
+    /// Another face comes to the island and the calm one comes back, and the island keeps its size.
     private static func face(_ shell: AikoShell, _ island: IslandWindow) {
         let sampler = Sampler(island)
+        let before = size(island)
 
         shell.showFaceForCheck(.working)
 
         after(0.8) {
-            Log.write("self test: with the face \(size(island)), on the way \(sampler.takeSizes())")
-            shell.showFaceForCheck(nil)
+            shell.showFaceForCheck(.fresh)
         }
 
-        after(1.8) {
+        after(1.6) {
             sampler.stop()
-            Log.write("self test: back to the rings \(size(island)), on the way \(sampler.takeSizes())")
+            let sizes = sampler.takeSizes()
+            Log.write("self test: the island is \(before), its size stays with every face: \(sizes.allSatisfy { $0 == before }) "
+                + "in \(sizes.count) looks")
             quit(after: 0.2)
         }
     }
@@ -162,12 +137,12 @@ enum IslandCheck {
             Log.write("self test: face on the icon, \(Set(pictures).count) different pictures "
                 + "in \(pictures.count) looks")
             pictures = []
-            shell.showFaceForCheck(nil)
+            shell.showFaceForCheck(.fresh)
         }
 
         after(1.8) {
             timer.invalidate()
-            Log.write("self test: back to the rings, \(Set(pictures).count) different pictures "
+            Log.write("self test: the calm face is back, \(Set(pictures).count) different pictures "
                 + "in \(pictures.count) looks")
             quit(after: 0.2)
         }
@@ -197,10 +172,9 @@ enum IslandCheck {
         }
 
         /// What has been seen so far, and then start again.
-        func takeSizes() -> String {
-            let seen = sizes.joined(separator: " ")
-            sizes = []
-            return seen
+        func takeSizes() -> [String] {
+            defer { sizes = [] }
+            return sizes
         }
 
         private func take() {

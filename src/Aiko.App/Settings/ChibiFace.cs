@@ -51,6 +51,6 @@ sealed class ChibiFace : Image
     private void Show(AikoMood mood)
     {
         Mood = mood;
-        Source = FaceDrawing.For(mood, FaceGround.Dark, Size);
+        Source = FaceDrawing.For(mood, Size);
     }
 }

@@ -31,12 +31,16 @@ struct ColumnView: View {
         Rule().padding(.trailing, Theme.ruleLine)
     }
 
+    private var face: AikoFace? {
+        BranchChips.face(state.agents, rooms: state.tabs.map(\.room), fullest: state.tabs.map(\.limit?.percent), persona: state.persona)
+    }
+
     private var branches: [ChipLook] {
         let agents = state.agents
         let inOffice = state.scene != nil
         return [
             ChipLook(
-                word: Strings.branchAgents, chosen: !inOffice, icon: .face(BranchChips.face(agents, state.tabs.map(\.room), persona: state.persona)),
+                word: Strings.branchAgents, chosen: !inOffice, icon: .face(face),
                 mark: BranchChips.mark(agents), tip: tip(Strings.branchAgents, .agents, BranchChips.row(agents))
             ) { state.onBranch?(.agents) },
             ChipLook(
@@ -172,7 +176,7 @@ private struct ChipView: View {
         case .face(let face):
             ZStack {
                 if let face {
-                    FaceView(face: face, size: GlyphSize.medium.rawValue).id(face).transition(.opacity)
+                    TurningFace(face: face, size: GlyphSize.medium.rawValue)
                 } else {
                     Glyph(BranchChips.noFaceIcon, .list, tone)
                 }

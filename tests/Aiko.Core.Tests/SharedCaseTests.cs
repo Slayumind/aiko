@@ -215,6 +215,26 @@ public class SharedCaseTests
                 face is null ? null : Enum.Parse<AikoFace>(face),
                 TrayMood.ForLimit(Percent("before"), Percent("after")));
         }
+
+        foreach (var row in cases.GetProperty("rest").EnumerateArray())
+        {
+            IReadOnlyList<int?> Percents(string name) =>
+                [.. row.GetProperty(name).EnumerateArray().Select(value => value.ValueKind == JsonValueKind.Null ? (int?)null : value.GetInt32())];
+
+            var face = TrayMood.Rest(Percents("fullest"), Percents("rooms"), row.GetProperty("persona").GetBoolean());
+
+            Assert.True(face == Enum.Parse<AikoFace>(row.GetProperty("face").GetString()!), $"{row}: {face}");
+        }
+
+        foreach (var row in cases.GetProperty("lookAgain").EnumerateArray())
+        {
+            TimeSpan? Seconds(string name) =>
+                row.GetProperty(name).ValueKind == JsonValueKind.Null ? null : TimeSpan.FromSeconds(row.GetProperty(name).GetInt32());
+
+            var wait = TrayMood.LookAgainIn(Enum.Parse<AikoFace>(row.GetProperty("face").GetString()!), now + Seconds("resetIn"), now);
+
+            Assert.True(wait == Seconds("seconds"), $"{row}: {wait}");
+        }
     }
 
     // ---- what a program is called on this system, and every path built from that ----

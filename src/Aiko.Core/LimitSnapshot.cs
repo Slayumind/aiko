@@ -94,6 +94,10 @@ public sealed record LimitSnapshot(
         return null;
     }
 
+    /// The first window to turn over after now; null when none is known.
+    public DateTimeOffset? NextReset(DateTimeOffset now) =>
+        Windows.Select(window => (DateTimeOffset?)window.ResetsAt).Where(at => at > now).Min();
+
     public LimitStatus? StatusAt(DateTimeOffset now, LimitKind kind)
     {
         foreach (var window in Windows)

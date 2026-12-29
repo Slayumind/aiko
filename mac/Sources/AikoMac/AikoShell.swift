@@ -11,9 +11,6 @@ import AppKit
 /// them. The twin of AikoShell.cs on Windows.
 @MainActor
 final class AikoShell {
-    /// The face on the island is drawn at the size of a ring.
-    private static let islandFaceSize = IslandLayout.ringSize
-
     private let numbers = ShellNumbers()
     private let icon = MenuBarIcon()
     private let menu = MenuBarMenu()
@@ -53,7 +50,7 @@ final class AikoShell {
     /// The terminal host is made on the first click; until then nothing of it is touched.
     private var terminalMade = false
 
-    /// The face for two seconds after a session event (D-211), and the way to it and back.
+    /// The face Aiko has now (D-211, D-673), and the way from one to another.
     private let faces = FacePlay()
     private var mood: MoodPlay?
 
@@ -65,13 +62,12 @@ final class AikoShell {
     init() {
 
         icon.faces = faces
-        icon.rows = { [weak self] in self?.numbers.iconRows() ?? (nil, nil) }
         icon.tooltip = { [weak self] in
             TrayText.tooltip(
                 self?.numbers.cards() ?? [], sessions: self?.sessions ?? .none, newerVersion: self?.updates?.newerVersion)
         }
         dock.faces = faces
-        dock.rows = { [weak self] in self?.numbers.iconRows() ?? (nil, nil) }
+        island.faces = faces
         icon.onClick = { [weak self] in self?.onIconClicked() }
         icon.onMenu = { [weak self] in self?.onMenuRequested() }
 
@@ -88,10 +84,12 @@ final class AikoShell {
         watcher.updated = { [weak self] in self?.onSnapshotsChanged() }
         watch = watcher
         numbers.watch = watcher
+        numbers.agents = agentLimits
 
         faces.changed = { [weak self] in self?.onFaceStep() }
         let player = MoodPlay()
-        player.faceChanged = { [weak self] face in self?.onFace(face) }
+        player.faceChanged = { [weak self] face in self?.faces.show(face) }
+        player.limitsDue = { [weak self] in self?.showLimits() }
         mood = player
         self.changingNothing = changingNothing
         followMoods()
@@ -241,12 +239,6 @@ final class AikoShell {
         }
     }
 
-    /// New numbers or another environment in the ring: the menu bar icon and the Dock icon take them.
-    private func updateIcons() {
-        icon.update()
-        dock.update()
-    }
-
     /// How many sessions wait, ended a turn, stopped and work (D-364, D-409): the menu bar icon, the
     /// Dock icon and the island show them, as a number and in words.
     private(set) var sessions = SessionCounts.none
@@ -388,6 +380,11 @@ final class AikoShell {
             return
         }
 
+        if what == "mood" {
+            MoodCheck.run()
+            return
+        }
+
         if what == "dock" {
             DockCheck.run(self, value)
             return
@@ -403,10 +400,9 @@ final class AikoShell {
             return
         }
 
-        let rows = numbers.iconRows()
         Log.write("self test: icon \(describe(icon.frame))")
         Log.write("self test: tooltip \"\(icon.tooltipForCheck)\"")
-        Log.write("self test: ring \(describe(rows.ring)), dot \(describe(rows.dot))")
+        Log.write("self test: face \(faces.blend.to)")
 
         // Long enough for a new snapshot to arrive, then away: nothing here stays on screen.
         DispatchQueue.main.asyncAfter(deadline: .now() + 3) { NSApp.terminate(nil) }
@@ -415,7 +411,7 @@ final class AikoShell {
     /// The menu of the icon, built the way a right click builds it. It is not put on screen: a
     /// shown menu waits for a person. "Settings" is picked in it, and the window has to open.
     private func pickSettingsInTheMenu() {
-        let items = menu.build(otherEnvironment: ShellNumbers.otherEnvironment()) { [weak self] command in
+        let items = menu.build { [weak self] command in
             self?.run(command)
         }
 
@@ -441,8 +437,8 @@ final class AikoShell {
     }
 
     /// One face, without waiting for a session to do anything. Only the self test calls it.
-    func showFaceForCheck(_ face: AikoFace?) {
-        onFace(face)
+    func showFaceForCheck(_ face: AikoFace) {
+        faces.show(face)
     }
 
     /// The picture the menu bar holds right now, so a self test can see it change.
@@ -450,11 +446,6 @@ final class AikoShell {
 
     /// The Dock icon, for --try-dock.
     var dockForCheck: DockIcon { dock }
-
-    private func describe(_ row: CardRow?) -> String {
-        guard let row else { return "none" }
-        return "\(row.percent)% \(row.tone)"
-    }
 
     private func describe(_ rect: NSRect?) -> String {
         guard let rect else { return "nowhere" }
@@ -465,10 +456,7 @@ final class AikoShell {
     // ---- The numbers arrive ----
 
     private func onSnapshotsChanged() {
-        mood?.onLimits(Store.environments().environments.map { ($0.name, agentLimits.all($0, numbers.snapshot(for: $0.name))) })
-
-        updateIcons()
-        island.update(numbers.cards())
+        showLimits()
         if windowOpen {
             terminal.limitsChanged()
         }
@@ -478,9 +466,16 @@ final class AikoShell {
         }
     }
 
+    /// The limits decide the face she has at rest, and their numbers are in the tooltips.
+    private func showLimits() {
+        mood?.onLimits(numbers.limits())
+        icon.updateTooltip()
+        island.update(numbers.cards())
+    }
+
     /// The daily check found a newer version, or stopped seeing one. Only the words change.
     private func onNewerVersion() {
-        icon.update()
+        icon.updateTooltip()
         island.update(numbers.cards(), newerVersion: updates?.newerVersion)
         if terminalMade {
             terminal.showUpdate(updates?.newerVersion != nil)
@@ -496,25 +491,11 @@ final class AikoShell {
 
     // ---- The face (D-211) ----
 
-    /// A face comes or goes, on the menu bar icon or on the island, wherever Aiko lives.
-    private func onFace(_ face: AikoFace?) {
-        guard let face else {
-            faces.hide()
-            return
-        }
-
-        // Dark everywhere: the island and the plate of the Dock icon are, and on a light menu bar the
-        // icon has a dark square under it.
-        let size = dock.isShown ? Double(DockIcon.size)
-            : island.isShown ? Self.islandFaceSize : Double(MenuBarIcon.size)
-        faces.show(FaceArt.draw(face, .dark, points: size))
-    }
-
-    /// One step of the way to a face and back. Only the picture changes, nothing is read again.
+    /// One step of the way to another face, wherever Aiko is. Only the picture changes, nothing is read again.
     private func onFaceStep() {
         dock.redraw()
         if island.isShown {
-            island.draw(faces)
+            island.redraw()
         } else {
             icon.redraw()
         }
@@ -538,7 +519,7 @@ final class AikoShell {
 
     private func onMenuRequested() {
 
-        let items = menu.build(otherEnvironment: ShellNumbers.otherEnvironment()) { [weak self] command in
+        let items = menu.build { [weak self] command in
             self?.run(command)
         }
         icon.show(items)
@@ -546,12 +527,6 @@ final class AikoShell {
 
     private func run(_ command: TrayCommand) {
         switch command {
-        case .swapRing:
-            // The swap is saved, and a self test saves nothing.
-            if !changingNothing, ShellNumbers.swapRing() {
-                updateIcons()
-            }
-
         case .open:
             openWindow()
         case .settings:
@@ -567,8 +542,7 @@ final class AikoShell {
         numbers.noteWhereWeHaveNoAccess()
         followMoods()
         applyPlace()
-        updateIcons()
-        island.update(numbers.cards())
+        showLimits()
     }
 
     private func followMoods() {

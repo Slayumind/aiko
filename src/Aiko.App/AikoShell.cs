@@ -22,7 +22,7 @@ sealed class AikoShell : IDisposable
     private readonly TrayIcon _tray;
     private readonly IslandHost _island;
 
-    /// The face for two seconds after an event (D-211). Drawn by the icon and the island later.
+    /// The face of Aiko: at rest, and for two seconds after an event (D-211, D-673).
     private TrayMoodPlayer? _mood;
     private AgentLimitsWatch? _agentLimits;
     private FirstRunHost? _firstRun;
@@ -44,7 +44,6 @@ sealed class AikoShell : IDisposable
         _numbers = new ShellNumbers(_watcher);
         _tray = new TrayIcon(
             application.Dispatcher,
-            _numbers.IconRows,
             () => TrayText.Tooltip(_numbers.Cards(), _sessions, _updates?.NewerVersion));
         _tray.Clicked += OnIconClicked;
         _tray.MenuRequested += OnMenuRequested;
@@ -79,8 +78,10 @@ sealed class AikoShell : IDisposable
 
         _mood = new TrayMoodPlayer(_application.Dispatcher);
         _mood.FaceChanged += OnFaceChanged;
+        _mood.LimitsDue += ShowLimits;
         _agentLimits = new AgentLimitsWatch(_application.Dispatcher);
         _agentLimits.Changed += OnSnapshotsChanged;
+        _numbers.Agents = _agentLimits;
         FollowMoods();
 
         var poller = new DirectPoller(_application.Dispatcher);
@@ -239,10 +240,10 @@ sealed class AikoShell : IDisposable
 
     public Rect? IconRectForCheck => _tray.Rect;
 
-    public bool FaceOnIconForCheck => _tray.HasFace;
+    public AikoFace FaceOnIconForCheck => _tray.Face;
 
-    /// One face, without waiting for a session to do anything.
-    public void ShowFaceForCheck(AikoFace? face) => OnFaceChanged(face);
+    /// The face of an event, without waiting for a session to do anything; null is the calm face again.
+    public void ShowFaceForCheck(AikoFace? face) => OnFaceChanged(new FaceNow(face ?? AikoFace.Fresh, IsMoment: face is not null));
 
     public void OpenSettingsForCheck() => OpenSettings();
 
@@ -333,34 +334,26 @@ sealed class AikoShell : IDisposable
         }
     }
 
-    private void OnSnapshotsChanged() =>
-        _application.Dispatcher.BeginInvoke(() =>
-        {
-            if (_agentLimits is { } agents)
-            {
-                _mood?.OnLimits(SettingsStore.LoadEnvironments().Environments.Select(environment => (environment.Name, agents.All(environment, _numbers.SnapshotFor(environment.Name)))));
-            }
+    private void OnSnapshotsChanged() => _application.Dispatcher.BeginInvoke(ShowLimits);
 
-            var cards = _numbers.Cards();
-            RedrawIcons();
-            _island.Update(cards);
-            _terminal?.LimitsChanged();
-        });
-
-    /// A face comes or goes (D-211), on the tray icon or on the island, wherever Aiko lives, and on
-    /// the taskbar button of the open window in place of its rings (D-417).
-    private void OnFaceChanged(AikoFace? face)
+    private void ShowLimits()
     {
-        _island.ShowFace(face);
-        _tray.ShowFace(face);
-        _terminal?.Button.ShowFace(face);
+        _mood?.OnLimits(_numbers.Limits());
+        _tray.Update();
+        _island.Update(_numbers.Cards());
+        _terminal?.LimitsChanged();
     }
 
-    /// The tray icon and the taskbar button draw the same rings (D-409).
-    private void RedrawIcons()
+    private FaceNow _face;
+
+    /// Another face (D-211, D-673), on the tray icon, the island and the taskbar button of the open
+    /// window (D-417). The ones that are not shown keep it for later.
+    private void OnFaceChanged(FaceNow face)
     {
-        _tray.Update();
-        _terminal?.Button.Update();
+        _face = face;
+        _island.ShowFace(face.Face);
+        _tray.ShowFace(face.Face);
+        _terminal?.Button.ShowFace(face);
     }
 
     /// The counts of the sessions on the island and the tray (D-409), as a number and in the words of
@@ -395,16 +388,8 @@ sealed class AikoShell : IDisposable
 
     private void OnMenuRequested(IntPtr anchor)
     {
-        switch (TrayMenu.Show(_tray.Window, anchor, ShellNumbers.OtherEnvironment()))
+        switch (TrayMenu.Show(_tray.Window, anchor))
         {
-            case TrayCommand.SwapRing:
-                // The swap is saved, and a check saves nothing.
-                if (!_changingNothing && ShellNumbers.SwapRing())
-                {
-                    RedrawIcons();
-                }
-
-                break;
             case TrayCommand.Open:
                 OpenTerminal();
                 break;
@@ -435,7 +420,7 @@ sealed class AikoShell : IDisposable
         _terminal?.Follow(SettingsStore.LoadEnvironments());
         _numbers.NoteWhereWeHaveNoAccess();
         FollowMoods();
-        RedrawIcons();
+        ShowLimits();
     }
 
     private void FollowMoods()
@@ -492,7 +477,7 @@ sealed class AikoShell : IDisposable
         // window on no sessions, so no program starts and terminal.json stays as it is.
         _numbers.ReadAccounts();
         var sessions = _changingNothing ? TerminalSessions.Empty : SettingsStore.LoadTerminal();
-        var terminal = new TerminalHost(environments, sessions, _numbers.SnapshotFor, _numbers.IconRows, keepsNothing: _changingNothing, agentLimits: _agentLimits);
+        var terminal = new TerminalHost(environments, sessions, _numbers.SnapshotFor, keepsNothing: _changingNothing, agentLimits: _agentLimits);
         terminal.Closed += () =>
         {
             _terminal = null;
@@ -512,6 +497,7 @@ sealed class AikoShell : IDisposable
         terminal.SettingsClosed += FollowSettings;
         terminal.QuitAsked += Quit;
         terminal.ShowUpdate(_updates?.NewerVersion is not null);
+        terminal.Button.ShowFace(_face);
         _terminal = terminal;
         terminal.Show();
 

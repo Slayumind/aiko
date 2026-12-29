@@ -9,37 +9,42 @@ public class FaceArtTests
     private static readonly JsonElement List =
         JsonDocument.Parse(File.ReadAllText(Path.Combine(SpecCases.Repository(), "tools", "faces.json"))).RootElement.GetProperty("faces");
 
-    public static TheoryData<FaceGround, double> EveryLook => new()
-    {
-        { FaceGround.Dark, 16 }, { FaceGround.Dark, 32 }, { FaceGround.Dark, 33 },
-        { FaceGround.Light, 16 }, { FaceGround.Light, 32 }, { FaceGround.Light, 33 },
-    };
+    public static TheoryData<double> EverySize => [16, 32, 33];
 
     [Theory]
-    [MemberData(nameof(EveryLook))]
-    public void Every_mood_is_drawn_as_the_design_system_drew_it(FaceGround ground, double pixels)
+    [MemberData(nameof(EverySize))]
+    public void Every_mood_is_drawn_as_the_design_system_drew_it(double pixels)
     {
         Assert.Equal(List.GetProperty("moods").EnumerateObject().Select(mood => mood.Name), Enum.GetNames<AikoMood>().Select(Lower));
         Assert.All(Enum.GetValues<AikoMood>(), mood =>
         {
-            var picture = FaceArt.Draw(mood, ground, pixels);
-            Assert.Equal(Shapes(Lower(mood.ToString()), null, ground, Size(pixels)), picture.Shapes);
+            var picture = FaceArt.Draw(mood, pixels);
+            Assert.Equal(Head(Size(pixels)), picture.Head);
+            Assert.Equal(Features(Lower(mood.ToString()), null, Size(pixels)), picture.Features);
             Assert.Equal(Frame(Size(pixels)), picture.Frame);
         });
     }
 
     [Theory]
-    [MemberData(nameof(EveryLook))]
-    public void Every_state_wears_its_mood_and_its_sign(FaceGround ground, double pixels)
+    [MemberData(nameof(EverySize))]
+    public void Every_state_wears_its_mood_and_its_sign(double pixels)
     {
         var states = List.GetProperty("states");
         Assert.Equal(states.EnumerateObject().Select(state => state.Name).Order(), Enum.GetNames<AikoFace>().Order());
         Assert.All(Enum.GetValues<AikoFace>(), face =>
         {
             var state = states.GetProperty(face.ToString());
-            Assert.Equal(Shapes(state.GetProperty("mood").GetString()!, Text(state, "sign"), ground, Size(pixels)), FaceArt.Draw(face, ground, pixels).Shapes);
+            var picture = FaceArt.Draw(face, pixels);
+            Assert.Equal(Head(Size(pixels)), picture.Head);
+            Assert.Equal(Features(state.GetProperty("mood").GetString()!, Text(state, "sign"), Size(pixels)), picture.Features);
         });
     }
+
+    /// The button of the window and the pin beside it draw the face in many sizes: the head is as large in
+    /// each as on the icon of the app.
+    [Fact]
+    public void An_icon_has_the_square_of_the_icon_of_the_app_in_every_size() =>
+        Assert.All([16.0, 32, 48, 64], pixels => Assert.Equal(Frame("icon"), FaceArt.Icon(AikoFace.Tired, pixels).Frame));
 
     private static string Size(double pixels) => pixels <= List.GetProperty("smallUpTo").GetDouble() ? "small" : "large";
 
@@ -49,17 +54,20 @@ public class FaceArtTests
         return new FaceFrame(view[0].GetDouble(), view[1].GetDouble(), view[2].GetDouble());
     }
 
-    /// The head, the features of the mood, and the sign over them.
-    private static IEnumerable<FaceShape> Shapes(string mood, string? sign, FaceGround ground, string size)
+    private static FaceShape Head(string size) => Shape(List.GetProperty("head").GetProperty(size));
+
+    /// The features of the mood, and the sign over them.
+    private static IEnumerable<FaceShape> Features(string mood, string? sign, string size)
     {
-        var under = Lower(ground.ToString());
         IEnumerable<JsonElement> shapes = [
-            List.GetProperty("head").GetProperty(size).GetProperty(under),
             .. List.GetProperty("moods").GetProperty(mood).GetProperty(size).EnumerateArray(),
-            .. sign is null ? [] : List.GetProperty("signs").GetProperty(sign).GetProperty(under).EnumerateArray().ToArray(),
+            .. sign is null ? [] : List.GetProperty("signs").GetProperty(sign).EnumerateArray().ToArray(),
         ];
-        return shapes.Select(one => new FaceShape(Text(one, "path")!, Text(one, "fill"), Text(one, "line"), one.TryGetProperty("wide", out var wide) ? wide.GetDouble() : 0));
+        return shapes.Select(Shape);
     }
+
+    private static FaceShape Shape(JsonElement one) =>
+        new(Text(one, "path")!, Text(one, "fill"), Text(one, "line"), one.TryGetProperty("wide", out var wide) ? wide.GetDouble() : 0);
 
     private static string? Text(JsonElement one, string name) => one.TryGetProperty(name, out var value) ? value.GetString() : null;
 

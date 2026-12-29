@@ -1,3 +1,5 @@
+using Aiko.Core.Terminal;
+
 namespace Aiko.Core.Tests;
 
 public class CardStateTests
@@ -58,21 +60,27 @@ public class CardStateTests
         Assert.False(card.HasData);
         Assert.Equal(DataFreshness.None, card.Freshness);
         Assert.Null(card.UpdatedAt);
-        Assert.Null(card.IconRow);
+        Assert.Null(card.Fullest);
     }
 
-    [Fact]
-    public void The_icon_follows_the_session_window()
+    /// The same number as on the button of the environment: the week or the hours, whichever is fuller. The
+    /// limit of one model is not the limit of the environment.
+    [Theory]
+    [InlineData(61, 34, LimitKind.SevenDay)]
+    [InlineData(20, 34, LimitKind.FiveHour)]
+    [InlineData(34, 34, LimitKind.FiveHour)]
+    public void The_tooltip_names_the_limit_closest_to_its_end(int week, int hours, LimitKind named)
     {
         var snapshot = Snapshot(
             Now,
-            new LimitWindow(LimitKind.SevenDay, 61, Now.AddDays(4)),
-            new LimitWindow(LimitKind.FiveHour, 34, Now.AddHours(3)));
+            new LimitWindow(LimitKind.SevenDay, week, Now.AddDays(4)),
+            new LimitWindow(LimitKind.FiveHour, hours, Now.AddHours(3))) with
+        { Model = new ModelLimit("Fable", 95, Now.AddDays(4)) };
 
         var card = CardState.From(snapshot, Now);
 
-        Assert.Equal(LimitKind.FiveHour, card.IconRow!.Value.Kind);
-        Assert.Equal(34, card.IconRow.Value.Percent);
+        Assert.Equal((named, Math.Max(week, hours)), (card.Fullest!.Value.Kind, card.Fullest.Value.Percent));
+        Assert.Equal(LimitBadge.For(snapshot, Now)!.Value.Kind, named);
     }
 
     [Fact]

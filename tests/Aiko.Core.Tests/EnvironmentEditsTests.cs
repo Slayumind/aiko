@@ -16,7 +16,7 @@ public class EnvironmentEditsTests
             Env("Aiko", ".claude", @"C:\Users\someone\Desktop\personal projects") with { CustomCommand = "aiko" },
             Env("Work", ".claude-work", @"C:\Users\someone\Desktop\kodiaks"),
         ])
-        { RingEnvironment = "Aiko", DefaultEnvironment = "Work" };
+        { DefaultEnvironment = "Work" };
 
     // ---- names and commands ----
 
@@ -51,12 +51,11 @@ public class EnvironmentEditsTests
     }
 
     [Fact]
-    public void The_ring_and_the_default_follow_a_renamed_environment()
+    public void The_default_follows_a_renamed_environment()
     {
         var settings = EnvironmentEdits.Rename(TwoEnvironments(), "Work", "Job", true).Settings;
         settings = EnvironmentEdits.Rename(settings, "Aiko", "Personal", true).Settings;
 
-        Assert.Equal("Personal", settings.RingEnvironment);
         Assert.Equal("Job", settings.DefaultEnvironment);
         Assert.Equal("aiko", settings.Environments[0].Command);
     }
@@ -205,11 +204,10 @@ public class EnvironmentEditsTests
     [Fact]
     public void Removing_an_environment_takes_its_bindings_and_the_default_with_it()
     {
-        var settings = EnvironmentEdits.Remove(TwoEnvironments() with { RingEnvironment = "Work" }, "Work", Home);
+        var settings = EnvironmentEdits.Remove(TwoEnvironments(), "Work", Home);
 
         Assert.Equal(["Aiko"], settings.Environments.Select(e => e.Name));
         Assert.Null(settings.DefaultEnvironment);
-        Assert.Null(settings.RingEnvironment);
         Assert.Equal("Aiko", settings.Default(Home)!.Name);
         Assert.Single(EnvironmentEdits.Bindings(settings));
     }

@@ -16,8 +16,9 @@ struct BranchChipsTests {
     @Test
     func theAgentsChipTakesTheFaceOfTheMostImportantState() {
         for row in Self.chips["faces"]?.arrayValue ?? [] {
-            let limits = (row["limits"]?.arrayValue ?? []).map { $0.int64Value.map { Int($0) } }
-            let face = BranchChips.face(Self.counts(row), limits, persona: row["persona"]?.boolValue ?? false)
+            func percents(_ name: String) -> [Int?] { (row[name]?.arrayValue ?? []).map { $0.int64Value.map { Int($0) } } }
+            let face = BranchChips.face(
+                Self.counts(row), rooms: percents("rooms"), fullest: percents("fullest"), persona: row["persona"]?.boolValue ?? false)
             #expect(face.map { "\($0)" } == row["face"]?.stringValue?.lowercased(), "\(row.toJsonString(escaping: .relaxed))")
         }
     }

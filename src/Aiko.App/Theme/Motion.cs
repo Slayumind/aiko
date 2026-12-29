@@ -36,9 +36,6 @@ static class Motion
     /// One frame of a hold that fills (D-589), about 60 a second.
     public static readonly TimeSpan HoldFrame = TimeSpan.FromMilliseconds(16);
 
-    /// What the island waits for after its own motion ends before it reads the mouse again.
-    public static readonly TimeSpan IslandSettle = TimeSpan.FromMilliseconds(60);
-
     /// The tilt of a dragged copy, the distance that starts a drag and the pale place it left: the
     /// same for the rows of sessions and the cards of the Office.
     public const double DragStart = 6;

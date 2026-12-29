@@ -22,13 +22,12 @@ public class EnvironmentModelTests
     }
 
     [Fact]
-    public void With_three_environments_from_an_older_list_the_one_in_the_ring_is_the_second()
+    public void With_three_environments_from_an_older_list_the_first_other_one_is_the_second()
     {
-        // This machine before the two-environment rule: Personal in the ring, Main, and a dead Work.
+        // This machine before the two-environment rule: Personal, Main, and a dead Work.
         var settings = new EnvironmentSettings([
             Env("Personal", ".claude-personal"), Env("Main", ".claude"), Env("Work", ".claude-work"),
-        ])
-        { RingEnvironment = "Personal" };
+        ]);
 
         Assert.Equal("Main", settings.First(Home)!.Name);
         Assert.Equal("Personal", settings.Second(Home)!.Name);

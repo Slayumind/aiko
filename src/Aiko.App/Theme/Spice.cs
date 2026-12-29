@@ -1,6 +1,5 @@
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Documents;
 using System.Windows.Media;
 using System.Windows.Threading;
 
@@ -13,7 +12,6 @@ namespace Aiko.App;
 ///
 ///   Snap    the thing that changed lands in SnapFrames steps: shifted by Shift on a plate of Ink. A
 ///           thing with a picture on it has no plate: its owner moves it, and nothing else changes.
-///   Glitch  a sign or a short word breaks once: GlitchFrames steps, copies ShiftSmall apart.
 ///   Cut     a mass or a picture opens from its left edge in CutFrames steps.
 ///   Type    the head of a new screen is set letter by letter.
 internal static class Spice
@@ -23,14 +21,6 @@ internal static class Spice
 
     /// The open share of each frame of Cut before the last, which shows all (fx.css: 0, 42, 84 %).
     private static readonly double[] CutOpen = [0, 0.42, 0.84];
-
-    /// How far a broken word moves and where its copies stand, frame by frame (fx.css kx-glitch):
-    /// the word in ShiftSmall, the copies in ShiftSmall on either side, then one copy, then rest.
-    /// Where a broken word is split: the first frame shows the part above, the second the part below
-    /// (fx.css: 45 % of its height).
-    private const double GlitchSplit = 45 / 100.0;
-
-    private static readonly (double Word, double Copies, bool Both)[] GlitchMoves = [(-1, 1, true), (2.0 / 3, -2.0 / 3, true), (0, 1.0 / 3, false)];
 
     public static void Snap(FrameworkElement element)
     {
@@ -60,29 +50,6 @@ internal static class Spice
 
     /// Ends the move that still plays on the element, if any: it is at rest at once.
     public static void End(FrameworkElement element) => (element.GetValue(RunningProperty) as Action)?.Invoke();
-
-    public static void Glitch(FrameworkElement element)
-    {
-        var small = Tokens.Get<double>("ShiftSmall");
-        var copies = Copies.Of(element);
-        Play(element, Frames("GlitchFrames"), frame =>
-        {
-            var move = GlitchMoves[Math.Min(frame, GlitchMoves.Length - 1)];
-            element.RenderTransform = new TranslateTransform(Math.Round(move.Word * small), 0);
-            element.Clip = frame switch
-            {
-                0 => Band(element, 0, GlitchSplit),
-                1 => Band(element, GlitchSplit, 1),
-                _ => null,
-            };
-            copies.Show(Math.Round(move.Copies * small), move.Both, element.Clip);
-        }, () =>
-        {
-            element.RenderTransform = Transform.Identity;
-            element.Clip = null;
-            copies.Hide();
-        });
-    }
 
     public static void Cut(FrameworkElement element)
     {
@@ -116,9 +83,6 @@ internal static class Spice
     }
 
     private static int Frames(string token) => (int)Tokens.Get<double>(token);
-
-    private static Geometry Band(FrameworkElement element, double top, double bottom) =>
-        new RectangleGeometry(new Rect(-element.ActualWidth, element.ActualHeight * top, element.ActualWidth * 3, element.ActualHeight * (bottom - top)));
 
     /// Plays frames 0 … count - 1, one every MotionScreen / count, then the rest state. No timer is
     /// left when it ends.
@@ -179,64 +143,5 @@ internal static class Spice
 
         private static void Write(FrameworkElement element, string name, Brush? brush) =>
             element.GetType().GetProperty(name)?.SetValue(element, brush);
-    }
-
-    /// The two coloured copies of a broken word: Pulse on one side and Positive on the other, each
-    /// the shape of the element, drawn over it in its adorner layer.
-    private sealed class Copies(FrameworkElement element) : Adorner(element)
-    {
-        private double _offset;
-        private bool _both;
-        private Geometry? _clip;
-
-        public static Copies Of(FrameworkElement element)
-        {
-            var copies = new Copies(element) { IsHitTestVisible = false };
-            AdornerLayer.GetAdornerLayer(element)?.Add(copies);
-            return copies;
-        }
-
-        public void Show(double offset, bool both, Geometry? clip)
-        {
-            (_offset, _both, _clip) = (offset, both, clip);
-            InvalidateVisual();
-        }
-
-        public void Hide() => AdornerLayer.GetAdornerLayer(AdornedElement)?.Remove(this);
-
-        protected override void OnRender(DrawingContext dc)
-        {
-            if (_offset == 0)
-            {
-                return;
-            }
-
-            var shape = new VisualBrush(AdornedElement) { Stretch = Stretch.None, AlignmentX = AlignmentX.Left, AlignmentY = AlignmentY.Top };
-            var size = AdornedElement.RenderSize;
-            if (_clip is not null)
-            {
-                dc.PushClip(_clip);
-            }
-
-            Copy(dc, shape, size, _offset, "Pulse");
-            if (_both)
-            {
-                Copy(dc, shape, size, -_offset, "Positive");
-            }
-
-            if (_clip is not null)
-            {
-                dc.Pop();
-            }
-        }
-
-        private static void Copy(DrawingContext dc, Brush shape, Size size, double x, string colour)
-        {
-            dc.PushTransform(new TranslateTransform(x, 0));
-            dc.PushOpacityMask(shape);
-            dc.DrawRectangle(Tokens.Brush(colour), null, new Rect(size));
-            dc.Pop();
-            dc.Pop();
-        }
     }
 }

@@ -22,12 +22,12 @@ a row cannot change in one core and stay as it was in the other. See `spec/cases
 | JsonText.cs | JsonText.swift | 15 | 15 | |
 | AgentDescription.cs, AgentCatalog.cs | AgentDescription.swift, AgentCatalog.swift | 6 | 6 | an agent as data: its folder, the id of a conversation, the arguments, the leftovers and the tools. One file for each agent in `AgentDescriptions`, the same on both platforms; a table in `spec/cases/agent-description`. Windows builds the files in, the Mac reads them from its resources |
 | StoredFile.cs | StoredFile.swift | — | — | what happens to settings, environments, sessions and persona after a read (D-431): a spoiled file is set aside as `.bad`, one that could not be read is kept from saves. A table in `spec/cases/stored-file`, read by StoredFileTests on both |
-| LimitSnapshot.cs | LimitSnapshot.swift | 8 | 8 | |
+| LimitSnapshot.cs | LimitSnapshot.swift | 12 | 12 | |
 | StatusLineReport.cs | StatusLineReport.swift | 14 | 14 | |
 | UsageReport.cs | UsageReport.swift | 11 | 11 | |
 | ResetCountdown.cs | ResetCountdown.swift | 7 | 7 | |
 | PollBackoff.cs | PollBackoff.swift | 9 | 9 | |
-| CardState.cs | CardState.swift | 25 | 25 | CardStateTests (17) and PaceEstimateTests (8) |
+| CardState.cs | CardState.swift | 27 | 27 | CardStateTests (19) and PaceEstimateTests (8) |
 | UpdateInfo.cs | UpdateInfo.swift | 12 | 12 | `System.Version` is ported as `VersionNumber` |
 | UpdateBlock.cs | UpdateBlock.swift | 17 | 17 | the one action of each stage of the update line, what an answer of the site means for it, and the percent kept inside 0 to 100 |
 | AllowedHosts.cs | AllowedHosts.swift | 19 | 19 | the source scan looks for `URLSession` outside `AikoHttp.swift` instead of `new HttpClient` |
@@ -35,11 +35,9 @@ a row cannot change in one core and stay as it was in the other. See `spec/cases
 | UninstallPlan.cs | UninstallPlan.swift | 89 | 89 | the two folders Aiko may delete, the guard that refuses every other path, and the memory file that may stay: when it is worth keeping, that it stays when nobody could be asked, and the guard for emptying the folder around it |
 | UpdateGate.cs, UpdateKey.cs | UpdateGate.swift, UpdateKey.swift | 15 | 15 | the key is one file, `update-public-key.pem`: Windows embeds it, `tools/update-key.py` writes the Swift copy, and a case in each suite fails if the two drift apart |
 | CubicBezier.cs | CubicBezier.swift | 9 | 9 | |
-| IconRows.cs | IconRows.swift | 7 | 7 | which environment the ring shows and which the dot; both shells kept this rule inline before |
-| IslandReveal.cs | IslandReveal.swift | 11 | 11 | |
 | IslandPlacement.cs | IslandPlacement.swift | 23 | 23 | |
-| TrayFaceMotion.cs | TrayFaceMotion.swift | 4 | 3 | the tray of Windows takes the fade as eight pictures, the Mac draws every step |
-| TrayMood.cs | TrayMood.swift | 7 | 6 | which face an event brings is in `spec/cases/tray-mood/`; `hasFace` takes the environments, as on Windows. The order of the faces is D-584 on both (a stop above a question, `importance`) |
+| TrayFaceMotion.cs | TrayFaceMotion.swift | 7 | 7 | the way from one face to another (`FaceBlend`): the tray of Windows takes it as eight pictures, the Mac draws every step |
+| TrayMood.cs | TrayMood.swift | 7 | 6 | which face an event brings, the one at rest and the next look at the limits (D-673) are in `spec/cases/tray-mood/`; `hasFace` takes the environments, as on Windows. The order of the faces is D-584 on both (a stop above a question, `importance`) |
 | SessionActivity.cs | SessionActivity.swift | 6 | 6 | what a hook means and what a broken record reads as are in `spec/cases/hook-events/` |
 | Heartbeat.cs | Heartbeat.swift | 17 | 17 | |
 | SessionReminder.cs | SessionReminder.swift | 19 | 21 | its other 6 C# cases are about the hook in settings.json and sit in SettingsJsonPatchTests; 8 Swift cases of its own read the system language from a tag (MacLanguageTests) |
@@ -54,7 +52,7 @@ a row cannot change in one core and stay as it was in the other. See `spec/cases
 | SkillCatalog.cs | SkillCatalog.swift | 3 | 3 | |
 | SkillPlugin.cs | SkillPlugin.swift | 18 | 18 | |
 | ClaudeAccount.cs | ClaudeAccount.swift | 16 | 16 | 2 of them are about ClaudeConfigFolder, as in the xUnit file |
-| FaceArt.cs, FaceSet.cs | FaceArt.swift, FaceSet.swift | 12 | 12 | the face of Aiko (D-669). `tools/faces.py` writes both FaceSet files from `tools/faces.json`, which the design system makes; FaceArtTests of each core compares every mood and every state with that list |
+| FaceArt.cs, FaceSet.cs | FaceArt.swift, FaceSet.swift | 7 | 7 | the face of Aiko (D-669). `tools/faces.py` writes both FaceSet files from `tools/faces.json`, which the design system makes; FaceArtTests of each core compares every mood and every state with that list |
 | SettingsJsonPatch.cs | SettingsJsonPatch.swift | 20 | 26 | the 6 extra come from SessionReminderTests; a method answers "nothing to change" with nil instead of a bool and an out parameter |
 | SettingsJsonPatch.cs, ClaudeSettingsEditor.cs: the rule for the memory tools | the same two Swift files | 14 | 14 | MemoryPermissionTests; `TrySetMemoryPermission` is `setMemoryPermission`, which answers nil when nothing changes. The rule for the Office tools goes the same way, `setOfficePermission`, and goes out with the rest when Aiko is removed; its cases are in OfficePluginTests on both |
 | ClaudeMdExclude.cs | ClaudeMdExclude.swift | 3 | 3 | the line in `claudeMdExcludes` that keeps the CLAUDE.md of environment 1 out of a second environment (D-543); `TrySetClaudeMdExclude` is `setClaudeMdExclude`. Table in `spec/cases/claude-md-exclude`, read by ClaudeMdExcludeTests on both; the app checks whether the folder has a CLAUDE.md of its own, not a link |
@@ -67,7 +65,7 @@ a row cannot change in one core and stay as it was in the other. See `spec/cases
 | SnapshotLeftovers.cs | SnapshotLeftovers.swift | — | — | which temporary files of a bridge are old enough to remove at start; every case is in `spec/cases/snapshot-leftovers/`. Only the Windows bridge also retries a refused move: `rename` on macOS replaces a file that is being read |
 | SnapshotFile.cs | SnapshotFile.swift | 9 | 9 | |
 | EnvironmentSnapshots.cs | EnvironmentSnapshots.swift | 6 | 6 | |
-| EnvironmentSettings.cs, LaunchCommand.cs, ProjectBinding.cs | EnvironmentSettings.swift, LaunchCommand.swift, ProjectBinding.swift | 26 | 26 | EnvironmentSettingsTests (13) and EnvironmentModelTests (13); the command of an environment is in `spec/cases/launch-command/` |
+| EnvironmentSettings.cs, LaunchCommand.cs, ProjectBinding.cs | EnvironmentSettings.swift, LaunchCommand.swift, ProjectBinding.swift | 23 | 23 | EnvironmentSettingsTests (10) and EnvironmentModelTests (13); the command of an environment is in `spec/cases/launch-command/` |
 | EnvironmentEdits.cs | EnvironmentEdits.swift | 24 | 24 | |
 | StatusLineReport.cs, CardState.cs, SnapshotFile.cs: the seam for another agent | the same Swift files | 3 | 3 | ProviderTests (D-420): `LimitWindow.Length` and `Label`, with `LimitKinds.DefaultLength` for the windows of Claude. The Swift side was written without a Mac at hand and is checked by CI |
 | EnvironmentScan.cs | EnvironmentScan.swift | 12 | 12 | |
@@ -127,7 +125,6 @@ a row cannot change in one core and stay as it was in the other. See `spec/cases
 | Terminal/TerminalKeys.cs | Terminal/TerminalKeys.swift | 1 | 1 | what Ctrl on Windows and Cmd on the Mac do with a key in the terminal window (D-353, D-370, D-374, D-425, D-666): the app names the key and does the action. A table in `spec/cases/terminal-keys` |
 | Terminal/ShellScreen.cs, ShellBlocks.cs, VtParser.cs | Terminal/ShellScreen.swift, ShellBlocks.swift, VtParser.swift | 6 | 6 | how the output of a command line is laid out and cut into one block per command by the marks of shell integration (D-363, D-412). A table in `spec/cases/shell-screen`, from real recordings of three shells. The parser reads UTF-16 units on both sides; `CellWidth` sits in ShellScreen.swift. The Swift test of 10 000 lines allows a second, the C# one half of it: a debug build of Swift is slower |
 | CountForm.cs | CountForm.swift | 12 | 12 | which form of a word goes with a number: Russian has three, English two ; `InLanguage` picks the form by the language of the strings |
-| EnvironmentInitial.cs | EnvironmentInitial.swift | 6 | 6 | the letter of an environment beside its ring on the open island (D-421) |
 | Series/KeyPairs.cs, StateSigns.cs, HoldToConfirm.cs, SpentHold.cs, StepBars.cs | the same names under Series/ | 18 | 18 | the shared parts of the screens of the series (DESIGN, «Направление экранов»): the pairs of the keys line and their tones, the state signs of D-552 with their colours and tips, the hold of two seconds that confirms a delete or a close (D-557), progress in steps of brightness and one division per deck past 24 (D-551). Tables in `spec/cases/series` (SeriesTests on both). The Swift clock of the hold is a function that gives a `Date` |
 | Office/OfficePlan.cs, PlanSelection.cs | the same names under Office/ | 11 | 11 | the Plan (D-549, D-551): the boards of the day and the month scale of all environments, rows grouped by deck in one order, the norm of the day over today and tomorrow, the bars in steps; the selection, what stays lit, the release a card selects when the scale changes, where a dropped row lands and the move of a drag. Rows in `spec/cases/office-plan` (OfficePlanCaseTests on both) |
 | Series/ChecklistKeys.cs | Series/ChecklistKeys.swift | 5 | — | the checklist of the first run in the language of the series (AIKO-664): the sign of an item in the list of steps, the keys line with the answers of the open step and «Enter дальше» when it has none, the note of a step, the note and the answer of the step of the accounts (AIKO-721), and the one action of the last page (D-616). Rows in `spec/cases/checklist-keys` (ChecklistKeysCaseTests). The Mac reads them in BranchChipsTests |
@@ -138,7 +135,7 @@ a row cannot change in one core and stay as it was in the other. See `spec/cases
 | Office/FillMoment.cs, Office/WaveMix.cs | the same names under Office/ | 3 | 3 | the moment a release ships (D-591, D-630): the step of the bar, full in 3 seconds at most, which divisions sound and with which note, when the reward comes, and the one sound mixed from them. Rows in `spec/cases/fill-moment` (FillMomentTests on both) |
 | Office/BoardStep.cs | Office/BoardStep.swift | 3 | — | ↑ and ↓ on the Plan, a deck and the dashboard (D-585): the neighbour row in the order a person reads the board, a column from the top down and then the next; with nothing selected ↓ takes the first row. Table in `spec/cases/board-step` (BoardStepTests). The Mac reads it in OfficeNewCaseTests |
 | Office/CardLinks.cs, DecisionLog.cs | Office/CardLinks.swift, DecisionLog.swift | 5 | 5 | the links in the words of a card (D-644): the cards, the decisions and the files its description, checklist and comments name, the cards that name it, and the decisions of a log. Table in `spec/cases/card-links` (CardLinksCaseTests on both sides) |
-| Terminal/BranchChips.cs | Terminal/BranchChips.swift | 6 | — | the chips of the left column of the two-branch window (D-595): the face of the Agents chip by the order of D-584 and the limit of the freest environment (D-623), square-terminal without a persona; one sign and the number of all who wait; the full row of the tip; the limit in three steps from 50 %, 75 % and 90 % (D-608); what stays on a narrow chip; the words of the title bar. Table in `spec/cases/branch-chips` (BranchChipsTests on both) |
+| Terminal/BranchChips.cs | Terminal/BranchChips.swift | 6 | — | the chips of the left column of the two-branch window (D-595): the face of the Agents chip by the order of D-584 and the limit of the freest environment (D-623), at rest the face of the tray icon (D-673), square-terminal without a persona; one sign and the number of all who wait; the full row of the tip; the limit in three steps from 50 %, 75 % and 90 % (D-608); what stays on a narrow chip; the words of the title bar. Table in `spec/cases/branch-chips` (BranchChipsTests on both) |
 | Office/DeckWeights.cs, Office/DeckMonths.cs | Office/DeckWeights.swift, Office/DeckMonths.swift | 2 | — | the column of decks as the legend of the Office (D-595): the weight of a deck on the Plan, the dashboard and in Spend; a deck by months, its releases along the row of a release with the bar of criteria. Rows in `spec/cases/office-decks` ("months", "weights"). OfficeDecksCaseTests on both |
 | Office/OfficeDashboard.cs, DashSelection.cs, DashWaiting.cs, DashSummary.cs, DashHeights.cs | the same names under Office/ | 11 | 8 | the dashboard (D-549, D-550, D-551): the boards of the week from Monday to Sunday (D-615) and of the 90 days window of all environments, done cards from the Office and the archive counted on the clock of now, items grouped by deck in one order, the roll that never passes this week, the line of the summary over this week (DashSummary); the selection and the number over a column; how long a thing waits and the limit of an environment with its reset; the heights of the columns on whole pixels of the screen (DashHeights). Rows in `spec/cases/office-dashboard` (OfficeDashboardCaseTests on both); a division of a full column and the limit words only in OfficeDashboardTests on Windows |
 | Office/DeckSelection.cs | the same name under Office/ | 10 | 10 | the register of decks and the deck screen of D-554: `OfficeDecks.Register` of all environments with «сейчас» and its bar, `OfficeDecks.Lead`, `OfficeBoard.Board` with the shipped releases folded in Done, where a dragged card lands (`OfficeBoard.Before`, `DeckColumn.NextInGroup`), the selection, Esc and the keys lines. Rows in `spec/cases/office-decks` (OfficeDecksCaseTests on both). The Mac keeps `register(office, today)` and `DeckRow` of D-475 for its register until its screen of D-554 is built; Windows has only the new one. `Toggle` is generic in both |
@@ -158,12 +155,10 @@ Swift they are part of AikoKit and have cases of their own:
 
 | C# file | Swift file | C# cases | Swift cases | Notes |
 |---|---|---|---|---|
-| RingIcon.cs, RingDrawing.cs | RingArt.swift | — | 27 | the 16 unit grid, the tones, the colour of a limit by its step (`limitColour`, RingDrawing.ColourFor, D-613) and the thin ring of no data as numbers; the drawing itself is `AikoMac/StatusIcon.swift` |
-| Theme/Spice.cs | SpiceFrames.swift | — | 8 | the frames of Snap, Glitch, Cut and Type: the landing moves the window (IslandWindow.swift), the percentage breaks in IslandView.swift. Cut opens the mass of the last page of the first run and Type sets the head of its step (ChecklistPageView.swift) |
+| Theme/Spice.cs | SpiceFrames.swift | — | 8 | the frames of Snap, Cut and Type: the landing moves the window (IslandWindow.swift), Cut opens the mass of the last page of the first run and Type sets the head of its step (ChecklistPageView.swift) |
 | Theme/Motion.cs | Motion.swift | — | — | the durations and the curves of every motion; the three times come from the tokens `MotionPress`, `MotionScreen` and `MotionHover` |
-| Island/IslandPanel.xaml.cs, Island/UnfoldPanel.cs, Island/FitPanel.cs | IslandLayout.swift | — | 39 | the size of the island, its line per edge, its cut corners, the open contour of the slot where it lands, the padding that keeps the rings still when the docked side loses its line, one row at every edge, where every letter, ring and percentage sits, the square it closes into around the face, and the marks of the sessions after the rings (12 after them, 10 apart), which go with the percentages while the island closes in on the face |
+| Island/IslandPanel.xaml.cs | IslandLayout.swift | — | 17 | the size of the island, its line per edge, its cut corners, the open contour of the slot where it lands, the same room around the face on every side, which keeps the face still when the docked side loses its line, and the marks of the sessions in its row (12 after the face, 10 apart). IslandLookTests measure the same numbers on the panel of Windows |
 | Island/IslandWindow.xaml.cs | IslandDrag.swift | — | 7 | the 3 point threshold and the grip kept as a share of the size |
-| Island/RingGauge.cs | RingArt.swift | — | 2 | the island ring: the pen is 18 % of the ring, as RingGauge draws it |
 | Settings/SettingsPanel.xaml(.cs) | SettingsNav.swift | — | 10 | the page keys, the order of the menu, the small line under each title, and the body height a screen allows |
 | Settings/ChecklistPage.xaml(.cs) | ChecklistLayout.swift | — | 8 | the one order of the ten items (D-421), the three group labels and the word beside each header |
 | GeneralPage.xaml.cs (OnCopyDiagnostics) | DiagnosticsText.swift | — | 2 | the lines of the bug report, English in every language as on Windows |
@@ -259,10 +254,10 @@ AikoKit decided, and it answers the mouse.
 | Tray/TrayIcon.cs | MenuBarIcon.swift | the icon itself: the picture, the tooltip, the clicks and the mouse over it |
 | Tray/TrayMenu.cs | MenuBarMenu.swift | the menu of the icon; both answer with a `TrayCommand` |
 | Island/IslandHost.cs | IslandHost.swift | the island window, hiding behind a full screen window, saving where it was dragged |
-| ShellNumbers.cs | ShellNumbers.swift | the cards, the card model and the rows of the icon; Windows also brings in direct mode |
+| ShellNumbers.cs | ShellNumbers.swift | the limits of every environment and what the tooltip says of them; Windows also brings in direct mode |
 | StartupChores.cs | StartupChores.swift | what is put right at every start; Windows also repairs status lines and clears old activity files |
 | Aiko.Checks/ShellCheck.cs (`--try-shell`) | the self tests in AikoShell.swift, IslandCheck.swift, SettingsCheck.swift | checks that drive the real shell without writing anything. One difference is left: on a machine that is not set up, the Mac self test still opens the checklist by itself, and the Windows check opens no page |
-| RingIcon.cs | StatusIcon.swift | draws the ring and the dot into an `NSImage`; on a light taskbar or menu bar the icon has a dark square under it (`IconPlate`). Windows asks the registry for the theme, the Mac asks the button in the menu bar |
+| FaceIcon.cs | StatusIcon.swift | the face alone as an icon (D-673), or the number of those who wait; no ground comes with it on either bar |
 | Theme/Tokens.xaml | Theme.swift | the tokens of the new look (D-435) and the one font, Geist Mono, as SwiftUI and AppKit values from one set of numbers |
 | Theme/Rule.cs, FloatingPanel.cs, TitledFrame.cs, LimitBar.cs, PixelMark.cs | ThemeParts.swift | the shared parts of the new look: the rule, the floating panel, the frame with a caption in its line and the hand-made marks. The bar of a limit is drawn on Windows alone; the Mac has the flat bars of the series |
 | Theme/Mass.cs | Mass.swift | the crimson mass with a head in a hole: the last page of the first run and the empty screen of the terminal |
@@ -277,16 +272,15 @@ AikoKit decided, and it answers the mouse.
 | Terminal/LimitTint.cs, LimitSteps.cs | Terminal/LimitTint.swift | the colours of the steps of a limit, yellow, orange and red (D-537, D-613): the name on its tab, the frame and its title, the texts of the session list in three shades, sleeping sessions quiet (D-538); `WindowSignals.NearLimit` and `SessionRows.Quiet` decide, cases in `window-signal` and `terminal-window`. Windows fades shared brushes, the Mac animates the colours with `limitTint` over Motion.unfold |
 | SnapshotWatcher.cs | SnapshotWatch.swift | watches the snapshots folder; a `DispatchSource` in place of `FileSystemWatcher` |
 | Theme/Hover.cs | HoverLight.swift | the one hover (D-540): words, icons and lines one step brighter over Motion.Hover (240 ms), no ground; `Hover.Brighten` binds the colours under a lit element, `Lit` resolves them from the environment `hoverLit` |
-| Island/IslandWindow.xaml.cs | IslandWindow.swift | the island's window: where it goes, the hover, the drag and the landing |
+| Island/IslandWindow.xaml.cs | IslandWindow.swift | the island's window: where it goes, the drag and the landing |
 | BadgeDrawing.cs | BadgePaint.swift | the sign of the sessions (D-409): while somebody waits their number takes the whole tray or menu bar icon, a flat square in the colour of the most important state; on the taskbar button and on the Dock icon it is a flat square in the corner. The tooltip says it in words; on the Mac the menu of the Dock icon says it too (`AikoShell.dockMenu`) |
-| Island/IslandPanel.xaml(.cs), RingGauge.cs, UnfoldPanel.cs, FitPanel.cs | IslandView.swift | draws the island: the chrome, the rings, the percentages, the marks of the sessions and the face; a click on the mark of "waits" opens that session |
+| Island/IslandPanel.xaml(.cs) | IslandView.swift | draws the island: the chrome, the face and the marks of the sessions; a click on the mark of "waits" opens that session |
 | Island/IslandSlot.cs | IslandSlot.swift | the slot where the island lands: an open contour of Ink on Scrim |
 | Island/IslandShape.cs | IslandPaint.swift | the paths of the island and its slot with the cut corners; the points come from IslandLayout |
-| Aiko.Checks/Island/IslandCheck.cs | IslandCheck.swift | the self test doors: `--try-island`, `--try-drag`, `--try-face` |
-| Island/IslandFaceAnimator.cs, Tray/TrayFaceAnimator.cs | FacePlay.swift | the fade between the rings and a face, once for both surfaces |
+| Aiko.Checks/Island/IslandCheck.cs | IslandCheck.swift | the self test doors: `--try-drag`, `--try-slot`, `--try-face` |
+| Faces/FaceView.cs, Tray/TrayFaceAnimator.cs | FacePlay.swift | the way from one face to another, once for the island, the menu bar and the Dock |
 | Faces/FaceDrawing.cs | FacePaint.swift | turns the shapes of FaceArt into AppKit drawing |
-| RingDrawing.cs | RingPaint.swift | one arc, drawn the same by the menu bar icon and by the island |
-| Tray/TrayMoodPlayer.cs | MoodPlay.swift | which face an event brings, and the one short timer |
+| Tray/TrayMoodPlayer.cs | MoodPlay.swift, MoodCheck.swift | the face Aiko has now: at rest by the limits, two seconds after an event by the event. Two short timers: the end of a moment, and a look at the limits while she is tired. MoodPlayerTests on Windows and `--try-mood` on the Mac hold the same steps |
 | Tray/ActivityWatcher.cs | ActivityWatch.swift | watches the session files the bridge writes |
 | UpdateWatch.cs | UpdateWatch.swift | the daily version check and count: first two minutes after the start, then once a day. Windows uses a `DispatcherTimer`; the Mac uses `NSBackgroundActivityScheduler`, because a plain timer does not count the hours a MacBook sleeps. The answer goes into the tooltip of the icon and the island |
 | FullScreenWatch.cs | FullScreenWatch.swift | says when a window owns the screen; macOS has no foreground event, so it looks at what is in front when the space or the front app changes |
@@ -361,14 +355,14 @@ AikoKit decided, and it answers the mouse.
 | AikoHttp.cs, UpdateClient.cs, UpdateRun.cs, InstallId.cs, ReportedPeriods.cs | AikoHttp.swift | the one place that makes a URLSession, the version check and the daily count; both check the host of every redirect before following it |
 | UpdateInstall.cs | UpdateInstall.swift | downloads an update and installs it once it passes. Windows wraps Velopack's `UpdateManager`; macOS hands the release folder, the key and this bundle to `UpdateInstaller` in the core. Velopack reports the percent on Windows; on macOS the redirect delegate in AikoHttp.swift watches the bytes of the zip |
 | AppVersion.cs, Startup.cs | AppVersion.swift | the version from Info.plist, and the login item in place of the Run key |
-| Faces/FaceDrawing.cs | FaceImage.swift | one face as a picture, for the settings window |
+| Faces/FaceDrawing.cs | FaceImage.swift | one face as a picture, for the settings window and the chip of the agents |
 | ReleaseNotesRun.cs | ReleaseNotesRun.swift | the titles of the notes of a newer version from GitHub (D-397), through the guard of allowed hosts |
 | Terminal/RowDrag.cs | Terminal/SessionListView.swift | a session dragged in its folder (D-400, D-401): the same numbers, the copy tilted with the shadow of cards, the pale place, the slide and the landing. The list keeps its order until the copy has landed |
 | LanguageChoice.cs | AikoDelegate.swift, Settings/GeneralPageView.swift | which language Aiko speaks: the system one or the one the person chose |
 | ShellDetect.cs | none | which shell Claude Code runs the status line with: Git Bash or PowerShell. Windows only: macOS has one, zsh (`ClaudeShellLookup`) |
 | CrashGuard.cs | none | an error in a window is written down and Aiko goes on. Windows only: Swift cannot catch a trap, and macOS writes a crash report, which the gate of the Mac counts |
 | GraphicsWarmUp.cs | none | Direct3D loaded on a second thread at the start. Windows only: WPF needs it, AppKit does not |
-| Terminal/TaskbarButton.cs | Terminal/DockIcon.swift | the picture of the taskbar button and of the Dock icon (D-409, D-617, D-625): the rings of the tray on a dark plate, and the face in their place. The plate fills the icon on Windows and is 824 of 1024 on the Mac, the grid of Apple (`RingArt.plateShare`). The number is an overlay on Windows and a part of the picture on the Mac: the badge of macOS is always red. `--try-dock` checks it |
+| Terminal/TaskbarButton.cs | Terminal/DockIcon.swift | the picture of the taskbar button and of the Dock icon (D-409, D-625, D-673): the face in the square of the icon of the app. The number is an overlay on Windows and a part of the picture on the Mac: the badge of macOS is always red. `--try-dock` checks it |
 | Terminal/PinShortcut.cs, PinPainter.cs | none | the live picture on the pin of the taskbar (D-632). Windows only: the Dock icon is live on its own |
 | Office/ShipSound.cs | Office/ShipSound.swift | the sound of a release that ships, mixed by FillMoment of the core (D-630) |
 | Terminal/TaskbarPins.cs | none | the pins of the taskbar (D-418). Windows only: the Dock shows the picture of a running app kept in it too |
@@ -382,8 +376,8 @@ Where it differs from Windows:
 
 - **No card** (D-399, D-425): the menu bar icon and the island open the terminal window, as the
   tray icon and the island do on Windows. While the window is open Aiko has a Dock icon, the twin of
-  the button on the taskbar, and the menu bar icon steps aside, as the tray icon does (D-410). The Dock icon shows the same rings and
-  faces (`DockIcon`).
+  the button on the taskbar, and the menu bar icon steps aside, as the tray icon does (D-410). The Dock icon shows the same
+  face (`DockIcon`).
 - **The cross** in the settings is a system symbol. The gear is the path of the user's own icon set,
   the same as in Tokens.xaml on Windows (BarMarks.swift).
 - **The face is drawn, not handed over.** Windows gives the tray a picture, so a transition there is
@@ -391,9 +385,8 @@ Where it differs from Windows:
   same smooth steps from one `FacePlay`.
 - **Proof that it starts.** `AIKO_MAC_SELF_TEST=1` draws the icon, writes what it shows and quits
   after three seconds. `--try-terminal` opens the terminal window with a command line in a
-  temporary folder and saves nothing. The island has its own doors, the twins of `--try-island` and
-  friends: `--try-island` unfolds and folds it, `--try-drag` drags it to the left edge with the
-  slot of the landing, `--try-face` plays a face. The Windows app has `--snapshot` as well, which saves a picture;
+  temporary folder and saves nothing. The island has its own doors: `--try-drag` drags it to the left
+  edge with the slot of the landing, as `--try-island` on Windows, and `--try-face` plays a face. The Windows app has `--snapshot` as well, which saves a picture;
   over SSH a picture shows only the wallpaper, so nothing here draws one.
 
 - **The settings have two doors of their own.** `--try-settings <page>` opens the terminal window
@@ -485,7 +478,7 @@ Not there yet: signing for release. Direct mode is Windows only (`DirectModeMac`
 ## Names that had to change
 
 `for` and `default` are keywords in Swift. `SnapshotName.For` is `forConfigDirectory`,
-`BridgeCommand.For` is `forPath`, `IslandReveal.For` is `showFor`, and
+`BridgeCommand.For` is `forPath`, and
 `EnvironmentSettings.Default(userProfile)` is `defaultEnvironmentIn(_:_:)`.
 
 `in` is a keyword too: `MemoryFile.In(category)` is `inCategory(_:)`.

@@ -2,7 +2,6 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
-using System.Windows.Threading;
 using Aiko.Core;
 using Windows.Win32;
 using Windows.Win32.Foundation;
@@ -24,33 +23,6 @@ public partial class IslandWindow : Window
         MouseLeftButtonUp += OnReleased;
         LostMouseCapture += (_, _) => EndDrag();
 
-        // The mouse over the island shows its numbers; a click opens the terminal window (D-372).
-        MouseEnter += (_, _) =>
-        {
-            if (!_pressed)
-            {
-                Unfold(true);
-            }
-        };
-        MouseLeave += (_, _) =>
-        {
-            if (!_revealing && !_pressed)
-            {
-                Unfold(false);
-            }
-        };
-
-        _revealEnds = new DispatcherTimer { Interval = IslandReveal.For };
-        _revealEnds.Tick += (_, _) =>
-        {
-            _revealEnds.Stop();
-            _revealing = false;
-            if (!IsMouseOver)
-            {
-                Unfold(false);
-            }
-        };
-
         // The window sizes itself to its content, and that happens after it is shown. Placing it
         // before then puts it wherever a width of zero lands, which is beside the middle instead
         // of in it.
@@ -58,89 +30,9 @@ public partial class IslandWindow : Window
         {
             if (!_dragging)
             {
-                PlaceAt(_position, log: !_following);
+                PlaceAt(_position);
             }
         };
-    }
-
-    // ---- unfolding (D-161): on a hover, and by itself for a moment when a limit crosses a threshold ----
-
-    private readonly DispatcherTimer _revealEnds;
-    private bool _revealing;
-    private bool _following;
-    private DateTime _followUntil;
-
-    /// The environments whose percent breaks once the island is open and the words can be seen.
-    private IReadOnlyList<string> _risen = [];
-
-    /// Also used by --try-unfold, which opens the island without a mouse.
-    internal void Unfold(bool open)
-    {
-        if (Panel.IsUnfolded == open)
-        {
-            return;
-        }
-
-        Panel.Unfold(open);
-        FollowTheSize();
-    }
-
-    /// The window keeps the size of the panel while the percentages slide or a face fades, one frame at a
-    /// time, and stops following the moment they are done: no frames while nothing moves.
-    private void FollowTheSize()
-    {
-        var until = DateTime.UtcNow + (Motion.IsOn ? Motion.Screen.TimeSpan : TimeSpan.Zero) + Motion.IslandSettle;
-        if (until > _followUntil)
-        {
-            _followUntil = until;
-        }
-
-        if (_following)
-        {
-            return;
-        }
-
-        _following = true;
-        CompositionTarget.Rendering += OnFollowFrame;
-    }
-
-    private void OnFollowFrame(object? sender, EventArgs e)
-    {
-        Panel.MarkForMeasure();
-        Fit();
-        PlaceAt(_position, log: false);
-
-        if (DateTime.UtcNow > _followUntil)
-        {
-            CompositionTarget.Rendering -= OnFollowFrame;
-            _following = false;
-            GlitchRisen();
-        }
-    }
-
-    private void GlitchRisen()
-    {
-        if (Panel.IsUnfolded)
-        {
-            Panel.Glitch(_risen);
-        }
-
-        _risen = [];
-    }
-
-    /// Opens the island for a moment without a hover, so the numbers that just crossed a step of
-    /// their limit are seen.
-    private void Reveal(IReadOnlyList<string> risen)
-    {
-        _risen = risen;
-        _revealing = true;
-        _revealEnds.Stop();
-        _revealEnds.Start();
-        Unfold(true);
-        if (!_following)
-        {
-            GlitchRisen();
-        }
     }
 
     /// A click on the island, away from the mark of "waits": the terminal window opens (D-372).
@@ -152,7 +44,7 @@ public partial class IslandWindow : Window
     /// A click on the mark of "waits" (D-355): the id of the waiting session to open.
     public event Action<string>? SessionRequested;
 
-    /// The marks of the sessions after the rings (D-364). New counts change the size, never the place.
+    /// The marks of the sessions after the face (D-364). New counts change the size, never the place.
     public void ShowSessions(Aiko.Core.Terminal.SessionCounts sessions)
     {
         Panel.ShowSessions(sessions);
@@ -168,8 +60,8 @@ public partial class IslandWindow : Window
     public void Show(IReadOnlyList<CardState> cards, IslandPosition position)
     {
         _position = position;
-        Cards = cards;
-        Panel.Show(cards, position.Edge);
+        Panel.ShowLimits(cards);
+        Panel.StandAt(position.Edge);
 
         if (!IsVisible)
         {
@@ -279,7 +171,7 @@ public partial class IslandWindow : Window
         {
             // The island takes the height it has at the new edge while it is still in hand.
             _handEdge = edge;
-            Panel.Show(Cards, edge, docked: false);
+            Panel.StandAt(edge, docked: false);
             Fit();
         }
 
@@ -323,12 +215,9 @@ public partial class IslandWindow : Window
     private void StartDrag()
     {
         _dragging = true;
-        _revealing = false;
-        _revealEnds.Stop();
-        Panel.Unfold(false, animate: false);
         _handEdge = _position.Edge;
 
-        Panel.Show(Cards, _handEdge, docked: false);
+        Panel.StandAt(_handEdge, docked: false);
         Fit();
         _slot = new IslandSlot();
         _slot.Shown += () => TaskbarOrder.PutOnTop(this);
@@ -362,12 +251,12 @@ public partial class IslandWindow : Window
     /// How far the island stands from its place while it lands; 0 at rest.
     private double _shift;
 
-    /// The island lands with a snap. The window itself moves, so nothing on it is cut and its rings and
-    /// numbers stay as they are.
+    /// The island lands with a snap. The window itself moves, so nothing on it is cut and its face and
+    /// marks stay as they are.
     internal void LandAt(IslandPosition position)
     {
         _position = position;
-        Panel.Show(Cards, position.Edge);
+        Panel.StandAt(position.Edge);
         Fit();
         PlaceAt(position);
         Spice.Snap(this, shift =>
@@ -385,42 +274,11 @@ public partial class IslandWindow : Window
         return new Point(Left + inside.X, Top + inside.Y);
     }
 
-    private IReadOnlyList<CardState> Cards { get; set; } = [];
+    /// The face she has now (D-211). The island keeps its size.
+    public void ShowFace(AikoFace face, bool animate = true) => Panel.ShowFace(face, animate);
 
-    /// The island changes size with the face, so the window follows it for the length of the fade.
-    public void ShowFace(System.Windows.Media.ImageSource face)
-    {
-        Panel.ShowFace(face);
-        FollowTheSize();
-    }
-
-    public void HideFace()
-    {
-        Panel.HideFace();
-        FollowTheSize();
-    }
-
-    public void Update(IReadOnlyList<CardState> cards)
-    {
-        var risen = IslandReveal.Risen(Cards, cards);
-        Cards = cards;
-
-        // New numbers while the island is in hand change the rings, never where it is.
-        if (_dragging)
-        {
-            Panel.Show(cards, _handEdge, docked: false);
-            return;
-        }
-
-        Panel.Show(cards, _position.Edge);
-        Fit();
-        PlaceAt(_position, log: false);
-
-        if (risen.Count > 0)
-        {
-            Reveal(risen);
-        }
-    }
+    /// New numbers, for the tooltip.
+    public void Update(IReadOnlyList<CardState> cards) => Panel.ShowLimits(cards);
 
     /// The working area of the monitor this window is on, in the units WPF uses. Not
     /// SystemParameters.WorkArea: that one only ever describes the main screen.

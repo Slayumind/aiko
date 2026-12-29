@@ -5,7 +5,6 @@ import AppKit
 /// Windows has one more, None, for a menu closed with nothing picked: there the menu answers with
 /// a value, and here a closed menu simply calls nobody.
 enum TrayCommand {
-    case swapRing
     case open
     case settings
     case exit
@@ -17,19 +16,11 @@ enum TrayCommand {
 final class MenuBarMenu: NSObject {
     private var picked: ((TrayCommand) -> Void)?
 
-    /// otherEnvironment is the one the ring does not show. With a single environment it is nil and
-    /// the menu leaves the item out rather than showing one that does nothing.
-    func build(otherEnvironment: String?, picked: @escaping (TrayCommand) -> Void) -> NSMenu {
+    func build(picked: @escaping (TrayCommand) -> Void) -> NSMenu {
         self.picked = picked
 
         let menu = NSMenu()
         menu.autoenablesItems = false
-
-        // Here the swap of the ring says which environment it would show (D-399).
-        if let other = otherEnvironment {
-            add(menu, Strings.format(Strings.menuShowInRing, other), #selector(onSwapRing))
-            menu.addItem(.separator())
-        }
 
         add(menu, Strings.menuOpen, #selector(onOpen))
         add(menu, Strings.settings, #selector(onSettings))
@@ -45,7 +36,6 @@ final class MenuBarMenu: NSObject {
         menu.addItem(item)
     }
 
-    @objc private func onSwapRing() { picked?(.swapRing) }
     @objc private func onOpen() { picked?(.open) }
     @objc private func onSettings() { picked?(.settings) }
     @objc private func onQuit() { picked?(.exit) }

@@ -32,7 +32,7 @@ enum IdleCheck {
             host.closeSettings()
 
             let island = IslandWindow()
-            island.show(CalmCheck.ringsForCheck, at: .default)
+            island.show([], at: .default)
             await still("the island", host)
             island.close()
 

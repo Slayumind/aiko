@@ -109,9 +109,9 @@ static class ShellCheck
 
         // ---- a face comes onto the icon and goes ----
         shell.ShowFaceForCheck(AikoFace.Done);
-        var faceCame = await Until(() => shell.FaceOnIconForCheck);
+        var faceCame = await Until(() => shell.FaceOnIconForCheck == AikoFace.Done);
         shell.ShowFaceForCheck(null);
-        var faceWent = await Until(() => !shell.FaceOnIconForCheck, 3000);
+        var faceWent = await Until(() => shell.FaceOnIconForCheck == AikoFace.Fresh, 3000);
 
         // ---- the island: the icon goes, and a click on it opens the window, a face does not break it ----
         shell.ShowPlaceForCheck(AikoPlace.Island);
@@ -262,19 +262,13 @@ static class ShellCheck
         const uint Down = 0x28;
         const uint Enter = 0x0D;
 
-        // Settings come after the terminal. With two environments the menu starts with "show in
-        // the ring" and a separator.
-        var downs = SettingsStore.LoadEnvironments().Dot is null ? 2 : 3;
-
         var keys = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(400) };
         keys.Tick += (_, _) =>
         {
             keys.Stop();
-            for (var press = 0; press < downs; press++)
-            {
-                shell.PressInMenuForCheck(Down);
-            }
-
+            // Settings come after the terminal.
+            shell.PressInMenuForCheck(Down);
+            shell.PressInMenuForCheck(Down);
             shell.PressInMenuForCheck(Enter);
         };
 

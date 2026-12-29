@@ -12,7 +12,7 @@ check() {
   home=$(mktemp -d "/tmp/aiko-$1.XXXXXX")
   data="$home/Library/Application Support/Aiko"
   mkdir -p "$data" "$home/.claude"
-  printf '{"schemaVersion":3,"ringEnvironment":"Main","environments":[{"name":"Main","configDirectories":["%s/.claude"],"directMode":false,"persona":true}]}' "$home" > "$data/environments.json"
+  printf '{"schemaVersion":3,"environments":[{"name":"Main","configDirectories":["%s/.claude"],"directMode":false,"persona":true}]}' "$home" > "$data/environments.json"
   printf '{"schemaVersion":3,"checkUpdates":false,"sendStats":false,"privacyAsked":true,"memoryShown":true,"meetAikoShown":true,"officeAskShown":true,"terminalShown":true}' > "$data/settings.json"
 
   env -i PATH=/usr/bin:/bin HOME="$home" CFFIXED_USER_HOME="$home" SHELL=/bin/zsh TMPDIR="$TMPDIR" USER="$USER" \

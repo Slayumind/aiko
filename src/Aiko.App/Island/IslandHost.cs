@@ -8,8 +8,6 @@ namespace Aiko.App;
 /// full screen window, and remembering where the person dragged it.
 sealed class IslandHost(Dispatcher dispatcher)
 {
-    private const double FaceSize = 18;
-
     private IslandWindow? _window;
     private FullScreenWatch? _fullScreen;
     private bool _fullScreenInFront;
@@ -40,6 +38,7 @@ sealed class IslandHost(Dispatcher dispatcher)
             window.Clicked += () => Clicked?.Invoke();
             window.Moved += SavePosition;
             window.SessionRequested += id => SessionRequested?.Invoke(id);
+            window.ShowFace(_face, animate: false);
             _window = window;
         }
 
@@ -84,7 +83,7 @@ sealed class IslandHost(Dispatcher dispatcher)
     /// that asks for the hiding changes.
     public void FollowFullScreen() => OnFullScreenChanged(FullScreenWatch.IsFullScreenInFront());
 
-    /// The window of the terminal has a button on the taskbar (D-409): the button shows the ring and
+    /// The window of the terminal has a button on the taskbar (D-409): the button shows the face and
     /// the sign of the sessions, so the island steps aside, also while the window is minimized. Only
     /// a closed or hidden window brings it back.
     public void FollowTerminal(bool onTaskbar)
@@ -93,22 +92,13 @@ sealed class IslandHost(Dispatcher dispatcher)
         Apply();
     }
 
-    /// A face comes onto the island or goes (D-211). The island is always dark, whatever the taskbar.
-    public void ShowFace(AikoFace? face)
-    {
-        if (_window is not { } window)
-        {
-            return;
-        }
+    private AikoFace _face = AikoFace.Fresh;
 
-        if (face is { } shown)
-        {
-            window.ShowFace(FaceDrawing.For(shown, FaceGround.Dark, FaceSize));
-        }
-        else
-        {
-            window.HideFace();
-        }
+    /// The face Aiko has now (D-211, D-673), kept for an island that opens later.
+    public void ShowFace(AikoFace face)
+    {
+        _face = face;
+        _window?.ShowFace(face);
     }
 
     private void OnFullScreenChanged(bool fullScreen) =>

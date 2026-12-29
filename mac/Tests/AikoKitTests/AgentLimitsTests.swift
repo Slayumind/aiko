@@ -87,7 +87,10 @@ struct AgentLimitsTests {
                 LimitBadge.room((environment.arrayValue ?? []).map(Self.agent), Self.now)
             }
             #expect(TrayMood.room(rooms).map(Int64.init) == row["room"]?.int64Value, "\(row["name"]?.stringValue ?? "")")
-            #expect(BranchChips.face(.none, rooms, persona: true).map { "\($0)" } == row["face"]?.stringValue?.lowercased())
+            // One agent at work, so the chip says what the limit does to a session and not the face at rest.
+            let working = SessionCounts(working: 1, waiting: 0, done: 0, stopped: 0, firstWaiting: nil)
+            let face = BranchChips.face(working, rooms: rooms, fullest: rooms, persona: true)
+            #expect(face.map { "\($0)" } == row["face"]?.stringValue?.lowercased())
         }
     }
 

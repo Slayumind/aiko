@@ -24,7 +24,7 @@ body:
       placeholder: |
         1. Open the settings window
         2. Turn on the island
-        3. The ring stays in the tray
+        3. The icon stays in the tray
     validations:
       required: true
 

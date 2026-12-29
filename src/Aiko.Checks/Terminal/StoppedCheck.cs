@@ -43,10 +43,10 @@ static class StoppedCheck
         {
             try
             {
-                var host = new TerminalHost(settings, sessions, _ => null, () => (null, null), keepsNothing: true);
+                var host = new TerminalHost(settings, sessions, _ => null, keepsNothing: true);
 
                 var gone = Guid.NewGuid().ToString();
-                var lost = new TerminalHost(settings, Started(TerminalSessions.Empty, gone, Path.Combine(work, "gone")), _ => null, () => (null, null), keepsNothing: true).ViewForCheck();
+                var lost = new TerminalHost(settings, Started(TerminalSessions.Empty, gone, Path.Combine(work, "gone")), _ => null, keepsNothing: true).ViewForCheck();
                 var row = lost.Groups.SelectMany(group => group.Rows).Single(row => row.Id == gone);
                 Check("a folder that is gone: the first drawing says why", lost is { Problem: StartProblem.FolderGone, Terminal: null, Stopped: false });
                 Check("a folder that is gone: the row is a problem, not a sleep", row.State == RowState.Stopped && SessionRows.Says(row) == Strings.TerminalRowNotStarted, $"{row.State}, {SessionRows.Says(row)}");

@@ -21,7 +21,7 @@ final class AikoDelegate: NSObject, NSApplicationDelegate {
         }
 
         // The self test is asked for by a variable, or by an argument: `open Aiko.app --args
-        // --try-island` is the only way to pass anything to an app that is opened, not run.
+        // --try-drag` is the only way to pass anything to an app that is opened, not run.
         let asked = selfTestAskedFor()
 
         Theme.registerFonts()

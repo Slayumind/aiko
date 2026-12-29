@@ -4,7 +4,7 @@ import AppKit
 /// The island: a small window stuck to an edge of the screen, above other windows and never taking
 /// the focus. The twin of IslandWindow.xaml and IslandWindow.xaml.cs.
 ///
-/// It holds the window, the mouse and the timers. What the island looks like is IslandView's work,
+/// It holds the window and the mouse. What the island looks like is IslandView's work,
 /// and where it goes is IslandPlacement's.
 @MainActor
 final class IslandWindow {
@@ -12,7 +12,6 @@ final class IslandWindow {
     private let view = IslandView()
 
     private var position = IslandPosition.default
-    private var cards: [CardState] = []
 
     /// A click on the island: it opens the terminal window (D-399, D-425).
     var onClick: (() -> Void)?
@@ -31,7 +30,7 @@ final class IslandWindow {
 
     init() {
         panel = NSPanel(
-            contentRect: NSRect(x: 0, y: 0, width: 66, height: 34),
+            contentRect: NSRect(x: 0, y: 0, width: 34, height: 34),
             styleMask: [.borderless, .nonactivatingPanel],
             backing: .buffered,
             defer: false)
@@ -57,8 +56,6 @@ final class IslandWindow {
         panel.collectionBehavior = [.canJoinAllSpaces, .auxiliary, .stationary, .ignoresCycle, .fullScreenAuxiliary]
         panel.animationBehavior = .none
 
-        view.onEnter = { [weak self] in self?.pointerCame() }
-        view.onLeave = { [weak self] in self?.pointerLeft() }
         view.onPress = { [weak self] at in self?.press(at: Screens.point(at)) }
         view.onDrag = { [weak self] at in self?.hold(at: Screens.point(at)) }
         view.onRelease = { [weak self] in self?.letGo() }
@@ -69,8 +66,8 @@ final class IslandWindow {
 
     func show(_ cards: [CardState], at position: IslandPosition) {
         self.position = position
-        self.cards = cards
-        view.show(cards, edge: position.edge)
+        view.showLimits(cards)
+        view.standAt(position.edge)
 
         fit(log: !panel.isVisible)
 
@@ -79,29 +76,18 @@ final class IslandWindow {
         }
     }
 
+    /// New numbers, for the tooltip.
     func update(_ cards: [CardState]) {
-        let risen = IslandReveal.risen(self.cards, cards)
-        self.cards = cards
+        view.showLimits(cards)
+    }
 
-        // New numbers while the island is in hand change the rings, never where it is.
-        if drag?.isDragging == true {
-            view.show(cards, edge: handEdge, docked: false)
-            return
-        }
-
-        view.show(cards, edge: position.edge)
-        fit()
-
-        if !risen.isEmpty {
-            reveal(risen)
-        }
+    /// The face she has now, or one step of its way to another one (D-211). The island keeps its size.
+    func draw(_ blend: FaceBlend) {
+        view.blend = blend
     }
 
     func close() {
-        revealEnds?.invalidate()
-        unfolding.stop()
         landing.stop()
-        view.endSpice()
         slot?.close()
         slot = nil
         panel.orderOut(nil)
@@ -186,88 +172,10 @@ final class IslandWindow {
         }
     }
 
-    // ---- Unfolding (D-161): on a hover, and by itself for a moment when a limit crosses a line ----
-
-    private let unfolding = Tween()
-    private var revealEnds: Timer?
-    private var revealing = false
-
-    var isUnfolded: Bool { view.unfold > 0.5 }
-
-    /// Opens or closes the percentages. The window follows its own size while they slide, one frame
-    /// at a time, and stops the moment they are done: no frames while nothing moves.
-    func unfold(_ open: Bool, animate: Bool = true) {
-        let to = open ? 1.0 : 0.0
-        guard view.unfold != to || unfolding.isRunning else { return }
-
-        let from = view.unfold
-        guard animate else {
-            unfolding.stop()
-            view.unfold = to
-            fit()
-            return
-        }
-
-        unfolding.run(Motion.screen, Motion.standard) { [weak self] share in
-            guard let self else { return }
-            self.view.unfold = from + ((to - from) * share)
-            self.fit()
-        } done: { [weak self] in
-            self?.glitchRisen()
-        }
-    }
-
-    /// The environments whose percentage breaks once the island is open and the words can be seen.
-    private var risen: [String] = []
-
-    private func glitchRisen() {
-        if isUnfolded {
-            view.glitch(risen)
-        }
-        risen = []
-    }
-
-    /// Opens the island for a moment without a hover, so numbers that just reached a step of their
-    /// limit are seen.
-    private func reveal(_ risen: [String]) {
-        self.risen = risen
-        revealing = true
-        revealEnds?.invalidate()
-        revealEnds = Timer.scheduledTimer(withTimeInterval: IslandReveal.showFor, repeats: false) { _ in
-            MainActor.assumeIsolated {
-                self.revealing = false
-                if !self.pointerIsOver {
-                    self.unfold(false)
-                }
-            }
-        }
-
-        unfold(true)
-        if !unfolding.isRunning {
-            glitchRisen()
-        }
-    }
-
-    // ---- The mouse ----
-
-    private var pointerIsOver: Bool { holds(NSEvent.mouseLocation) }
-
-    private func pointerCame() {
-        guard drag == nil else { return }
-
-        unfold(true)
-    }
-
-    private func pointerLeft() {
-        if !revealing, drag == nil {
-            unfold(false)
-        }
-    }
-
     // ---- In hand: the island follows the pointer and a slot shows where it will land ----
 
     private var drag: IslandDrag?
-    /// How many sessions wait, ended a turn, stopped and work: marks after the rings.
+    /// How many sessions wait, ended a turn, stopped and work: marks after the face.
     func showSessions(_ counts: SessionCounts) {
         view.sessions = counts
         if drag?.isDragging != true {
@@ -282,7 +190,6 @@ final class IslandWindow {
     /// self test, which drags the island from code without touching the person's mouse.
     func press(at cursor: Point) {
         endLanding()
-        view.endSpice()
         drag = IslandDrag(pressedAt: cursor, island: Screens.box(panel.frame))
     }
 
@@ -301,9 +208,9 @@ final class IslandWindow {
         let work = Screens.work(over: cursor)
         let edge = IslandPlacement.nearestEdge(cursor.x, cursor.y, work, handEdge)
         if edge != handEdge {
-            // The rings lay themselves out for the new edge while the island is still in hand.
+            // The island takes the height it has at the new edge while it is still in hand.
             handEdge = edge
-            view.show(cards, edge: edge, docked: false)
+            view.standAt(edge, docked: false)
         }
 
         let size = view.wanted
@@ -341,7 +248,7 @@ final class IslandWindow {
         let work = Screens.work(under: island)
         position = IslandPlacement.dropAt(
             handEdge, island.centreX, island.centreY, island.width, island.height, work)
-        view.show(cards, edge: position.edge)
+        view.standAt(position.edge)
         fit(log: true)
         snap()
         onMoved?(position)
@@ -353,7 +260,7 @@ final class IslandWindow {
     private var shift = 0.0
 
     /// The island lands with a snap: in whole frames, shifted and then in its place. The window itself
-    /// moves, so nothing on it is cut and its rings and numbers stay as they are.
+    /// moves, so nothing on it is cut and its face and marks stay as they are.
     private func snap() {
         let count = Int(Theme.snapFrames)
         landing.run(Motion.screen, nil) { [weak self] share in
@@ -373,33 +280,14 @@ final class IslandWindow {
     }
 
     private func startDrag() {
-        revealing = false
-        revealEnds?.invalidate()
-        unfold(false, animate: false)
         handEdge = position.edge
 
         // In hand the island is a whole thing of its own: a line all round.
-        view.show(cards, edge: handEdge, docked: false)
+        view.standAt(handEdge, docked: false)
         slot = IslandSlot()
 
         // Both windows sit at the same level, so the island is ordered over the slot once it
         // appears: in hand it is the thing the person is holding.
         panel.orderFrontRegardless()
-    }
-
-    // ---- The face (D-211) ----
-
-    /// One moment of the way to a face and back. The island changes size with it, so the window
-    /// follows for the length of the fade.
-    func face(_ frame: IconFrame, picture: FacePicture?) {
-        view.iconFrame = frame
-        view.face = picture
-
-        if drag?.isDragging == true {
-            view.needsDisplay = true
-            return
-        }
-
-        fit()
     }
 }

@@ -15,8 +15,13 @@ public class TokensSourceTests
     private static readonly string Xaml = File.ReadAllText(Path.Combine(Root, "src", "Aiko.App", "Theme", "Tokens.xaml"));
     private static readonly string Swift = File.ReadAllText(Path.Combine(Root, "mac", "Sources", "AikoMac", "Theme.swift"));
 
+    /// The values of the design system that Aiko does not draw with, as tools/tokens.py names them.
+    private static readonly HashSet<string> LeftOut =
+        [.. Regex.Matches(Regex.Match(File.ReadAllText(Path.Combine(Root, "tools", "tokens.py")), @"^LEFT_OUT = \((.*)\)", RegexOptions.Multiline).Groups[1].Value, "\"(\\w+)\"").Select(match => match.Groups[1].Value)];
+
     private static IEnumerable<JsonElement> Tokens() =>
-        JsonDocument.Parse(File.ReadAllText(Path.Combine(Root, "tools", "tokens.json"))).RootElement.GetProperty("tokens").EnumerateArray();
+        JsonDocument.Parse(File.ReadAllText(Path.Combine(Root, "tools", "tokens.json"))).RootElement.GetProperty("tokens").EnumerateArray()
+            .Where(token => !LeftOut.Contains(token.GetProperty("name").GetString()!));
 
     private static string? Number(JsonElement token)
     {
@@ -123,33 +128,16 @@ public class TokensSourceTests
         Assert.DoesNotMatch(@"static let \w+ = Rgba\(", swift);
     }
 
-    /// The core of the Mac keeps the colours of the ring as numbers, where the generator does not
-    /// write. A new ground or a new grey must not leave the old one there, so a whole colour in a
-    /// Swift file is held to its token here, and one with no token fails.
+    /// The generator writes the colours of the Mac into Theme.swift alone. A colour in numbers anywhere else
+    /// would stay the old one when the list changes.
     [Fact]
-    public void The_colours_of_the_ring_on_the_Mac_are_the_colours_of_the_list()
+    public void No_other_file_of_the_Mac_has_a_colour_in_numbers()
     {
-        var names = new Dictionary<string, string>
-        {
-            ["plate"] = "Background",
-            ["noData"] = "BarTrack",
-            ["normal"] = "Positive",
-            ["caution"] = "Caution",
-            ["critical"] = "Destructive",
-            ["muted"] = "Muted",
-            ["ink"] = "Ink",
-            ["limitNear"] = "LimitNear",
-        };
-        var colours = Tokens().Where(t => t.TryGetProperty("color", out _))
-            .ToDictionary(t => t.GetProperty("name").GetString()!, t => t.GetProperty("color").GetString()!);
         var found = Directory.EnumerateFiles(Path.Combine(Root, "mac", "Sources"), "*.swift", SearchOption.AllDirectories)
             .Where(file => Path.GetFileName(file) != "Theme.swift")
-            .SelectMany(file => Regex.Matches(File.ReadAllText(file), @"(?:let (\w+) = )?Rgba\(0x(\w\w), 0x(\w\w), 0x(\w\w)\)"))
-            .Select(match => (Name: match.Groups[1].Value, Colour: $"#FF{match.Groups[2].Value}{match.Groups[3].Value}{match.Groups[4].Value}"))
+            .SelectMany(file => Regex.Matches(File.ReadAllText(file), @"Rgba\(0x\w\w, .*").Select(match => $"{Path.GetFileName(file)}: {match.Value}"))
             .ToList();
-        var stray = found.Where(value => !names.TryGetValue(value.Name, out var token) || colours[token] != value.Colour).ToList();
-        Assert.True(stray.Count == 0, string.Join(", ", stray));
-        Assert.Equal(names.Keys.Order(), found.Select(value => value.Name).Order());
+        Assert.True(found.Count == 0, string.Join(", ", found));
     }
 
     private static string Outside(string text, string begin, string end)

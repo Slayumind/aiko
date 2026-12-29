@@ -1,28 +1,36 @@
 import Foundation
 
-/// How the icon looks at one moment: how much of the face is there, from 0, only the rings, to 1,
-/// only the face. The rings hold the rest, so the icon is never empty.
-public struct IconFrame: Sendable, Equatable {
-    public let face: Double
+/// Aiko at one moment: how much of the face she turns to is there, from 0 to 1. The head is the same in
+/// both and stays whole, only the features and the signs change, so she never grows pale on the way.
+public struct FaceBlend: Sendable, Equatable {
+    public let from: AikoFace
+    public let to: AikoFace
+    public let share: Double
 
-    public init(_ face: Double) {
-        self.face = face
+    public init(_ from: AikoFace, _ to: AikoFace, _ share: Double) {
+        self.from = from
+        self.to = to
+        self.share = share
     }
 
-    public static let rings = IconFrame(0)
-    public static let wholeFace = IconFrame(1)
+    public static func whole(_ face: AikoFace) -> FaceBlend { FaceBlend(face, face, 1) }
 
-    public var ringOpacity: Double { 1 - face }
+    public var isWhole: Bool { share >= 1 }
 
-    public var showsFace: Bool { face > 0 }
+    /// The start of the way to a face from what is there now. Called back halfway, she turns around from
+    /// where she is; a third face starts from the one that is seen more.
+    public func toward(_ next: AikoFace) -> FaceBlend {
+        if next == to { return self }
+        if next == from { return FaceBlend(to, from, 1 - share) }
+        return FaceBlend(share < 0.5 ? from : to, next, 0)
+    }
 }
 
-/// The way between the rings and a face (D-211): one fade into the other over MotionScreen, for the
-/// menu bar icon, the Dock icon and the island. It starts from what is there now, so a face called
-/// back halfway does not jump.
+/// The way from one face to another (D-211, D-673): one fade over MotionScreen, for the menu bar icon,
+/// the Dock icon and the island. The twin of TrayFaceMotion.cs, without the pictures Windows counts.
 public enum TrayFaceMotion {
-    /// The frame at t, from 0 to 1 of the time.
-    public static func at(_ from: IconFrame, _ to: IconFrame, _ t: Double) -> IconFrame {
-        IconFrame(from.face + ((to.face - from.face) * CubicBezier.standard.ease(t)))
+    /// The moment at t, from 0 to 1 of the time.
+    public static func at(_ start: FaceBlend, _ t: Double) -> FaceBlend {
+        FaceBlend(start.from, start.to, start.share + ((1 - start.share) * CubicBezier.standard.ease(t)))
     }
 }

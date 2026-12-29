@@ -30,7 +30,7 @@ public struct FolderBinding: Sendable, Equatable {
 /// What one change in the settings window does to the environments (D-178, D-179, D-180).
 ///
 /// Every change is applied at once and saved, so each one has to leave a list that makes sense on
-/// its own: the ring and the default follow a renamed environment, a folder is bound to one
+/// its own: the default follows a renamed environment, a folder is bound to one
 /// environment at most, and the environment in .claude cannot be removed.
 public enum EnvironmentEdits {
     public static let maxNameLength = 40
@@ -74,9 +74,6 @@ public enum EnvironmentEdits {
 
         var updated = settings
         updated.environments = settings.environments.map { $0 == environment ? renamed : $0 }
-        if settings.ringEnvironment == current {
-            updated.ringEnvironment = name
-        }
         if settings.defaultEnvironment == current {
             updated.defaultEnvironment = name
         }
@@ -249,9 +246,6 @@ public enum EnvironmentEdits {
 
         var copy = settings
         copy.environments = settings.environments.filter { $0.name != environment }
-        if settings.ringEnvironment == environment {
-            copy.ringEnvironment = nil
-        }
         if settings.defaultEnvironment == environment {
             copy.defaultEnvironment = nil
         }

@@ -161,13 +161,6 @@
     ]
   ],
   [
-    "MenuShowInRing",
-    [
-      "Show {0} in the ring",
-      "Показать в кольце: {0}"
-    ]
-  ],
-  [
     "MenuOpen",
     [
       "Open",
@@ -575,8 +568,8 @@
   [
     "WizardDoneOverflow",
     [
-      "Windows 11 hides the icons of new apps under the arrow by the clock. Drag Aiko onto the taskbar to keep the limit rings in sight.",
-      "Windows 11 прячет значки новых приложений под стрелку у часов. Перетащи Aiko на панель задач, чтобы кольца лимитов было видно всегда."
+      "Windows 11 hides the icons of new apps under the arrow by the clock. Drag Aiko onto the taskbar to see at once when an agent waits for you.",
+      "Windows 11 прячет значки новых приложений под стрелку у часов. Перетащи Aiko на панель задач, чтобы сразу видеть, когда агент тебя ждёт."
     ]
   ],
   [
@@ -638,8 +631,8 @@
   [
     "WizardDoneFirstNumbers",
     [
-      "The first numbers arrive after your next answer from Claude Code. Until then, the ring is thin.",
-      "Первые цифры придут после следующего ответа Claude Code. До этого кольцо тонкое."
+      "The first numbers arrive after your next answer from Claude Code.",
+      "Первые цифры придут после следующего ответа Claude Code."
     ]
   ],
   [

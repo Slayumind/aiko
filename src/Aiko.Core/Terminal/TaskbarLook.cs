@@ -18,10 +18,7 @@ public enum PinPicture
 /// What the middle of the taskbar button of the terminal window shows (D-418).
 public enum ButtonCentre
 {
-    /// The rings of the tray, live.
-    Rings,
-
-    /// The face of Aiko in place of the rings.
+    /// The face of Aiko, the one of the tray.
     Face,
 
     /// The picture of the pin, where Aiko cannot change it.
@@ -36,25 +33,25 @@ public enum ButtonCorner
     /// The sign of the sessions (D-409).
     Badge,
 
-    /// The face of Aiko, while the middle is the picture of the pin.
+    /// The face an event brought, while the middle is the picture of the pin.
     Face,
 }
 
 /// The picture of the taskbar button: the middle and the corner (D-418). Rows: spec/cases/taskbar-button.
 public sealed record ButtonLook(ButtonCentre Centre, ButtonCorner Corner)
 {
-    /// face: a face is shown now. badge: the sign of the sessions. A face takes the middle when it
-    /// can; on a pin Aiko cannot change it takes the corner for its two seconds, and the sign comes
+    /// moment: an event brought the face shown now. badge: the sign of the sessions. The face is in the
+    /// middle; on a pin Aiko cannot change it takes the corner for its two seconds, and the sign comes
     /// back after it.
-    public static ButtonLook For(PinPicture pin, bool face, BadgeKind badge)
+    public static ButtonLook For(PinPicture pin, bool moment, BadgeKind badge)
     {
         var sign = badge == BadgeKind.None ? ButtonCorner.None : ButtonCorner.Badge;
         if (pin == PinPicture.Fixed)
         {
-            return new ButtonLook(ButtonCentre.Pinned, face ? ButtonCorner.Face : sign);
+            return new ButtonLook(ButtonCentre.Pinned, moment ? ButtonCorner.Face : sign);
         }
 
-        return new ButtonLook(face ? ButtonCentre.Face : ButtonCentre.Rings, sign);
+        return new ButtonLook(ButtonCentre.Face, sign);
     }
 }
 

@@ -66,33 +66,20 @@ public sealed record EnvironmentSettings(IReadOnlyList<AikoEnvironment> Environm
     /// with Claude alone.
     public const int CurrentSchema = 6;
 
-    /// The tray has a ring and a dot, so Aiko keeps two environments (D-152).
+    /// Aiko keeps two environments (D-152).
     public const int MaxEnvironments = 2;
 
     public static readonly EnvironmentSettings Empty = new([]);
 
     public bool HasEnvironments => Environments.Count > 0;
 
-    /// Which environment the ring shows. The click on the tray icon swaps it, so it is a name,
-    /// not an index: renaming an environment must not silently point at the other one.
-    public string? RingEnvironment { get; init; }
-
-    /// Which environment runs in folders bound to none. A name, for the same reason as the ring.
+    /// Which environment runs in folders bound to none. A name, not an index: renaming an environment
+    /// must not silently point at the other one.
     public string? DefaultEnvironment { get; init; }
 
     /// The answer to the step «Офис» of the checklist, for every environment at once (D-601):
     /// true keeps the plan in the Office, false is «not now», null is not asked yet.
     public bool? OfficeWanted { get; init; }
-
-    public AikoEnvironment? Ring =>
-        Environments.FirstOrDefault(e => e.Name == RingEnvironment) ?? Environments.FirstOrDefault();
-
-    public AikoEnvironment? Dot =>
-        Environments.Count < 2 ? null : Environments.FirstOrDefault(e => e.Name != Ring?.Name);
-
-    /// The click swaps the ring and the dot; with one environment there is nothing to swap.
-    public EnvironmentSettings SwapRing() =>
-        Dot is { } other ? this with { RingEnvironment = other.Name } : this;
 
     /// Environment 1 is always the one in .claude: the VS Code panel, Claude Desktop and a plain
     /// claude all use that folder, whatever Aiko says (D-156).
@@ -102,19 +89,7 @@ public sealed record EnvironmentSettings(IReadOnlyList<AikoEnvironment> Environm
     /// The environment beside the one in .claude. Without a .claude environment there is no
     /// second one either: the wizard sets up environment 1 first.
     public AikoEnvironment? Second(string userProfile) =>
-        First(userProfile) is null ? null : Kept(userProfile).Skip(1).FirstOrDefault();
-
-    /// Environment 1 first, then the others with the ring ahead of the rest: the ring was the
-    /// person's own choice of what to watch.
-    private IReadOnlyList<AikoEnvironment> Kept(string userProfile)
-    {
-        var first = First(userProfile);
-        var others = Environments
-            .Where(e => e != first)
-            .OrderBy(e => e.Name == RingEnvironment ? 0 : 1);
-
-        return (first is null ? others : others.Prepend(first)).Take(MaxEnvironments).ToList();
-    }
+        First(userProfile) is { } first ? Environments.FirstOrDefault(e => e != first) : null;
 
     public AikoEnvironment? Default(string userProfile) =>
         Environments.FirstOrDefault(e => e.Name == DefaultEnvironment)
@@ -154,7 +129,6 @@ public sealed record EnvironmentSettings(IReadOnlyList<AikoEnvironment> Environm
             return environments.Count > 0
                 ? new EnvironmentSettings(environments)
                 {
-                    RingEnvironment = file.RingEnvironment,
                     DefaultEnvironment = file.DefaultEnvironment,
                     OfficeWanted = file.OfficeWanted,
                 }
@@ -171,7 +145,6 @@ public sealed record EnvironmentSettings(IReadOnlyList<AikoEnvironment> Environm
             new SettingsFile
             {
                 SchemaVersion = CurrentSchema,
-                RingEnvironment = RingEnvironment ?? Ring?.Name,
                 DefaultEnvironment = DefaultEnvironment,
                 OfficeWanted = OfficeWanted,
                 Environments = Environments
@@ -195,7 +168,6 @@ public sealed record EnvironmentSettings(IReadOnlyList<AikoEnvironment> Environm
     internal sealed class SettingsFile
     {
         public int SchemaVersion { get; set; }
-        public string? RingEnvironment { get; set; }
         public string? DefaultEnvironment { get; set; }
         public bool? OfficeWanted { get; set; }
         public List<EnvironmentFile>? Environments { get; set; }

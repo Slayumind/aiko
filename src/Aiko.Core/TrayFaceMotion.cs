@@ -1,32 +1,33 @@
 namespace Aiko.Core;
 
-/// How the icon looks at one moment: how much of the face is there, from 0, only the rings, to 1,
-/// only the face. The rings hold the rest, so the icon is never empty: Windows draws an icon with no
-/// pixel at all as a black square.
-public readonly record struct IconFrame(double Face)
+/// Aiko at one moment: how much of the face she turns to is there, from 0 to 1. The head is the same in
+/// both and stays whole, only the features and the signs change, so she never grows pale on the way.
+public readonly record struct FaceBlend(AikoFace From, AikoFace To, double Share)
 {
-    public static readonly IconFrame Rings = new(0);
-    public static readonly IconFrame WholeFace = new(1);
+    public static FaceBlend Whole(AikoFace face) => new(face, face, 1);
 
-    public double RingOpacity => 1 - Face;
+    public bool IsWhole => Share >= 1;
 
-    public bool ShowsFace => Face > 0;
+    /// The start of the way to a face from what is there now. Called back halfway, she turns around from
+    /// where she is; a third face starts from the one that is seen more.
+    public FaceBlend Toward(AikoFace next) =>
+        next == To ? this
+        : next == From ? new FaceBlend(To, From, 1 - Share)
+        : new FaceBlend(Share < 0.5 ? From : To, next, 0);
 }
 
-/// The way between the rings and a face (D-211): one fade into the other over MotionScreen, for the
-/// tray, the taskbar button and the island. It starts from what is there now, so a face called back
-/// halfway does not jump.
+/// The way from one face to another (D-211, D-673): one fade over MotionScreen, for the tray, the taskbar
+/// button and the island.
 public static class TrayFaceMotion
 {
     /// The tray icon is a picture Windows is handed whole, so its fade is a few pictures in a row.
     public const int Pictures = 8;
 
-    /// The frame at t, from 0 to 1 of the time.
-    public static IconFrame At(IconFrame from, IconFrame to, double t) =>
-        new(from.Face + ((to.Face - from.Face) * CubicBezier.Standard.Ease(t)));
+    /// The moment at t, from 0 to 1 of the time.
+    public static FaceBlend At(FaceBlend start, double t) =>
+        start with { Share = start.Share + ((1 - start.Share) * CubicBezier.Standard.Ease(t)) };
 
-    /// The pictures of the way, the last one exactly at its end. A new face over a face takes its
-    /// place at once.
-    public static IReadOnlyList<IconFrame> Frames(IconFrame from, IconFrame to) =>
-        from == to ? [to] : [.. Enumerable.Range(1, Pictures).Select(i => At(from, to, (double)i / Pictures))];
+    /// The pictures of the way, the last one exactly at its end; a face that is there already is one.
+    public static IReadOnlyList<FaceBlend> Frames(FaceBlend start) =>
+        start.IsWhole ? [start] : [.. Enumerable.Range(1, Pictures).Select(i => At(start, (double)i / Pictures))];
 }

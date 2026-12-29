@@ -24,43 +24,11 @@ struct EnvironmentSettingsTests {
         #expect(settings.environments[1].configDirectories == [#"C:\Users\slayu\.claude"#])
     }
 
+    /// Older versions kept the environment of the ring in the file. The rings are gone (D-673), and so is the
+    /// field after the next save.
     @Test
-    func theRingShowsTheChosenEnvironmentAndTheDotTheOtherOne() {
-        let settings = EnvironmentSettings.fromJson(Self.twoEnvironments)
-
-        #expect(settings.ring?.name == "Personal")
-        #expect(settings.dot?.name == "Work")
-    }
-
-    @Test
-    func aClickSwapsTheRingAndTheDot() {
-        let swapped = EnvironmentSettings.fromJson(Self.twoEnvironments).swapRing()
-
-        #expect(swapped.ring?.name == "Work")
-        #expect(swapped.dot?.name == "Personal")
-    }
-
-    @Test
-    func withOneEnvironmentThereIsNoDotAndNothingToSwap() {
-        let settings = EnvironmentSettings.fromJson(
-            #"{ "environments": [ { "name": "Personal", "configDirectories": ["C:\\x"] } ] }"#)
-
-        #expect(settings.ring?.name == "Personal")
-        #expect(settings.dot == nil)
-        #expect(settings.swapRing().ring?.name == "Personal")
-    }
-
-    @Test
-    func anUnknownRingNameFallsBackToTheFirstEnvironment() {
-        let settings = EnvironmentSettings.fromJson(
-            """
-            {
-              "ringEnvironment": "Renamed away",
-              "environments": [ { "name": "Personal", "configDirectories": ["C:\\\\x"] } ]
-            }
-            """)
-
-        #expect(settings.ring?.name == "Personal")
+    func theEnvironmentOfTheRingInAnOlderFileIsLeftOut() {
+        #expect(!EnvironmentSettings.fromJson(Self.twoEnvironments).toJson().lowercased().contains("ring"))
     }
 
     @Test
@@ -82,11 +50,10 @@ struct EnvironmentSettingsTests {
 
     @Test
     func whatIsWrittenCanBeReadBack() {
-        let settings = EnvironmentSettings.fromJson(Self.twoEnvironments).swapRing()
+        let settings = EnvironmentSettings.fromJson(Self.twoEnvironments)
 
         let again = EnvironmentSettings.fromJson(settings.toJson())
 
-        #expect(again.ring?.name == "Work")
         #expect(again.environments.count == 2)
         #expect(again.environments.first { $0.name == "Work" }?.directMode == true)
     }
@@ -96,7 +63,6 @@ struct EnvironmentSettingsTests {
         let settings = EnvironmentSettings.fromJson(json)
 
         #expect(!settings.hasEnvironments)
-        #expect(settings.ring == nil)
     }
 
     @Test

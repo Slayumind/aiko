@@ -24,6 +24,19 @@ public class LimitSnapshotTests
     }
 
     [Fact]
+    public void The_next_reset_is_the_first_one_still_to_come()
+    {
+        var snapshot = SnapshotWith(
+            new LimitWindow(LimitKind.FiveHour, 88, Now.AddMinutes(-1)),
+            new LimitWindow(LimitKind.SevenDay, 80, Now.AddDays(2)),
+            new LimitWindow(LimitKind.SevenDay, 40, Now.AddDays(5)));
+
+        Assert.Equal(Now.AddDays(2), snapshot.NextReset(Now));
+        Assert.Null(snapshot.NextReset(Now.AddDays(5)));
+        Assert.Null(LimitSnapshot.NoData("Work").NextReset(Now));
+    }
+
+    [Fact]
     public void An_empty_snapshot_has_no_data_at_all()
     {
         var snapshot = LimitSnapshot.NoData("Work");

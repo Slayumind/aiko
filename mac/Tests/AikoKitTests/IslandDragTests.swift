@@ -3,7 +3,7 @@ import Testing
 @testable import AikoKit
 
 struct IslandDragTests {
-    /// An island of two rings on a top edge, taken by the middle.
+    /// An island with one mark on a top edge, taken by the middle.
     static let island = Box(100, 0, 66, 34)
     static let middle = Point(133, 17)
 
@@ -37,7 +37,7 @@ struct IslandDragTests {
         #expect(drag.hold(Self.middle) == true)
     }
 
-    /// The island turns from a row into a column in hand. The grip is a share of its size, so the
+    /// The island changes its size in hand. The grip is a share of its size, so the
     /// pointer keeps holding the same spot of it.
     @Test
     func theGripIsKeptWhenTheIslandChangesShape() {

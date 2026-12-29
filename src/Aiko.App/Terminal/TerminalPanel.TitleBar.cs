@@ -31,6 +31,7 @@ sealed partial class TerminalPanel
     /// The face of the Agents chip: it stays from one drawing to the next, so a new face fades in
     /// over the old one only when the most important state changed (D-595).
     private readonly Grid _face = new() { Width = (double)GlyphSize.Medium, Height = (double)GlyphSize.Medium };
+    private FaceView _chibi = new();
     private AikoFace? _faceShown;
     private bool _faceDrawn;
 
@@ -93,19 +94,35 @@ sealed partial class TerminalPanel
         null);
 
     /// The chibi of the most important state of all agents, or square-terminal without a persona
-    /// (D-199). A new face fades in over the old one in 180 ms.
+    /// (D-199). One face turns to another as on the tray icon; the chibi and the sign fade over each other.
     private FrameworkElement AgentsFace(SessionCounts agents, TerminalView view)
     {
-        var face = BranchChips.Face(agents, [.. view.Tabs.Select(tab => tab.Room)], view.Persona);
+        var face = BranchChips.Face(agents, [.. view.Tabs.Select(tab => tab.Room)], [.. view.Tabs.Select(tab => tab.Limit?.Percent)], view.Persona);
         (_face.Parent as Panel)?.Children.Remove(_face);
         if (_faceDrawn && face == _faceShown)
         {
             return _face;
         }
 
-        UIElement picture = face is { } shown
-            ? new Image { Source = FaceDrawing.For(shown, FaceGround.Dark, (double)GlyphSize.Medium), Width = (double)GlyphSize.Medium, Height = (double)GlyphSize.Medium }
-            : Glyph.Draw(BranchChips.NoFaceIcon, GlyphSize.List, "QuietText");
+        if (face is { } next && _faceShown is not null)
+        {
+            _chibi.Show(next);
+            _faceShown = next;
+            return _face;
+        }
+
+        UIElement picture;
+        if (face is { } first)
+        {
+            _chibi = new FaceView { Width = (double)GlyphSize.Medium, Height = (double)GlyphSize.Medium };
+            _chibi.Show(first, animate: false);
+            picture = _chibi;
+        }
+        else
+        {
+            picture = Glyph.Draw(BranchChips.NoFaceIcon, GlyphSize.List, "QuietText");
+        }
+
         if (picture is FrameworkElement element)
         {
             element.HorizontalAlignment = HorizontalAlignment.Center;

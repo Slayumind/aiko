@@ -65,20 +65,24 @@ struct CardStateTests {
         #expect(!card.hasData)
         #expect(card.freshness == DataFreshness.none)
         #expect(card.updatedAt == nil)
-        #expect(card.iconRow == nil)
+        #expect(card.fullest == nil)
     }
 
-    @Test
-    func theIconFollowsTheSessionWindow() {
-        let snapshot = snapshot(
+    /// The same number as on the button of the environment: the week or the hours, whichever is fuller. The
+    /// limit of one model is not the limit of the environment.
+    @Test(arguments: [(61, 34, LimitKind.sevenDay), (20, 34, .fiveHour), (34, 34, .fiveHour)])
+    func theTooltipNamesTheLimitClosestToItsEnd(week: Int, hours: Int, named: LimitKind) {
+        var limits = snapshot(
             Self.now,
-            LimitWindow(kind: .sevenDay, percent: 61, resetsAt: Self.now.adding(days: 4)),
-            LimitWindow(kind: .fiveHour, percent: 34, resetsAt: Self.now.adding(hours: 3)))
+            LimitWindow(kind: .sevenDay, percent: week, resetsAt: Self.now.adding(days: 4)),
+            LimitWindow(kind: .fiveHour, percent: hours, resetsAt: Self.now.adding(hours: 3)))
+        limits.model = ModelLimit(modelName: "Fable", percent: 95, resetsAt: Self.now.adding(days: 4))
 
-        let card = CardState.from(snapshot, Self.now)
+        let card = CardState.from(limits, Self.now)
 
-        #expect(card.iconRow?.kind == .fiveHour)
-        #expect(card.iconRow?.percent == 34)
+        #expect(card.fullest?.kind == named)
+        #expect(card.fullest?.percent == max(week, hours))
+        #expect(LimitBadge.forSnapshot(limits, Self.now)?.kind == named)
     }
 
     @Test

@@ -14,19 +14,14 @@ public readonly record struct LimitBadge(LimitKind Kind, int Percent, LimitTone 
     /// The one limit an environment shows: of its agents the one closer to its end. Equal ones name the
     /// first, the agent of the environment. An agent with no data leaves the place to the other, which
     /// keeps its sign. Rows: spec/cases/agent-limits, "nearest".
-    public static LimitBadge? Nearest(IReadOnlyList<AgentLimit> agents, DateTimeOffset now)
-    {
-        LimitBadge? nearest = null;
-        foreach (var (agent, snapshot) in agents)
-        {
-            if (For(snapshot, now) is { } badge && (nearest is not { } best || badge.Percent > best.Percent))
-            {
-                nearest = badge with { Agent = agents.Count > 1 ? agent : "" };
-            }
-        }
+    public static LimitBadge? Nearest(IReadOnlyList<AgentLimit> agents, DateTimeOffset now) =>
+        NearestAgent(agents, now) is { } nearest
+            ? For(nearest.Snapshot, now)!.Value with { Agent = agents.Count > 1 ? nearest.Agent : "" }
+            : null;
 
-        return nearest;
-    }
+    /// The agent of that limit; null when no agent has numbers.
+    public static AgentLimit? NearestAgent(IReadOnlyList<AgentLimit> agents, DateTimeOffset now) =>
+        agents.Where(one => For(one.Snapshot, now) is not null).MaxBy(one => For(one.Snapshot, now)!.Value.Percent);
 
     /// The limit the window of the terminal speaks for: the one of the agent of the open talk, null when
     /// that agent has no numbers. With no talk open (agent null), the one of Claude, as before there was

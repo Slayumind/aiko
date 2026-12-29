@@ -218,6 +218,20 @@ struct SharedCaseTests {
 
             #expect(TrayMood.forLimit(before, after) == face.map(Self.face), "\(String(describing: before)) → \(String(describing: after))")
         }
+
+        #expect(cases["rest"]?.arrayValue?.isEmpty == false)
+        for row in cases["rest"]?.arrayValue ?? [] {
+            func percents(_ name: String) -> [Int?] { (row[name]?.arrayValue ?? []).map { $0.int64Value.map(Int.init) } }
+            let face = TrayMood.rest(percents("fullest"), percents("rooms"), persona: row["persona"]?.boolValue ?? false)
+            #expect(face == row["face"]?.stringValue.map(Self.face), "\(row.toJsonString(escaping: .relaxed))")
+        }
+
+        #expect(cases["lookAgain"]?.arrayValue?.isEmpty == false)
+        for row in cases["lookAgain"]?.arrayValue ?? [] {
+            let reset = row["resetIn"]?.doubleValue.map(now.addingTimeInterval)
+            let wait = TrayMood.lookAgainIn(Self.face(row["face"]?.stringValue ?? ""), reset, now)
+            #expect(wait == row["seconds"]?.doubleValue, "\(row.toJsonString(escaping: .relaxed))")
+        }
     }
 
     private static func activity(_ name: String) -> SessionActivity {

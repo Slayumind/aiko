@@ -71,7 +71,7 @@ static class Program
             SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext());
         }
 
-        // The icon sheets draw the rings in the colours of the tokens, which WPF reads from the resources
+        // The icon sheets draw the numbers in the colours of the tokens, which WPF reads from the resources
         // of the app only once an Application exists. They open no window, so nothing else makes one.
         if (args is ["--snapshot-icon", ..])
         {
@@ -80,12 +80,6 @@ static class Program
 
         // Draw the icon into a file and stop. Windows hides new tray icons in the overflow area,
         // so this is the only way to look at the drawing itself.
-        if (args is ["--snapshot-icon", var faceIconPath, "faces", ..])
-        {
-            IconSheet.WriteFaces(faceIconPath);
-            return;
-        }
-
         if (args is ["--snapshot-icon", var badgeIconPath, "badges", ..])
         {
             IconSheet.WriteBadges(badgeIconPath);
@@ -333,13 +327,6 @@ static class Program
             return;
         }
 
-        // Unfolds an island at the top of the screen from code and logs its size on the way.
-        if (args is ["--try-unfold", ..])
-        {
-            Environment.Exit(IslandCheck.TryUnfold());
-            return;
-        }
-
         // Shows the slot of the landing at the bottom of the screen for a moment, without touching the mouse.
         if (args is ["--try-slot", ..])
         {
@@ -375,7 +362,7 @@ static class Program
             var terminalApp = AppLook.Install(new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown });
             var numbers = new ShellNumbers(new SnapshotWatcher());
             numbers.ReadAccounts();
-            var terminal = new TerminalHost(environments, SettingsStore.LoadTerminal(), numbers.SnapshotFor, numbers.IconRows);
+            var terminal = new TerminalHost(environments, SettingsStore.LoadTerminal(), numbers.SnapshotFor);
             terminal.Closed += terminalApp.Shutdown;
             terminal.Show();
             terminalApp.Run();
@@ -600,27 +587,15 @@ static class Program
             return;
         }
 
-        // The percent of the island that breaks, in its first frame: --try-island-moves out.png
-        if (args is ["--try-island-moves", var islandMovesPath])
-        {
-            IslandSheet.WriteMoves(islandMovesPath);
-            return;
-        }
-
         if (args is ["--snapshot-island", var islandPath, ..])
         {
             var edge = args.Length > 2 && Enum.TryParse<ScreenEdge>(args[2], true, out var asked)
                 ? asked
                 : ScreenEdge.Top;
 
-            // --snapshot-island out.png Left open: the island unfolded, as on a hover.
-            // --snapshot-island out.png Top face: a face in place of the rings.
             var panel = new IslandPanel();
-            panel.Show(CardSnapshot.Example(), edge);
-            if (args is [.., "open"])
-            {
-                panel.Unfold(true, animate: false);
-            }
+            panel.ShowLimits(CardSnapshot.Example());
+            panel.StandAt(edge);
 
             // --snapshot-island out.png Left sessions: one session waits, one is done, one stopped
             // and two work (D-364, D-409).
@@ -629,10 +604,10 @@ static class Program
                 panel.ShowSessions(new SessionCounts(Working: 2, Waiting: 1, Done: 1, Stopped: 1, FirstWaiting: "a2"));
             }
 
+            // --snapshot-island out.png Top face: another face than the calm one.
             if (args is [.., "face"])
             {
-                panel.SetFace(IconFrame.WholeFace, FaceDrawing.For(AikoFace.Done, FaceGround.Dark, 18));
-                panel.MarkForMeasure();
+                panel.ShowFace(AikoFace.Done, animate: false);
             }
 
             Snapshot.Write(panel, islandPath);
@@ -906,7 +881,7 @@ static class Program
 
         var dispatcher = System.Windows.Threading.Dispatcher.CurrentDispatcher;
         using var player = new TrayMoodPlayer(dispatcher);
-        player.FaceChanged += face => faces.Add($"{face?.ToString() ?? "rings"} {clock.Elapsed.TotalSeconds:0.0}s");
+        player.FaceChanged += face => faces.Add($"{(face.IsMoment ? face.Face : "at rest")} {clock.Elapsed.TotalSeconds:0.0}s");
         player.Follow(new EnvironmentSettings([new AikoEnvironment("probe", [folder]) { Persona = true }]));
 
         void Send(string hookEvent)

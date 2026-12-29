@@ -6,7 +6,8 @@ namespace Aiko.Core;
 ///
 /// It used to say "Aiko" and nothing else, which wasted the one surface that always works.
 /// Windows 11 hides the icon of a new app behind the arrow, so the tooltip is the only thing some
-/// people will ever read. A screen reader reads it too, and the ring and dot say nothing to one.
+/// people will ever read. A screen reader reads it too, and a face says nothing to one. The percent is the one
+/// on the button of the environment, so it explains a tired face.
 ///
 /// The twin of TrayText.swift, including the length: Windows keeps 128 characters with the closing
 /// zero, macOS has no such limit, and one text for both is one text to read and translate.
@@ -20,7 +21,7 @@ public static class TrayText
         IReadOnlyList<CardState> cards, SessionCounts? sessions = null, string? newerVersion = null, TimeZoneInfo? zone = null)
     {
         var parts = cards
-            .Select(card => card.IconRow is { } row ? $"{card.Environment} {row.Percent}%" : $"{card.Environment}: {Strings.CardNoDataYet}")
+            .Select(card => card.Fullest is { } row ? $"{card.Environment} {row.Percent}%" : $"{card.Environment}: {Strings.CardNoDataYet}")
             .ToList();
 
         if (parts.Count == 0)

@@ -1,3 +1,5 @@
+using Aiko.Core.Terminal;
+
 namespace Aiko.Core;
 
 /// Aiko's faces, the same seven in every style (D-199, D-215).
@@ -12,18 +14,24 @@ public enum AikoFace
     Error,
 }
 
+/// The face to draw now. IsMoment: an event brought it, and it goes after TrayMood.ShowFor; otherwise it
+/// is the face at rest.
+public readonly record struct FaceNow(AikoFace Face, bool IsMoment);
+
 /// A face on the icon and when it came.
 public sealed record FaceMoment(AikoFace Face, DateTimeOffset Since);
 
-/// Which face an event brings and how long it stays (D-199, D-211). The face is a moment, not a
-/// state: it replaces the rings for two seconds after an event and goes. Nothing is shown and no
-/// timer runs while nothing happens.
+/// Which face Aiko has at rest (D-673), and which one an event brings and for how long (D-199, D-211).
+/// An event is a moment, not a state: its face stays for two seconds, then she rests again. No timer
+/// runs while nothing happens.
 public static class TrayMood
 {
     public static readonly TimeSpan ShowFor = TimeSpan.FromSeconds(2);
 
     public const int TiredAt = 90;
     public const int AsleepAt = 100;
+
+    private static readonly TimeSpan LookAgainWithin = TimeSpan.FromMinutes(10);
 
     /// A file seen for the first time with an older event in it is history, for example a session
     /// file read when Aiko starts. History brings no face.
@@ -77,6 +85,24 @@ public static class TrayMood
     /// room; null when nothing is known anywhere. Rows: spec/cases/agent-limits, "room".
     public static int? Room(IReadOnlyList<int?> rooms) =>
         rooms.Any(room => room is not null) ? rooms.Min(room => room ?? 0) : null;
+
+    /// The face while nothing happens (D-673). fullest: the limit of each environment closest to its end
+    /// (LimitBadge.Nearest); she is tired as soon as one of them takes a colour, yellow at 75 %. rooms: as
+    /// in Room; with no agent left to work she sleeps. Without a persona anywhere she is calm. Rows:
+    /// spec/cases/tray-mood, "rest".
+    public static AikoFace Rest(IReadOnlyList<int?> fullest, IReadOnlyList<int?> rooms, bool persona) =>
+        !persona ? AikoFace.Fresh
+        : Room(rooms) >= AsleepAt ? AikoFace.Asleep
+        : BranchChips.Tone(fullest.Max()) != LimitStep.Plain ? AikoFace.Tired
+        : AikoFace.Fresh;
+
+    /// How long Aiko waits before she looks at the limits again by herself: a limit turns over with nobody
+    /// at work, and no new number comes to say it. Only while she is tired or asleep, else null. A second
+    /// after the next reset, and never longer than ten minutes: a computer that slept did not count the
+    /// time. Rows: spec/cases/tray-mood, "lookAgain".
+    public static TimeSpan? LookAgainIn(AikoFace rest, DateTimeOffset? nextReset, DateTimeOffset now) =>
+        rest == AikoFace.Fresh || nextReset is not { } at ? null
+        : TimeSpan.FromSeconds(Math.Min((at - now).TotalSeconds + 1, LookAgainWithin.TotalSeconds));
 
     /// What is on the icon after an event. A face that asks for the person, or says something went
     /// wrong, is not pushed away by a calmer one that comes a moment later.

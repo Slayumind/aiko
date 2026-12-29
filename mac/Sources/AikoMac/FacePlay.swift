@@ -1,62 +1,37 @@
 import AikoKit
 import AppKit
 
-/// The way to a face and back (D-211): the face fades in over the rings, stays, and fades out. A
-/// face called back halfway turns around from where it is.
+/// The way from one face of Aiko to another (D-211, D-673): one fade, which turns around from where it is
+/// when a face is called back halfway.
 ///
-/// The twin of IslandFaceAnimator.cs and TrayFaceAnimator.cs at once. Windows hands the tray a
-/// picture and so plays eight pictures; macOS draws the menu bar icon itself, so both surfaces get
-/// the same smooth fade, and one player serves whichever one is on screen.
+/// The twin of FaceView.cs and TrayFaceAnimator.cs at once. Windows hands the tray a picture and so plays
+/// eight pictures; macOS draws the menu bar icon itself, so every place gets the same smooth fade, and one
+/// player serves whichever one is on screen.
 @MainActor
 final class FacePlay {
     private let tween = Tween()
 
-    /// How the rings and the face stand right now.
-    private(set) var frame = IconFrame.rings
+    /// The face as it stands right now.
+    private(set) var blend = FaceBlend.whole(.fresh)
 
-    private(set) var picture: FacePicture?
-
-    /// On the way to a face or back. The step that ends the way is called with this off.
+    /// On the way to another face. The step that ends the way is called with this off.
     private(set) var isMoving = false
 
     /// Called on every step. Whoever is on screen redraws.
     var changed: (() -> Void)?
 
-    func show(_ picture: FacePicture) {
-        self.picture = picture
-        play(to: .wholeFace)
-    }
+    func show(_ face: AikoFace) {
+        guard face != blend.to else { return }
 
-    func hide() {
-        guard picture != nil else { return }
-        play(to: .rings)
-    }
-
-    /// A new face over a face takes its place at once.
-    private func play(to end: IconFrame) {
-        tween.stop()
-        let start = frame
-        guard start != end else {
-            finish()
-            return
-        }
-
+        let start = blend.toward(face)
         isMoving = true
         tween.run(Motion.screen, nil) { [weak self] share in
-            guard let self else { return }
-            self.frame = TrayFaceMotion.at(start, end, share)
-            self.changed?()
+            self?.blend = TrayFaceMotion.at(start, share)
+            self?.changed?()
         } done: { [weak self] in
-            self?.finish()
+            self?.isMoving = false
+            self?.blend = .whole(face)
+            self?.changed?()
         }
-    }
-
-    private func finish() {
-        isMoving = false
-        // Nothing keeps a face that is not on screen: the next one comes with its own picture.
-        if !frame.showsFace {
-            picture = nil
-        }
-        changed?()
     }
 }

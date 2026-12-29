@@ -110,13 +110,14 @@ public struct CardState: Sendable, Equatable {
 
     public var hasData: Bool { !rows.isEmpty }
 
-    /// What the ring or the dot shows for this environment: the session window drives the icon,
-    /// because it is the one that runs out during a working day.
-    public var iconRow: CardRow? {
-        if let session = rows.first(where: { $0.kind == .fiveHour }) {
-            return session
+    /// The limit closest to its end, which the tooltip names: the same number as on the button of the
+    /// environment (LimitBadge.forSnapshot), the five hour one of two equal ones. Nil without numbers.
+    public var fullest: CardRow? {
+        var fullest: CardRow?
+        for row in rows where row.kind != .modelWeek && row.percent > (fullest?.percent ?? -1) {
+            fullest = row
         }
-        return rows.first
+        return fullest
     }
 
     public static func toneFor(_ percent: Int, _ freshness: DataFreshness) -> LimitTone {

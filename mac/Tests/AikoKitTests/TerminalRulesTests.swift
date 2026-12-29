@@ -5,8 +5,7 @@ import Testing
 
 /// The rules of the terminal window that came to the Mac before the window itself (D-425), from the
 /// same case files as the Windows tests: notices, title-tabs, window-zoom, count-query, terminal-keys. The twins
-/// of NoticesTests, WindowZoomTests, CountQueryTests, TerminalKeysTests, EnvironmentInitialTests and
-/// CountFormTests.
+/// of NoticesTests, WindowZoomTests, CountQueryTests, TerminalKeysTests and CountFormTests.
 struct TerminalRulesTests {
     private static func activity(_ name: String?) -> TerminalActivity? {
         name.flatMap { TerminalActivity(rawValue: $0.prefix(1).lowercased() + $0.dropFirst()) }
@@ -229,12 +228,7 @@ struct TerminalRulesTests {
         }
     }
 
-    // ---- the letter of an environment and the form of a word ----
-
-    @Test(arguments: [("Aiko", "A"), ("work · Kodiaks", "W"), ("  личное", "Л"), ("2nd", "2"), ("· ·", ""), ("", "")])
-    func anEnvironmentShowsItsFirstLetter(_ name: String, _ letter: String) {
-        #expect(EnvironmentInitial.of(name) == letter)
-    }
+    // ---- the form of a word ----
 
     @Test(arguments: [
         (Int64(1), CountForm.one), (21, .one), (101, .one), (2, .few), (24, .few), (5, .many),

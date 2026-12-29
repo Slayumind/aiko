@@ -24,47 +24,12 @@ public class EnvironmentSettingsTests
         Assert.Equal(@"C:\Users\slayu\.claude", settings.Environments[1].ConfigDirectories.Single());
     }
 
+    /// Older versions kept the environment of the ring in the file. The rings are gone (D-673), and so is the
+    /// field after the next save.
     [Fact]
-    public void The_ring_shows_the_chosen_environment_and_the_dot_the_other_one()
+    public void The_environment_of_the_ring_in_an_older_file_is_left_out()
     {
-        var settings = EnvironmentSettings.FromJson(TwoEnvironments);
-
-        Assert.Equal("Personal", settings.Ring!.Name);
-        Assert.Equal("Work", settings.Dot!.Name);
-    }
-
-    [Fact]
-    public void A_click_swaps_the_ring_and_the_dot()
-    {
-        var swapped = EnvironmentSettings.FromJson(TwoEnvironments).SwapRing();
-
-        Assert.Equal("Work", swapped.Ring!.Name);
-        Assert.Equal("Personal", swapped.Dot!.Name);
-    }
-
-    [Fact]
-    public void With_one_environment_there_is_no_dot_and_nothing_to_swap()
-    {
-        var settings = EnvironmentSettings.FromJson("""
-            { "environments": [ { "name": "Personal", "configDirectories": ["C:\\x"] } ] }
-            """);
-
-        Assert.Equal("Personal", settings.Ring!.Name);
-        Assert.Null(settings.Dot);
-        Assert.Equal("Personal", settings.SwapRing().Ring!.Name);
-    }
-
-    [Fact]
-    public void An_unknown_ring_name_falls_back_to_the_first_environment()
-    {
-        var settings = EnvironmentSettings.FromJson("""
-            {
-              "ringEnvironment": "Renamed away",
-              "environments": [ { "name": "Personal", "configDirectories": ["C:\\x"] } ]
-            }
-            """);
-
-        Assert.Equal("Personal", settings.Ring!.Name);
+        Assert.DoesNotContain("ring", EnvironmentSettings.FromJson(TwoEnvironments).ToJson(), StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]
@@ -87,11 +52,10 @@ public class EnvironmentSettingsTests
     [Fact]
     public void What_is_written_can_be_read_back()
     {
-        var settings = EnvironmentSettings.FromJson(TwoEnvironments).SwapRing();
+        var settings = EnvironmentSettings.FromJson(TwoEnvironments);
 
         var again = EnvironmentSettings.FromJson(settings.ToJson());
 
-        Assert.Equal("Work", again.Ring!.Name);
         Assert.Equal(2, again.Environments.Count);
         Assert.True(again.Environments.Single(e => e.Name == "Work").DirectMode);
     }
@@ -106,7 +70,6 @@ public class EnvironmentSettingsTests
         var settings = EnvironmentSettings.FromJson(json);
 
         Assert.False(settings.HasEnvironments);
-        Assert.Null(settings.Ring);
     }
 
     [Fact]
