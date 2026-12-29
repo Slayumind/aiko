@@ -1,19 +1,20 @@
+import AikoKit
 import Foundation
 
 /// The only place in the terminal that writes to the log of Aiko (D-298). The twin of TerminalLog.cs.
 ///
-/// A function here takes numbers, yes or no, and the name of an environment. It takes no other
-/// text, so a command, a path, an id or a line of the terminal cannot reach the log through it. A
-/// test reads this file and the rest of the folder to keep it so.
+/// A function here takes numbers, yes or no, the name of an environment and an agent of our own catalog,
+/// nil for a shell. It takes no other text, so a command, a path, an id or a line of the terminal
+/// cannot reach the log through it. A test reads this file and the rest of the folder to keep it so.
 enum TerminalLog {
-    static func started(environment: String, shell: Bool, resumed: Bool) {
-        Log.write("terminal: \(shell ? "a shell" : "Claude Code") started for \(environment)"
-            + (shell ? "" : resumed ? ", a resumed conversation" : ", a new conversation"))
+    static func started(environment: String, agent: AgentDescription?, resumed: Bool) {
+        Log.write("terminal: \(agent?.program ?? "a shell") started for \(environment)"
+            + (agent == nil ? "" : resumed ? ", a resumed conversation" : ", a new conversation"))
     }
 
     /// The code is nil when the program ended without one, as a killed program does.
-    static func exited(environment: String, shell: Bool, exitCode: Int?) {
-        Log.write("terminal: \(shell ? "a shell" : "Claude Code") for \(environment) exited with "
+    static func exited(environment: String, agent: AgentDescription?, exitCode: Int?) {
+        Log.write("terminal: \(agent?.program ?? "a shell") for \(environment) exited with "
             + (exitCode.map(String.init) ?? "no code"))
     }
 

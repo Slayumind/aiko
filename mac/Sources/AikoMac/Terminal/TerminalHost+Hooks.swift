@@ -100,6 +100,11 @@ extension TerminalHost {
     static func agentOf(_ session: TerminalSession) -> AgentDescription {
         AgentCatalog.find(session.agent) ?? AgentCatalog.claude
     }
+
+    /// The agent that runs in the session; nil for a shell.
+    static func agentIn(_ session: TerminalSession) -> AgentDescription? {
+        session.kind == .shell ? nil : agentOf(session)
+    }
 }
 
 /// What the review of one session is about: the agent, the folder of its account, the folder it runs

@@ -594,7 +594,7 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
         sessions = sessions.markStarted(session.id).used(session.id, now: Self.now())
         save()
         TerminalLog.started(
-            environment: session.environment, shell: session.kind == .shell,
+            environment: session.environment, agent: Self.agentIn(session),
             resumed: resumed)
         return view
     }
@@ -631,7 +631,7 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
             guard let self, !self.quitting, let id = self.terminals.first(where: { $0.value === source })?.key,
                   let session = self.sessions.find(id) else { return }
             TerminalLog.exited(
-                environment: session.environment, shell: session.kind == .shell, exitCode: exitCode.map(Int.init))
+                environment: session.environment, agent: Self.agentIn(session), exitCode: exitCode.map(Int.init))
             if session.kind == .shell {
                 self.closeSession(id)
                 return

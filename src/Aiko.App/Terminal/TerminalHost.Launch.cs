@@ -40,7 +40,7 @@ sealed partial class TerminalHost
         terminal.Exited += code => Ended(session.Id, code);
         terminal.StartFailed += error =>
         {
-            TerminalLog.StartFailed(session.Environment, session.Kind == SessionKind.Shell, error);
+            TerminalLog.StartFailed(session.Environment, AgentIn(session), error);
             // Let go the way a closed session is: out of the panel, and the pseudo console closed.
             if (_terminals.Remove(session.Id, out var failed))
             {
@@ -86,7 +86,7 @@ sealed partial class TerminalHost
         _seenAt[session.Id] = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
 
         var shell = session.Kind == SessionKind.Shell;
-        TerminalLog.Started(session.Environment, shell, session.Started);
+        TerminalLog.Started(session.Environment, AgentIn(session), session.Started);
         if (!shell && !session.Started)
         {
             // From now on the conversation is Claude Code's, and the next start resumes it.
@@ -103,6 +103,9 @@ sealed partial class TerminalHost
         (_model.Session(_sessions) is { } session ? AgentOf(session).Account?.InstallPage : null) ?? "https://code.claude.com/docs/en/setup";
 
     private static AgentDescription AgentOf(TerminalSession session) => AgentCatalog.Find(session.Agent) ?? AgentCatalog.Claude;
+
+    /// The agent that runs in the session; null for a shell.
+    private static AgentDescription? AgentIn(TerminalSession session) => session.Kind == SessionKind.Shell ? null : AgentOf(session);
 
     /// The agents of the environment for the plus: its own first.
     private IReadOnlyList<AgentDescription> AgentsHere() =>

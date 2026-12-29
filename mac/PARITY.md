@@ -145,7 +145,7 @@ a row cannot change in one core and stay as it was in the other. See `spec/cases
 | CountQuery.cs | CountQuery.swift | 2 | 2 | the query of the daily version check (D-420), the same on both: AikoHttp.swift builds the address with it, and the dot of a version is no longer escaped as `%2E`. A table in `spec/cases/count-query` |
 | LogText.cs | LogText.swift | — | — | a log line keeps only the last part of a path (D-420). A table in `spec/cases/log-paths`, read by LogTextTests on both. The Mac log writes every line through it |
 | RedirectHeaders.cs | none | 2 | — | a token stays with its host after a redirect. A table in `spec/cases/redirect-headers`. Windows only: the Mac sends no token |
-| TerminalPrivacyTests.cs | TerminalPrivacyTests.swift | 2 | 2 | the source scan: in the terminal only `TerminalLog` writes to the log, and its methods take no text but the name of an environment. The Mac leaves out the files of its self test doors, whose names end in Check: they run only with `--try-*` |
+| TerminalPrivacyTests.cs | TerminalPrivacyTests.swift | 3 | 3 | the source scan: in the terminal only `TerminalLog` writes to the log, its methods take no text but the name of an environment, and a line names the agent of the session from the catalog. The Mac leaves out the files of its self test doors, whose names end in Check: they run only with `--try-*` |
 | — | SharedCaseTests.swift | 28 | 28 | the case files under `spec/cases/`, read by both suites |
 | — | UpdateInstaller.swift | — | 6 | the macOS half of an update: the zip, `ditto` and the bundle swap. Windows has Velopack instead, and UpdateInstall.cs holds the same steps around it where no xUnit case can reach them |
 

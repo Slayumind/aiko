@@ -35,15 +35,25 @@ struct TerminalPrivacyTests {
                 .filter { !$0.isEmpty }
             for parameter in parameters {
                 let allowed = parameter == "environment: String"
+                    || parameter == "agent: AgentDescription?"
                     || parameter.hasSuffix(": Bool")
                     || parameter.hasSuffix(": Int")
                     || parameter.hasSuffix(": Int?")
-                #expect(allowed, "\(name) takes \"\(parameter)\". The terminal log takes numbers, yes or no, and the name of an environment.")
+                #expect(allowed, "\(name) takes \"\(parameter)\". The terminal log takes numbers, yes or no, the name of an environment and an agent of the catalog.")
             }
         }
 
         // started, exited, loginShellNotStarted, guardAnswerNotWritten.
         #expect(count == 4)
+    }
+
+    /// A line of the log is what a report of a problem is read by: a session of Codex under the name of
+    /// Claude Code sends the reader to the wrong program.
+    @Test
+    func theTerminalLogNamesTheAgentOfTheSession() throws {
+        let file = SpecCases.repository().appendingPathComponent("mac/Sources/AikoMac/Terminal/TerminalLog.swift")
+        #expect(try !String(contentsOf: file, encoding: .utf8).contains("\"Claude Code\""))
+        #expect(AgentCatalog.all.map(\.program) == ["Claude Code", "Codex"])
     }
 
     private func terminalSources() throws -> [URL] {
