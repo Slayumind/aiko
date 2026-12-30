@@ -3241,8 +3241,8 @@
   [
     "VoiceNeedsModel",
     [
-      "Voice input needs a speech model, 465MB.",
-      "Для голосового ввода нужна модель распознавания, 465МБ."
+      "Voice input needs a speech model.",
+      "Для голосового ввода нужна модель распознавания."
     ]
   ],
   [
@@ -3352,8 +3352,8 @@
   [
     "VoiceLanguageWhat",
     [
-      "Whisper on your computer listens for this language. OpenAI hears the language by itself.",
-      "Whisper на компьютере слушает этот язык. OpenAI узнаёт язык сам."
+      "The model on this computer listens for this language. OpenAI hears the language by itself.",
+      "Модель на компьютере слушает этот язык. OpenAI узнаёт язык сам."
     ]
   ],
   [
@@ -3373,8 +3373,15 @@
   [
     "VoiceLocalWhat",
     [
-      "Whisper small. Free, and the sound stays on this computer.",
-      "Whisper small. Бесплатно, звук не уходит с компьютера."
+      "Free, and the sound stays on this computer.",
+      "Бесплатно, звук не уходит с компьютера."
+    ]
+  ],
+  [
+    "VoiceModelLabel",
+    [
+      "model",
+      "модель"
     ]
   ],
   [
@@ -3413,6 +3420,27 @@
     ]
   ],
   [
+    "VoiceModelInside",
+    [
+      "Comes with Aiko. Nothing to download.",
+      "Уже есть в Aiko, скачивать ничего не нужно."
+    ]
+  ],
+  [
+    "VoiceModelNeedsRuntime",
+    [
+      "Whisper small needs Microsoft Visual C++ Redistributable (x64). Install it and restart Aiko.",
+      "Для Whisper small нужен Microsoft Visual C++ Redistributable (x64). Установи его и перезапусти Aiko."
+    ]
+  ],
+  [
+    "VoiceModelBroken",
+    [
+      "This model does not start. Reinstall Aiko or choose Whisper small.",
+      "Эта модель не запускается. Переустанови Aiko или выбери Whisper small."
+    ]
+  ],
+  [
     "VoiceCloudTitle",
     [
       "OpenAI with your own key",
@@ -3436,8 +3464,8 @@
   [
     "VoiceMicPurpose",
     [
-      "Aiko turns the microphone on only while you dictate. Speech is turned into text locally with Whisper. If you chose OpenAI in the settings, this data goes there: the recording of your voice and the names of the folders, branches and files of the sessions where you dictate.",
-      "Aiko включает микрофон, только пока ты диктуешь. Речь распознаётся локально с помощью Whisper. Если в настройках выбран OpenAI, туда отправляются данные: запись голоса и имена папок, веток и файлов сессий, в которых ты диктуешь."
+      "Aiko turns the microphone on only while you dictate. Speech is turned into text on this computer. If you chose OpenAI in the settings, this data goes there: the recording of your voice and the names of the folders, branches and files of the sessions where you dictate.",
+      "Aiko включает микрофон, только пока ты диктуешь. Речь распознаётся на этом компьютере. Если в настройках выбран OpenAI, туда отправляются данные: запись голоса и имена папок, веток и файлов сессий, в которых ты диктуешь."
     ]
   ],
   [

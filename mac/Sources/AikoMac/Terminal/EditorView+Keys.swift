@@ -96,6 +96,7 @@ extension EditorView {
             complete()
         case .insert:
             let inserts = EditorSend.inserts(text.string, pictures: draft.pictures)
+            tellDictated()
             draft.pictures.removeAll()
             setText("", caret: 0)
             drawPictures()
@@ -124,6 +125,7 @@ extension EditorView {
         if session?.kind == .shell {
             draft.history = draft.history.sent(typed)
         }
+        tellDictated()
         draft.pictures.removeAll()
         setText("", caret: 0)
         drawPictures()

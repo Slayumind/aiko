@@ -6,6 +6,34 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 [semantic versioning](https://semver.org/spec/v2.0.0.html). The same notes in Russian are in
 [CHANGELOG.ru.md](CHANGELOG.ru.md), under the same headings.
 
+## [Unreleased]
+
+### Added
+
+- **The agent knows that a message was dictated.** Where the personality is on, Aiko tells the agent that
+  words may be misheard, so it asks about a piece that makes no sense instead of guessing.
+
+### Changed
+
+- **Voice input works as soon as you turn it on.** The speech model is now tinyasr, and it is inside Aiko.
+  Before, Aiko used Whisper and downloaded a 465 MB model first. The text now comes sooner too: on a Windows
+  laptop it is usually ready in under half a second after you stop, and with Whisper a phrase took almost
+  three. tinyasr reads one language per recording, English or Russian. The installer is about 35 MB larger
+  because of it.
+- **Whisper is a choice now.** To use it, pick it on the **Window** page in settings. If you dictated with
+  Whisper before, its model is still on the disk: pick Whisper there and press **remove model** to free
+  465 MB.
+
+### Fixed
+
+- Voice input hears the names of the files the session works with again. The hint to the recogniser had
+  only the folder and the branch.
+- Voice input works on a Windows computer without Microsoft Visual C++ Redistributable. Whisper can't start
+  there, so voice input did nothing even after the download. tinyasr doesn't need it, and the settings now say
+  what Whisper needs before anything is downloaded.
+- Whisper keeps the words of a long recording. After the first half a minute it could lose a large part of
+  what you said.
+
 ## [0.9.0] - 2026-12-29
 
 ### Added

@@ -292,13 +292,16 @@ static void AnswerMemoryHook(MemoryBridgeMode mode, string input, bool forAgent)
     // Near the end of a limit the persona says so once a step (D-614). The snapshot has the limits of
     // Claude Code, so another agent hears nothing.
     var limit = mode == MemoryBridgeMode.Prompt && !forAgent ? LimitVoiceFor(input) : null;
+    var dictated = mode == MemoryBridgeMode.Prompt ? TakeDictatedMark() : null;
+    string[] said = [.. new[] { limit, dictated }.OfType<string>()];
+    var more = said.Length > 0 ? string.Join("\n\n", said) : null;
     var givenPath = ThisComputer.Folders.MemoryGivenFile;
     MemoryBridgeStep step;
     using (MemoryDisk.TakeLock(ThisComputer.Folders.MemoryFile))
     {
         step = mode == MemoryBridgeMode.LongTerm
             ? MemoryBridge.OnLongTermStart(input, ReadIfThere(path), ReadIfThere(givenPath), DateTimeOffset.Now)
-            : MemoryBridge.OnPrompt(input, ReadIfThere(path), today, ReadIfThere(givenPath), DateTimeOffset.Now, limit);
+            : MemoryBridge.OnPrompt(input, ReadIfThere(path), today, ReadIfThere(givenPath), DateTimeOffset.Now, more);
         if (step.Given is { } given)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(givenPath)!);
@@ -315,6 +318,25 @@ static void AnswerMemoryHook(MemoryBridgeMode mode, string input, bool forAgent)
     {
         WriteOutput(output);
     }
+}
+
+/// The line that this message was dictated (DictatedMark). The window left a mark for the session; it
+/// holds for one message, so it goes as soon as it is read.
+static string? TakeDictatedMark()
+{
+    if (Aiko.Core.Terminal.TerminalEvent.FileName(Environment.GetEnvironmentVariable(Aiko.Core.Terminal.TerminalEvent.SessionVariable)) is not { } file)
+    {
+        return null;
+    }
+
+    var path = Path.Combine(ThisComputer.Folders.DictatedFolder, file);
+    if (ReadShared(path) is not { } mark)
+    {
+        return null;
+    }
+
+    File.Delete(path);
+    return Aiko.Core.Terminal.DictatedMark.Said(mark, DateTimeOffset.Now);
 }
 
 /// The line about the limit of this environment for the model, once a step for each session

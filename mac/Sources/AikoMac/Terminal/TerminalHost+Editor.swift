@@ -90,6 +90,10 @@ extension TerminalHost {
     private func wireEditor() {
         editor.passed = { [weak self] sequence in self?.openTerminal()?.send(txt: sequence) }
         editor.suggestionAsked = { [weak self] words in self?.suggest(words) }
+        editor.dictatedGoes = { [weak self] in
+            guard let self, let session = self.model.session(self.sessions) else { return }
+            DictatedMarks.write(session.id)
+        }
         editor.inserted = { [weak self] writes in self?.writeInTurn(writes) }
         editor.sent = { [weak self] writes in self?.writeInTurn(writes) }
         editor.wantedChanged = { [weak self] in
@@ -104,9 +108,10 @@ extension TerminalHost {
         self.voice = voice
     }
 
-    /// What the hint of a recording is made of: the folder of the open session (D-313, D-424).
+    /// What the hint of a recording is made of: the folder of the open session and the files it
+    /// works with (D-313, D-424).
     private func voiceContext() -> VoiceContext? {
-        model.session(sessions).map { VoiceContext(folder: $0.folder, files: []) }
+        model.session(sessions).map { VoiceContext(folder: $0.folder, files: files.of($0.id)) }
     }
 
     /// The editor of the open session, or none: a program that ended takes no text.

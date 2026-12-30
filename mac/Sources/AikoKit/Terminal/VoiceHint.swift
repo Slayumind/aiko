@@ -19,6 +19,22 @@ public struct FileTouch: Sendable, Equatable {
         self.path = path
         self.hidden = hidden
     }
+
+    private static let pictures = [".png", ".jpg", ".jpeg", ".gif", ".webp"]
+
+    /// The file an event of the terminal hook names; nil when it names none. The event keeps a short
+    /// name for the row of the session, so a name that was cut is no name of a file.
+    public static func from(_ happened: TerminalEvent) -> FileTouch? {
+        let kind: TouchKind
+        switch happened.kind {
+        case .reading: kind = .read
+        case .editing: kind = .edit
+        default: return nil
+        }
+        let name = happened.detail
+        guard FileLink.parse(name) != nil, !pictures.contains(where: { name.lowercased().hasSuffix($0) }) else { return nil }
+        return FileTouch(kind: kind, path: name)
+    }
 }
 
 /// A sentence cut out as the hint given back: how many parts it had and how many of them were items

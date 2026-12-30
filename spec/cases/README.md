@@ -76,8 +76,9 @@ stamp, not a table (D-255).
 | `file-link/` | which words look like a file with a line, which files the system would start, and where a link leads (`FileLink`, `LinkTarget`) |
 | `voice-input/` | what a press, Esc and the mic do to a recording, and what the line under the input and the mic button show (`VoiceInput`) |
 | `dictation/` | which words of a recording are confirmed and which are the grey tail (`DictationText`) |
-| `voice-hint/` | what the recogniser is told before it listens, and in which language (`VoiceHint`) |
-| `voice-model/` | where the speech model comes from, when each engine is ready, and how an OpenAI key is checked and shown (`VoiceModel`) |
+| `voice-hint/` | what the recogniser is told before it listens, which files of a session it hears of, and in which language (`VoiceHint`, `FileTouch`) |
+| `voice-model/` | where the speech models come from, which one a setting names, when each engine is ready, and how an OpenAI key is checked and shown (`VoiceModel`) |
+| `dictated-mark/` | the mark that a message was dictated, and when the agent hears about it (`DictatedMark`) |
 | `office-checklist/` | which lines of a card are its checklist, and how a tick, a removal and a new item change the text (`Checklist`) |
 | `office-backups/` | which daily copies of the Office are made, removed and offered back, and the copy a restore makes first (`OfficeBackups`) |
 | `office-read/` | how office.json reads: a null or missing key gives the default of the model, a daily norm of 0 or less gives 5 (`OfficeFile`) |

@@ -1,0 +1,24 @@
+# The library Aiko loads to read speech with tinyasr. The sources of tinyasr itself are not here:
+# tools/build-tinyasr.ps1 fetches them at one commit and checks every file by sources.sha256.
+[package]
+name = "aiko-tinyasr"
+version = "1.0.0"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+
+[lib]
+name = "aiko_tinyasr"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+tinyasr = { path = "../../artifacts/tinyasr-build/tinyasr" }
+
+# A panic must come back to this library as an error, never end the process of Aiko: the terminal
+# and all its sessions live in it. So no "abort" here.
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+panic = "unwind"
+strip = true

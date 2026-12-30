@@ -10,6 +10,7 @@ enum PulseCheck {
     static func run(_ host: TerminalHost, waitingHeard: @escaping @MainActor () -> Int) {
         let folder = (NSTemporaryDirectory() as NSString).appendingPathComponent("aiko-try-pulse")
         try? FileManager.default.createDirectory(atPath: folder, withIntermediateDirectories: true)
+        check("a check opens no session of the person", ApartHome.on || host.sessions.sessions.isEmpty, "\(host.sessions.sessions.count)")
         host.show()
         guard let id = host.startForCheck(in: folder, kind: .shell) else {
             NSApp.terminate(nil)

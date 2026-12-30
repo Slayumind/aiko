@@ -33,6 +33,9 @@ final class EditorView: NSView, NSTextViewDelegate {
         var pictures: [String] = []
         var history = CommandHistory.empty
         var passing = false
+
+        /// Some of the words were dictated: the agent hears about it once, when they go.
+        var dictated = false
     }
 
     var drafts: [String: Draft] = [:]
@@ -105,6 +108,9 @@ final class EditorView: NSView, NSTextViewDelegate {
 
     /// A message: the writes in their order (EditorSend).
     var sent: (([String]) -> Void)?
+
+    /// Dictated words are about to go to the agent: comes before `sent` and `inserted`.
+    var dictatedGoes: (() -> Void)?
 
     /// Text and pictures for the line of Claude Code, without Enter (D-370).
     var inserted: (([String]) -> Void)?
@@ -361,7 +367,9 @@ final class EditorView: NSView, NSTextViewDelegate {
     /// The text was typed or set: the draft, the hint, the list and the height follow it.
     func textChanged() {
         draft.text = text.string
-        if !text.string.isEmpty {
+        if text.string.isEmpty {
+            draft.dictated = false
+        } else {
             draft.passing = false
         }
         offersPaths = false

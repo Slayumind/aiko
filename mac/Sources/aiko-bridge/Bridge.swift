@@ -171,13 +171,16 @@ enum Bridge {
             // Near the end of a limit the persona says so once a step (D-614). The snapshot has the
             // limits of Claude Code, so another agent hears nothing.
             let limit = job == .prompt && !forAgent ? limitVoice(input) : nil
+            let dictated = job == .prompt ? takeDictatedMark() : nil
+            let said = [limit, dictated].compactMap { $0 }
+            let more = said.isEmpty ? nil : said.joined(separator: "\n\n")
             let givenPath = AikoFolders.forThisMac().memoryGivenFile
             let step = try? Disk.withLock(lockFile(path)) { () -> MemoryBridgeStep in
                 let memory = try Disk.readMemory(path)
                 let had = Disk.readIfThere(givenPath)
                 let step = job == .longTerm
                     ? MemoryBridge.onLongTermStart(input, memory, had, Date())
-                    : MemoryBridge.onPrompt(input, memory, today(), given: had, Date(), more: limit)
+                    : MemoryBridge.onPrompt(input, memory, today(), given: had, Date(), more: more)
                 if let given = step.given {
                     try Disk.writeInOneStep(FileWrite(path: givenPath, text: given))
                 }
@@ -191,6 +194,16 @@ enum Bridge {
                 write(output)
             }
         }
+    }
+
+    /// The line that this message was dictated (DictatedMark). The window left a mark for the session;
+    /// it holds for one message, so it goes as soon as it is read.
+    private static func takeDictatedMark() -> String? {
+        guard let file = TerminalEvent.fileName(ProcessInfo.processInfo.environment[TerminalEvent.sessionVariable]) else { return nil }
+        let path = (AikoFolders.forThisMac().dictatedFolder as NSString).appendingPathComponent(file)
+        guard let mark = Disk.readIfThere(path) else { return nil }
+        try? FileManager.default.removeItem(atPath: path)
+        return DictatedMark.said(mark, Date())
     }
 
     /// The line about the limit of this environment for the model, once a step for each session
