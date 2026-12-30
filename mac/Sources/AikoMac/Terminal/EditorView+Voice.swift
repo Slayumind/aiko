@@ -112,6 +112,8 @@ extension EditorView: DictationField {
             setText(kept.text, caret: kept.caret)
             wantedChanged?()
             if let words, !words.isEmpty {
+                draft.dictated = true
+                tellDictated()
                 inserted?(EditorSend.inserts(words, pictures: []))
             }
             return
@@ -120,10 +122,19 @@ extension EditorView: DictationField {
         if let words, !words.isEmpty {
             let placed = DictationText.placed(before: before, words: words, after: after)
             setText(placed.text, caret: placed.caret)
+            draft.dictated = true
         } else {
             setText(kept.text, caret: kept.caret)
         }
         focusText()
+    }
+
+    /// The words that go now were dictated, or a part of them. A command line has no agent to tell.
+    func tellDictated() {
+        if draft.dictated && session?.kind == .agent {
+            dictatedGoes?()
+        }
+        draft.dictated = false
     }
 
     /// Cmd+Shift+Space, taken by the window before any field sees it (D-354).

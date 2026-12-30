@@ -79,7 +79,8 @@ public class SharedCaseTests
                 ["marketplaceFile"] = folders.MarketplaceFile,
                 ["personaPluginsFolder"] = folders.PersonaPluginsFolder,
                 ["logFile"] = folders.LogFile,
-                ["voiceModelFile"] = folders.VoiceModelFile,
+                ["voiceModelsFolder"] = folders.VoiceModelsFolder,
+                ["dictatedFolder"] = folders.DictatedFolder,
                 ["installedAppFolder"] = folders.InstalledAppFolder,
             };
 

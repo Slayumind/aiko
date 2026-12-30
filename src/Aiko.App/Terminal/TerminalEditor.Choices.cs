@@ -43,6 +43,10 @@ sealed partial class TerminalEditor
         {
             _draft.Passing = false;
         }
+        else
+        {
+            _draft.Dictated = false;
+        }
 
         _placeholder.Visibility = _text.Text.Length == 0 && !_dictating ? Visibility.Visible : Visibility.Collapsed;
         _offersPaths = false;

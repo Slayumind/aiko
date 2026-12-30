@@ -48,6 +48,7 @@ extension TerminalHost {
     private func eventCame(_ id: String, _ event: TerminalEvent) {
         guard terminals[id] != nil else { return }
         lastEvents[id] = event
+        files.add(id, event)
         hooksRan(id)
         readLimits(of: id)
         followConversation(id, event.conversation)
@@ -81,6 +82,8 @@ extension TerminalHost {
         activities[id] = nil
         exitedAt[id] = nil
         events.forget(id)
+        files.forget(id)
+        DictatedMarks.forget(id)
         guardAsks.forget(id)
         forgetHooks(id)
     }

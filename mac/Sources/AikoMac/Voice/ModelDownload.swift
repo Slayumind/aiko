@@ -8,9 +8,11 @@ import Foundation
 /// The file grows as "<name>.part" next to its place and gets its real name only after its SHA256
 /// matched, so a model that is there is a model that is whole. A stopped download keeps its part
 /// and goes on from there next time.
+///
+/// Whisper is the one model to download: tinyasr is inside Aiko.
 @MainActor
 enum ModelDownload {
-    private static var model: String { Store.folders.voiceModelFile }
+    private static var model: String { LocalEngines.file(of: VoiceModel.whisper) }
     private static var part: String { model + ".part" }
     private static var current: Task<Void, Never>?
 
@@ -26,12 +28,10 @@ enum ModelDownload {
     static var running: Bool { current != nil }
 
     /// The size of the model file, or nil when it is not there.
-    static var modelBytes: Int64? {
-        (try? FileManager.default.attributesOfItem(atPath: model)[.size] as? NSNumber)?.int64Value
-    }
+    static var modelBytes: Int64? { LocalEngines.bytes(of: VoiceModel.whisper) }
 
     static func start() {
-        guard current == nil, modelBytes != VoiceModel.bytes else { return }
+        guard current == nil, modelBytes != VoiceModel.whisper.bytes else { return }
         problem = nil
         let model = self.model
         let part = self.part
@@ -73,12 +73,13 @@ private struct Fetch: Sendable {
 
     /// Nil when the model is in place, or a short reason for the log and the page.
     func run() async -> String? {
+        guard let url = VoiceModel.whisper.url else { return "no address" }
         let manager = FileManager.default
         try? manager.createDirectory(atPath: (model as NSString).deletingLastPathComponent, withIntermediateDirectories: true)
         var have = ((try? manager.attributesOfItem(atPath: part)[.size]) as? NSNumber)?.int64Value ?? 0
         // A part as long as the model itself asks the server for nothing, and it answers 416 every
         // time: such a part is read again from the start.
-        if have >= VoiceModel.bytes {
+        if have >= VoiceModel.whisper.bytes {
             try? manager.removeItem(atPath: part)
             have = 0
         }
@@ -101,7 +102,7 @@ private struct Fetch: Sendable {
         // A large file over a slow line: the time is for the whole file, the stop button is the
         // real limit.
         let resumed = have > 0
-        let status = await AikoHttp.stream(VoiceModel.url, from: have, timeout: 2 * 3600) { status, piece in
+        let status = await AikoHttp.stream(url, from: have, timeout: 2 * 3600) { status, piece in
             guard status == 200 || status == 206 else { return }
             // The page hears each whole megabyte, not each piece of a few kilobytes.
             if try state.write(piece, to: file, startingOver: status == 200 && resumed) {
@@ -115,7 +116,7 @@ private struct Fetch: Sendable {
         guard status == 200 || status == 206 else { return "HTTP \(status)" }
 
         let digest = state.hash.finalize().map { String(format: "%02x", $0) }.joined()
-        guard state.written == VoiceModel.bytes, digest == VoiceModel.sha256 else {
+        guard state.written == VoiceModel.whisper.bytes, digest == VoiceModel.whisper.sha256 else {
             try? manager.removeItem(atPath: part)
             return "the file did not match"
         }

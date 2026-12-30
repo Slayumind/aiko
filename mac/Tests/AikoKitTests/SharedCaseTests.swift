@@ -100,7 +100,8 @@ struct SharedCaseTests {
                 "marketplaceFile": folders.marketplaceFile,
                 "personaPluginsFolder": folders.personaPluginsFolder,
                 "logFile": folders.logFile,
-                "voiceModelFile": folders.voiceModelFile,
+                "voiceModelsFolder": folders.voiceModelsFolder,
+                "dictatedFolder": folders.dictatedFolder,
                 "installedAppFolder": folders.installedAppFolder,
             ]
 

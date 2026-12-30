@@ -15,8 +15,6 @@ public partial class TerminalPage : UserControl, IKeyedPage, IHeadedPage
 
     private static readonly VoiceEngine[] Engines = [VoiceEngine.Local, VoiceEngine.OpenAI];
 
-    private static readonly long TotalMegabytes = VoiceModel.Megabytes(VoiceModel.Bytes);
-
     private AppSettings _settings = SettingsStore.Load();
 
     /// Filling the controls raises their events, and those events save. See GeneralPage.
@@ -26,19 +24,19 @@ public partial class TerminalPage : UserControl, IKeyedPage, IHeadedPage
     /// The engine the page shows: the one in the settings, or the one a snapshot asks for.
     private VoiceEngine _engine;
 
-    private readonly SettingsQuestion _removeModel;
+    /// The model of this computer the page shows, and its download, followed while the page is shown.
+    private SpeechModel _model;
+    private bool _follows;
+
+    /// Null for a model inside Aiko: nobody can remove it.
+    private SettingsQuestion? _removeModel;
     private readonly SettingsQuestion _removeKey;
 
     public TerminalPage()
     {
         InitializeComponent();
-        _removeModel = new SettingsQuestion(Keys, Strings.SettingsKeyRemoveModel, Strings.SettingsModelAsk, TotalMegabytes.ToString(System.Globalization.CultureInfo.CurrentCulture));
-        _removeModel.Confirmed += () =>
-        {
-            ModelDownload.Remove();
-            ShowModel();
-        };
-        ModelQuestionHost.Content = _removeModel;
+        _model = SettingsScene.SpeechModel ?? VoiceModel.Chosen(_settings.VoiceLocalModel);
+        _removeModel = RemovalOf(_model);
         _removeKey = new SettingsQuestion(Keys, Strings.SettingsKeyRemoveKey, Strings.SettingsKeyAsk);
         _removeKey.Confirmed += RemoveKey;
         KeyQuestionHost.Content = _removeKey;
@@ -48,17 +46,12 @@ public partial class TerminalPage : UserControl, IKeyedPage, IHeadedPage
         Track.SizeChanged += (_, _) => ShowModel();
 
         // The download outlives the page; while the page is shown it follows it.
-        Loaded += (_, _) =>
-        {
-            ModelDownload.Progress += OnProgress;
-            ModelDownload.Ended += OnEnded;
-        };
-        Unloaded += (_, _) =>
-        {
-            ModelDownload.Progress -= OnProgress;
-            ModelDownload.Ended -= OnEnded;
-        };
+        Loaded += (_, _) => Follow(true);
+        Unloaded += (_, _) => Follow(false);
     }
+
+    /// Null for a model inside Aiko.
+    private ModelDownload? Download => ModelDownload.Of(_model);
 
     public PageKeys Keys { get; } = new();
 
@@ -73,6 +66,7 @@ public partial class TerminalPage : UserControl, IKeyedPage, IHeadedPage
         VoiceOn.IsChecked = _settings.VoiceInput;
         _engine = SettingsScene.VoiceEngine ?? _settings.VoiceEngine;
         FillEngine();
+        FillModels();
         FillSpeech();
         FillZoom();
         Sound.IsChecked = _settings.NotifySound;
@@ -99,7 +93,7 @@ public partial class TerminalPage : UserControl, IKeyedPage, IHeadedPage
         ZoomSteps.Content = choice;
     }
 
-    /// The language Whisper hears, as words in brackets.
+    /// The language the recogniser on this computer hears, as words in brackets.
     private void FillSpeech()
     {
         var choice = Choice(
@@ -116,6 +110,14 @@ public partial class TerminalPage : UserControl, IKeyedPage, IHeadedPage
         choice.Picked += at => PickEngine(Engines[at]);
         EngineChoice.Content = choice;
         ShowEngine();
+    }
+
+    /// The models that read speech on this computer, as words in brackets.
+    private void FillModels()
+    {
+        var choice = Choice([.. VoiceModel.Local.Select(model => model.Title)], VoiceModel.Local.ToList().IndexOf(_model));
+        choice.Picked += at => PickModel(VoiceModel.Local[at]);
+        ModelChoice.Content = choice;
     }
 
     private static BracketChoice Choice(IReadOnlyList<string> words, int chosen) =>
@@ -165,19 +167,90 @@ public partial class TerminalPage : UserControl, IKeyedPage, IHeadedPage
 
     // ---- the model ----
 
+    /// A model that is not here yet starts to come, as with the choice of the engine. A download of
+    /// the other model stops: the person has just changed their mind, and its part stays.
+    private void PickModel(SpeechModel model)
+    {
+        var follows = _follows;
+        Follow(false);
+        Download?.Stop();
+        Keys.Cancel();
+        _model = model;
+        _failed = false;
+        _removeModel = RemovalOf(model);
+        Follow(follows);
+        Save(settings => settings with { VoiceLocalModel = model.Id });
+        if (_settings.VoiceInput)
+        {
+            StartDownload();
+        }
+
+        ShowModel();
+    }
+
+    private SettingsQuestion? RemovalOf(SpeechModel model)
+    {
+        if (ModelDownload.Of(model) is not { } download)
+        {
+            ModelQuestionHost.Content = null;
+            return null;
+        }
+
+        var question = new SettingsQuestion(Keys, Strings.SettingsKeyRemoveModel, Strings.SettingsModelAsk,
+            VoiceModel.Megabytes(model.Bytes).ToString(System.Globalization.CultureInfo.CurrentCulture));
+        question.Confirmed += () =>
+        {
+            download.Remove();
+            ShowModel();
+        };
+        ModelQuestionHost.Content = question;
+        return question;
+    }
+
+    /// Hears the download of the shown model, or stops hearing it.
+    private void Follow(bool follow)
+    {
+        if (_follows == follow)
+        {
+            return;
+        }
+
+        _follows = follow;
+        if (Download is not { } download)
+        {
+            return;
+        }
+
+        if (follow)
+        {
+            download.Progress += OnProgress;
+            download.Ended += OnEnded;
+        }
+        else
+        {
+            download.Progress -= OnProgress;
+            download.Ended -= OnEnded;
+        }
+    }
+
+    /// A model that no program here could read is not worth its 465 MB: the line says what it lacks.
     private void StartDownload()
     {
         _failed = false;
-        ModelDownload.Start();
+        if (LocalEngines.Ready(_model))
+        {
+            Download?.Start();
+        }
+
         ShowModel();
     }
 
     /// Stops a download or starts one. A model that is here goes only through its question.
     private void ModelAction()
     {
-        if (ModelDownload.Running)
+        if (Download is { Running: true } download)
         {
-            ModelDownload.Stop();
+            download.Stop();
         }
         else
         {
@@ -198,8 +271,21 @@ public partial class TerminalPage : UserControl, IKeyedPage, IHeadedPage
     /// One line and one button: what the model is now and the thing to do with it.
     private void ShowModel()
     {
+        if (Download is not { } download)
+        {
+            ShowInside();
+            return;
+        }
+
         var model = SettingsScene.Model ?? new ModelState(
-            Ready: ModelDownload.ModelBytes == VoiceModel.Bytes, ModelDownload.Running, _failed, ModelDownload.Done);
+            Ready: download.ModelBytes == _model.Bytes, download.Running, _failed, download.Done, LocalEngines.Ready(_model));
+        if (!model.Starts)
+        {
+            ShowNeedsRuntime(model);
+            return;
+        }
+
+        var total = VoiceModel.Megabytes(_model.Bytes);
         var failed = model is { Failed: true, Ready: false, Running: false };
         var done = VoiceModel.Megabytes(model.Done);
 
@@ -208,16 +294,40 @@ public partial class TerminalPage : UserControl, IKeyedPage, IHeadedPage
         Track.Visibility = part ? Visibility.Visible : Visibility.Collapsed;
         if (part && Track.ActualWidth > 0)
         {
-            TrackFill.Width = Track.ActualWidth * model.Done / VoiceModel.Bytes;
+            TrackFill.Width = Track.ActualWidth * model.Done / _model.Bytes;
         }
 
-        ModelLine.Text = model.Ready ? string.Format(Strings.VoiceModelReady, TotalMegabytes)
-            : model.Running ? string.Format(Strings.VoiceModelDownloaded, done, TotalMegabytes)
+        ModelLine.Text = model.Ready ? string.Format(Strings.VoiceModelReady, total)
+            : model.Running ? string.Format(Strings.VoiceModelDownloaded, done, total)
             : failed ? Strings.VoiceModelFailed
-            : model.Done > 0 ? string.Format(Strings.VoiceModelStopped, done, TotalMegabytes)
-            : string.Format(Strings.VoiceModelWillDownload, TotalMegabytes);
+            : model.Done > 0 ? string.Format(Strings.VoiceModelStopped, done, total)
+            : string.Format(Strings.VoiceModelWillDownload, total);
         ModelLine.Foreground = Tokens.Brush(failed ? "Caution" : "Muted");
-        ModelPair.Content = Keys.Pair(SettingsKeys.Model(model.Running, model.Ready), model is { Ready: true, Running: false } ? _removeModel.Ask : ModelAction);
+        ModelPair.Content = PairOf(model);
+    }
+
+    private UIElement PairOf(ModelState model) =>
+        Keys.Pair(SettingsKeys.Model(model.Running, model.Ready), model is { Ready: true, Running: false } && _removeModel is { } question ? question.Ask : ModelAction);
+
+    /// whisper needs the Visual C++ runtime, which a clean Windows does not have. A model that came
+    /// before can still be removed.
+    private void ShowNeedsRuntime(ModelState model)
+    {
+        Track.Visibility = Visibility.Collapsed;
+        ModelLine.Text = Strings.VoiceModelNeedsRuntime;
+        ModelLine.Foreground = Tokens.Brush("Caution");
+        ModelPair.Content = model.Ready ? PairOf(model) : null;
+    }
+
+    /// A model inside Aiko has a line and nothing to do with it. Its files can still be missing: an
+    /// antivirus may take the library away.
+    private void ShowInside()
+    {
+        var works = SettingsScene.Model?.Ready ?? (LocalEngines.Ready(_model) && LocalEngines.BytesOf(_model) == _model.Bytes);
+        Track.Visibility = Visibility.Collapsed;
+        ModelLine.Text = works ? Strings.VoiceModelInside : Strings.VoiceModelBroken;
+        ModelLine.Foreground = Tokens.Brush(works ? "Muted" : "Caution");
+        ModelPair.Content = null;
     }
 
     // ---- the key ----
