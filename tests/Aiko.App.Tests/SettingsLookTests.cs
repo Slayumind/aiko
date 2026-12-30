@@ -172,6 +172,24 @@ public sealed class SettingsLookTests : IDisposable
         });
     }
 
+    /// whisper needs the Visual C++ runtime, which a clean Windows does not have. The page says so and
+    /// offers no download of 465 MB that nothing could read.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_model_whose_program_does_not_start_is_not_offered_for_download(bool downloaded)
+    {
+        SettingsScene.SpeechModel = VoiceModel.Whisper;
+        SettingsScene.Model = new ModelState(Ready: downloaded, Running: false, Failed: false, 0, Starts: false);
+        InPanel(SettingsPanel.TerminalPageKey, panel =>
+        {
+            var page = (TerminalPage)Page(panel);
+            Assert.Equal(Strings.VoiceModelNeedsRuntime, page.ModelLine.Text);
+            Assert.Equal(Tokens.Colour("CautionColor"), ((SolidColorBrush)page.ModelLine.Foreground).Color);
+            Assert.Equal(downloaded, page.ModelPair.Content is not null);
+        });
+    }
+
     [Fact]
     public void Every_word_of_a_choice_is_a_stop_of_the_keyboard() => InPanel(SettingsPanel.TerminalPageKey, panel =>
     {

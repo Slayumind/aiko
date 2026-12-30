@@ -531,6 +531,7 @@ public enum Strings {
         "VoiceModelStopped": ("Download stopped at {0} of {1}MB.", "Загрузка остановлена на {0} из {1}МБ."),
         "VoiceModelFailed": ("The model did not download. Check the connection and try again.", "Модель не скачалась. Проверь соединение и попробуй ещё раз."),
         "VoiceModelInside": ("Comes with Aiko. Nothing to download.", "Уже есть в Aiko, скачивать ничего не нужно."),
+        "VoiceModelNeedsRuntime": ("Whisper small needs Microsoft Visual C++ Redistributable (x64). Install it and restart Aiko.", "Для Whisper small нужен Microsoft Visual C++ Redistributable (x64). Установи его и перезапусти Aiko."),
         "VoiceModelBroken": ("This model does not start. Reinstall Aiko or choose Whisper small.", "Эта модель не запускается. Переустанови Aiko или выбери Whisper small."),
         "VoiceCloudTitle": ("OpenAI with your own key", "OpenAI по своему ключу"),
         "VoiceCloudWhat": ("gpt-transcribe. Better with terms, billed to your key.", "gpt-transcribe. Точнее на терминах, платишь по своему ключу."),
@@ -2458,6 +2459,9 @@ public enum Strings {
 
     /// Comes with Aiko. Nothing to download.
     public static var voiceModelInside: String { Strings.get("VoiceModelInside") }
+
+    /// Whisper small needs Microsoft Visual C++ Redistributable (x64). Install it and restart Aiko.
+    public static var voiceModelNeedsRuntime: String { Strings.get("VoiceModelNeedsRuntime") }
 
     /// This model does not start. Reinstall Aiko or choose Whisper small.
     public static var voiceModelBroken: String { Strings.get("VoiceModelBroken") }

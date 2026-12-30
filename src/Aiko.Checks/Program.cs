@@ -664,7 +664,7 @@ static class Program
                 page = SettingsPanel.TerminalPageKey;
             }
 
-            // AIKO_TRY_KEY=<a made-up key> or none, AIKO_TRY_MODEL=ready | running | stopped | failed | none:
+            // AIKO_TRY_KEY=<a made-up key> or none, AIKO_TRY_MODEL=ready | running | stopped | failed | none | lacks:
             // the picture never depends on what this computer has.
             SettingsScene.Key = Environment.GetEnvironmentVariable("AIKO_TRY_KEY") is { Length: > 0 } key ? (key == "none" ? "" : key) : null;
             var modelBytes = (SettingsScene.SpeechModel ?? Aiko.Core.Terminal.VoiceModel.Whisper).Bytes;
@@ -675,6 +675,7 @@ static class Program
                 "stopped" => new ModelState(Ready: false, Running: false, Failed: false, modelBytes / 3),
                 "failed" => new ModelState(Ready: false, Running: false, Failed: true, 0),
                 "none" => new ModelState(Ready: false, Running: false, Failed: false, 0),
+                "lacks" => new ModelState(Ready: false, Running: false, Failed: false, 0, Starts: false),
                 _ => null,
             };
 

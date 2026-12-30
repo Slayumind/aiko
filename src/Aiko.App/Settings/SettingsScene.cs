@@ -40,5 +40,5 @@ static class SettingsScene
 }
 
 /// The model of the local engine as the page shows it: here, coming, or not come, with the bytes that
-/// are here.
-readonly record struct ModelState(bool Ready, bool Running, bool Failed, long Done);
+/// are here, and whether the program that reads it starts on this computer.
+readonly record struct ModelState(bool Ready, bool Running, bool Failed, long Done, bool Starts = true);

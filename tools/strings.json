@@ -3427,6 +3427,13 @@
     ]
   ],
   [
+    "VoiceModelNeedsRuntime",
+    [
+      "Whisper small needs Microsoft Visual C++ Redistributable (x64). Install it and restart Aiko.",
+      "Для Whisper small нужен Microsoft Visual C++ Redistributable (x64). Установи его и перезапусти Aiko."
+    ]
+  ],
+  [
     "VoiceModelBroken",
     [
       "This model does not start. Reinstall Aiko or choose Whisper small.",

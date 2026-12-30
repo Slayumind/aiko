@@ -28,6 +28,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - Voice input hears the names of the files the session works with again. The hint to the recogniser had
   only the folder and the branch.
+- Voice input works on a Windows computer without Microsoft Visual C++ Redistributable. Whisper can't start
+  there, so voice input did nothing even after the download. tinyasr doesn't need it, and the settings now say
+  what Whisper needs before anything is downloaded.
 - Whisper keeps the words of a long recording. After the first half a minute it could lose a large part of
   what you said.
 

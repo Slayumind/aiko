@@ -233,10 +233,15 @@ public partial class TerminalPage : UserControl, IKeyedPage, IHeadedPage
         }
     }
 
+    /// A model that no program here could read is not worth its 465 MB: the line says what it lacks.
     private void StartDownload()
     {
         _failed = false;
-        Download?.Start();
+        if (LocalEngines.Ready(_model))
+        {
+            Download?.Start();
+        }
+
         ShowModel();
     }
 
@@ -273,7 +278,13 @@ public partial class TerminalPage : UserControl, IKeyedPage, IHeadedPage
         }
 
         var model = SettingsScene.Model ?? new ModelState(
-            Ready: download.ModelBytes == _model.Bytes, download.Running, _failed, download.Done);
+            Ready: download.ModelBytes == _model.Bytes, download.Running, _failed, download.Done, LocalEngines.Ready(_model));
+        if (!model.Starts)
+        {
+            ShowNeedsRuntime(model);
+            return;
+        }
+
         var total = VoiceModel.Megabytes(_model.Bytes);
         var failed = model is { Failed: true, Ready: false, Running: false };
         var done = VoiceModel.Megabytes(model.Done);
@@ -292,7 +303,20 @@ public partial class TerminalPage : UserControl, IKeyedPage, IHeadedPage
             : model.Done > 0 ? string.Format(Strings.VoiceModelStopped, done, total)
             : string.Format(Strings.VoiceModelWillDownload, total);
         ModelLine.Foreground = Tokens.Brush(failed ? "Caution" : "Muted");
-        ModelPair.Content = Keys.Pair(SettingsKeys.Model(model.Running, model.Ready), model is { Ready: true, Running: false } && _removeModel is { } question ? question.Ask : ModelAction);
+        ModelPair.Content = PairOf(model);
+    }
+
+    private UIElement PairOf(ModelState model) =>
+        Keys.Pair(SettingsKeys.Model(model.Running, model.Ready), model is { Ready: true, Running: false } && _removeModel is { } question ? question.Ask : ModelAction);
+
+    /// whisper needs the Visual C++ runtime, which a clean Windows does not have. A model that came
+    /// before can still be removed.
+    private void ShowNeedsRuntime(ModelState model)
+    {
+        Track.Visibility = Visibility.Collapsed;
+        ModelLine.Text = Strings.VoiceModelNeedsRuntime;
+        ModelLine.Foreground = Tokens.Brush("Caution");
+        ModelPair.Content = model.Ready ? PairOf(model) : null;
     }
 
     /// A model inside Aiko has a line and nothing to do with it. Its files can still be missing: an
