@@ -7,22 +7,23 @@ using Aiko.Core.Terminal;
 
 namespace Aiko.App;
 
-/// The download of a speech model (D-313, D-316), one per model for the whole app: the settings page
-/// can close and open again and still see it going.
+/// The download of a speech model (D-313, D-316), one per model that is not inside Aiko, for the whole
+/// app: the settings page can close and open again and still see it going.
 ///
 /// The file grows as "<name>.part" next to its place and gets its real name only after its SHA256
 /// matched, so a model that is there is a model that is whole. A stopped download keeps its part
 /// and goes on from there next time.
 sealed class ModelDownload
 {
-    private static readonly Dictionary<SpeechModel, ModelDownload> All = VoiceModel.Local.ToDictionary(model => model, model => new ModelDownload(model));
+    private static readonly Dictionary<SpeechModel, ModelDownload> All = VoiceModel.Local.Where(model => !model.Inside).ToDictionary(model => model, model => new ModelDownload(model));
 
     private readonly SpeechModel _model;
     private CancellationTokenSource? _current;
 
     private ModelDownload(SpeechModel model) => _model = model;
 
-    public static ModelDownload Of(SpeechModel model) => All[model];
+    /// Null for a model inside Aiko.
+    public static ModelDownload? Of(SpeechModel model) => All.GetValueOrDefault(model);
 
     /// Bytes so far, on a thread of the pool. The page brings it to its own thread.
     public event Action<long>? Progress;
@@ -35,9 +36,9 @@ sealed class ModelDownload
     public long Done { get; private set; }
 
     /// The size of the model file, or null when it is not there.
-    public long? ModelBytes => File.Exists(Model) ? new FileInfo(Model).Length : null;
+    public long? ModelBytes => LocalEngines.BytesOf(_model);
 
-    private string Model => ThisComputer.Folders.VoiceModelFile(_model);
+    private string Model => LocalEngines.FileOf(_model);
 
     private string Part => Model + ".part";
 

@@ -54,14 +54,14 @@ public struct AppSettings: Sendable, Equatable {
     /// and held nothing (D-601). The question itself stays open in environments.json.
     public var officeAskShown = false
 
-    /// Off by default: it needs a 465 MB model or a key of the person's own (D-313).
+    /// Off by default: the microphone is for someone who asked for it (D-313).
     public var voiceInput = false
 
     public var voiceEngine: VoiceEngine = .local
 
     /// The model that reads speech on this computer: the id of a SpeechModel. Read it through
     /// VoiceModel.chosen: a later version may know a model this one does not.
-    public var voiceLocalModel = VoiceModel.whisper.id
+    public var voiceLocalModel = VoiceModel.default.id
 
     /// The language Whisper listens for. System is the language of the computer, not of Aiko's
     /// interface: people often speak another language than the one they read in (D-326).

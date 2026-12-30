@@ -1,9 +1,14 @@
 namespace Aiko.Core.Terminal;
 
 /// A model that reads speech on this computer. Id is what the settings keep, Title what the page
-/// shows. The file comes from our own release on GitHub, whose hosts are already allowed, and is
-/// checked by its size and hash (D-316).
-public sealed record SpeechModel(string Id, string Title, string FileName, string Url, long Bytes, string Sha256);
+/// shows. Url is our own release on GitHub, whose hosts are already allowed; null for a model that is
+/// inside Aiko. The size and the hash are checked when a download ends (D-316), and for a model inside
+/// Aiko when Aiko is built (native/tinyasr/release.sha256).
+public sealed record SpeechModel(string Id, string Title, string FileName, string? Url, long Bytes, string Sha256)
+{
+    /// Comes with Aiko: nothing to download and nothing to remove.
+    public bool Inside => Url is null;
+}
 
 /// The speech models of voice input and the person's own OpenAI key: where a model comes from,
 /// when each engine is ready, and how a key is shown (D-313, D-314, D-316).
@@ -18,15 +23,18 @@ public static class VoiceModel
 
     /// The model of Telegram for English, Russian and Ukrainian, unpacked.
     public static readonly SpeechModel TinyAsr = new(
-        "tinyasr", "tinyasr", "tinyasr-en-ru-uk.tzf", Releases + "voice-model-2/tinyasr-en-ru-uk.tzf",
+        "tinyasr", "tinyasr", "tinyasr-en-ru-uk.tzf", Url: null,
         38_257_705, "78ab8bfdf294829dcc804ec9403283bb9ce4e69483ea59812c49ea5934b7ee69");
 
     /// The models a person can choose from, the default one first.
-    public static readonly IReadOnlyList<SpeechModel> Local = [Whisper, TinyAsr];
+    public static readonly IReadOnlyList<SpeechModel> Local = [TinyAsr, Whisper];
+
+    /// The model of someone who never chose one.
+    public static SpeechModel Default => Local[0];
 
     /// The model a setting names. A word this version does not know is the default model: the
     /// setting is a word and not an enum, because an unknown word of an enum resets the whole file.
-    public static SpeechModel Chosen(string? setting) => Local.FirstOrDefault(model => model.Id == setting) ?? Local[0];
+    public static SpeechModel Chosen(string? setting) => Local.FirstOrDefault(model => model.Id == setting) ?? Default;
 
     /// The OpenAI model of D-641: in noise it misses half as many words as the one before it.
     public const string CloudModel = "gpt-transcribe";

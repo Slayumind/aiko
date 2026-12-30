@@ -59,9 +59,9 @@ Builds the installer and handles updates.
 
 ## whisper.cpp
 
-Turns speech into text for voice input, on the computer. Aiko ships its libraries (`whisper.dll`,
-`ggml*.dll`) from release b5454 (version 1.9.5). The speech model is not shipped: it is downloaded
-when voice input is turned on.
+Turns speech into text for voice input, on the computer, for people who choose it in the settings. Aiko
+ships its libraries (`whisper.dll`, `ggml*.dll`, and `whisper.framework` on macOS) from release b5454
+(version 1.9.5). The speech model is not shipped: it is downloaded when the person chooses Whisper.
 
 - Licence: MIT, Copyright (c) 2023-2026 The ggml authors
 - Source: https://github.com/ggml-org/whisper.cpp
@@ -70,18 +70,18 @@ when voice input is turned on.
 
 ## tinyasr
 
-Turns speech into text for voice input, on the computer, as another choice beside whisper.cpp. Windows
-only. Aiko ships a small library around it (`aiko_tinyasr.dll`), built from its sources at commit
-`c2e03f26442ab2e4b9e14c3919a85eede2f86d84` by `tools/build-tinyasr.ps1`; the code of Aiko's part is in
-`native/tinyasr`. The sources of tinyasr are not changed. The speech model for English, Russian and
-Ukrainian (`tinyasr-en-ru-uk.tzf`) is not shipped: it is downloaded when the person chooses it. It is
-the file of the same commit, unpacked.
+Turns speech into text for voice input, on the computer. Aiko ships a small library around it
+(`aiko_tinyasr.dll`, and `libaiko_tinyasr.dylib` on macOS), built from its sources at commit
+`c2e03f26442ab2e4b9e14c3919a85eede2f86d84` by `tools/build-tinyasr.ps1` and `tools/build-tinyasr-mac.sh`;
+the code of Aiko's part is in `native/tinyasr`. The sources of tinyasr are not changed. The speech model
+for English, Russian and Ukrainian (`tinyasr-en-ru-uk.tzf`) ships inside Aiko. It is the file of the same
+commit, unpacked.
 
 - Licence: Apache License 2.0
 - Source: https://github.com/dkaraush/tinyasr
 - The speech model was trained mostly on YODAS v3 (ESPnet), https://huggingface.co/datasets/espnet/yodas3,
   licence CC BY 3.0
-- The full licence text ships as `tinyasr/tinyasr-LICENSE.txt`
+- The full licence text ships as `tinyasr/tinyasr-LICENSE.txt`, on macOS in `Contents/Resources`
 
 ## Silero VAD
 

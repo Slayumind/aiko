@@ -1,7 +1,7 @@
 import AikoKit
 import SwiftUI
 
-/// Voice input on the page of the window: the switch, the language Whisper hears, who recognises,
+/// Voice input on the page of the window: the switch, the language the Mac hears, who recognises,
 /// the model and the key (D-313, D-315, D-321). The voice part of Settings/TerminalPage.xaml(.cs).
 /// The size of the model is on the page before anything downloads, and the line about OpenAI
 /// stands next to the choice, not in the help.
@@ -18,11 +18,11 @@ struct VoiceSectionView: View {
             Control.blockLabel(Strings.voiceLabel)
             SwitchRow(title: Strings.voiceToggle, isOn: state.app.voiceInput, under: Strings.voiceToggleWhat, size: Theme.textBody) { on in
                 state.change { $0.voiceInput = on }
-                if on && state.app.voiceEngine == .local { model.startDownload() }
+                if on { download() }
             }
             .padding(.vertical, Theme.space4)
 
-            // The language Whisper hears, apart from the language of the interface (D-326).
+            // The language the recogniser on this Mac hears, apart from the language of the interface (D-326).
             Control.blockLabel(Strings.voiceLanguageLabel)
             BracketChoice(
                 words: [Strings.languageSystem, Strings.languageRussian, Strings.languageEnglish],
@@ -54,16 +54,53 @@ struct VoiceSectionView: View {
         guard engine != self.engine else { return }
         state.keys.cancel()
         state.change { $0.voiceEngine = engine }
-        if state.app.voiceInput && engine == .local { model.startDownload() }
+        download()
         model.readKey()
     }
 
     // ---- the model ----
 
-    /// One line and one pair: what the model is now and the thing to do with it.
+    /// The model a snapshot asks for, or the one in the settings.
+    private var chosen: SpeechModel { SettingsCheck.speechModel ?? VoiceModel.chosen(state.app.voiceLocalModel) }
+
+    private func pick(_ speech: SpeechModel) {
+        guard speech != chosen else { return }
+        state.keys.cancel()
+        model.stopDownload()
+        state.change { $0.voiceLocalModel = speech.id }
+        download()
+    }
+
+    /// Whisper starts to come once it is needed: voice is on, the Mac reads it, and Whisper is chosen.
+    private func download() {
+        if state.app.voiceInput && state.app.voiceEngine == .local && !chosen.inside { model.startDownload() }
+    }
+
+    /// The model: which one, what it is now and the one thing to do with it.
     private var modelBlock: some View {
         VStack(alignment: .leading, spacing: 0) {
             QuietHint(Strings.voiceLocalWhat)
+            Control.sectionLabel(Strings.voiceModelLabel).padding(.top, Theme.space14).padding(.bottom, Theme.space4)
+            BracketChoice(
+                words: VoiceModel.local.map(\.title),
+                chosen: VoiceModel.local.firstIndex(of: chosen) ?? 0,
+                size: Theme.textBody) { at in if let at { pick(VoiceModel.local[at]) } }
+            if chosen.inside {
+                insideLine(works: model.works(chosen))
+            } else {
+                downloadLine
+            }
+        }
+    }
+
+    /// A model inside Aiko has a line and nothing to do with it. Its files can still be missing.
+    private func insideLine(works: Bool) -> some View {
+        QuietHint(works ? Strings.voiceModelInside : Strings.voiceModelBroken, tone: works ? Theme.muted : Theme.caution)
+            .padding(.vertical, Theme.space4)
+    }
+
+    private var downloadLine: some View {
+        VStack(alignment: .leading, spacing: 0) {
             // A download that stopped keeps what it has, and goes on from there.
             if model.running || (!model.ready && !model.failed && model.done > 0) {
                 GeometryReader { room in
@@ -152,6 +189,15 @@ final class VoicePageModel: ObservableObject {
 
     func leave() {
         ModelDownload.changed = nil
+    }
+
+    /// Whether a model inside Aiko starts.
+    func works(_ model: SpeechModel) -> Bool {
+        LocalEngines.ready(model) && LocalEngines.bytes(of: model) == model.bytes
+    }
+
+    func stopDownload() {
+        ModelDownload.stop()
     }
 
     func startDownload() {

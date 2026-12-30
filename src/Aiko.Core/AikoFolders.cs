@@ -97,7 +97,7 @@ public sealed record AikoFolders(PlatformConventions Platform, string SettingsBa
 
     public string LogFile => Platform.Join(LocalFolder, "log.txt");
 
-    /// The speech models of voice input, each downloaded when it is first chosen (D-313). They can
+    /// The speech models that are not inside Aiko, each downloaded when it is first chosen (D-313). They can
     /// be downloaded again, so they sit with what Aiko makes for itself.
     public string VoiceModelsFolder => Platform.Join(LocalFolder, "models");
 

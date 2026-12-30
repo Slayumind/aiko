@@ -1,13 +1,14 @@
+import AikoKit
 import Foundation
 import whisper
 
-/// whisper small on this Mac (D-314, D-427), on Metal. The twin of LocalRecognizer.cs, with the
+/// whisper small on this Mac (D-314, D-427), on Metal. The twin of WhisperRecognizer.cs, with the
 /// same settings: greedy, the language and the hint, the model of silence. Loaded on the press and
 /// freed when the recording is over: the model holds about 770 MB.
 ///
 /// The first load on a Mac takes about 15 s while Metal builds its shaders; macOS keeps them, and
 /// later loads take a quarter of a second (spike 2026-11-15).
-final class LocalRecognizer: @unchecked Sendable {
+final class WhisperRecognizer: LocalRecognizer {
     private let context: OpaquePointer
     private let language: String
     private let hint: String
@@ -25,31 +26,41 @@ final class LocalRecognizer: @unchecked Sendable {
     }
 
     /// The model of silence ships inside the app; without it silence turns into "[Музыка]".
-    static var vadModelPath: String? {
+    private static var vadModelPath: String? {
         Bundle.main.path(forResource: "ggml-silero-v5.1.2", ofType: "bin")
     }
 
-    /// Nil when the model or the model of silence is missing, or whisper cannot load it.
-    static func open(model: String, language: String, hint: String) -> LocalRecognizer? {
-        guard FileManager.default.fileExists(atPath: model), let vad = vadModelPath else { return nil }
+    static var ready: Bool { vadModelPath != nil }
+
+    /// Nil when the model of silence is missing or whisper cannot load the model.
+    static func open(model: String, language: String, hint: String) -> WhisperRecognizer? {
+        guard let vad = vadModelPath else { return nil }
         whisper_log_set({ _, _, _ in }, nil)
         var parameters = whisper_context_default_params()
         parameters.use_gpu = true
         let started = Date()
         guard let context = whisper_init_from_file_with_params(model, parameters) else { return nil }
         Log.write(String(format: "voice input: the speech model loaded in %.1f s", Date().timeIntervalSince(started)))
-        return LocalRecognizer(context: context, language: language, hint: hint, vadModel: vad)
+        return WhisperRecognizer(context: context, language: language, hint: hint, vadModel: vad)
     }
 
-    /// The text of all the sound given. Takes under a second for a phrase on Metal; call it off
-    /// the main thread, and not from two threads at once.
+    /// Takes under a second for a phrase on Metal.
     ///
+    /// whisper may give the hint back over noise as well, alone or in the middle of speech; the echo
+    /// is cut out. Every pass reads the whole recording again, so only the last one is logged.
+    func read(_ soFar: DictationText, _ heard: [Float], last: Bool) -> DictationText {
+        let result = VoiceHint.withoutEcho(pass(heard), hint: hint)
+        guard last else { return soFar.pass(result.text) }
+        VoiceEchoLog.write("Whisper", result)
+        return soFar.final(result.text)
+    }
+
     /// whisper reads half a minute at a time. Two of its defaults hurt a longer recording:
     /// - Without timestamps it jumps to the next half minute and loses the words in between.
     /// - It gives the words it has read to the next half minute, and one wrong phrase came back thirteen
     ///   times. So every half minute gets the hint alone: the hint is carried, and the room for text
     ///   (n_max_text_ctx) holds its tokens and the one mark whisper puts before them.
-    func read(_ samples: [Float]) -> String {
+    private func pass(_ samples: [Float]) -> String {
         var parameters = whisper_full_default_params(WHISPER_SAMPLING_GREEDY)
         parameters.n_threads = Int32(min(max(ProcessInfo.processInfo.activeProcessorCount / 2, 1), 8))
         parameters.no_timestamps = false

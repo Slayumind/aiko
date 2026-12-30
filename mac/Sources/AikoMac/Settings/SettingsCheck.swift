@@ -14,6 +14,11 @@ enum SettingsCheck {
     /// "terminal-openai" draws the page of the window with OpenAI chosen, without saving it: the
     /// twin of SettingsScene.VoiceEngine on Windows.
     static var voiceEngine: VoiceEngine?
+
+    /// "terminal-whisper" and "terminal-tinyasr" draw the page with that model chosen, without saving
+    /// it: the twin of SettingsScene.SpeechModel.
+    static var speechModel: SpeechModel?
+
     static func run(_ what: String, value: String?, shell: AikoShell) {
         let seconds = Double(ProcessInfo.processInfo.environment["AIKO_TRY_SECONDS"] ?? "") ?? 6
         // First of all, as OfficeCheck does: the terminal window writes neither terminal.json nor
@@ -101,6 +106,11 @@ enum SettingsCheck {
         guard let value, !value.isEmpty else { return nil }
         if value == "terminal-openai" {
             voiceEngine = .openAI
+            return .terminal
+        }
+        if value == "terminal-whisper" || value == "terminal-tinyasr" {
+            voiceEngine = .local
+            speechModel = value == "terminal-whisper" ? VoiceModel.whisper : VoiceModel.tinyAsr
             return .terminal
         }
         if let page = SettingsPage.fromKey(value) { return page }

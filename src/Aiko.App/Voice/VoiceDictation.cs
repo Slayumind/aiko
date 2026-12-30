@@ -81,7 +81,7 @@ sealed class VoiceDictation
 
     private VoiceReadiness Readiness()
     {
-        var ready = VoiceModel.Readiness(_settings.VoiceEngine, LocalModel, ModelDownload.Of(LocalModel).ModelBytes, VoiceKey.Stored);
+        var ready = VoiceModel.Readiness(_settings.VoiceEngine, LocalModel, LocalEngines.BytesOf(LocalModel), VoiceKey.Stored);
 
         // A model on disk is no use without the program that reads it.
         return ready == VoiceReadiness.Ready && _settings.VoiceEngine == VoiceEngine.Local && !LocalEngines.Ready(LocalModel)

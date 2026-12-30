@@ -1,6 +1,14 @@
 {
-  "comment": "The speech models and the OpenAI key of voice input (D-313, D-314, D-316, D-641). cloudLanguages: the languages OpenAI may hear, both at once, so a sentence stays in the language it was said. local: the models that read speech on this computer, the default one first; each comes from our own release on GitHub and is checked by its SHA256. chosen: the model a setting names; a word this version does not know is the default one, so the settings of a later version still work. The local engine is ready when the file on disk has exactly the size of the chosen model; a file of another size is a download that stopped. OpenAI is ready when a key is stored. A key is shown only by its kind and its last four characters.",
+  "comment": "The speech models and the OpenAI key of voice input (D-313, D-314, D-316, D-641). cloudLanguages: the languages OpenAI may hear, both at once, so a sentence stays in the language it was said. local: the models that read speech on this computer, the default one first; a model with no url is inside Aiko, the others come from our own release on GitHub; each is checked by its SHA256. chosen: the model a setting names; a word this version does not know is the default one, so the settings of a later version still work. The local engine is ready when the file on disk has exactly the size of the chosen model; a file of another size is a download that stopped. OpenAI is ready when a key is stored. A key is shown only by its kind and its last four characters.",
   "local": [
+    {
+      "id": "tinyasr",
+      "title": "tinyasr",
+      "file": "tinyasr-en-ru-uk.tzf",
+      "url": null,
+      "bytes": 38257705,
+      "sha256": "78ab8bfdf294829dcc804ec9403283bb9ce4e69483ea59812c49ea5934b7ee69"
+    },
     {
       "id": "whisper-small",
       "title": "Whisper small",
@@ -8,22 +16,14 @@
       "url": "https://github.com/Slayumind/aiko/releases/download/voice-model-1/ggml-small.bin",
       "bytes": 487601967,
       "sha256": "1be3a9b2063867b937e64e2ec7483364a79917e157fa98c5d94b5c1fffea987b"
-    },
-    {
-      "id": "tinyasr",
-      "title": "tinyasr",
-      "file": "tinyasr-en-ru-uk.tzf",
-      "url": "https://github.com/Slayumind/aiko/releases/download/voice-model-2/tinyasr-en-ru-uk.tzf",
-      "bytes": 38257705,
-      "sha256": "78ab8bfdf294829dcc804ec9403283bb9ce4e69483ea59812c49ea5934b7ee69"
     }
   ],
   "chosen": [
     { "setting": "whisper-small", "id": "whisper-small" },
     { "setting": "tinyasr", "id": "tinyasr" },
-    { "setting": "a-model-of-a-later-version", "id": "whisper-small" },
-    { "setting": "", "id": "whisper-small" },
-    { "setting": null, "id": "whisper-small" }
+    { "setting": "a-model-of-a-later-version", "id": "tinyasr" },
+    { "setting": "", "id": "tinyasr" },
+    { "setting": null, "id": "tinyasr" }
   ],
   "cloudModel": "gpt-transcribe",
   "cloudLanguages": ["ru", "en"],

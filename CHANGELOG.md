@@ -10,11 +10,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
-- **A second speech model on this computer.** On Windows, voice input can use tinyasr: 36 MB in place of
-  465, and the text is there almost as soon as you stop. It knows English, Russian and Ukrainian, one
-  language per recording. Whisper stays the default; the choice is on the **Window** page in settings.
 - **The agent knows that a message was dictated.** Where the personality is on, Aiko tells the agent that
   words may be misheard, so it asks about a piece that makes no sense instead of guessing.
+
+### Changed
+
+- **Voice input works as soon as you turn it on.** The speech model is now tinyasr, and it is inside Aiko.
+  Before, Aiko used Whisper and downloaded a 465 MB model first. The text now comes sooner too: on a Windows
+  laptop it is usually ready in under half a second after you stop, and with Whisper a phrase took almost
+  three. tinyasr reads one language per recording, English or Russian. The installer is about 35 MB larger
+  because of it.
+- **Whisper is a choice now.** To use it, pick it on the **Window** page in settings. If you dictated with
+  Whisper before, its model is still on the disk: pick Whisper there and press **remove model** to free
+  465 MB.
 
 ### Fixed
 

@@ -111,8 +111,8 @@ public struct AikoFolders: Sendable, Equatable {
 
     public var logFile: String { platform.join(localFolder, "log.txt") }
 
-    /// The speech models of voice input, each downloaded when it is first chosen
-    /// (D-313). It can be downloaded again, so it sits with what Aiko makes for itself.
+    /// The speech models that are not inside Aiko, each downloaded when it is first chosen
+    /// (D-313). They can be downloaded again, so they sit with what Aiko makes for itself.
     public var voiceModelsFolder: String { platform.join(localFolder, "models") }
 
     public func voiceModelFile(_ model: SpeechModel) -> String { platform.join(voiceModelsFolder, model.fileName) }

@@ -54,19 +54,19 @@
     </ItemGroup>
   </Target>
 
-  <!-- tinyasr for voice input, the same way: our library around it and its model of silence. -->
+  <!-- tinyasr for voice input, the same way: our library around it, the speech model and the model of silence. -->
   <PropertyGroup>
     <TinyasrFolder>$(MSBuildThisFileDirectory)..\..\artifacts\tinyasr\</TinyasrFolder>
   </PropertyGroup>
-  <Target Name="FetchTinyasr" BeforeTargets="BeforeBuild" Condition="!Exists('$(TinyasrFolder)aiko_tinyasr.dll')">
+  <Target Name="FetchTinyasr" BeforeTargets="BeforeBuild" Condition="!Exists('$(TinyasrFolder)aiko_tinyasr.dll') Or !Exists('$(TinyasrFolder)tinyasr-en-ru-uk.tzf')">
     <Exec Command="pwsh -NoProfile -File &quot;$(MSBuildThisFileDirectory)..\..\tools\fetch-tinyasr.ps1&quot;" />
     <ItemGroup>
-      <FetchedTinyasr Include="$(TinyasrFolder)*" />
+      <FetchedTinyasr Include="$(TinyasrFolder)*" Exclude="$(TinyasrFolder)*.dylib" />
       <Content Include="@(FetchedTinyasr)" Link="tinyasr\%(FetchedTinyasr.Filename)%(FetchedTinyasr.Extension)" CopyToOutputDirectory="PreserveNewest" />
     </ItemGroup>
   </Target>
   <ItemGroup>
-    <Content Include="$(TinyasrFolder)*" Link="tinyasr\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="$(TinyasrFolder)*" Exclude="$(TinyasrFolder)*.dylib" Link="tinyasr\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="$(WhisperFolder)*" Link="whisper\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <!-- MIT asks for the licence to travel with the files. -->
     <Content Include="Assets\Licenses\*.txt" Exclude="Assets\Licenses\windows-terminal-LICENSE.txt;Assets\Licenses\uicons-LICENSE.txt" Link="whisper\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />

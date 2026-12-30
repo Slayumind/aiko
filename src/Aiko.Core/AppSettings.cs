@@ -61,14 +61,14 @@ public sealed record AppSettings
     /// and held nothing (D-601). The question itself stays open in environments.json.
     public bool OfficeAskShown { get; init; }
 
-    /// Off by default: it needs a speech model or a key of the person's own (D-313).
+    /// Off by default: the microphone is for someone who asked for it (D-313).
     public bool VoiceInput { get; init; }
 
     public VoiceEngine VoiceEngine { get; init; } = VoiceEngine.Local;
 
     /// The model that reads speech on this computer: the id of a SpeechModel. Read it through
     /// VoiceModel.Chosen: a later version may know a model this one does not.
-    public string VoiceLocalModel { get; init; } = VoiceModel.Whisper.Id;
+    public string VoiceLocalModel { get; init; } = VoiceModel.Default.Id;
 
     /// The language the recogniser on this computer listens for. System is the language of the
     /// computer, not of Aiko's interface: people often speak another language than the one they

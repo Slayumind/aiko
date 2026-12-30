@@ -49,6 +49,9 @@ foreach ($line in Get-Content (Join-Path $crate 'sources.sha256')) {
 }
 
 $env:CARGO_TARGET_DIR = Join-Path $build 'target'
+# A panic keeps the path of its source file: without this the folder of this machine is in the library.
+# The encoded form, because a path may have spaces.
+$env:CARGO_ENCODED_RUSTFLAGS = "--remap-path-prefix=$repo=aiko"
 foreach ($step in 'test', 'build') {
     & $Cargo $step --release --locked --offline --manifest-path (Join-Path $crate 'Cargo.toml')
     if ($LASTEXITCODE -ne 0) { throw "cargo $step failed" }

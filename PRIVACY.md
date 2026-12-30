@@ -181,10 +181,10 @@ How an update is checked before it is installed is in [SECURITY.md](SECURITY.md#
 Voice input turns what you say in the terminal into text in the field. It's off until you turn it
 on, on the **Window** page in settings, and you choose who listens.
 
-- **On this computer** (the default). When you turn it on, Aiko downloads the speech model once:
-  `ggml-small.bin` of Whisper, 465 MB, from Aiko's own release on GitHub, and checks its SHA-256 before
-  it uses it. On Windows you can choose another model, tinyasr, which comes the same way:
-  `tinyasr-en-ru-uk.tzf`, 36 MB. The sound is read on your computer and goes nowhere.
+- **On this computer** (the default). The speech model, tinyasr, is inside Aiko, so nothing is
+  downloaded. You can choose Whisper instead: then Aiko downloads its model once, `ggml-small.bin`,
+  465 MB, from Aiko's own release on GitHub, and checks its SHA-256 before it uses it. The sound is read
+  on your computer and goes nowhere.
 - **OpenAI with your own key**. Each recording is sent to `api.openai.com` with the model
   `gpt-transcribe` and your key, and is billed to that key. The page says this next to the
   choice.

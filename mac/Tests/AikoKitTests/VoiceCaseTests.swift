@@ -175,7 +175,7 @@ struct VoiceCaseTests {
         let local = (cases["local"]?.arrayValue ?? []).map { row in
             SpeechModel(
                 id: row["id"]?.stringValue ?? "", title: row["title"]?.stringValue ?? "", fileName: row["file"]?.stringValue ?? "",
-                url: row["url"]?.stringValue ?? "", bytes: row["bytes"]?.int64Value ?? 0, sha256: row["sha256"]?.stringValue ?? "")
+                url: row["url"]?.stringValue, bytes: row["bytes"]?.int64Value ?? 0, sha256: row["sha256"]?.stringValue ?? "")
         }
         #expect(local == VoiceModel.local)
         for row in cases["chosen"]?.arrayValue ?? [] {
@@ -206,6 +206,17 @@ struct VoiceCaseTests {
             #expect(key == row["key"]?.stringValue)
             #expect(key.map(VoiceModel.maskKey) == row["mask"]?.stringValue)
         }
+    }
+
+    /// Both builds take the model inside Aiko by this list, so the core must name the same file.
+    @Test
+    func theModelInsideAikoIsTheFileTheBuildsFetch() throws {
+        let list = SpecCases.repository().appendingPathComponent("native/tinyasr/release.sha256")
+        let release = try String(contentsOf: list, encoding: .utf8).split(whereSeparator: \.isNewline).map(String.init)
+        for model in VoiceModel.local where model.inside {
+            #expect(release.contains("\(model.sha256)  \(model.fileName)"))
+        }
+        #expect(VoiceModel.default.inside)
     }
 
     @Test

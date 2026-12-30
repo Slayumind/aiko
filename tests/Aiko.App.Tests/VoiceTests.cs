@@ -105,12 +105,28 @@ public class VoiceTests
     public void A_broken_model_opens_no_recogniser()
     {
         using var home = new TestHome();
-        Directory.CreateDirectory(ThisComputer.Folders.VoiceModelsFolder);
+        var broken = Path.Combine(home.Root, VoiceModel.TinyAsr.FileName);
         Assert.True(LocalEngines.Ready(VoiceModel.TinyAsr), "aiko_tinyasr.dll is not next to the app");
         foreach (var bytes in new[] { new byte[0], new byte[200_000], Noise(200_000) })
         {
-            File.WriteAllBytes(ThisComputer.Folders.VoiceModelFile(VoiceModel.TinyAsr), bytes);
-            Assert.Null(LocalEngines.Open(VoiceModel.TinyAsr, "ru", "Lantern.cs."));
+            File.WriteAllBytes(broken, bytes);
+            Assert.Null(LocalEngines.Open(VoiceModel.TinyAsr, broken, "ru", "Lantern.cs."));
+        }
+    }
+
+    /// Voice input works from the first press, with nothing downloaded: the default model lies next to the
+    /// app, whole, and reads both languages of the setting.
+    [Fact]
+    public void The_default_model_is_next_to_the_app_and_opens()
+    {
+        using var home = new TestHome();
+        Assert.True(VoiceModel.Default.Inside);
+        Assert.Equal(VoiceModel.Default.Bytes, LocalEngines.BytesOf(VoiceModel.Default));
+        foreach (var language in new[] { "ru", "en" })
+        {
+            using var recognizer = LocalEngines.Open(VoiceModel.Default, language, "Lantern.cs.");
+            Assert.NotNull(recognizer);
+            Assert.Equal("", recognizer.Read(DictationText.Empty, new float[16_000], last: true).Text);
         }
     }
 

@@ -76,7 +76,7 @@ public class AppSettingsTests
             Language = AikoLanguage.Russian,
             VoiceInput = true,
             VoiceEngine = VoiceEngine.OpenAI,
-            VoiceLocalModel = VoiceModel.TinyAsr.Id,
+            VoiceLocalModel = VoiceModel.Whisper.Id,
             VoiceLanguage = AikoLanguage.English,
             TerminalShown = true,
             OpenTerminalAtStartup = true,
@@ -203,11 +203,11 @@ public class AppSettingsTests
 
         Assert.True(settings.VoiceInput);
         Assert.Equal(125, settings.WindowZoom);
-        Assert.Equal(VoiceModel.Whisper, VoiceModel.Chosen(settings.VoiceLocalModel));
-        Assert.Equal(VoiceModel.Whisper.Id, AppSettings.FromJson("""{ "voiceInput": true }""").VoiceLocalModel);
+        Assert.Equal(VoiceModel.TinyAsr, VoiceModel.Chosen(settings.VoiceLocalModel));
+        Assert.Equal(VoiceModel.TinyAsr.Id, AppSettings.FromJson("""{ "voiceInput": true }""").VoiceLocalModel);
     }
 
-    /// It needs a 465 MB download or a key, so nobody gets it without turning it on (D-313).
+    /// It opens the microphone, so nobody gets it without turning it on (D-313).
     [Fact]
     public void Voice_input_is_off_and_local_until_turned_on()
     {

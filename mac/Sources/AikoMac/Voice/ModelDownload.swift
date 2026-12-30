@@ -9,10 +9,10 @@ import Foundation
 /// matched, so a model that is there is a model that is whole. A stopped download keeps its part
 /// and goes on from there next time.
 ///
-/// The Mac reads speech with Whisper alone: tinyasr has no library for it yet.
+/// Whisper is the one model to download: tinyasr is inside Aiko.
 @MainActor
 enum ModelDownload {
-    private static var model: String { Store.folders.voiceModelFile(VoiceModel.whisper) }
+    private static var model: String { LocalEngines.file(of: VoiceModel.whisper) }
     private static var part: String { model + ".part" }
     private static var current: Task<Void, Never>?
 
@@ -28,9 +28,7 @@ enum ModelDownload {
     static var running: Bool { current != nil }
 
     /// The size of the model file, or nil when it is not there.
-    static var modelBytes: Int64? {
-        (try? FileManager.default.attributesOfItem(atPath: model)[.size] as? NSNumber)?.int64Value
-    }
+    static var modelBytes: Int64? { LocalEngines.bytes(of: VoiceModel.whisper) }
 
     static func start() {
         guard current == nil, modelBytes != VoiceModel.whisper.bytes else { return }
@@ -75,6 +73,7 @@ private struct Fetch: Sendable {
 
     /// Nil when the model is in place, or a short reason for the log and the page.
     func run() async -> String? {
+        guard let url = VoiceModel.whisper.url else { return "no address" }
         let manager = FileManager.default
         try? manager.createDirectory(atPath: (model as NSString).deletingLastPathComponent, withIntermediateDirectories: true)
         var have = ((try? manager.attributesOfItem(atPath: part)[.size]) as? NSNumber)?.int64Value ?? 0
@@ -103,7 +102,7 @@ private struct Fetch: Sendable {
         // A large file over a slow line: the time is for the whole file, the stop button is the
         // real limit.
         let resumed = have > 0
-        let status = await AikoHttp.stream(VoiceModel.whisper.url, from: have, timeout: 2 * 3600) { status, piece in
+        let status = await AikoHttp.stream(url, from: have, timeout: 2 * 3600) { status, piece in
             guard status == 200 || status == 206 else { return }
             // The page hears each whole megabyte, not each piece of a few kilobytes.
             if try state.write(piece, to: file, startingOver: status == 200 && resumed) {

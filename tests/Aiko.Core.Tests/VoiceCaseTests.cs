@@ -213,7 +213,7 @@ public class VoiceCaseTests
         Assert.Equal(
             cases.GetProperty("local").EnumerateArray().Select(row => new SpeechModel(
                 row.GetProperty("id").GetString()!, row.GetProperty("title").GetString()!, row.GetProperty("file").GetString()!,
-                row.GetProperty("url").GetString()!, row.GetProperty("bytes").GetInt64(), row.GetProperty("sha256").GetString()!)),
+                row.GetProperty("url").GetString(), row.GetProperty("bytes").GetInt64(), row.GetProperty("sha256").GetString()!)),
             VoiceModel.Local);
         foreach (var row in cases.GetProperty("chosen").EnumerateArray())
         {
@@ -246,6 +246,15 @@ public class VoiceCaseTests
             Assert.Equal(row.GetProperty("key").GetString(), key);
             Assert.Equal(row.GetProperty("mask").GetString(), key is null ? null : VoiceModel.MaskKey(key));
         }
+    }
+
+    /// Both builds take the model inside Aiko by this list, so the core must name the same file.
+    [Fact]
+    public void The_model_inside_Aiko_is_the_file_the_builds_fetch()
+    {
+        var release = File.ReadAllLines(Path.Combine(SpecCases.Repository(), "native", "tinyasr", "release.sha256"));
+        Assert.All(VoiceModel.Local.Where(model => model.Inside), model => Assert.Contains($"{model.Sha256}  {model.FileName}", release));
+        Assert.True(VoiceModel.Default.Inside);
     }
 
     /// The files of a conversation for the hint, from spec/cases/voice-hint.

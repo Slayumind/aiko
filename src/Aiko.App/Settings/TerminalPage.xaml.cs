@@ -28,7 +28,8 @@ public partial class TerminalPage : UserControl, IKeyedPage, IHeadedPage
     private SpeechModel _model;
     private bool _follows;
 
-    private SettingsQuestion _removeModel;
+    /// Null for a model inside Aiko: nobody can remove it.
+    private SettingsQuestion? _removeModel;
     private readonly SettingsQuestion _removeKey;
 
     public TerminalPage()
@@ -49,7 +50,8 @@ public partial class TerminalPage : UserControl, IKeyedPage, IHeadedPage
         Unloaded += (_, _) => Follow(false);
     }
 
-    private ModelDownload Download => ModelDownload.Of(_model);
+    /// Null for a model inside Aiko.
+    private ModelDownload? Download => ModelDownload.Of(_model);
 
     public PageKeys Keys { get; } = new();
 
@@ -171,7 +173,7 @@ public partial class TerminalPage : UserControl, IKeyedPage, IHeadedPage
     {
         var follows = _follows;
         Follow(false);
-        Download.Stop();
+        Download?.Stop();
         Keys.Cancel();
         _model = model;
         _failed = false;
@@ -186,13 +188,19 @@ public partial class TerminalPage : UserControl, IKeyedPage, IHeadedPage
         ShowModel();
     }
 
-    private SettingsQuestion RemovalOf(SpeechModel model)
+    private SettingsQuestion? RemovalOf(SpeechModel model)
     {
+        if (ModelDownload.Of(model) is not { } download)
+        {
+            ModelQuestionHost.Content = null;
+            return null;
+        }
+
         var question = new SettingsQuestion(Keys, Strings.SettingsKeyRemoveModel, Strings.SettingsModelAsk,
             VoiceModel.Megabytes(model.Bytes).ToString(System.Globalization.CultureInfo.CurrentCulture));
         question.Confirmed += () =>
         {
-            ModelDownload.Of(model).Remove();
+            download.Remove();
             ShowModel();
         };
         ModelQuestionHost.Content = question;
@@ -208,31 +216,36 @@ public partial class TerminalPage : UserControl, IKeyedPage, IHeadedPage
         }
 
         _follows = follow;
+        if (Download is not { } download)
+        {
+            return;
+        }
+
         if (follow)
         {
-            Download.Progress += OnProgress;
-            Download.Ended += OnEnded;
+            download.Progress += OnProgress;
+            download.Ended += OnEnded;
         }
         else
         {
-            Download.Progress -= OnProgress;
-            Download.Ended -= OnEnded;
+            download.Progress -= OnProgress;
+            download.Ended -= OnEnded;
         }
     }
 
     private void StartDownload()
     {
         _failed = false;
-        Download.Start();
+        Download?.Start();
         ShowModel();
     }
 
     /// Stops a download or starts one. A model that is here goes only through its question.
     private void ModelAction()
     {
-        if (Download.Running)
+        if (Download is { Running: true } download)
         {
-            Download.Stop();
+            download.Stop();
         }
         else
         {
@@ -253,8 +266,14 @@ public partial class TerminalPage : UserControl, IKeyedPage, IHeadedPage
     /// One line and one button: what the model is now and the thing to do with it.
     private void ShowModel()
     {
+        if (Download is not { } download)
+        {
+            ShowInside();
+            return;
+        }
+
         var model = SettingsScene.Model ?? new ModelState(
-            Ready: Download.ModelBytes == _model.Bytes, Download.Running, _failed, Download.Done);
+            Ready: download.ModelBytes == _model.Bytes, download.Running, _failed, download.Done);
         var total = VoiceModel.Megabytes(_model.Bytes);
         var failed = model is { Failed: true, Ready: false, Running: false };
         var done = VoiceModel.Megabytes(model.Done);
@@ -273,7 +292,18 @@ public partial class TerminalPage : UserControl, IKeyedPage, IHeadedPage
             : model.Done > 0 ? string.Format(Strings.VoiceModelStopped, done, total)
             : string.Format(Strings.VoiceModelWillDownload, total);
         ModelLine.Foreground = Tokens.Brush(failed ? "Caution" : "Muted");
-        ModelPair.Content = Keys.Pair(SettingsKeys.Model(model.Running, model.Ready), model is { Ready: true, Running: false } ? _removeModel.Ask : ModelAction);
+        ModelPair.Content = Keys.Pair(SettingsKeys.Model(model.Running, model.Ready), model is { Ready: true, Running: false } && _removeModel is { } question ? question.Ask : ModelAction);
+    }
+
+    /// A model inside Aiko has a line and nothing to do with it. Its files can still be missing: an
+    /// antivirus may take the library away.
+    private void ShowInside()
+    {
+        var works = SettingsScene.Model?.Ready ?? (LocalEngines.Ready(_model) && LocalEngines.BytesOf(_model) == _model.Bytes);
+        Track.Visibility = Visibility.Collapsed;
+        ModelLine.Text = works ? Strings.VoiceModelInside : Strings.VoiceModelBroken;
+        ModelLine.Foreground = Tokens.Brush(works ? "Muted" : "Caution");
+        ModelPair.Content = null;
     }
 
     // ---- the key ----

@@ -77,6 +77,7 @@ public sealed class SettingsKeysTests : IDisposable
     private static void Voice(VoiceEngine engine)
     {
         SettingsScene.VoiceEngine = engine;
+        SettingsScene.SpeechModel = VoiceModel.Whisper;
         SettingsScene.Key = "";
         SettingsScene.Model = new ModelState(Ready: false, Running: false, Failed: false, 0);
     }

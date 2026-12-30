@@ -114,7 +114,7 @@ public static class VoiceHint
             .Select(item => LineBreak.Replace(item.Replace("<", "").Replace(">", ""), " ").Trim())
             .Where(item => item.Length > 0)];
 
-    /// The language Whisper is told to hear: the one chosen on the Terminal page, and with System
+    /// The language the model on this computer is told to hear: the one chosen on the Terminal page, and with System
     /// the language of the computer (D-314, D-326). Automatic detection was worse and slower in
     /// the spike.
     public static string Language(AikoLanguage setting, string systemLanguage) => setting switch

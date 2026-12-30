@@ -68,7 +68,7 @@ static class CheckHome
         var copy = ThisComputer.Folders;
         Copy(Path.GetDirectoryName(real.SettingsFile)!, Path.GetDirectoryName(copy.SettingsFile)!);
         Copy(Path.GetDirectoryName(real.LogFile)!, Path.GetDirectoryName(copy.LogFile)!, except: [real.LogFile, real.CommandsFolder, real.VoiceModelsFolder]);
-        foreach (var model in Aiko.Core.Terminal.VoiceModel.Local)
+        foreach (var model in Aiko.Core.Terminal.VoiceModel.Local.Where(model => !model.Inside))
         {
             if (new FileInfo(real.VoiceModelFile(model)) is { Exists: true } file)
             {

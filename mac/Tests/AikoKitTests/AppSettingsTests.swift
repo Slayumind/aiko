@@ -65,7 +65,7 @@ struct AppSettingsTests {
         settings.language = .russian
         settings.voiceInput = true
         settings.voiceEngine = .openAI
-        settings.voiceLocalModel = VoiceModel.tinyAsr.id
+        settings.voiceLocalModel = VoiceModel.whisper.id
         settings.voiceLanguage = .english
         settings.terminalShown = true
         settings.openTerminalAtStartup = true
@@ -175,11 +175,11 @@ struct AppSettingsTests {
 
         #expect(settings.voiceInput)
         #expect(settings.windowZoom == 125)
-        #expect(VoiceModel.chosen(settings.voiceLocalModel) == VoiceModel.whisper)
-        #expect(AppSettings.fromJson(#"{ "voiceInput": true }"#).voiceLocalModel == VoiceModel.whisper.id)
+        #expect(VoiceModel.chosen(settings.voiceLocalModel) == VoiceModel.tinyAsr)
+        #expect(AppSettings.fromJson(#"{ "voiceInput": true }"#).voiceLocalModel == VoiceModel.tinyAsr.id)
     }
 
-    /// It needs a 465 MB download or a key, so nobody gets it without turning it on (D-313).
+    /// It opens the microphone, so nobody gets it without turning it on (D-313).
     @Test
     func voiceInputIsOffAndLocalUntilTurnedOn() {
         let settings = AppSettings.fromJson(#"{ "schemaVersion": 3, "place": "Tray" }"#)
