@@ -181,9 +181,10 @@ How an update is checked before it is installed is in [SECURITY.md](SECURITY.md#
 Voice input turns what you say in the terminal into text in the field. It's off until you turn it
 on, on the **Window** page in settings, and you choose who listens.
 
-- **On this computer** (the default). When you turn it on, Aiko downloads the speech model once:
-  `ggml-small.bin`, 465 MB, from Aiko's own release on GitHub, and checks its SHA-256 before it uses
-  it. The sound is read on your computer and goes nowhere.
+- **On this computer** (the default). The speech model, tinyasr, is inside Aiko, so nothing is
+  downloaded. You can choose Whisper instead: then Aiko downloads its model once, `ggml-small.bin`,
+  465 MB, from Aiko's own release on GitHub, and checks its SHA-256 before it uses it. The sound is read
+  on your computer and goes nowhere.
 - **OpenAI with your own key**. Each recording is sent to `api.openai.com` with the model
   `gpt-transcribe` and your key, and is billed to that key. The page says this next to the
   choice.
@@ -191,6 +192,15 @@ on, on the **Window** page in settings, and you choose who listens.
 As a hint to the recogniser Aiko adds the name of the session's folder, its git branch and the names
 of files from the conversation, never anything from the memory. With OpenAI the hint goes with the
 sound.
+
+A recogniser mishears words, so Aiko tells the agent that a message was dictated. When you send
+dictated words to an agent, Aiko writes the time to a small file of that session in `dictated`. Where
+the personality is on, its hook reads the file, removes it and adds one line to the message: words may
+be misheard, ask when a piece makes no sense. The file never holds the words. It goes away when you
+close the session.
+
+After each recording the log gets one line of numbers: the model, the length of the sound, how long the
+text took, the processor time and the memory. Never the words.
 
 **The key** is kept in Windows Credential Manager, or the Keychain on macOS, as "Aiko: OpenAI key for
 voice input", encrypted for your account on this computer. Aiko never writes it to a file, the log
@@ -223,7 +233,7 @@ Without direct mode, Aiko never touches the token.
   environments, `terminal.json`, `install-id`, `reported.json`, and `memory.json` once the memory is
   used.
 - `%LOCALAPPDATA%\Aiko`: the limit numbers, the last direct mode answer, a short log, the speech
-  model in `models` (`~/Library/Caches/Aiko/models` on macOS), `permissions`, `limit-voice`, the
+  models in `models` (`~/Library/Caches/Aiko/models` on macOS), `permissions`, `limit-voice`, `dictated`, the
   session state files and `memory-given.json`, the pictures for Aiko's taskbar button in `pin`,
   Aiko's plugins (rules everywhere, personality and Office where those are on) and the local
   marketplaces with the skills, one for Claude Code and one for Codex.

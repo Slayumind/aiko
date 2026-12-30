@@ -79,6 +79,7 @@ sealed partial class TerminalEditor
                 return true;
             case EditorAction.Insert:
                 var inserts = EditorSend.Inserts(_text.Text, _draft.Pictures);
+                TellDictated();
                 _text.Clear();
                 _draft.Pictures.Clear();
                 DrawPictures();
@@ -103,6 +104,16 @@ sealed partial class TerminalEditor
         }
     }
 
+    /// The words are on their way: the session hears that some of them were dictated.
+    private void TellDictated()
+    {
+        if (_draft.Dictated)
+        {
+            _draft.Dictated = false;
+            DictatedGoes?.Invoke();
+        }
+    }
+
     private void Send()
     {
         var text = _text.Text;
@@ -117,6 +128,7 @@ sealed partial class TerminalEditor
             _draft.History = _draft.History.Sent(text);
         }
 
+        TellDictated();
         _text.Clear();
         _draft.Pictures.Clear();
         DrawPictures();

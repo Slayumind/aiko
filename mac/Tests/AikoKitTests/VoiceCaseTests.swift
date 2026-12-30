@@ -172,9 +172,16 @@ struct VoiceCaseTests {
     @Test
     func theModelAndTheKeyFollowTheTable() {
         let cases = SpecCases.json("voice-model")
-        #expect(cases["url"]?.stringValue == VoiceModel.url)
-        #expect(cases["bytes"]?.int64Value == VoiceModel.bytes)
-        #expect(cases["sha256"]?.stringValue == VoiceModel.sha256)
+        let local = (cases["local"]?.arrayValue ?? []).map { row in
+            SpeechModel(
+                id: row["id"]?.stringValue ?? "", title: row["title"]?.stringValue ?? "", fileName: row["file"]?.stringValue ?? "",
+                url: row["url"]?.stringValue, bytes: row["bytes"]?.int64Value ?? 0, sha256: row["sha256"]?.stringValue ?? "")
+        }
+        #expect(local == VoiceModel.local)
+        for row in cases["chosen"]?.arrayValue ?? [] {
+            #expect(VoiceModel.chosen(row["setting"]?.stringValue).id == row["id"]?.stringValue)
+        }
+
         #expect(cases["cloudModel"]?.stringValue == VoiceModel.cloudModel)
         #expect((cases["cloudLanguages"]?.arrayValue ?? []).compactMap(\.stringValue) == VoiceModel.cloudLanguages)
 
@@ -189,13 +196,70 @@ struct VoiceCaseTests {
                 continue
             }
 
-            #expect(VoiceModel.readiness(engine, modelBytes: row["modelBytes"]?.int64Value, keyStored: row["keyStored"]?.boolValue ?? false) == ready)
+            let model = VoiceModel.chosen(row["model"]?.stringValue)
+            #expect(VoiceModel.readiness(
+                engine, model: model, modelBytes: row["modelBytes"]?.int64Value, keyStored: row["keyStored"]?.boolValue ?? false) == ready)
         }
 
         for row in cases["keys"]?.arrayValue ?? [] {
             let key = VoiceModel.cleanKey(row["pasted"]?.stringValue)
             #expect(key == row["key"]?.stringValue)
             #expect(key.map(VoiceModel.maskKey) == row["mask"]?.stringValue)
+        }
+    }
+
+    /// Both builds take the model inside Aiko by this list, so the core must name the same file.
+    @Test
+    func theModelInsideAikoIsTheFileTheBuildsFetch() throws {
+        let list = SpecCases.repository().appendingPathComponent("native/tinyasr/release.sha256")
+        let release = try String(contentsOf: list, encoding: .utf8).split(whereSeparator: \.isNewline).map(String.init)
+        for model in VoiceModel.local where model.inside {
+            #expect(release.contains("\(model.sha256)  \(model.fileName)"))
+        }
+        #expect(VoiceModel.default.inside)
+    }
+
+    @Test
+    func anEventOfTheHookNamesAFileForTheHint() {
+        for row in SpecCases.json("voice-hint")["touches"]?.arrayValue ?? [] {
+            guard let kind = row["event"]?["kind"]?.stringValue.flatMap(TerminalEventKind.init(rawValue:)) else {
+                Issue.record("unreadable row in voice-hint")
+                continue
+            }
+
+            let touch = FileTouch.from(TerminalEvent(kind: kind, detail: row["event"]?["detail"]?.stringValue ?? "", at: 0))
+            let wanted = row["touch"]?["path"]?.stringValue.map {
+                FileTouch(kind: row["touch"]?["kind"]?.stringValue == "edit" ? .edit : .read, path: $0)
+            }
+            #expect(touch == wanted, "\(row["name"]?.stringValue ?? "")")
+        }
+    }
+
+    @Test
+    func aSessionKeepsItsNewestFilesUntilItIsClosed() {
+        var files = SessionFiles()
+        for number in 1...70 {
+            files.add("one", TerminalEvent(kind: .reading, detail: "File\(number).cs", at: 0))
+        }
+        files.add("two", TerminalEvent(kind: .editing, detail: "Lantern.cs", at: 0))
+        files.add("two", TerminalEvent(kind: .running, detail: "dotnet test", at: 0))
+
+        #expect(files.of("one").first == "File70.cs")
+        #expect(files.of("one").count == 60)
+        #expect(files.of("two") == ["Lantern.cs"])
+        files.forget("two")
+        #expect(files.of("two").isEmpty)
+    }
+
+    @Test
+    func aDictatedMessageIsToldAboutWhileItsMarkIsFresh() {
+        let cases = SpecCases.json("dictated-mark")
+        let now = Date(timeIntervalSince1970: Double(cases["now"]?.int64Value ?? 0) / 1000)
+        #expect(Double(cases["keptMinutes"]?.int64Value ?? 0) * 60 == DictatedMark.kept)
+        #expect(cases["written"]?.stringValue == DictatedMark.toJson(now))
+        for row in cases["rows"]?.arrayValue ?? [] {
+            let said = DictatedMark.said(row["file"]?.stringValue, now)
+            #expect(said == (row["said"]?.boolValue == true ? DictatedMark.context : nil), "\(row["name"]?.stringValue ?? "")")
         }
     }
 

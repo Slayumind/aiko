@@ -33,7 +33,7 @@
               local:Ticks.What="{x:Static core:Strings.VoiceToggleWhat}"
               Checked="OnVoiceChanged" Unchecked="OnVoiceChanged" />
 
-    <!-- The language Whisper hears, apart from the language of the interface (D-326). -->
+    <!-- The language the recogniser on this computer hears, apart from the language of the interface (D-326). -->
     <TextBlock Text="{x:Static core:Strings.VoiceLanguageLabel}" Style="{StaticResource BlockLabel}" />
     <ContentControl x:Name="SpeechChoice" Focusable="False" />
     <TextBlock Text="{x:Static core:Strings.VoiceLanguageWhat}" Style="{StaticResource QuietHint}" Margin="0,6,0,0" />
@@ -42,9 +42,11 @@
     <TextBlock Text="{x:Static core:Strings.VoiceEngineLabel}" Style="{StaticResource BlockLabel}" />
     <ContentControl x:Name="EngineChoice" Focusable="False" />
 
-    <!-- The model: what it is now and the one thing to do with it. -->
+    <!-- The model: which one, what it is now and the one thing to do with it. -->
     <StackPanel x:Name="LocalPanel" Margin="0,6,0,0">
       <TextBlock Text="{x:Static core:Strings.VoiceLocalWhat}" Style="{StaticResource QuietHint}" />
+      <TextBlock Text="{x:Static core:Strings.VoiceModelLabel}" Style="{StaticResource SectionLabel}" Margin="0,14,0,4" />
+      <ContentControl x:Name="ModelChoice" Focusable="False" />
       <Border x:Name="Track" Height="{StaticResource BarThin}" Background="{StaticResource BarTrack}" Margin="0,8,0,2" Visibility="Collapsed">
         <Border x:Name="TrackFill" HorizontalAlignment="Left" Background="{StaticResource Ink}" Width="0" />
       </Border>

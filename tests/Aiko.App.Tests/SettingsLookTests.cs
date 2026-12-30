@@ -27,6 +27,7 @@ public sealed class SettingsLookTests : IDisposable
         SettingsScene.Key = null;
         SettingsScene.Model = null;
         SettingsScene.VoiceEngine = null;
+        SettingsScene.SpeechModel = null;
         _home.Dispose();
     }
 
@@ -122,11 +123,78 @@ public sealed class SettingsLookTests : IDisposable
         Assert.Equal("[" + Strings.VoiceCloudTitle + "]", ((TextBlock)Word(page.EngineChoice, Strings.VoiceCloudTitle).Content).Text);
     });
 
+    /// tinyasr is inside Aiko: a line and nothing to download or to remove. Whisper is a download, with its
+    /// size and its question. Voice input is off here, so nothing downloads.
+    [Fact]
+    public void The_model_of_this_computer_is_a_choice_and_the_page_follows_it()
+    {
+        // The real files: tinyasr is next to the tests, and the home of a test has no Whisper.
+        SettingsScene.Model = null;
+        InPanel(SettingsPanel.TerminalPageKey, panel =>
+        {
+            var page = (TerminalPage)Page(panel);
+            Inside();
+
+            Word(page.ModelChoice, VoiceModel.Whisper.Title).RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+            Assert.Equal(VoiceModel.Whisper.Id, SettingsStore.Load().VoiceLocalModel);
+            Assert.Equal("[" + VoiceModel.Whisper.Title + "]", ((TextBlock)Word(page.ModelChoice, VoiceModel.Whisper.Title).Content).Text);
+            Assert.Contains("465", page.ModelLine.Text);
+            Assert.NotNull(page.ModelPair.Content);
+            Assert.NotNull(page.ModelQuestionHost.Content);
+            Assert.False(ModelDownload.Of(VoiceModel.Whisper)!.Running);
+
+            Word(page.ModelChoice, VoiceModel.TinyAsr.Title).RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+            Assert.Equal(VoiceModel.TinyAsr.Id, SettingsStore.Load().VoiceLocalModel);
+            Inside();
+
+            void Inside()
+            {
+                Assert.Equal("[" + VoiceModel.TinyAsr.Title + "]", ((TextBlock)Word(page.ModelChoice, VoiceModel.TinyAsr.Title).Content).Text);
+                Assert.Equal(Strings.VoiceModelInside, page.ModelLine.Text);
+                Assert.Null(page.ModelPair.Content);
+                Assert.Null(page.ModelQuestionHost.Content);
+                Assert.Equal(Visibility.Collapsed, page.Track.Visibility);
+            }
+        });
+    }
+
+    /// An antivirus may take the library away: the page says so and names the other model.
+    [Fact]
+    public void A_model_inside_Aiko_that_does_not_start_says_what_to_do()
+    {
+        SettingsScene.Model = new ModelState(Ready: false, Running: false, Failed: false, 0);
+        InPanel(SettingsPanel.TerminalPageKey, panel =>
+        {
+            var page = (TerminalPage)Page(panel);
+            Assert.Equal(Strings.VoiceModelBroken, page.ModelLine.Text);
+            Assert.Contains(VoiceModel.Whisper.Title, page.ModelLine.Text);
+            Assert.Equal(Tokens.Colour("CautionColor"), ((SolidColorBrush)page.ModelLine.Foreground).Color);
+        });
+    }
+
+    /// whisper needs the Visual C++ runtime, which a clean Windows does not have. The page says so and
+    /// offers no download of 465 MB that nothing could read.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_model_whose_program_does_not_start_is_not_offered_for_download(bool downloaded)
+    {
+        SettingsScene.SpeechModel = VoiceModel.Whisper;
+        SettingsScene.Model = new ModelState(Ready: downloaded, Running: false, Failed: false, 0, Starts: false);
+        InPanel(SettingsPanel.TerminalPageKey, panel =>
+        {
+            var page = (TerminalPage)Page(panel);
+            Assert.Equal(Strings.VoiceModelNeedsRuntime, page.ModelLine.Text);
+            Assert.Equal(Tokens.Colour("CautionColor"), ((SolidColorBrush)page.ModelLine.Foreground).Color);
+            Assert.Equal(downloaded, page.ModelPair.Content is not null);
+        });
+    }
+
     [Fact]
     public void Every_word_of_a_choice_is_a_stop_of_the_keyboard() => InPanel(SettingsPanel.TerminalPageKey, panel =>
     {
         var page = (TerminalPage)Page(panel);
-        foreach (var host in new[] { page.ZoomSteps, page.SpeechChoice, page.EngineChoice })
+        foreach (var host in new[] { page.ZoomSteps, page.SpeechChoice, page.EngineChoice, page.ModelChoice })
         {
             var choice = (BracketChoice)host.Content;
             var words = Window.All<Button>(choice).ToList();
@@ -143,7 +211,8 @@ public sealed class SettingsLookTests : IDisposable
     [InlineData(false, false, false, 0, false, "Muted")]
     public void The_model_says_its_state_and_a_part_of_it_has_a_bar(bool ready, bool running, bool failed, int percent, bool bar, string tone)
     {
-        SettingsScene.Model = new ModelState(ready, running, failed, VoiceModel.Bytes * percent / 100);
+        SettingsScene.SpeechModel = VoiceModel.Whisper;
+        SettingsScene.Model = new ModelState(ready, running, failed, VoiceModel.Whisper.Bytes * percent / 100);
         InPanel(SettingsPanel.TerminalPageKey, panel =>
         {
             var page = (TerminalPage)Page(panel);
@@ -161,7 +230,8 @@ public sealed class SettingsLookTests : IDisposable
     public void Del_asks_before_the_model_or_the_key_goes_and_its_letter_does_not(VoiceEngine engine)
     {
         SettingsScene.VoiceEngine = engine;
-        SettingsScene.Model = new ModelState(Ready: true, Running: false, Failed: false, VoiceModel.Bytes);
+        SettingsScene.SpeechModel = VoiceModel.Whisper;
+        SettingsScene.Model = new ModelState(Ready: true, Running: false, Failed: false, VoiceModel.Whisper.Bytes);
         SettingsScene.Key = "sk-made-up-0000";
         InPanel(SettingsPanel.TerminalPageKey, panel =>
         {

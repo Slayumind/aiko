@@ -21,6 +21,9 @@ static class SettingsScene
     /// The voice page with this engine chosen, without saving it.
     internal static VoiceEngine? VoiceEngine { get; set; }
 
+    /// The voice page with this model of the computer chosen, without saving it.
+    internal static SpeechModel? SpeechModel { get; set; }
+
     /// The model of the local engine in this state; the file on the disk is not looked at.
     internal static ModelState? Model { get; set; }
 
@@ -37,5 +40,5 @@ static class SettingsScene
 }
 
 /// The model of the local engine as the page shows it: here, coming, or not come, with the bytes that
-/// are here.
-readonly record struct ModelState(bool Ready, bool Running, bool Failed, long Done);
+/// are here, and whether the program that reads it starts on this computer.
+readonly record struct ModelState(bool Ready, bool Running, bool Failed, long Done, bool Starts = true);

@@ -97,9 +97,14 @@ public sealed record AikoFolders(PlatformConventions Platform, string SettingsBa
 
     public string LogFile => Platform.Join(LocalFolder, "log.txt");
 
-    /// The speech model of voice input, 465 MB, downloaded when voice input is first turned on
-    /// (D-313). It can be downloaded again, so it sits with what Aiko makes for itself.
-    public string VoiceModelFile => Platform.Join(LocalFolder, "models", "ggml-small.bin");
+    /// The speech models that are not inside Aiko, each downloaded when it is first chosen (D-313). They can
+    /// be downloaded again, so they sit with what Aiko makes for itself.
+    public string VoiceModelsFolder => Platform.Join(LocalFolder, "models");
+
+    public string VoiceModelFile(Terminal.SpeechModel model) => Platform.Join(VoiceModelsFolder, model.FileName);
+
+    /// The marks that the last message of a session was dictated (DictatedMark), one file per session.
+    public string DictatedFolder => Platform.Join(LocalFolder, "dictated");
 
     /// The installed app itself, as Velopack lays it out. Windows only: on macOS the app is a
     /// bundle in /Applications and nothing under the base folders points at it.

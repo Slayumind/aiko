@@ -72,10 +72,12 @@ final class VoiceDictation {
     }
 
     private func readiness() -> VoiceReadiness {
-        let ready = VoiceModel.readiness(settings.voiceEngine, modelBytes: ModelDownload.modelBytes, keyStored: VoiceKey.stored)
-        // A model on disk is no use without the model of silence that ships with the app.
-        return ready == .ready && settings.voiceEngine == .local && LocalRecognizer.vadModelPath == nil ? .needsModel : ready
+        let ready = VoiceModel.readiness(settings.voiceEngine, model: localModel, modelBytes: LocalEngines.bytes(of: localModel), keyStored: VoiceKey.stored)
+        // A model on disk is no use without the program that reads it.
+        return ready == .ready && settings.voiceEngine == .local && !LocalEngines.ready(localModel) ? .needsModel : ready
     }
+
+    private var localModel: SpeechModel { VoiceModel.chosen(settings.voiceLocalModel) }
 
     private func press() {
         let before = state.phase
@@ -117,7 +119,7 @@ final class VoiceDictation {
         text = .empty
         listenedSince = nil
         field.beginDictation()
-        let next = Recording(owner: self, engine: settings.voiceEngine, language: language, hint: hint)
+        let next = Recording(owner: self, model: settings.voiceEngine == .openAI ? nil : localModel, language: language, hint: hint)
         recording = next
         Task {
             // The first time macOS asks the person; the press waits for the answer. A check plays
@@ -165,17 +167,10 @@ final class VoiceDictation {
         if from === recording { cue(.noMicrophone) }
     }
 
-    fileprivate func passed(_ from: Recording, _ words: String, final: Bool) {
+    /// The words of a recording grew: from the Mac or from OpenAI.
+    fileprivate func passed(_ from: Recording, _ words: DictationText, final: Bool) {
         guard from === recording else { return }
-        text = final ? text.final(words) : text.pass(words)
-        field.showDictation(text)
-        if final { cue(.finished) }
-    }
-
-    /// Text from OpenAI: the phrases that are done and the one being read (D-317).
-    fileprivate func phrased(_ from: Recording, done: String, reading: String, final: Bool) {
-        guard from === recording else { return }
-        text = DictationText.phrases(done: done, reading: reading)
+        text = words
         field.showDictation(text)
         if final { cue(.finished) }
     }
@@ -204,7 +199,8 @@ final class VoiceDictation {
 }
 
 /// One recording: the open mic and the worker that reads it. Dropped or finished, it is done; the
-/// next press makes a new one, so a late answer of an old one is easy to tell apart.
+/// next press makes a new one, so a late answer of an old one is easy to tell apart. `model` is the one
+/// that reads on this Mac, nil for OpenAI.
 final class Recording: @unchecked Sendable {
     /// The recogniser waits for this much sound before its first pass, and between passes when the
     /// last one came back at once (a pass over silence takes a few milliseconds with VAD).
@@ -215,7 +211,8 @@ final class Recording: @unchecked Sendable {
     @MainActor static var source: (() -> SoundSource)?
 
     private weak var owner: VoiceDictation?
-    private let engine: VoiceEngine
+    private let model: SpeechModel?
+    private let meter: VoiceMeter
     private let language: String
     private let hint: String
     private let mic: SoundSource
@@ -224,10 +221,11 @@ final class Recording: @unchecked Sendable {
     private var dropped = false
 
     @MainActor
-    init(owner: VoiceDictation, engine: VoiceEngine, language: String, hint: String) {
+    init(owner: VoiceDictation, model: SpeechModel?, language: String, hint: String) {
         mic = Recording.source?() ?? Microphone()
         self.owner = owner
-        self.engine = engine
+        self.model = model
+        meter = VoiceMeter(model?.title ?? "OpenAI")
         self.language = language
         self.hint = hint
     }
@@ -242,16 +240,17 @@ final class Recording: @unchecked Sendable {
         mic.lost = { [weak self] in self?.tell { $0.lost($1) } }
         guard mic.start() else { return false }
 
-        if engine == .openAI {
-            Task.detached { [self] in await workWithOpenAI() }
+        if let model {
+            Thread.detachNewThread { [self] in workOnComputer(model) }
         } else {
-            Thread.detachNewThread { [self] in workOnComputer() }
+            Task.detached { [self] in await workWithOpenAI() }
         }
         return true
     }
 
     /// The second press: the mic stops now, the worker reads what was said to the end.
     func finish() {
+        meter.finishing()
         lock.withLock { finishing = true }
         mic.stop()
     }
@@ -270,13 +269,14 @@ final class Recording: @unchecked Sendable {
         }
     }
 
-    private func workOnComputer() {
-        guard let recognizer = LocalRecognizer.open(model: Store.folders.voiceModelFile, language: language, hint: hint) else {
-            Log.write("voice input: the speech model did not load")
+    private func workOnComputer(_ model: SpeechModel) {
+        guard let recognizer = LocalEngines.open(model, language: language, hint: hint) else {
+            Log.write("voice input: the speech model did not load, \(model.id)")
             tell { $0.gone($1) }
             return
         }
 
+        var text = DictationText.empty
         while !isFinishing && !isDropped {
             let heard = mic.heardSoFar()
             if Double(heard.count) < Microphone.rate * Self.firstSound {
@@ -285,8 +285,10 @@ final class Recording: @unchecked Sendable {
             }
 
             let started = Date()
-            let words = unechoed(recognizer.read(heard), final: false)
+            text = recognizer.read(text, heard, last: false)
+            meter.look()
             if !isFinishing && !isDropped {
+                let words = text
                 tell { $0.passed($1, words, final: false) }
             }
             let took = Date().timeIntervalSince(started)
@@ -296,7 +298,10 @@ final class Recording: @unchecked Sendable {
         }
 
         if !isDropped {
-            let words = unechoed(recognizer.read(mic.heardSoFar()), final: true)
+            let heard = mic.heardSoFar()
+            let words = recognizer.read(text, heard, last: true)
+            meter.look()
+            Log.write(meter.line(samples: heard.count))
             tell { $0.passed($1, words, final: true) }
         }
     }
@@ -314,7 +319,7 @@ final class Recording: @unchecked Sendable {
 
         cloud.changed = { [weak self] done, reading in
             guard let self, !self.isDropped else { return }
-            self.tell { $0.phrased($1, done: done, reading: reading, final: false) }
+            self.tell { $0.passed($1, .phrases(done: done, reading: reading), final: false) }
         }
 
         var sent = 0
@@ -332,21 +337,13 @@ final class Recording: @unchecked Sendable {
         if isDropped { return }
         let words = cloud.problem == nil ? await cloud.finish() : nil
         if let words {
-            tell { $0.phrased($1, done: words, reading: "", final: true) }
+            meter.look()
+            Log.write(meter.line(samples: sent))
+            tell { $0.passed($1, .phrases(done: words, reading: ""), final: true) }
         } else {
             let why = VoiceInput.cloudCue(code: cloud.problem, status: nil)
             tell { $0.failed($1, why) }
         }
-    }
-
-    /// whisper may give the hint back over noise as well, alone or in the middle of speech; the echo
-    /// is cut out. Every pass reads the whole recording again, so only the last one is logged.
-    private func unechoed(_ words: String, final: Bool) -> String {
-        let result = VoiceHint.withoutEcho(words, hint: hint)
-        if final {
-            VoiceEchoLog.write("Whisper", result)
-        }
-        return result.text
     }
 }
 

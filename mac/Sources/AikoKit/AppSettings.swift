@@ -54,10 +54,14 @@ public struct AppSettings: Sendable, Equatable {
     /// and held nothing (D-601). The question itself stays open in environments.json.
     public var officeAskShown = false
 
-    /// Off by default: it needs a 465 MB model or a key of the person's own (D-313).
+    /// Off by default: the microphone is for someone who asked for it (D-313).
     public var voiceInput = false
 
     public var voiceEngine: VoiceEngine = .local
+
+    /// The model that reads speech on this computer: the id of a SpeechModel. Read it through
+    /// VoiceModel.chosen: a later version may know a model this one does not.
+    public var voiceLocalModel = VoiceModel.default.id
 
     /// The language Whisper listens for. System is the language of the computer, not of Aiko's
     /// interface: people often speak another language than the one they read in (D-326).
@@ -117,6 +121,7 @@ public struct AppSettings: Sendable, Equatable {
         if let value = root["meetAikoShown"]?.boolValue { settings.meetAikoShown = value }
         if let value = root["officeAskShown"]?.boolValue { settings.officeAskShown = value }
         if let value = root["voiceInput"]?.boolValue { settings.voiceInput = value }
+        if let value = root["voiceLocalModel"]?.stringValue { settings.voiceLocalModel = value }
         if let value = root["terminalShown"]?.boolValue { settings.terminalShown = value }
         if let value = root["openTerminalAtStartup"]?.boolValue { settings.openTerminalAtStartup = value }
         if let value = root["windowZoom"]?.int64Value { settings.windowZoom = Int(value) }
@@ -142,6 +147,7 @@ public struct AppSettings: Sendable, Equatable {
             ("officeAskShown", .bool(officeAskShown)),
             ("voiceInput", .bool(voiceInput)),
             ("voiceEngine", .string(voiceEngine.rawValue)),
+            ("voiceLocalModel", .string(voiceLocalModel)),
             ("voiceLanguage", .string(voiceLanguage.rawValue)),
             ("terminalShown", .bool(terminalShown)),
             ("openTerminalAtStartup", .bool(openTerminalAtStartup)),

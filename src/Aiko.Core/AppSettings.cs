@@ -61,13 +61,18 @@ public sealed record AppSettings
     /// and held nothing (D-601). The question itself stays open in environments.json.
     public bool OfficeAskShown { get; init; }
 
-    /// Off by default: it needs a 465 MB model or a key of the person's own (D-313).
+    /// Off by default: the microphone is for someone who asked for it (D-313).
     public bool VoiceInput { get; init; }
 
     public VoiceEngine VoiceEngine { get; init; } = VoiceEngine.Local;
 
-    /// The language Whisper listens for. System is the language of the computer, not of Aiko's
-    /// interface: people often speak another language than the one they read in (D-326).
+    /// The model that reads speech on this computer: the id of a SpeechModel. Read it through
+    /// VoiceModel.Chosen: a later version may know a model this one does not.
+    public string VoiceLocalModel { get; init; } = VoiceModel.Default.Id;
+
+    /// The language the recogniser on this computer listens for. System is the language of the
+    /// computer, not of Aiko's interface: people often speak another language than the one they
+    /// read in (D-326).
     public AikoLanguage VoiceLanguage { get; init; } = AikoLanguage.System;
 
     /// The terminal window opened by itself once, after Aiko was set up (D-350).

@@ -58,6 +58,29 @@ if [ "$(shasum -a 256 ".build/voice/$vad" | cut -d' ' -f1)" != "$vad_sha" ]; the
 fi
 cp ".build/voice/$vad" "$app/Contents/Resources/"
 
+# tinyasr for voice input: our library around it, the speech model and the model of silence. The files
+# and their hashes are the list tools/fetch-tinyasr.ps1 reads on Windows, and they are kept in .build in
+# the same way.
+tiny_release="https://github.com/Slayumind/aiko/releases/download/voice-model-2"
+mkdir -p "$app/Contents/Resources/tinyasr"
+while read -r sha name; do
+  [[ "$name" == *.dll ]] && continue
+  file=".build/voice/$name"
+  if [ ! -f "$file" ] || [ "$(shasum -a 256 "$file" | cut -d' ' -f1)" != "$sha" ]; then
+    curl -sSfL -o "$file" "$tiny_release/$name"
+  fi
+  if [ "$(shasum -a 256 "$file" | cut -d' ' -f1)" != "$sha" ]; then
+    rm -f "$file"
+    echo "the SHA256 of $name does not match"
+    exit 1
+  fi
+  if [[ "$name" == *.dylib ]]; then
+    cp "$file" "$app/Contents/Frameworks/"
+  else
+    cp "$file" "$app/Contents/Resources/tinyasr/"
+  fi
+done < ../native/tinyasr/release.sha256
+
 # The icon of Dock, Finder and the disk image (D-669), drawn by the design system. Without it macOS
 # shows a blank sheet, and no check said so until 2026-12-12: a missing file stops the build.
 cp Assets/aiko.icns "$app/Contents/Resources/"
@@ -155,6 +178,7 @@ fi
 # The two small programs are signed first: signing the bundle does not reach inside MacOS. This is
 # why --deep is never used here; it would sign them in one pass and hide a file that was missed.
 codesign "${flags[@]}" "$app/Contents/Frameworks/whisper.framework"
+codesign "${flags[@]}" "$app/Contents/Frameworks/libaiko_tinyasr.dylib"
 codesign "${flags[@]}" "$app/Contents/MacOS/Aiko.Bridge"
 codesign "${flags[@]}" "$app/Contents/MacOS/claude"
 codesign "${flags[@]}" --entitlements Scripts/Aiko.entitlements "$app"

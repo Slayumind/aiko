@@ -1,0 +1,16 @@
+{
+  "comment": "The mark that a message was dictated. The window writes it when it sends dictated words to an agent: only the time, never the words. The hook of the next message takes the mark and tells the agent once. An old mark, a mark from the future or a broken file says nothing. now and at are in milliseconds since 1970.",
+  "keptMinutes": 30,
+  "now": 1798570800000,
+  "rows": [
+    { "name": "just sent", "file": "{\"at\":1798570799000}", "said": true },
+    { "name": "the agent was busy for a while", "file": "{\"at\":1798569060000}", "said": true },
+    { "name": "too old", "file": "{\"at\":1798568940000}", "said": false },
+    { "name": "from the future", "file": "{\"at\":1798570900000}", "said": false },
+    { "name": "no mark", "file": null, "said": false },
+    { "name": "a broken file", "file": "{\"at\":", "said": false },
+    { "name": "a file without the time", "file": "{}", "said": false },
+    { "name": "words in place of the time", "file": "{\"at\":\"now\"}", "said": false }
+  ],
+  "written": "{\"at\":1798570800000}\n"
+}

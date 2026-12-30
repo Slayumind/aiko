@@ -146,6 +146,7 @@ sealed partial class TerminalEditor
             WantedChanged?.Invoke();
             if (words is { Length: > 0 })
             {
+                DictatedGoes?.Invoke();
                 Inserted?.Invoke(EditorSend.Inserts(words, []));
             }
 
@@ -157,6 +158,7 @@ sealed partial class TerminalEditor
             var (text, caret) = DictationText.Placed(_before, words, _after);
             _text.Text = text;
             _text.CaretIndex = caret;
+            _draft.Dictated = true;
         }
 
         FocusText();

@@ -505,7 +505,7 @@ public enum Strings {
         "ClaudeDidNotOpen": ("Claude Code did not open. Try again; the log has the details.", "Claude Code не открылся. Попробуй ещё раз — подробности в журнале."),
         "FolderNotMade": ("Aiko could not create the folder {0}. The log has the details.", "Aiko не смогла создать папку {0}. Подробности в журнале."),
         "VoiceTurnedOff": ("Voice input is off.", "Голосовой ввод выключен."),
-        "VoiceNeedsModel": ("Voice input needs a speech model, 465MB.", "Для голосового ввода нужна модель распознавания, 465МБ."),
+        "VoiceNeedsModel": ("Voice input needs a speech model.", "Для голосового ввода нужна модель распознавания."),
         "VoiceNeedsKey": ("Recognition through OpenAI needs your key.", "Для распознавания через OpenAI нужен твой ключ."),
         "VoiceOpenSettings": ("Open settings", "Открыть настройки"),
         "NavTerminal": ("Window", "Окно"),
@@ -520,19 +520,23 @@ public enum Strings {
         "VoiceToggle": ("Voice input", "Голосовой ввод"),
         "VoiceToggleWhat": ("{key:dictate} or the microphone button in the editor.", "{key:dictate} или кнопка микрофона в редакторе."),
         "VoiceLanguageLabel": ("speech language", "язык речи"),
-        "VoiceLanguageWhat": ("Whisper on your computer listens for this language. OpenAI hears the language by itself.", "Whisper на компьютере слушает этот язык. OpenAI узнаёт язык сам."),
+        "VoiceLanguageWhat": ("The model on this computer listens for this language. OpenAI hears the language by itself.", "Модель на компьютере слушает этот язык. OpenAI узнаёт язык сам."),
         "VoiceEngineLabel": ("recognition", "распознавание"),
         "VoiceLocalTitle": ("On this computer", "На компьютере"),
-        "VoiceLocalWhat": ("Whisper small. Free, and the sound stays on this computer.", "Whisper small. Бесплатно, звук не уходит с компьютера."),
+        "VoiceLocalWhat": ("Free, and the sound stays on this computer.", "Бесплатно, звук не уходит с компьютера."),
+        "VoiceModelLabel": ("model", "модель"),
         "VoiceModelWillDownload": ("The speech model, {0}MB, downloads when you turn this on.", "Модель распознавания, {0}МБ, скачается при включении."),
         "VoiceModelDownloaded": ("{0} of {1}MB downloaded", "Скачано {0} из {1}МБ"),
         "VoiceModelReady": ("Model downloaded, {0}MB.", "Модель скачана, {0}МБ."),
         "VoiceModelStopped": ("Download stopped at {0} of {1}MB.", "Загрузка остановлена на {0} из {1}МБ."),
         "VoiceModelFailed": ("The model did not download. Check the connection and try again.", "Модель не скачалась. Проверь соединение и попробуй ещё раз."),
+        "VoiceModelInside": ("Comes with Aiko. Nothing to download.", "Уже есть в Aiko, скачивать ничего не нужно."),
+        "VoiceModelNeedsRuntime": ("Whisper small needs Microsoft Visual C++ Redistributable (x64). Install it and restart Aiko.", "Для Whisper small нужен Microsoft Visual C++ Redistributable (x64). Установи его и перезапусти Aiko."),
+        "VoiceModelBroken": ("This model does not start. Reinstall Aiko or choose Whisper small.", "Эта модель не запускается. Переустанови Aiko или выбери Whisper small."),
         "VoiceCloudTitle": ("OpenAI with your own key", "OpenAI по своему ключу"),
         "VoiceCloudWhat": ("gpt-transcribe. Better with terms, billed to your key.", "gpt-transcribe. Точнее на терминах, платишь по своему ключу."),
         "VoiceHonest": ("OpenAI gets the recording of your voice and the names of the folders, branches and files in the sessions where you dictate.", "В OpenAI уходят запись голоса и имена папок, веток и файлов тех сессий, где ты диктуешь."),
-        "VoiceMicPurpose": ("Aiko turns the microphone on only while you dictate. Speech is turned into text locally with Whisper. If you chose OpenAI in the settings, this data goes there: the recording of your voice and the names of the folders, branches and files of the sessions where you dictate.", "Aiko включает микрофон, только пока ты диктуешь. Речь распознаётся локально с помощью Whisper. Если в настройках выбран OpenAI, туда отправляются данные: запись голоса и имена папок, веток и файлов сессий, в которых ты диктуешь."),
+        "VoiceMicPurpose": ("Aiko turns the microphone on only while you dictate. Speech is turned into text on this computer. If you chose OpenAI in the settings, this data goes there: the recording of your voice and the names of the folders, branches and files of the sessions where you dictate.", "Aiko включает микрофон, только пока ты диктуешь. Речь распознаётся на этом компьютере. Если в настройках выбран OpenAI, туда отправляются данные: запись голоса и имена папок, веток и файлов сессий, в которых ты диктуешь."),
         "VoiceKeyLabel": ("key", "ключ"),
         "VoiceKeyBad": ("This does not look like an OpenAI key: it starts with sk-.", "Это не похоже на ключ OpenAI: он начинается с sk-."),
         "VoiceKeyNotSaved": ("The Keychain did not save the key.", "Связка ключей не сохранила ключ."),
@@ -2378,7 +2382,7 @@ public enum Strings {
     /// Voice input is off.
     public static var voiceTurnedOff: String { Strings.get("VoiceTurnedOff") }
 
-    /// Voice input needs a speech model, 465MB.
+    /// Voice input needs a speech model.
     public static var voiceNeedsModel: String { Strings.get("VoiceNeedsModel") }
 
     /// Recognition through OpenAI needs your key.
@@ -2423,7 +2427,7 @@ public enum Strings {
     /// speech language
     public static var voiceLanguageLabel: String { Strings.get("VoiceLanguageLabel") }
 
-    /// Whisper on your computer listens for this language. OpenAI hears the language by itself.
+    /// The model on this computer listens for this language. OpenAI hears the language by itself.
     public static var voiceLanguageWhat: String { Strings.get("VoiceLanguageWhat") }
 
     /// recognition
@@ -2432,8 +2436,11 @@ public enum Strings {
     /// On this computer
     public static var voiceLocalTitle: String { Strings.get("VoiceLocalTitle") }
 
-    /// Whisper small. Free, and the sound stays on this computer.
+    /// Free, and the sound stays on this computer.
     public static var voiceLocalWhat: String { Strings.get("VoiceLocalWhat") }
+
+    /// model
+    public static var voiceModelLabel: String { Strings.get("VoiceModelLabel") }
 
     /// The speech model, {0}MB, downloads when you turn this on.
     public static var voiceModelWillDownload: String { Strings.get("VoiceModelWillDownload") }
@@ -2450,6 +2457,15 @@ public enum Strings {
     /// The model did not download. Check the connection and try again.
     public static var voiceModelFailed: String { Strings.get("VoiceModelFailed") }
 
+    /// Comes with Aiko. Nothing to download.
+    public static var voiceModelInside: String { Strings.get("VoiceModelInside") }
+
+    /// Whisper small needs Microsoft Visual C++ Redistributable (x64). Install it and restart Aiko.
+    public static var voiceModelNeedsRuntime: String { Strings.get("VoiceModelNeedsRuntime") }
+
+    /// This model does not start. Reinstall Aiko or choose Whisper small.
+    public static var voiceModelBroken: String { Strings.get("VoiceModelBroken") }
+
     /// OpenAI with your own key
     public static var voiceCloudTitle: String { Strings.get("VoiceCloudTitle") }
 
@@ -2459,7 +2475,7 @@ public enum Strings {
     /// OpenAI gets the recording of your voice and the names of the folders, branches and files ...
     public static var voiceHonest: String { Strings.get("VoiceHonest") }
 
-    /// Aiko turns the microphone on only while you dictate. Speech is turned into text locally w...
+    /// Aiko turns the microphone on only while you dictate. Speech is turned into text on this c...
     public static var voiceMicPurpose: String { Strings.get("VoiceMicPurpose") }
 
     /// key

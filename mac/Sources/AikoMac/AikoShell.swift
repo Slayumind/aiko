@@ -23,8 +23,11 @@ final class AikoShell {
 
     /// The terminal window with the sessions (D-425), made on the first click and kept while Aiko runs.
     lazy var terminal: TerminalHost = {
+        // A self test in the home of the person opens the window on no sessions, so no program of theirs
+        // starts a second time and terminal.json stays as it is. A home of its own has made-up ones.
         let host = TerminalHost(
-            limitsOf: { [weak self] name in self?.numbers.snapshot(for: name) }, agentLimits: agentLimits)
+            limitsOf: { [weak self] name in self?.numbers.snapshot(for: name) }, agentLimits: agentLimits,
+            keepsNothing: changingNothing && !ApartHome.on)
         host.onQuitAsked = { NSApp.terminate(nil) }
         host.onSettingsChanged = { [weak self] in self?.onRefresh() }
         host.onShownChanged = { [weak self] shown in
